@@ -477,7 +477,7 @@ try:
     _h1 = APP._h_collisions(_fake, {})
 finally:
     collisions.busy_hours = _real_bh
-ok("⭐ H: a route whose busy-hour read shows no offer is not a line (no empty 'R001:'); one with an offer is, in words",
+ok("⭐ H: a route whose peak-hour read shows no offer is not a line (no empty 'R001:'); one with an offer is, in words",
    _h0["busy"] == [] and [b["route_id"] for b in _h1["busy"]] == ["R001"] and "5 against 17" in _h1["busy"][0]["offers"][0], str((_h0, _h1)))
 ok("a clock time prints with two digits for the hour (07:47, not 7:47)", APR._hm(467.88) == "07:47" and APR._hm(None) == "—")
 

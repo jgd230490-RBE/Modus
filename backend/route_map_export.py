@@ -201,7 +201,7 @@ ALTERNATIVES_MAX = 12            # the key lists this many alternatives, then "a
 LEG_LEGEND = [
     {"kind": "laden", "label": "Laden (out)"},
     {"kind": "empty", "label": "Empty (return)"},
-    {"kind": "busy", "label": "Busy-hours road"},
+    {"kind": "busy", "label": "Peak-hour road"},
     {"kind": "diversion", "label": "Way round a closure"},
 ]
 

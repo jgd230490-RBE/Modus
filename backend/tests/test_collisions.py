@@ -1232,7 +1232,7 @@ ok("11: collisions.index_from_db reads the abnormal loads' lines the way communi
 #      notes\collision-time-mockup-1028, every question as recommended)       #
 # --------------------------------------------------------------------------- #
 ok("12: a fetch records that the hours are in (status 'hours')", cl.status()["hours"] is True)
-ok("12: the busy bands are fixed before any route is looked at: weekdays 07:00–10:00 and 16:00–19:00; 10 and 1 in 20",
+ok("12: the peak-hour windows are fixed before any route is looked at: weekdays 07:00–10:00 and 16:00–19:00; 10 and 1 in 20",
    cl.BUSY_BANDS == [("07:00", "10:00"), ("16:00", "19:00")] and cl.MIDDAY == ("10:00", "16:00")
    and cl.OFFER_MIN == 10 and cl.OFFER_P == 0.05)
 ok("12: the exact test on two counts (R001 on live, 28 Oct: 17 vs 5 -> 0.008; 27 vs 15 -> 0.044; 33 vs 26 -> 0.22)",
@@ -1248,7 +1248,7 @@ def _hc(wk):
 
 
 _off = cl.busy_offers([("This route", 0, _hc(_r001)), ("Alternative 1", 1, _hc(_a001))])
-ok("12: R001's live hours: Alternative 1 offered in both busy bands (17 vs 5, 27 vs 15), the middle of the day beside them",
+ok("12: R001's live hours: Alternative 1 offered in both peak-hour windows (17 vs 5, 27 vs 15), the middle of the day beside them",
    len(_off) == 1 and _off[0]["alt"] == 1 and [(b["from"], b["route"], b["alt"]) for b in _off[0]["bands"]]
    == [("07:00", 17, 5), ("16:00", 27, 15)] and (_off[0]["midday"]["route"], _off[0]["midday"]["alt"]) == (33, 26), str(_off))
 _r014 = [0] * 24
@@ -1264,10 +1264,10 @@ ok("12: an alternative is never offered against itself, nor a route without alte
    cl.busy_offers([("This route", 0, _hc(_r001))]) == [] and cl.busy_offers([]) == [])
 _w = cl.offer_words(_off[0], "2021–2025")
 ok("12: the words: counts against counts with the years; no rate, no verdict",
-   _w == "Alternative 1 had fewer in the busy hours: 5 against 17 (07:00–10:00) and 15 against 27 (16:00–19:00), weekdays "
+   _w == "Alternative 1 had fewer in the peak hours: 5 against 17 (07:00–10:00) and 15 against 27 (16:00–19:00), weekdays "
    "2021–2025. Between 10:00 and 16:00: 26 against 33."
    and cl.offer_words(_off[0], "2021–2025", short=True).startswith(
-       "Alternative 1 had fewer collisions on it in the busy hours: 5 against 17")
+       "Alternative 1 had fewer collisions on it in the peak hours: 5 against 17")
    and not VERDICT.search(_w) and "%" not in _w and "per " not in _w, _w)
 _hcs = cl.hour_counts([{"detail": {"hour": 8, "weekday": True}}, {"detail": {"hour": 8, "weekday": True}},
                        {"detail": {"hour": 22, "weekday": False}}, {"detail": {"hour": None, "weekday": True}}, {"detail": {}}])
@@ -1282,7 +1282,7 @@ ok("12: the evidence: on R1 C2 (Wed 17:40) and C8 (Tue 23:05) on weekdays, C1 (S
    and sum(T12["columns"][0]["weekday"]) == 2 and T12["columns"][0]["weekend"] == 1
    and [c_["label"] for c_ in T12["columns"]] == ["This route", "Alternative 1"] and sum(T12["columns"][1]["weekday"]) == 0,
    str(T12["columns"])[:300])
-ok("12: ...the busy bands on page 1's table (0 in the morning, 1 in the evening), no offer on counts this small",
+ok("12: ...the peak-hour windows on page 1's table (0 in the morning, 1 in the evening), no offer on counts this small",
    E12["headline"][0]["busy"] == [0, 1] and E12["headline"][1]["busy"] == [0, 0] and T12["offers"] == [],
    str((E12["headline"][0].get("busy"), T12["offers"])))
 ok("12: ...the route's gates' hours (none typed here: the default gate hours) and the scheme's no-delivery bands (none)",
@@ -1296,7 +1296,7 @@ _t12 = " ".join(pdf_text(_pdf12, "").split()) if shutil.which("pdftotext") else 
 ok("12: the PDF: the 'By time of day' block, the weekends, the rule, 'Nothing is switched', no alternative clearly fewer",
    not _t12 or ("By time of day" in _t12 and "Weekday collisions on the route by the hour they happened" in _t12
                 and "Weekends: 1 on this route; 0 on Alternative 1." in _t12 and "Nothing is switched" in _t12
-                and "No alternative had clearly fewer in the busy hours." in _t12 and "on weekdays 16:00–19:00" in _t12
+                and "No alternative had clearly fewer in the peak hours." in _t12 and "on weekdays 16:00–19:00" in _t12
                 and "shaded: the route's gates open (08:00–17:00)" in _t12), _t12[:300])
 ok("12: no verdict word on the sheet with the block in", not _t12 or not VERDICT.search(_t12), str(VERDICT.findall(_t12)))
 _wb12 = openpyxl.load_workbook(io.BytesIO(export.build_collision_evidence_xlsx(E12)))
@@ -1334,12 +1334,12 @@ _off2 = [dict(_off[0], words=_w, extra="6.2 mi longer each way")]
 E12c = dict(E12, time_of_day=dict(T12, offers=_off2))
 _t12c = " ".join(pdf_text(export.build_collision_evidence_pdf(E12c), "").split()) if shutil.which("pdftotext") else ""
 ok("12: with an offer, the PDF prints its sentence and the extra length, and no 'clearly fewer' denial",
-   not _t12c or ("Alternative 1 had fewer in the busy hours: 5 against 17 (07:00–10:00)" in _t12c
+   not _t12c or ("Alternative 1 had fewer in the peak hours: 5 against 17 (07:00–10:00)" in _t12c
                  and "Alternative 1 is 6.2 mi longer each way." in _t12c and "No alternative had clearly fewer" not in _t12c),
    _t12c[-900:])
 _ug, _tg = read("frontend/help/index.html"), read("frontend/help/technical/index.html")
 _ug_ct = _ug[_ug.index("<em>By time of day</em>"):_ug.index("<em>By time of day</em>") + 400] if "<em>By time of day</em>" in _ug else ""
-ok("12: the user guide: By time of day in a few words (the busy hours, the Routes line, nothing is switched), no method or API",
+ok("12: the user guide: By time of day in a few words (the peak hours, the Routes line, nothing is switched), no method or API",
    "07:00&ndash;10:00 and 16:00&ndash;19:00" in _ug_ct and "nothing is switched" in _ug_ct and "under the route&rsquo;s options" in _ug_ct
    and not re.search(r"Binomial|exact test|/api/|detail_json|OFFER_", _ug_ct), _ug_ct[:200])
 ok("12: the technical guide T9 holds the method: the fields read, the bands, 10 and 0.05, the test, the endpoint, offered first",   # NARROWED 8 Nov 2026: applied since 0d-2 (5 Nov)
@@ -1408,7 +1408,7 @@ ok("12: column labels: this route, Alternative n (short Alt n), Way round (a sec
 _cols4 = [("This route", 0, _hc(_r001)), ("Alternative 1", 1, _hc(_a001)), ("Way round", _W, _hc([0] * 24))]
 _det_w = cl._detail(cl._meta_row())
 cl._write_meta("done", dict(_det_w, searched=sorted(set(_det_w.get("searched") or []) | {f"R1@{_W}"})))
-ok("12: a way round is left out of the busy-hour comparison even when the fetch searched along it",
+ok("12: a way round is left out of the peak-hour comparison even when the fetch searched along it",
    [c[1] for c in cl._searched_only("R1", _cols4)] == [0, 1] and [o["alt"] for o in cl.busy_offers(cl._searched_only("R1", _cols4))] == [1])
 cl._write_meta("done", {k: v for k, v in _det_w.items() if k != "searched"})
 ok("12: ...and with no searched list (an older fetch) too", [c[1] for c in cl._searched_only("R1", _cols4)] == [0, 1])

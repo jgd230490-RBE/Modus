@@ -4522,12 +4522,12 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
   ok("BUSY HOURS: the line shows only when every collision has its hour and an alternative is offered",
      ra.includes("busy && busy.shown && (busy.offers || []).map(") && ra.includes("data-busy-hours={o.alt}"));
   ok("BUSY HOURS: counts against counts with the years, in a few words",
-     ra.includes("Busy hours, weekdays: ") && ra.includes("had\n                fewer collisions on it.")
+     ra.includes("Peak hours, weekdays: ") && ra.includes("had\n                fewer collisions on it.")
      && ra.includes("`${b.from}–${b.to}: ${b.alt} against ${b.route}.`") && ra.includes("{busy.period}."));
   ok("BUSY HOURS: offered, never applied: no button and no write in the line (task 0c's choice comes later)",
      !/Use (Alt|it) in these hours/.test(src) && !/collision-hours[^\n]*method/.test(ra));
   ok("BUSY HOURS: no rate, score or verdict word in the line",
-     !/(risk|safer|safest|dangerous|rate\b|per (km|mile)|predict)/i.test(ra.slice(ra.indexOf("Busy hours, weekdays"), ra.indexOf("Busy hours, weekdays") + 400)));
+     !/(risk|safer|safest|dangerous|rate\b|per (km|mile)|predict)/i.test(ra.slice(ra.indexOf("Peak hours, weekdays"), ra.indexOf("Peak hours, weekdays") + 400)));
   ok("BUSY HOURS: a failed read shows nothing and goes to the console only", ra.includes('.catch(e => { console.warn("Wayscope:", e); });'));
 }
   for (const f of ["const ERR_WORDS = {", "function errSentence(", "function errWords(", "function errLog(", "function errOf(",
@@ -5366,26 +5366,26 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      && code.includes("return { adds: false, mixed: words, text: list(words.map(x => x.w)) };")
      && code.includes('<span style={x.more ? { color: "var(--bad-text)" } : {}} data-busy-more={x.more ? "1" : undefined}>{x.w}</span>')
      && code.includes("{sw.mixed ? <BusyMixed words={sw.mixed} /> : sw.text} over the approved plan"));
-  ok("BUSY HOURS: the Routes row's chip 'Busy hours: Alt N' (hover: the hours; amber while paused) from the diversions read; the Look-ahead's chip from the line context",
+  ok("BUSY HOURS: the Routes row's chip 'Peak hours: Alt N' (hover: the hours; amber while paused) from the diversions read; the Look-ahead's chip from the line context",
      code.includes("setBusyUses(dv.busy || [])") && code.includes('data-route-busy={r.id} title={`Weekdays ${u.from}–${u.to}')
      // NARROWED 26 Nov 2026 (own look B1): paused is the one status chip (amber, a shape and the same words), in use the house chip
-     && code.includes("Busy hours: Alt {u.alt}</span>") && code.includes('<RowStatus word={`Busy hours: Alt ${u.alt}`} tone="warn" /></span>))}') && code.includes("(c.busy_hours && (c.busy_hours.options || []).length) ? `Busy hours: Alt ${c.busy_hours.options[0].alt}` : null"));
+     && code.includes("Peak hours: Alt {u.alt}</span>") && code.includes('<RowStatus word={`Peak hours: Alt ${u.alt}`} tone="warn" /></span>))}') && code.includes("(c.busy_hours && (c.busy_hours.options || []).length) ? `Peak hours: Alt ${c.busy_hours.options[0].alt}` : null"));
   ok("BUSY HOURS: the Carbon planner's 'Route choices' block reads /api/busy-hours, shows nothing with no use, sums them, and says it is already in the total (Q17)",
      code.includes("function CarbonRouteChoices(){") && code.includes("fetch(`${API}/busy-hours`)") && code.includes("if(!uses.length) return null;")
      && code.includes("All route choices") && code.includes("Planned, to the end of the approved plan. Already inside the carbon total and the target.")
      && code.includes("<CarbonRouteChoices />"));
-  ok("BUSY HOURS: the Forecasts spreadsheet gains the two busy-hours columns, summed over the line's months",
-     code.includes('"Busy-hours road: trips", `Busy-hours road: saved / added ${CUR()}, kg CO2e`') && code.includes("const b = e.busy || (e.busy = { trips: 0, kg: 0, eur: 0 });"));
+  ok("BUSY HOURS: the Forecasts spreadsheet gains the two peak-hour columns, summed over the line's months",
+     code.includes('"Peak-hour road: trips", `Peak-hour road: saved / added ${CUR()}, kg CO2e`') && code.includes("const b = e.busy || (e.busy = { trips: 0, kg: 0, eur: 0 });"));
   ok("BUSY HOURS, Simulation (Q14 = C): the busy road in the navy with a glow only in its hours, the main stretch it replaces faded, painted only when that changes; never drawn with the grey routes",
      code.includes('m.addLayer({ id: "sim-busy", type: "line", source: "sim-busy"') && code.includes('m.addLayer({ id: "sim-busy-glow", type: "line", source: "sim-busy"')
      && code.includes('m.setPaintProperty("sim-busy-main", "line-opacity", ["case", ["all", act, ["==", ["get", "own"], 1]], 0.25, 0.75]);')
      && code.includes("if(sig !== busyOn.current){") && code.includes("if(lg.alt) return;") && code.includes("if(!busyMain[k]) lines.push("));
   ok("BUSY HOURS, Simulation: a notice when the hours start or end that fades after 4.5 s (a status region), the band and both marks on the timeline, one key line",
-     code.includes("lorries now take Alt ${on[0].alt} (busy hours, weekdays)`") && code.includes("back on ${off.length === 1 ? \"its\" : \"their\"} usual road`")
+     code.includes("lorries now take Alt ${on[0].alt} (peak hours, weekdays)`") && code.includes("back on ${off.length === 1 ? \"its\" : \"their\"} usual road`")
      && code.includes("noteTimer.current = setTimeout(() => setNote(n => ({ ...n, on: false })), 4500);")
      && code.includes('<div className={"sim-busy-note" + (note.on ? " on" : "")} role="status" aria-live="polite" data-sim-busy-note="1">')
      && code.includes("data-sim-tl-busy={u.band}") && code.includes("`${u.from} ${u.route} Alt ${u.alt}`") && code.includes("`${u.to} back`")
-     && code.includes("`Busy-hours road (${simBusyUses(D).map(u => `${u.route} Alt ${u.alt}, weekdays ${u.from}–${u.to}`).join(\"; \")})`")
+     && code.includes("`Peak-hour road (${simBusyUses(D).map(u => `${u.route} Alt ${u.alt}, weekdays ${u.from}–${u.to}`).join(\"; \")})`")
      && /\.sim-busy-note\{position:absolute;/.test(html) && /\.sim-line-busy\{border-top:3px solid var\(--navy\);/.test(html));
   ok("BUSY HOURS, Simulation: the frame carries its time (the map's tint reads it)", code.includes("return { t, feats, laden, empty, mixers, waiting, onSite, gates, stations, held, heldBy, heldLost };"));
 }

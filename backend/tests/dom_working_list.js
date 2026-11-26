@@ -79,7 +79,7 @@ const STOP = { id: "j3", kind: "route_all", state: "stopped", line: "Route all s
                by: "Ada Admin", page: "routes", kept: "the routes worked out are kept", sent_by: "page", can_carry: true, can_close: false, args: { profiles: ["A", "B"], legs: "loaded" } };
 const FETCH_STOP = { id: "community@x", kind: "community", state: "stopped", line: "Community places: fetch stopped", done: 0, total: null, started_at: T0, ended_at: T2,
                      by: "Pat Planner", page: "config", kept: "", sent_by: "server", can_carry: true, can_close: false, args: {} };
-const SENT = "Busy-hour times are running. Route all can start when they finish.";
+const SENT = "Peak-hour times are running. Route all can start when they finish.";
 
 (async () => {
   if (HAS) {
@@ -276,7 +276,7 @@ const SENT = "Busy-hour times are running. Route all can start when they finish.
   ok("⭐ 7. the three old shapes are gone from the page (card 2)",
      !code.includes("leg(s) remaining…") && !code.includes("Routing ${vehShort(prof)} —") && !code.includes("Re-routing ${vehShort(prof)} —")
      && !code.includes("this takes a minute; the page will refresh when it finishes") && !code.includes("data-route-busy={r.id}>Routing…")
-     && !code.includes("Busy-hour times — ${left} left…") && !code.includes("`Re-routing ${routeId} for "));
+     && !code.includes("Peak-hour times — ${left} left…") && !code.includes("`Re-routing ${routeId} for "));
   ok("⭐ 7. Route all: starts its row, each batch carries it, the strip shows the row's own line, and it ends done or stopped",
      bulk.includes('job = await workStart("route_all", { profiles: profs, legs: legsNow === "loaded" ? "loaded" : "", carry: c ? c.id : null });')
      && bulk.includes('new URLSearchParams({ profile: prof, limit: "30", job: job.id })') && bulk.includes("setRouteMsg((j.working && j.working.line) || job.line);")
@@ -286,11 +286,11 @@ const SENT = "Busy-hour times are running. Route all can start when they finish.
      && bulk.includes("setRouteMsg(workBusy(e) || `Routing the whole network stopped. ${errMsg(e)} Routes already worked out are kept, so you can run it again.`);"));
   ok("7. ...Carry on runs it with the row's own lorry types and legs and asks no question; a press still asks first",
      bulk.includes("const profs = c ? ((c.args && c.args.profiles) || []) : (rVehicles.length ? rVehicles : [showProfile]);") && bulk.includes("if(!c && !confirm("));
-  ok("⭐ 7. Busy-hour times: the same (row, job on each batch, the row's line, done or stopped), its messages kept",
+  ok("⭐ 7. Peak-hour times: the same (row, job on each batch, the row's line, done or stopped), its messages kept",
      hour.includes('job = await workStart("hour_times", c ? { carry: c.id }') && hour.includes('new URLSearchParams({ limit: "30", job: job.id })')
      && hour.includes("setRouteMsg((j.working && j.working.line) || job.line);") && hour.includes('workEnd(job, "done");') && hour.includes('workEnd(job, "stopped");')
-     && hour.includes("setRouteMsg(workBusy(e) || `Busy-hour times stopped. ${errMsg(e)} Those already worked out are kept.`);")
-     && hour.includes("`Busy-hour times worked out for ${p.routes} routes.`"));
+     && hour.includes("setRouteMsg(workBusy(e) || `Peak-hour times stopped. ${errMsg(e)} Those already worked out are kept.`);")
+     && hour.includes("`Peak-hour times worked out for ${p.routes} routes.`"));
   ok("⭐ 7. a zone's re-route: the same on the Zones line, and its end sentence kept",
      zone.includes('job = await workStart("zone_reroute", c ? { profiles: profs, carry: c.id } : { profiles: profs, total: legs.length });')
      && zone.includes('new URLSearchParams({ profile: prof, limit: "30", job: job.id })') && zone.includes("setZoneMsg((j.working && j.working.line) || job.line);")
@@ -310,7 +310,7 @@ const SENT = "Busy-hour times are running. Route all can start when they finish.
      code.includes('catch(e){ setZoneMsg(workBusy(e) || errSay("Not saved.", e)); }') && code.includes('catch(e){ setZoneMsg(workBusy(e) || errSay("Not deleted.", e)); }')
      && code.includes('const w = workBusy(e) || errSay("Couldn\'t use this alternative.", e);') && code.includes('catch(e){ setMsg(workBusy(e) || errSay("Not done.", e)); }')
      && code.includes('.catch(e => setMsg({ ok: false, text: workBusy(e) || errSay("Not replaced.", e) }))'));
-  ok("⭐ 7. card 3: while a job runs the Routing menu's Route all and Busy-hour times are off and the one sentence shows under them, from the server",
+  ok("⭐ 7. card 3: while a job runs the Routing menu's Route all and Peak-hour times are off and the one sentence shows under them, from the server",
      code.includes("disabled={routeBusy || !!work.busy.route_all || !(status && status.length)} data-route-all=\"1\"")
      && code.includes("disabled={routeBusy || !!work.busy.hour_times} data-hour-bake")
      && code.includes('{work.running && <p className="work-busy" role="status" data-work-busy="routes">{work.running === "route_all" ? work.busy.hour_times : work.busy.route_all}</p>}'));

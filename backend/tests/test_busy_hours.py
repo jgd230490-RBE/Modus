@@ -205,7 +205,7 @@ for leg in ("loaded", "return"):
 #  1. The column                                                               #
 # =========================================================================== #
 cols = {r["name"] if isinstance(r, dict) and "name" in r else r[1] for r in db.query("PRAGMA table_info(route_choice)")}
-ok("⭐ route_choice.line_fp exists (the busy-hours road's line when put in use)", "line_fp" in cols, str(cols))
+ok("⭐ route_choice.line_fp exists (the peak-hour road's line when put in use)", "line_fp" in cols, str(cols))
 ok("🔴 ...in the DDL AND ALTERed on an old database", "line_fp         TEXT" in db._TENANT_DDL["route_choice"]
    and "ALTER TABLE route_choice ADD COLUMN line_fp TEXT" in read("backend/db.py"))
 
@@ -248,7 +248,7 @@ ok("⭐ Q9: month_weights (shared roads, councils) stays on the main line",
 ok("⭐ Q9: in_use() for the strips takes the busy road; kinds=('zone',) does not",
    ("R1", ART, "loaded") in route_choice.in_use() and not route_choice.in_use(kinds=("zone",)))
 ok("...in_use_keys names it like a diversion's (R1@2)", "R1@2" in route_choice.in_use_keys())
-ok("Q9: periods (the Diversions list) leaves busy-hours rows out", route_choice.periods("R1") == [])
+ok("Q9: periods (the Diversions list) leaves peak-hour rows out", route_choice.periods("R1") == [])
 c = derived.cycle_for("R1", ART, {}, month_index=NOV27)
 ok("⭐ cycle_for: the distance by share of trips (7 x 8/9 + 8 x 1/9)", abs(c["loaded_km"] - round(7 * (1 - SH) + 8 * SH, 3)) < 2e-3,
    str(c.get("loaded_km")))
@@ -265,7 +265,7 @@ DEC27 = NOV27 + 1
 md = route_choice.mix("R1", ART, route_choice.month_days(DEC27))
 ok("⭐ Q10: a dated closure wins its 13 days; the busy road takes 1/9 of the other 10 only",
    abs(md["busy"]["share"] - SH * 10 / 23) < 1e-4 and abs(md["diverted"] - 13 / 23) < 1e-3, str(md))
-ok("...the status of the busy-hours rows is kept by a zone refresh (it rewrites zone rows only)",
+ok("...the status of the peak-hour rows is kept by a zone refresh (it rewrites zone rows only)",
    {r["status"] for r in db.query("SELECT status FROM route_choice WHERE tenant_id = ? AND reason_kind = 'peak'",
                                   (db.current_tenant(),))} == {"in_use"})
 
@@ -361,7 +361,7 @@ route_choice.refresh_zones()
 st = {r["leg"]: r["status"] for r in db.query("SELECT leg, status FROM route_choice WHERE tenant_id = ? AND reason_kind = 'peak'",
                                               (db.current_tenant(),))}
 ok("⭐ Q11: the changed leg's use is paused; the unchanged leg stays in use", st == {"loaded": "paused", "return": "in_use"}, str(st))
-ok("...the use reads paused, and the busy hours on the loaded leg go back to the main line",
+ok("...the use reads paused, and the peak hours on the loaded leg go back to the main line",
    route_choice.busy_uses("R1")[0]["status"] == "paused"
    and route_choice.busy_alt_at("R1", ART, "loaded", MON, 990) == 0 and route_choice.busy_alt_at("R1", ART, "return", MON, 990) == 2)
 route_choice.use_busy("R1", 2, "16:00", "19:00", who="Pat")
@@ -383,7 +383,7 @@ WDAYS = main._working_days(FAC)
 SD = sim.day(NOV27, access.current(), factors=FAC, working_days=WDAYS, send_lines=True)
 BH = SD.get("busy_hours") or []
 MK = f"R1|{ART}|loaded"
-ok("⭐ the day names its busy-hours roads: R1 Alt 2, both legs, 16:00–19:00",
+ok("⭐ the day names its peak-hour roads: R1 Alt 2, both legs, 16:00–19:00",
    sorted((u["route_id"], u["leg"], u["alt"], u["from"], u["to"]) for u in BH)
    == [("R1", "loaded", 2, "16:00", "19:00"), ("R1", "return", 2, "16:00", "19:00")], str(BH))
 ok("...with Alt 2's own line and time beside the main one (send_lines)",
@@ -405,11 +405,11 @@ DEC27 = NOV27 + 1
 SDd = sim.day(DEC27, access.current(), factors=FAC, working_days=WDAYS)
 dec_first = route_choice.month_days(DEC27)[0]
 zone_legs = {lg for lg in ("loaded", "return") if route_choice.choice_on("R1", ART, lg, dec_first) is not None}
-ok("⭐ Q10: in a month a dated zone decides a leg, that leg has no busy-hours road",
+ok("⭐ Q10: in a month a dated zone decides a leg, that leg has no peak-hour road",
    zone_legs and not any(u["leg"] in zone_legs for u in (SDd.get("busy_hours") or [])), str((zone_legs, SDd.get("busy_hours"))))
 route_choice.stop_busy("R1", "16:00", who="Pat")
 SD2 = sim.day(NOV27, access.current(), factors=FAC, working_days=WDAYS)
-ok("⭐ Stop: the next day has no busy-hours road and no lorry on Alt 2",
+ok("⭐ Stop: the next day has no peak-hour road and no lorry on Alt 2",
    SD2["busy_hours"] == [] and not any(a.get("busy_alt") for a in SD2["arrivals"]))
 route_choice.use_busy("R1", 2, "16:00", "19:00", who="Pat")
 
@@ -420,10 +420,10 @@ import export  # noqa: E402
 import route_sheet  # noqa: E402
 import costlines  # noqa: E402
 from portable import offline, pdf_text  # noqa: E402
-ok("fixture: R1's busy hours back in use for section 9", route_choice.busy_uses("R1")[0]["status"] == "in_use")
+ok("fixture: R1's peak hours back in use for section 9", route_choice.busy_uses("R1")[0]["status"] == "in_use")
 md = network.public_map_data()
 bf = [f for f in md["features"] if (f.get("properties") or {}).get("type") == "BusyHours"]
-ok("⭐ Q15: the public map data carries R1's busy-hours road, both legs, with its hours and the two lengths",
+ok("⭐ Q15: the public map data carries R1's peak-hour road, both legs, with its hours and the two lengths",
    sorted(f["properties"]["leg"] for f in bf) == ["loaded", "return"]
    and all(f["properties"]["route_id"] == "R1" and f["properties"]["alt_index"] == 2 and f["properties"]["from"] == "16:00"
            and f["properties"]["to"] == "19:00" and f["properties"]["main_km"] == 7.0 for f in bf), str([f["properties"] for f in bf]))
@@ -431,7 +431,7 @@ ok("...as its own type with no origin / dest keys (never drawn as a route of its
    all("origin" not in f["properties"] and "dest" not in f["properties"] for f in bf))
 S = route_sheet.sheet("R1", vehicle=ART)
 bp = [p for p in S["diversions"] if p.get("kind") == "busy"]
-ok("⭐ Q7: the route sheet has one more page for the busy-hours road, its heading and its words",
+ok("⭐ Q7: the route sheet has one more page for the peak-hour road, its heading and its words",
    len(bp) == 1 and bp[0]["title"] == "Weekdays 16:00–19:00: take this road"
    and "between 16:00 and 19:00 on a weekday? Use this road both ways." in bp[0]["why"]
    and bp[0]["other_times"] == "At other times, page 1's route." and len(bp[0]["loaded"]) > 1, str(bp)[:300])
@@ -440,13 +440,13 @@ txt = pdf_text(export.build_route_sheet_pdf(S))
 ok("...and the PDF prints that page", "take this road" in txt and "At other times, page 1" in txt, txt[-400:])
 S_f = route_sheet.sheet("R1", vehicle=FLAT)
 ok("...a lorry type with no Alt 2 gets no such page (Q1)", not [p for p in S_f["diversions"] if p.get("kind") == "busy"])
-ok("⭐ the Day sheet's words for a line whose route has a busy-hours road",
+ok("⭐ the Day sheet's words for a line whose route has a peak-hour road",
    export.day_sheet_busy({"busy_hours": {"share": 0.1, "options": [{"alt": 2, "from": "16:00", "to": "19:00", "share": 0.1}]}})
-   == "Busy hours: Alt 2, weekdays 16:00–19:00" and export.day_sheet_busy({}) is None)
+   == "Peak hours: Alt 2, weekdays 16:00–19:00" and export.day_sheet_busy({}) is None)
 CL = costlines.lines({"role": "planner"}, from_month=NOV27, to_month=NOV27, status="Approved")
 r1 = [l for l in CL["lines"] if l["route_id"] == "R1" and l["vehicle_type"] == ART]
 # the fixture's costing context has no fuel price, so the cost is None ("—" on the sheet); section 5 prices it
-ok("⭐ Q17: the cost lines carry each line's busy-hours trips and what they ADD (Alt 2 is longer: + kg; no fuel price: no cost)",
+ok("⭐ Q17: the cost lines carry each line's peak-hour trips and what they ADD (Alt 2 is longer: + kg; no fuel price: no cost)",
    r1 and all(l["busy"] and l["busy"]["trips"] > 0 and l["busy"]["kg"] > 0 and (l["busy"]["eur"] is None or l["busy"]["eur"] > 0)
               for l in r1),
    str([l.get("busy") for l in r1]))
@@ -456,8 +456,8 @@ out = main._with_busy_uses("R1", collisions.busy_hours("R1"))
 collisions.busy_hours = _real_busy2
 ok("⭐ each use says its share of the route's trips and the route's open hours (the Routes page's sentence)",
    abs(out["uses"][0]["share"] - round(1 / 9, 4)) < 1e-9 and out["uses"][0]["open"] == ["08:00", "17:00"], str(out["uses"][0]))
-ok("🔴 the diversions read carries the busy-hours uses (the Routes row's chip)", '"busy": route_choice.busy_uses(route_id)' in read("backend/main.py"))
-ok("🔴 the CLP's appendix H says a busy-hours road in use", "in use on weekdays" in read("backend/clp_doc_appendices_render.py")
+ok("🔴 the diversions read carries the peak-hour uses (the Routes row's chip)", '"busy": route_choice.busy_uses(route_id)' in read("backend/main.py"))
+ok("🔴 the CLP's appendix H says a peak-hour road in use", "in use on weekdays" in read("backend/clp_doc_appendices_render.py")
    and "busy_savings.for_route(rid)" in read("backend/clp_doc_appendices.py"))
 
 # =========================================================================== #
@@ -465,10 +465,10 @@ ok("🔴 the CLP's appendix H says a busy-hours road in use", "in use on weekday
 # =========================================================================== #
 ok("🔴 councils and the shared roads stay on the zones (Q9)", 'route_choice.in_use(kinds=("zone",))' in read("backend/areas.py")
    and 'route_choice.in_use(profile, kinds=("zone",))' in read("backend/road_sections.py"))
-ok("🔴 month_weights asks mix without the busy hours", "rows=rows, peaks=False)" in read("backend/route_choice.py"))
-ok("🔴 a bake's refresh checks the busy-hours roads (Q11)", "check_busy()" in read("backend/route_choice.py"))
+ok("🔴 month_weights asks mix without the peak hours", "rows=rows, peaks=False)" in read("backend/route_choice.py"))
+ok("🔴 a bake's refresh checks the peak-hour roads (Q11)", "check_busy()" in read("backend/route_choice.py"))
 ok("🔴 the collision-hours answer carries the uses", "return _with_busy_uses(route_id, out)" in read("backend/main.py"))
-ok("🔴 the Use endpoint guards planner / admin", '_require_planner_or_admin("use another road in the busy hours")' in read("backend/main.py"))
+ok("🔴 the Use endpoint guards planner / admin", '_require_planner_or_admin("use another road in the peak hours")' in read("backend/main.py"))
 
 remove_scratch_db(db, TMP)
 print(f"test_busy_hours: {PASS} passed, {len(FAIL)} failed")

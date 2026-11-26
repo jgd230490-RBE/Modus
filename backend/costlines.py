@@ -173,7 +173,7 @@ def _busy_line(r, ctx, f, cost, factors, cache):
         return busy_savings.line_figures(r["route_id"], r.get("vehicle_type"), int(r["month_index"]), f["trips"], cost,
                                          factors, cache)
     except Exception as e:
-        print("cost lines: busy hours left out:", r["route_id"], str(e)[:160])
+        print("cost lines: peak hours left out:", r["route_id"], str(e)[:160])
         return None
 
 

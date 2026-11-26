@@ -327,7 +327,7 @@ wh = getattr(REC, "_whole", None)
 ok("⭐ 6. _whole: shares as whole loads that add up to the rounded total, the largest remainder first",
    wh is not None and wh([45.45]) == [45] and wh([1.4, 1.4, 1.2]) == [2, 1, 1] and sum(wh([10.6, 20.6, 0.3])) == 32
    and wh([0.0]) == [0], wh and (wh([45.45]), wh([1.4, 1.4, 1.2]), wh([10.6, 20.6, 0.3])))
-ok("⭐ 6. the record's Loads cell reads 'N planned' ('35 of 212 planned' on a busy-hours road), one form",
+ok("⭐ 6. the record's Loads cell reads 'N planned' ('35 of 212 planned' on a peak-hour road), one form",
    'data-rc-loads="1">{r.kind === "busy" ? `${grp(Math.round(p.trips))} of ${grp(Math.round(p.of))}` : '
    'grp(Math.round(p.trips))} planned</td>' in HTML)
 

@@ -65,7 +65,7 @@ ok("⭐ SRC: the card's Make primary moves the card's lorry on both legs only wh
 ok("⭐ SRC: the options table folds under 'All figures', closed each time a row opens (Q6); a route with no other option keeps it open",
    html.includes("const [showAll, setShowAll] = useState(false);") && html.includes("setBest(null); setShowAll(false);")
    && html.includes("{(showAll || (best && best.route && !(best.route.options || []).length)) && <>"));
-ok("⭐ SRC: the busy-hours offer and its 'in use' lines stay outside the fold (Q5)",
+ok("⭐ SRC: the peak-hour offer and its 'in use' lines stay outside the fold (Q5)",
    (() => { const a = html.indexOf("{(showAll || (best && best.route"); const z = html.indexOf("</>}", a); const b = html.indexOf("data-busy-hours={o.alt}", a); return a > 0 && z > a && b > z; })());
 ok("⭐ SRC: the 'i' box: at most 30 words and a user-guide link (R1)",
    // REVERSED 24 Nov 2026 (the Routes page rethink, Q7 to Q9; John: "Yes, as recommended"): the title reads "Route options" (it read "Best option")
@@ -208,7 +208,7 @@ const ROWS050 = () => [RW("collisions", COLL, 39, 39, "plain", "", { bars: "grey
   RW("cycle_beside_km", "km beside a cycle route", 0.24, 0.17, "none", "the same", { unit: "km" }),
   RW("places", "Community: schools, hospitals, health centres", 7, 2, "ok", "71 % fewer"),
   RW("round_trip", "Round trip, min", 104, 100.5, "none", "the same", { unit: "min" }), RW("trips", "Trips a lorry fits a day", 5, 5, "none", "the same", { unit: "trips" }),
-  RN("busy", "Busy hours", "Not compared: no busy-hour times held for Alt 1."), RW("carbon", "Carbon, kg CO₂e a trip", 57.7, 56, "none", "the same", { unit: "kg" }),
+  RN("busy", "Peak hours", "Not compared: no peak-hour times held for Alt 1."), RW("carbon", "Carbon, kg CO₂e a trip", 57.7, 56, "none", "the same", { unit: "kg" }),
   RN("limits", "Limits added", "None", "none")];
 const withRows = (rows, f) => ROWS050().map(x => rows[x.key] === undefined ? x : rows[x.key]).filter(Boolean).map(f || (x => x));
 // NARROWED 25 Nov 2026 (the schedule): no mark shape either (.bo-mk-ok / .bo-mk-warn); the HGV row may be absent (an out-of-date history is one row)
@@ -246,9 +246,9 @@ if (hasCard) {
        && row(m.host, "cycle_meets").querySelector("td.bo-pick") && !row(m.host, "cycle_meets").querySelector("[style*=background]")
        && !/exposure/i.test(t), row(m.host, "cycle_meets") && row(m.host, "cycle_meets").textContent);
     // REVERSED 25 Nov 2026 (the schedule): a row a measure with both figures (they were heads with a chip and a sentence)
-    ok("HEADS: the round trip, trips, busy hours not compared said plainly across the row, carbon, limits added none",
+    ok("HEADS: the round trip, trips, peak hours not compared said plainly across the row, carbon, limits added none",
        row(m.host, "round_trip").textContent === "Round trip, min104100.5the same" && row(m.host, "trips").textContent === "Trips a lorry fits a day55the same"
-       && row(m.host, "busy").querySelector("td.bo-none[colspan='3']").textContent === "Not compared: no busy-hour times held for Alt 1."
+       && row(m.host, "busy").querySelector("td.bo-none[colspan='3']").textContent === "Not compared: no peak-hour times held for Alt 1."
        && row(m.host, "carbon").textContent === "Carbon, kg CO₂e a trip57.756the same" && row(m.host, "limits").textContent === "Limits addedNone");
     // REVERSED 24 Nov 2026 (the Routes page rethink, Q7 to Q9; John: "Yes, as recommended"): the button reads "Use Alt 1 as the main route" (it read "Make Alt 1 primary")
     const mp = btnText(m.host, "Use Alt 1 as the main route");
@@ -397,8 +397,8 @@ if (hasCard) {
        !m.host.querySelector('[data-bo-in-use="diversion"]') && !m.text().includes("Compared with it.") && !m.text().includes("In use: Alt 2"));
     m.done();
     const m2 = mount(B(route({ options: [Object.assign(opt(1), { chosen: true })] })), { busyUses: [{ alt: 2, from: "16:00", to: "19:00", status: "in_use" }, { alt: 1, from: "07:00", to: "09:00", status: "stopped" }] });
-    ok("⭐ BUSY HOURS: 'Busy hours: Alt 2 is in use on weekdays 16:00–19:00.' (a stopped use is not said)",
-       m2.host.querySelector('[data-bo-in-use="busy"]').textContent === "Busy hours: Alt 2 is in use on weekdays 16:00–19:00." && m2.host.querySelectorAll('[data-bo-in-use="busy"]').length === 1);
+    ok("⭐ BUSY HOURS: 'Peak hours: Alt 2 is in use on weekdays 16:00–19:00.' (a stopped use is not said)",
+       m2.host.querySelector('[data-bo-in-use="busy"]').textContent === "Peak hours: Alt 2 is in use on weekdays 16:00–19:00." && m2.host.querySelectorAll('[data-bo-in-use="busy"]').length === 1);
     m2.done();
     // live's shapes, 16 Nov (PR #297): R027 [both] on its diversion, R016 [return] on its main route
     const DIVU = { loaded: { alt: 2, label: "Alt 2", why: "diversion", status: "in_use", until: "2027-12-17" }, return: { alt: 2, label: "Alt 2", why: "diversion", status: "in_use", until: "2027-12-17" } };

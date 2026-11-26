@@ -67,7 +67,7 @@ ok("FULL 1 (Q4): the type by the screen's height, the Big screen's values: sente
 ok("FULL 1: the bar's two lines are cut with … before they wrap; the bar is a 1 px ink rule, no box (the own look's sections)",
    /\.sim-full-head\{[^}]*white-space:nowrap;overflow:hidden;text-overflow:ellipsis;/.test(fullCss) && /\.sim-full-sub\{[^}]*white-space:nowrap;overflow:hidden;text-overflow:ellipsis;/.test(fullCss)
    && fullCss.includes("border-bottom:1px solid var(--ink)") && !/\.sim-full>\.sim-full-bar\{[^}]*(box-shadow|background)/.test(fullCss));
-ok("FULL 1: the Key button and its box sit at the map's TOP LEFT (10 / 10, the box at 46), clear of the logo and credit; the busy-hours note moves right of the button",
+ok("FULL 1: the Key button and its box sit at the map's TOP LEFT (10 / 10, the box at 46), clear of the logo and credit; the peak-hour note moves right of the button",
    /\.sim-key-btn\{position:absolute;left:10px;top:10px;/.test(fullCss) && /\.sim-key-box\{position:absolute;left:10px;top:46px;/.test(fullCss)
    && fullCss.includes(".sim-full .sim-busy-note{left:76px;"));
 const SLATE = ["#64748B", "#475569", "#94A3B8", "#CBD5E1", "#E2E8F0", "#F1F5F9", "#334155", "#1E293B", "#0F172A"];

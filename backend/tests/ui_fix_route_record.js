@@ -101,7 +101,7 @@ const FULL = { rows: [R013, R014], totals: { planned: TOT, so_far: Z() }, divers
     const t = m.text();
     ok("⭐ closed each visit (Q5): the fold mounts closed", m.closed === true);
     ok("⭐ empty: the agreed words, and the diversions line", t.includes("No route choice yet.")
-       && t.includes("A choice made on Routes is kept here: another main route, or a road for the busy hours.")
+       && t.includes("A choice made on Routes is kept here: another main route, or a road for the peak hours.")
        && t.includes("13 routes are on a dated diversion: a closure, not a choice, so not counted here."), t.slice(0, 300));
     ok("...no table and no totals while empty", !m.host.querySelector("[data-rc-table]") && !m.host.querySelector("[data-rc-tiles]"));
     m.done();

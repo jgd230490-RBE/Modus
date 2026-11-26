@@ -102,11 +102,11 @@ const compile = (src, names) => {
 // ---------------------------------------------------------------- B-F6: the network jobs in one menu; the row's Route asks
 {
   const bar = slice("<RouteSheetButton routeId={selected} />\n            <SheetWordsNote", "</RoutingMenu>}");
-  ok("⭐ B-F6: Both legs, Route all, Busy-hour times and Clear all routes are inside one RoutingMenu, an admin's only",
+  ok("⭐ B-F6: Both legs, Route all, Peak-hour times and Clear all routes are inside one RoutingMenu, an admin's only",
      bar.includes("{canEdit && <RoutingMenu busy={routeBusy}>") && bar.includes("<select value={bakeLegs}") && bar.includes("onClick={bulkBake}")
      && bar.includes("onClick={hourBake}") && bar.includes("onClick={clearRoutes}")
      && bar.indexOf("<RoutingMenu") < bar.indexOf("onClick={bulkBake}"));
-  ok("...each job still asks first (Route all, Busy-hour times, Clear all routes keep their own confirm)",
+  ok("...each job still asks first (Route all, Peak-hour times, Clear all routes keep their own confirm)",
      /const bulkBake = async[\s\S]{0,4000}?confirm\(/.test(code) && /const hourBake = async[\s\S]{0,3000}?confirm\(/.test(code)
      && /const clearRoutes = async[\s\S]{0,2000}?confirm\(/.test(code));
   ok("...nothing outside the menu routes the network: one bulkBake / hourBake / clearRoutes button in the page",

@@ -1036,7 +1036,7 @@ def day_sheet_busy(ctx):
     opts = ((ctx or {}).get("busy_hours") or {}).get("options") or []
     if not opts:
         return None
-    return "; ".join(f"Busy hours: Alt {o['alt']}, weekdays {o['from']}–{o['to']}" for o in opts)
+    return "; ".join(f"Peak hours: Alt {o['alt']}, weekdays {o['from']}–{o['to']}" for o in opts)
 
 
 def day_sheet_pours(page, day):
@@ -3952,12 +3952,12 @@ def _ce_time_of_day(c, S, m, y, cw, R, B, para, new_page, footer_h):
         key.append(f"shaded: the route's gates open ({gates['from']}–{gates['to']})")
     if nod:
         key.append("hatched: no deliveries (the scheme's bands, " + ", ".join(f"{b['from']}–{b['to']}" for b in T["no_delivery"]) + ")")
-    key.append("under the axis: the busy hours " + " and ".join(f"{b['from']}–{b['to']}" for b in T["bands"]))
+    key.append("under the axis: the peak hours " + " and ".join(f"{b['from']}–{b['to']}" for b in T["bands"]))
     y = para("Weekday collisions on the route by the hour they happened, " + S["period"] + ". " + "; ".join(key) + ".", y, 6.8)
     for o in T.get("offers") or []:
         y = para(o["words"] + (f" {o['label']} is {o['extra']}." if o.get("extra") else ""), y - 2, 7.6, NAVY_RGB)
     if not T.get("offers") and len(T["columns"]) > 1:
-        y = para("No alternative had clearly fewer in the busy hours.", y - 2, 7.6, NAVY_RGB)
+        y = para("No alternative had clearly fewer in the peak hours.", y - 2, 7.6, NAVY_RGB)
     we = "; ".join(f"{col['weekend']} on {('this route' if not col['alt'] else col['label'])}" for col in T["columns"])
     unk = sum(col.get("unknown") or 0 for col in T["columns"])
     y = para(f"Weekends: {we}." + (f" {unk} had no hour or day recorded." if unk else "") + " Counts only, never divided by "
@@ -4059,7 +4059,7 @@ def _ce_cycle_by_hour(c, S, m, y, cw, R, B, para, new_page, footer_h):
     y = para(ce_cycle_words(Q), y - 3, 7.6, NAVY_RGB)
     wo = (Q.get("worked_out") or {}).get("computed_at") or ""
     y = para("A lorry setting off at that hour on a weekday, Artic Tipper; the turnaround as in the plan. Filled dot and green, "
-             "bold cell: the quicker option at that hour. Shaded: the busy hours."
+             "bold cell: the quicker option at that hour. Shaded: the peak hours."
              + (f" Worked out on {_ce_date(wo)}." if wo else "") + " Beside the plan's figures, never in them.", y - 1, 6.6) - 8
     return y
 

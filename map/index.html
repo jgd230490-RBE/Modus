@@ -8847,7 +8847,7 @@
         return (edge ? '<div class="ml-row" id="div-legend">' + divEdgeSample() + 'The way round a closure</div>' : '')
             + (usual ? '<div class="ml-row" id="div-usual-legend">' + divUsualSample() + 'Usual road, not used this month</div>' : '')
             + (busy.length ? '<div class="ml-row" id="busy-legend">' + busySample() + (hrs.length === 1
-                ? 'Used ' + rlEsc(hrs[0].split('|')[0]) + ' to ' + rlEsc(hrs[0].split('|')[1]) + ' only' : 'Used in busy hours only') + '</div>' : '');
+                ? 'Used ' + rlEsc(hrs[0].split('|')[0]) + ' to ' + rlEsc(hrs[0].split('|')[1]) + ' only' : 'Used in peak hours only') + '</div>' : '');
     }
     function divEdgeSample(){   // 10 Nov 2026: the same scale as the five samples above it
         // NARROWED 24 Nov 2026 (card 5): the line with its two amber rails outside it, as the map draws the way round

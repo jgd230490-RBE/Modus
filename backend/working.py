@@ -56,7 +56,7 @@ MAIN_ROUTE_JOB = "Main route change"
 KINDS = {
     "route_all":    {"name": "Route all", "plural": False, "by": "page", "page": "routes", "may": "admin",
                      "kept": "the routes worked out are kept"},
-    "hour_times":   {"name": "Busy-hour times", "plural": True, "by": "page", "page": "routes", "may": "admin",
+    "hour_times":   {"name": "Peak-hour times", "plural": True, "by": "page", "page": "routes", "may": "admin",
                      "kept": "the times worked out are kept"},
     "zone_reroute": {"name": "Zone re-route", "plural": False, "by": "page", "page": "zones", "may": "admin",
                      "kept": "the routes worked out are kept"},
@@ -169,10 +169,10 @@ def line(kind, state, done=0, total=None, subject=None, detail=None):
         return f"{nm}: {_n_of(done, total, 'legs', 'leg')}"
     if kind == "hour_times":
         if state == "stopped":
-            return f"Busy-hour times stopped at {_n_of(done, total, '')}"
+            return f"Peak-hour times stopped at {_n_of(done, total, '')}"
         if state == "done":
-            return f"Busy-hour times: {total if total is not None else done} worked out"
-        return f"Busy-hour times: {_n_of(done, total, 'worked out')}"
+            return f"Peak-hour times: {total if total is not None else done} worked out"
+        return f"Peak-hour times: {_n_of(done, total, 'worked out')}"
     if kind == "route_again":
         rid = subject or "Route"
         if state == "done":

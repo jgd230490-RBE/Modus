@@ -1453,7 +1453,7 @@ ok("BUSY HOURS: technical T1 #t1-busy-hours holds the detail (the call, the rows
    'id="t1-busy-hours"' in _tg0d and "<code>POST /api/routes/{id}/busy-hours</code>" in _tg0d and "<code>line_fp</code>" in _tg0d
    and "<code>route_choice.busy_share(from, to, span)</code>" in _tg0d and "<code>backend/busy_savings.py</code>" in _tg0d
    and "<code>sim._busy_legs</code>" in _tg0d and "<code>BusyHours</code>" in _tg0d
-   and '<li class="l2"><a href="#t1-busy-hours">Busy-hours roads</a></li>' in _tg0d)
+   and '<li class="l2"><a href="#t1-busy-hours">Peak-hour roads</a></li>' in _tg0d)
 # 8 Nov 2026 (v2 closed, John: "ensure guides are upto date"): both guides checked against main cf06661; the stale
 # statements below were found by two read-only audits and fixed. Each check fails on the old guides.
 _ug8 = open(os.path.join(os.path.dirname(__file__), "..", "..", "frontend", "help", "index.html"), encoding="utf-8").read()
@@ -1488,7 +1488,7 @@ ok3("8 Nov: the clash rail table has NO WAY ROUND and names the pour flags",
     and "COLD JOINT, TRANSIT, MIXERS SHORT, IN A BAND, OVER PLAN" in _ug8)   # the day sheet's own short capitals, named
 ok3("8 Nov: the CLP's regional plan is every route, grey when idle, every supplier and site named (PR #216)",
     "Its regional plan draws every route to and from the places whatever the month" in _ug8)
-ok3("8 Nov: technical guide: busy hours are applied now (0d-2), peak statuses in_use / paused / stopped",
+ok3("8 Nov: technical guide: peak hours are applied now (0d-2), peak statuses in_use / paused / stopped",
     "Offered, never applied" not in _tg8 and "(<code>offered</code> until accepted)" not in _tg8
     and "a peak row is <code>in_use</code>, <code>paused</code> or <code>stopped</code>" in _tg8)
 ok3("8 Nov: technical guide: no 'Not yet built' over built appendices / notes / reviewers; pictures print (PR 5)",

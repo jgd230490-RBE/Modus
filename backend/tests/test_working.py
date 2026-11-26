@@ -282,7 +282,7 @@ if working:
        and L("route_all", "stopped", 62, 188) == "Route all stopped at 62 of 188 legs"
        and working.KINDS["route_all"]["kept"] == "the routes worked out are kept")
     ok("3. the other kinds in the one shape (the job, then how far)",
-       L("hour_times", "running", 240, 854) == "Busy-hour times: 240 of 854 worked out"
+       L("hour_times", "running", 240, 854) == "Peak-hour times: 240 of 854 worked out"
        and L("zone_reroute", "running", 12, 40) == "Zone re-route: 12 of 40 legs"
        and L("community", "running") == "Community places: fetching" and L("collisions", "done") == "Collision history: fetched"
        and L("import", "running") == "Organisation file: replacing" and L("import", "done") == "Organisation file: replaced"
@@ -304,10 +304,10 @@ if working:
     # ======================================================================= #
     S = working.sentence
     ok("⭐ 4. card 3's sentence, word for word (12 words)",
-       S("hour_times", "route_all") == "Busy-hour times are running. Route all can start when they finish."
+       S("hour_times", "route_all") == "Peak-hour times are running. Route all can start when they finish."
        and len(re.findall(r"[A-Za-z]+", S("hour_times", "route_all"))) == 12, S("hour_times", "route_all"))
     ok("⭐ 4. 'Route all is running.' (singular) the other way round",
-       S("route_all", "hour_times") == "Route all is running. Busy-hour times can start when it finishes.")
+       S("route_all", "hour_times") == "Route all is running. Peak-hour times can start when it finishes.")
     SHAPE = re.compile(r"^(.+) (is|are) running\. (.+) can start when (it finishes|they finish)\.$")
     bad = []
     for a in working.KINDS:
@@ -317,7 +317,7 @@ if working:
             if not m or m.group(1) != working.name_of(a) or m.group(3) != working.name_of(b) \
                     or (m.group(2) == "are") != plural or (m.group(4) == "they finish") != plural:
                 bad.append(S(a, b))
-    ok("⭐ 4. all 81 pairs: the one shape, each job by its own name, 'are / they finish' only for Busy-hour times",
+    ok("⭐ 4. all 81 pairs: the one shape, each job by its own name, 'are / they finish' only for Peak-hour times",
        len(working.KINDS) == 9 and not bad, "; ".join(bad[:4]))
     ok("4. each job's name starts a sentence (a capital) and none is longer than 5 words",
        all(working.name_of(k)[0].isupper() and len(working.name_of(k).split()) <= 5 for k in working.KINDS))
@@ -411,7 +411,7 @@ if working:
        st == "ok" and r["working"]["done"] == 62 and r["working"]["line"] == "Route all: 62 of 188 legs", f"{st} {r}")
     st, r = http(main.hour_times_bake, 30, None, None)
     ok("⭐ 6. another job's batch is refused while Route all runs, in the sentence",
-       st == 423 and r == "Route all is running. Busy-hour times can start when it finishes.", f"{st} {r}")
+       st == 423 and r == "Route all is running. Peak-hour times can start when it finishes.", f"{st} {r}")
     st, r = http(main.hour_times_clear, None, None)
     ok("6. ...and its clear (nothing is dropped while another job runs)", st == 423)
     _cleared = []
@@ -440,11 +440,11 @@ if working:
        st == "ok" and "working" not in r and working.listing(ADMIN)["jobs"] == [])
     st, hj = http(main.working_start, main.WorkStartIn(kind="hour_times"))
     st, r = http(main.hour_times_bake, 30, None, hj["id"])
-    ok("6. Busy-hour times with no total at the start takes it from its first batch",
-       st == "ok" and r["working"]["line"] == "Busy-hour times: 30 of 854 worked out", f"{st} {r}")
+    ok("6. Peak-hour times with no total at the start takes it from its first batch",
+       st == "ok" and r["working"]["line"] == "Peak-hour times: 30 of 854 worked out", f"{st} {r}")
     st, e = http(main.working_end, hj["id"], main.WorkEndIn(state="done"))
     ok("6. the page's end marks the row done, with its done line", st == "ok" and e["state"] == "done"
-       and e["line"] == "Busy-hour times: 854 worked out")
+       and e["line"] == "Peak-hour times: 854 worked out")
     st, ra = http(main.working_start, main.WorkStartIn(kind="route_again", subject="R014", profiles=["A", "B", "C", "D"]))
     ok("6. Route again's row: the mockup's line at the start", st == "ok" and ra["line"] == "R014: routing again, 1 of 4 lorry types")
     st, r = http(main.bake_route, "R014", "A", None, False, None, ra["id"])
@@ -520,7 +520,7 @@ if working:
     lst = working.listing(ADMIN)
     ok("⭐ 8. the list: what is running first, then what stopped part-way, then what is done",
        [x["state"] for x in lst["jobs"]] == ["running", "stopped", "done"]
-       and [x["line"] for x in lst["jobs"]] == ["Busy-hour times: 0 of 854 worked out",
+       and [x["line"] for x in lst["jobs"]] == ["Peak-hour times: 0 of 854 worked out",
                                                 "R014: routing again stopped at 1 of 4 lorry types", "Zone re-route: 40 legs"],
        str([x["line"] for x in lst["jobs"]]))
     ok("8. each row says where it runs, when it started, who started it, and what the page may do with it",
@@ -530,7 +530,7 @@ if working:
        and [x["can_carry"] for x in lst["jobs"]] == [False, True, False])
     ok("⭐ 8. `busy` carries the refusal for each of the nine kinds while something runs (the page makes no sentence)",
        lst["running"] == "hour_times" and set(lst["busy"]) == set(working.KINDS)
-       and lst["busy"]["route_all"] == "Busy-hour times are running. Route all can start when they finish.")
+       and lst["busy"]["route_all"] == "Peak-hour times are running. Route all can start when they finish.")
     as_(ADMIN)
     ok("8. a running line cannot be closed", http(main.working_close, c["id"])[0] == 404)
     as_(TEAM)
@@ -684,7 +684,7 @@ if working:
     ug = UG[UG.index('id="ug-working-list"'):UG.index('id="2-3-on-the-demo-scheme-the-bar-and-the-tour"')]
     ok("11. the user guide's entry: one at a time, the chip, the stopped line and Carry on, 30 minutes, in plain words",
        all(w in ug for w in ("one at a time", "<strong>Working</strong>", "<strong>Carry on</strong>", "30 minutes",
-                             "Busy-hour times are running. Route all can start when they finish."))
+                             "Peak-hour times are running. Route all can start when they finish."))
        and not re.search(r"\b(server|endpoint|batch|token|HERE|database|API)\b", re.sub(r"<[^>]+>", " ", ug)))
     TG = read("frontend/help/technical/index.html")
     ok("11. the technical guide's paragraph: the record, the stopped gap and the refusal",

@@ -7775,7 +7775,7 @@ ok("D115: the old flow (a 2 px white [0,4,3] on routes-source, on top of both le
 }
 
 // 5 Nov 2026 (task 0d-2, Q15 = P2, Q16): the busy-hours road on the public map
-ok("BUSY HOURS: a picked route's busy-hours road ('BusyHours' features) is drawn thin blue with a white edge under the pick, its hours as a text beside it (no DOM marker); cleared with the pick",
+ok("BUSY HOURS: a picked route's peak-hour road ('BusyHours' features) is drawn thin blue with a white edge under the pick, its hours as a text beside it (no DOM marker); cleared with the pick",
    code.includes("if(!map.getLayer('busy-casing')) map.addLayer({id:'busy-casing',type:'line',source:'busy-route'")
    // NARROWED 24 Nov 2026 (card 5): the sign blue (CONFIG.COLORS.brand), drawn with no click in a month its route runs
    && code.includes("'line-color':BUSY_ROAD_COLOR,'line-width':2.6") && code.includes("const BUSY_ROAD_COLOR = CONFIG.COLORS.brand;")

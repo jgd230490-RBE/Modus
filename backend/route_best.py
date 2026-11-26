@@ -764,7 +764,7 @@ def in_use_limits(use_legs, lorry, ctx):
 #: twice).
 SHORT_MAX = 25
 #: the plain measure names, in the order they are listed
-SHORT_HEADS = (("cycle", "cycle routes"), ("community", "places"), ("time", "time"), ("busy", "busy hours"),
+SHORT_HEADS = (("cycle", "cycle routes"), ("community", "places"), ("time", "time"), ("busy", "peak hours"),
                ("carbon", "carbon"))
 #: the measures that go both ways are said last, "; cycle routes mixed" (John's yes to Q8, 24 Nov): change the word
 #: here, or set "" to leave mixed measures out
@@ -813,7 +813,7 @@ def _short_line(o, level):
     tw = {1: "quicker", -1: "slower"}
     time_words = [tw[t]] if t in tw else []
     if b in tw and b != t:
-        time_words.append(f"{tw[b]} in the busy hours")
+        time_words.append(f"{tw[b]} in the peak hours")
     if time_words:
         parts.append(", ".join(time_words))
     if mixed and SHORT_MIXED and level < 2:
@@ -1291,7 +1291,7 @@ LINE_IN_USE = "In use"
 LINE_MAIN = "Main route"            # option 0 while a diversion is the line in use (label() says "The main route")
 LINE_SIMILAR = "similar"
 LINE_RULED_OUT = "ruled out"
-LINE_BUSY = "busy hours"            # Q4: a road in use in the weekday busy hours says that, not its time
+LINE_BUSY = "peak hours"            # Q4: a road in use in the weekday busy hours says that, not its time
 LINE_NOT_COMPARED = "not compared"  # a stored line the rule does not judge (a way round that is not in use)
 
 
@@ -1456,8 +1456,8 @@ def option_rows(o, use, ctx, hist):
         add(f"busy_{h}", f"Setting off at {h}", "min", use["busy_at"][h], c["busy_min"][h], m,
             ROW_SAME if m == "none" or not dh else f"{_n(abs(dh))} min " + ("longer" if dh > 0 else "quicker"), 1)
     if not held:
-        add("busy", "Busy hours", None, None, None, "off", "",
-            none=f"Not compared: no busy-hour times held for {o['label']}.")
+        add("busy", "Peak hours", None, None, None, "off", "",
+            none=f"Not compared: no peak-hour times held for {o['label']}.")
     # carbon
     v = hd.get("carbon")
     m = _row_mark(v)

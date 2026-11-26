@@ -134,7 +134,7 @@ console.log("B. The way round: two amber rails outside the one line");
      !/(rail|line-gap-width|line-width)['"]?\s*:\s*(5|7\.6|11|10|4|6\.6)\b/.test(block));
   const lw = html.match(/const FORECAST_LINE_WIDTH = ([\d.]+);/), du = block.match(/coreW:\s*([\d.]+)/),
         bz = html.match(/id:'busy-core'[^\n]*'line-width':([\d.]+)/);
-  ok("B1c the usual road and the busy-hours road stay thinner than the one forecast line",
+  ok("B1c the usual road and the peak-hour road stay thinner than the one forecast line",
      !!(lw && du && bz) && +du[1] < +lw[1] && +bz[1] < +lw[1], [lw && lw[1], du && du[1], bz && bz[1]]);
 }
 // 25 Nov 2026: John reversed Q4 ("all lines should be the same thickess"): every blue line is ONE width in every mode (4 px on 6.6 since his "Keep 4 px"),
@@ -170,11 +170,11 @@ ok("⭐ B2 gone: no band width in the diversion code (no dv_gap, no cut by width
 }
 ok("B8 a mode change (a council view) sets the gap again (applyCarbonMode)",
    fnSrc("applyCarbonMode").includes("map.setPaintProperty('diversion-edge', 'line-gap-width', divEdgeGap());"));
-ok("B9 amber is the way round's alone: the busy-hours road and its hours carry none",
+ok("B9 amber is the way round's alone: the peak-hour road and its hours carry none",
    !/#F59E0B|#f59e0b|amber/i.test(fnSrc("busyInk") + fnSrc("busySample")) && html.includes("const BUSY_ROAD_COLOR = CONFIG.COLORS.brand;"));
 
 // ---------------------------------------------------------------------------------------------------------------
-console.log("C. Busy hours with no click (card 5, Q9)");
+console.log("C. Peak hours with no click (card 5, Q9)");
 ok("C1 the sign blue (#0B4EA2), thin on a white casing; its hours in ink with a halo, a pale ink on a dark ground",
    /brand:\s*"#0B4EA2"/.test(cfg) && fnSrc("busyInk").includes("return { ink: dark ? '#F4F4F5' : '#1F2024', halo: dark ? '#1F2024' : '#ffffff' };")
    && html.includes("'line-color':BUSY_ROAD_COLOR,'line-width':2.6"));
@@ -185,12 +185,12 @@ ok("C1 the sign blue (#0B4EA2), thin on a white casing; its hours in ink with a 
   const passAll = { key: '*', ok: p => !!p.is_forecast };
   const L = (type, extra) => ({ type: 'Feature', properties: Object.assign({ type, route_id: 'R13', is_forecast: true }, extra || {}), geometry: { type: 'LineString', coordinates: mainL } });
   const B = (legName) => ({ type: 'Feature', properties: { type: 'BusyHours', route_id: 'R13', leg: legName, from: '16:00', to: '19:00' }, geometry: { type: 'LineString', coordinates: divL } });
-  ok("⭐ C2 a route on the month's forecast draws its busy-hours roads, both legs, with no pick",
+  ok("⭐ C2 a route on the month's forecast draws its peak-hour roads, both legs, with no pick",
      busy({ on: true }, false, passAll, [L('Inbound Highway'), L('Outbound Highway'), B('loaded'), B('return')]).length === 2);
   ok("C3 a route not on the month's forecast, or with the timeline shut, draws none",
      busy({ on: true }, false, passAll, [L('Inbound Highway', { is_forecast: false }), B('loaded')]).length === 0
      && busy({ on: false }, false, passAll, [L('Inbound Highway'), B('loaded')]).length === 0);
-  ok("⭐ C4 a dated diversion wins on its days: a diverted leg draws no busy-hours road",
+  ok("⭐ C4 a dated diversion wins on its days: a diverted leg draws no peak-hour road",
      busy({ on: true }, false, passAll, [L('Inbound Highway', { div_when: '1–31 Dec 2027' }), L('Outbound Highway'), B('loaded'), B('return')]).length === 1);
   ok("C5 the overlay filter and a council view leave it out",
      busy({ on: true }, false, { key: 'x', ok: () => false }, [L('Inbound Highway'), B('loaded')]).length === 0
@@ -212,10 +212,10 @@ console.log("D. The key");
     { shown: busy }, () => '', 5, { COLORS: { forecast: '#1F5FD6' } }, s => s);
   const bf = (f, t) => ({ properties: { from: f, to: t } });
   const r1 = rows(true, true, [bf('16:00', '19:00'), bf('16:00', '19:00')]);
-  ok("⭐ D1 three rows, each only when its thing is on the map: the way round, the usual road, the busy hours with their hours",
+  ok("⭐ D1 three rows, each only when its thing is on the map: the way round, the usual road, the peak hours with their hours",
      r1.includes('The way round a closure') && r1.includes('Usual road, not used this month') && r1.includes('Used 16:00 to 19:00 only'), r1);
-  ok("D2 busy roads with different hours read 'Used in busy hours only'; nothing on the map, no row",
-     rows(false, false, [bf('16:00', '19:00'), bf('07:00', '09:00')]).includes('Used in busy hours only') && rows(false, false, []) === '');
+  ok("D2 busy roads with different hours read 'Used in peak hours only'; nothing on the map, no row",
+     rows(false, false, [bf('16:00', '19:00'), bf('07:00', '09:00')]).includes('Used in peak hours only') && rows(false, false, []) === '');
 }
 ok("D3 the key's samples are hidden from a screen reader (the row's words say it)", fnSrc("flowKeySvg").includes('aria-hidden="true"'));
 // 25 Nov 2026: static's 2f1bc34 hid the old white lanes and gave the key an early path with its own single "goes round"
@@ -232,8 +232,8 @@ ok("D3 the key's samples are hidden from a screen reader (the row's words say it
 
 // ---------------------------------------------------------------------------------------------------------------
 console.log("E. The guides");
-ok("E1 the user guide's key row and busy-hours item say what the map now draws",
-   help.includes("Where a route goes round a closure") && help.includes("Usual road, not used this month") && /busy hours[\s\S]{0,400}without a click|with no click/i.test(help));
+ok("E1 the user guide's key row and peak-hour item say what the map now draws",
+   help.includes("Where a route goes round a closure") && help.includes("Usual road, not used this month") && /peak hours[\s\S]{0,400}without a click|with no click/i.test(help));
 ok("E2 the technical guide says how the rails sit outside the line, and no band width", /line-gap-width/.test(tech) && /div-usual/.test(tech) && !/dv_gap|DIV_GAP_NEAR_M/.test(tech));
 
 for (const f of fail) console.log("  FAIL: " + f);

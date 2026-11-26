@@ -202,14 +202,14 @@ ok("2 status: the Routes vehicle chips are the one status chip, a shape and a wo
 // again: does not pass the holding area", and the Zones "no way round yet" box
 ok("2 status: the five amber words are the status shape and word, no tint left on any of them",
    code.includes('tone={used.length ? "warn" : "bad"} />')
-   && code.includes('<RowStatus word={`Busy hours: Alt ${u.alt}`} tone="warn" />')
-   && code.includes('<RowStatus word={`Busy hours: Alt ${u.alt} · paused`} tone="warn" />')
+   && code.includes('<RowStatus word={`Peak hours: Alt ${u.alt}`} tone="warn" />')
+   && code.includes('<RowStatus word={`Peak hours: Alt ${u.alt} · paused`} tone="warn" />')
    && code.includes('<RowStatus word={words} tone="warn" />')
    && code.includes('<div className="mt-2 text-[13px] st-line st-warn" data-st-line="warn">')
    && css.includes('.st-line.st-warn{color:var(--warn-text);}')
    && !/rgba\(180,83,9,\.1[02]\)/.test(code));
 // measured in Chrome at 1150 and 768 px (26 Nov): every one of them inside its cell, the long "Route again" word on two lines
-ok("2 status: a long status word wraps in the route notes and the Zones busy-hours line, its shape kept",
+ok("2 status: a long status word wraps in the route notes and the Zones peak-hour line, its shape kept",
    css.includes("[data-route-notes] .row-st, [data-busy-in-use] .row-st{white-space:normal;}"));
 // 26 Nov 2026 (the mother session's read of the retaken Routes pictures): the open route's Vehicles, Gates and haul roads
 // are ruled sections (mockup 3 Q1, "ruled sections instead of boxes on every screen"), the haul head's capitals left for later
