@@ -372,8 +372,19 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .slp-eye{width:28px;height:28px;border-radius:6px;display:inline-grid;place-items:center;color:var(--muted);flex:none;}
   .slp-eye:hover{background:var(--surface-2);} .slp-eye::before{content:"◉";} .slp-eye[aria-pressed="false"]::before{content:"○";}
   /* 5 Nov 2026: a site's layout full screen — the Locations grid over the whole window (z 70: under the i boxes and messages) */
-  .sl-full{position:fixed;inset:0;z-index:70;margin:0 !important;padding:8px;gap:8px !important;background:var(--surface-3);align-content:stretch;}
+  .sl-full{position:fixed;inset:0;z-index:70;margin:0 !important;padding:0;gap:0 !important;background:var(--bg);align-content:stretch;}
+  /* 26 Nov 2026 (own look B1, after): full screen sits on the page white, its columns divided by hairlines, not cards on grey
+     (design language, Sections); the columns lose their ink top rule, the sections inside keep theirs */
+  .sl-full>.card,.sl-full>.space-y-4,.sl-full>.space-y-3{border-top:0 !important;padding-left:12px !important;padding-right:12px !important;}
+  .sl-full>.dm-map,.sl-full>.card.overflow-hidden{padding:0 !important;}
+  .sl-full>[data-route-full-list],.sl-full>[data-site-layout-palette]{border-right:1px solid var(--line) !important;}
+  .sl-full>[data-route-full-details],.sl-full>[data-site-layout-side],.sl-full>.space-y-4{border-left:1px solid var(--line) !important;}
+  .sl-full>[data-site-layout-draw]{border-bottom:1px solid var(--line) !important;}
+  /* an open column is 25 px wider than before (12 + 12 padding and the hairline), so what is inside keeps its width; a folded
+     strip stays 44 px with 7 px each side for its 28 px button */
+  .sl-full>:has(.sl-fold[aria-expanded="false"]){padding-left:7px !important;padding-right:7px !important;}
   .mapboxgl-ctrl-group button.sl-full-btn{font-size:17px;line-height:1;color:#111827;} .sl-full-btn::before{content:"⤢";} .sl-full-btn[aria-pressed="true"]::before{content:"⤡";}
+  html[data-theme="dark"] .mapboxgl-ctrl-group button.sl-full-btn{color:var(--ink);}   /* 26 Nov 2026 (B1 after): in Dark the glyph was dark on the dark button; light as + and − are */
   .sl-fold{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);font-size:15px;line-height:1;cursor:pointer;}
   .sl-fold:hover{background:var(--surface-2);}
   .sl-demo-pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:6px;background:var(--demo-bg);color:var(--demo-fg);font:700 12px/1 var(--f-text);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;box-shadow:inset 0 0 0 1px var(--demo-rule);}
@@ -627,7 +638,9 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   /* 8 Nov 2026 (2.1-13): the week maps' key row */
   .cm-key > span{display:inline-flex;align-items:center;gap:6px;}
   .cm-k{display:inline-block;flex:none;width:22px;border-radius:3px;}
-  .cm-k-out{height:4px;background:#059669;} .cm-k-back{height:3px;background:#f59e0b;} .cm-k-faded{height:2px;background:#9CA3AF;opacity:.7;}
+  .cm-k-out{height:4px;background:#3A3C41;} .cm-k-back{height:3px;background:#8E9197;} .cm-k-faded{height:2px;background:#C6C8CC;opacity:.9;}
+  /* 26 Nov 2026 (lines-prints Q1, Q2): the week maps' key follows the map's ground; on Dark the Routes page's pale pair */
+  .cm-key[data-cm-dark="1"] .cm-k-out{background:#D4D6DA;} .cm-key[data-cm-dark="1"] .cm-k-back{background:#9A9DA3;} .cm-key[data-cm-dark="1"] .cm-k-faded{background:#7D8087;}
   .cm-k-site{width:10px;height:10px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--ink);}
   .cm-k-gate{width:8px;height:8px;border-radius:0;background:var(--ink);}
   .cm-k-load{font-style:normal;font-size:12px;font-weight:600;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:0 4px;}
@@ -1213,10 +1226,12 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
      24 Nov 2026 (own look, B1 item 2; John's yes to the second and third mockups): a status is a SHAPE and a WORD with no
      tinted pill: dot = ok, diamond = warning, square = bad, ring = none; the shapes 10 px, the ring a 2 px stroke in the
      second-text grey. A CLP draft (rs-draft, on no mockup) is the ring with its word. The word keeps its tone's text colour. */
-  .row-st{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;line-height:1.35;color:var(--st-none);white-space:nowrap;}
-  .row-st i{flex:none;display:inline-block;vertical-align:middle;box-sizing:border-box;width:10px;height:10px;border-radius:50%;background:transparent;border:2px solid var(--st-none);}
+  .row-st{display:inline-flex;align-items:flex-start;gap:7px;font-size:13px;font-weight:600;line-height:1.35;color:var(--st-none);white-space:nowrap;}
+  .row-st i{flex:none;display:inline-block;vertical-align:middle;box-sizing:border-box;width:10px;height:10px;margin-top:calc(.675em - 5px);border-radius:50%;background:transparent;border:2px solid var(--st-none);}
+  /* 26 Nov 2026 (own look B1, after): the shape sits on the FIRST line's middle however many lines the word takes: the row is
+     top-aligned and the shape drops half a line (1.35 / 2 = .675em) less half its own height */
   .row-st.rs-ok{color:var(--ok-text);} .row-st.rs-ok i{background:var(--green);border:0;}
-  .row-st.rs-warn{color:var(--warn-text);} .row-st.rs-warn i{background:var(--gold);border:0;border-radius:0;width:9px;height:9px;margin:0 1px;transform:rotate(45deg);}
+  .row-st.rs-warn{color:var(--warn-text);} .row-st.rs-warn i{background:var(--gold);border:0;border-radius:0;width:9px;height:9px;margin:calc(.675em - 4.5px) 1px 0;transform:rotate(45deg);}
   .row-st.rs-bad{color:var(--bad-text);} .row-st.rs-bad i{background:var(--red);border:0;border-radius:0;}
   .row-st.rs-draft i{background:transparent;border:2px solid var(--st-none);}
   [data-route-notes] .row-st, [data-busy-in-use] .row-st{white-space:normal;}   /* 26 Nov 2026 (B1): a long status word wraps in a narrow cell, its shape kept on the first line */
@@ -8880,61 +8895,72 @@ function UsersPage({ access }){
 //     on the server since Task F; the tab is not where the boundary is.
 const NAV = [
   { group: "Plan", items: [
-    { id: "dashboard", label: "Dashboard", glyph: "▦" },
-    { id: "submit", label: "Submit forecast", glyph: "✎" },
-    { id: "forecasts", label: "Forecasts", glyph: "☰" },
-    { id: "carbon", label: "Carbon planner", glyph: "◐" },
+    { id: "dashboard", label: "Dashboard" },
+    { id: "submit", label: "Submit forecast" },
+    { id: "forecasts", label: "Forecasts" },
+    { id: "carbon", label: "Carbon planner" },
     // 22 Oct 2026 (S16 / B5): each abnormal load planned on its own; a team code plans its own, a planner approves
-    { id: "abnormal", label: "Abnormal loads", glyph: "⬌" },
+    { id: "abnormal", label: "Abnormal loads" },
     // 27 Oct 2026 (stockpile forecast, D4 a): each stockpile's planned use, stock count and forecast
-    { id: "stockpiles", label: "Stockpiles", glyph: "▲" },
+    { id: "stockpiles", label: "Stockpiles" },
     // 29 Oct 2026 (task 3a): each concrete pour's mixers, their gap and the flags
-    { id: "pours", label: "Pours", glyph: "◒" },
+    { id: "pours", label: "Pours" },
     // 29 Oct 2026 (the user: "the simulation needs its own page now"): after the planning views; #simulation
-    { id: "simulation", label: "Simulation", glyph: "▶" },
+    { id: "simulation", label: "Simulation" },
     // 31 Oct 2026 (task 4a, PR 3a): the Construction Logistics Plans — every login; a team sees its own team's only
-    { id: "clp", label: "CLP documents", glyph: "▤" },
+    { id: "clp", label: "CLP documents" },
   ]},
   { group: "Track", items: [
-    { id: "lookahead", label: "Look-ahead", glyph: "◔" },
+    { id: "lookahead", label: "Look-ahead" },
     // 5 Nov 2026 (group 6): concerns from the public map, email, phone or in person — planners and admins only (Q4)
-    { id: "concerns", label: "Concerns", glyph: "!", approverOnly: true },
+    { id: "concerns", label: "Concerns", approverOnly: true },
   ]},
   { group: "Data", admin: true, items: [
-    { id: "locations", label: "Locations", glyph: "◉" },
-    { id: "routes", label: "Routes", glyph: "⇄" },
-    { id: "zones", label: "Zones", glyph: "◇" },
-    { id: "config", label: "Config", glyph: "⚙" },
+    { id: "locations", label: "Locations" },
+    { id: "routes", label: "Routes" },
+    { id: "zones", label: "Zones" },
+    { id: "config", label: "Config" },
     // G3 (14 Oct 2026, D57): admins only — the logins, the leads, the activity log
-    { id: "users", label: "Users", glyph: "☺", adminOnly: true },
+    { id: "users", label: "Users", adminOnly: true },
   ]},
   { group: "Map", items: [
-    { id: "map", label: "Route map", glyph: "🗺" },
+    { id: "map", label: "Route map" },
   ]},
 ];
 const DATA_PAGES = ["locations", "routes", "zones"];
-// 11 Oct 2026 — line icons for the rail (fresh-directions, A). Inline SVG paths, no library.
+// 26 Nov 2026 (own look, the icon set, step 1; John's "Yes, as recommended" to Q1 to Q8 of the icon mockup, 24 Nov):
+// Wayscope's own drawings for the 17 pages, the User guide and the phone's More, in place of the 11 Oct line icons.
+// One 24-unit grid, one line 2 units thick with round ends and joins, currentColor; d = the lines, rings = stroked
+// circles, dots = the one filled shape. Each is decorative beside its word (aria-hidden); a new icon is drawn to these
+// rules and shown to John first (notes: design language, "Icons").
 const NAV_ICON = {
-  dashboard: "M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z",
-  users: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 7.5M21 21v-1a6 6 0 0 0-4-5.7",
-  submit: "M5 19h4L19 9l-4-4L5 15zM13 7l4 4",
-  forecasts: "M5 6h14M5 12h14M5 18h9",
-  carbon: "M5 19c0-8.3 5.7-14 14-14 0 8.3-5.7 14-14 14zM5 19l7-7",
-  lookahead: "M4 7h16v13H4zM4 11h16M9 4v5M15 4v5",
-  locations: "M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
-  routes: "M6 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 16h5a3 3 0 0 0 3-3v-3",
-  zones: "M12 3l8 4.5v9L12 21l-8-4.5v-9z",
-  config: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12h2M3 12h2M12 3v2M12 19v2M17 7l1.4-1.4M5.6 18.4L7 17M17 17l1.4 1.4M5.6 5.6L7 7",
-  map: "M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14",
-  stockpiles: "M3 19h18L14 6l-3 5-2-3z",
-  pours: "M4 15h11l3-5h2v5h-1M4 15V9l6-3 5 3v6M7 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
-  abnormal: "M4 14h16M6 14v3M18 14v3M3 17h2M8 17h8M19 17h2M5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM19 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM7 14V8h10v6M2 11h3M19 11h3",
-  simulation: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM10 8.5l6 3.5-6 3.5z",
-  clp: "M7 3h7l5 5v13H7zM14 3v5h5M10 12h6M10 15.5h6M10 19h4",
-  concerns: "M4 5h16v11H10l-5 4v-4H4zM12 8v4M12 14.5h.01",
+  dashboard: { d: "M3 20h18M7 16v-3M12 16V6M17 16v-7" },
+  submit: { d: "M4 20v-4L14.5 5.5l4 4L8 20zM12 8l4 4M13 20h7" },
+  forecasts: { d: "M4 6h16M4 12h9M4 18h5M12.5 17l3 3 5.5-5.5" },
+  carbon: { d: "M6 18a10 10 0 0 1 12-12a10 10 0 0 1-12 12zM4 20l8.5-8.5" },
+  abnormal: { d: "M5 5h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM7 16h10", rings: [[8.5, 19, 2], [15.5, 19, 2]] },
+  stockpiles: { d: "M2 20h20M3 20l6.59-6.59a2 2 0 0 1 2.82 0l3.34 3.34M15.75 16.75l.34-.34a2 2 0 0 1 2.82 0L22 19.5" },
+  pours: { d: "M2.5 9l3.5-3.5h6L15.5 9 12 12.5H6zM17 16V9h1.5l2.5 2.5V16M3 16h18", rings: [[7.5, 19, 2], [17.5, 19, 2]] },
+  simulation: { d: "M10.5 7.5v9l4.5-4.5z", rings: [[12, 12, 9]] },
+  clp: { d: "M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 13h6M9 17h3.5" },
+  lookahead: { d: "M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M8 3v4M16 3v4M12.5 15.5H17", dots: [[8, 15.5, 1.75]] },
+  concerns: { d: "M5 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM12 7v3.5M12 13h.01" },
+  locations: { d: "M12 20.4L7.05 15.45a7 7 0 1 1 9.9 0z", dots: [[12, 10.5, 2.25]] },
+  routes: { d: "M4.5 18.5h5.67a2 2 0 0 0 1.42-.59l5.82-5.82a2 2 0 0 0 .59-1.42V9.5", dots: [[4.5, 18.5, 2]], rings: [[18, 6.5, 3]] },
+  zones: { d: "M4 9.5L9.5 4H18a2 2 0 0 1 2 2v8.5L14.5 20H6a2 2 0 0 1-2-2zM8.5 12.5l4-4M11.5 15.5l4-4" },
+  config: { d: "M3 8h4M13 8h8M3 16h9M18 16h3", rings: [[10, 8, 3], [15, 16, 3]] },
+  users: { d: "M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1M15.5 4.7a3.5 3.5 0 0 1 0 6.6M17.5 14.3a5 5 0 0 1 3.5 4.7v1", rings: [[9, 8, 3.5]] },
+  map: { d: "M3 6h5l2-2h4l2 2h5v13h-5l-2-2h-4l-2 2H3zM9 5v13M15 5v13" },
+  guide: { d: "M12 7v13M12 7a3 3 0 0 0-3-3H3v13h6a3 3 0 0 1 3 3M12 7a3 3 0 0 1 3-3h6v13h-6a3 3 0 0 0-3 3" },
+  more: { d: "", dots: [[5, 12, 1.75], [12, 12, 1.75], [19, 12, 1.75]] },
 };
 function NavIcon({ id }){
-  return <svg className="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={NAV_ICON[id] || NAV_ICON.forecasts} /></svg>;
+  const ic = NAV_ICON[id] || NAV_ICON.forecasts;
+  return <svg className="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-icon={NAV_ICON[id] ? id : "forecasts"}>
+    {ic.d && <path d={ic.d} />}
+    {(ic.rings || []).map((c, i) => <circle key={"r" + i} cx={c[0]} cy={c[1]} r={c[2]} />)}
+    {(ic.dots || []).map((c, i) => <circle key={"d" + i} cx={c[0]} cy={c[1]} r={c[2]} fill="currentColor" stroke="none" />)}
+  </svg>;
 }
 
 // ================================================================= the phone shell (14 Oct 2026, D9)
@@ -8960,7 +8986,7 @@ function PhoneTabs({ groups, page, onPick, moreOpen, onMore }){
       ))}
       <button type="button" className={"phone-tab" + (moreOpen || deskOn ? " is-on" : "")}
         aria-expanded={moreOpen ? "true" : "false"} aria-controls="phone-more" onClick={onMore}>
-        <svg className="nav-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
+        <NavIcon id="more" />
         <span>More</span>
       </button>
     </nav>
@@ -8990,7 +9016,7 @@ function PhoneMore({ groups, page, onPick, onClose, role, who }){
           </button>
         ))}
         <a className="phone-more-item" href={"/help/?role=" + encodeURIComponent((role && role.role) || "")} target="_blank" rel="noopener noreferrer">
-          <svg className="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01" /></svg>
+          <NavIcon id="guide" />
           <span>User guide</span><span className="pm-note">new tab</span>
         </a>
         {role && <div className="phone-more-who">{teamText(who) || "—"} · {role.ipt ? teamName(role.ipt) : role.label}</div>}
@@ -9676,9 +9702,9 @@ function Portal({ role, who, meta, metaErr, vehLang, onPage }){
               not a React view, and a new tab keeps the app's state. 10 Nov 2026 (wave 4): on a tablet it is in the
               opened rail only. */}
           {(!tablet || railShown) && <a href={"/help/?role=" + encodeURIComponent((role && role.role) || "")} target="_blank" rel="noopener noreferrer"
-             title={railShown ? "Opens in a new tab" : "User guide"}
+             title={railShown ? "Opens in a new tab" : "User guide"} aria-label={railShown ? undefined : "User guide"}
              className="w-full flex items-center gap-3 px-2 py-1.5 mb-1 text-xs rounded text-slate-500 hover:bg-slate-50 hover:text-[color:var(--navy)] transition">
-            <span className="w-4 text-center text-sm leading-none opacity-80">?</span>
+            <NavIcon id="guide" />
             {railShown && <span className="truncate">User guide</span>}
           </a>}
           <button onClick={toggleRail} className="w-full text-xs text-slate-400 hover:text-slate-700 py-1" title={railShown ? "Collapse" : "Expand"}
@@ -14643,6 +14669,7 @@ const simMapStyle = () => (typeof document !== "undefined" && document.documentE
 const lookMapStyle = () => { try { return simMapStyle(); } catch (e) { return "mapbox://styles/mapbox/light-v11"; } };   // a page with no look yet (drawn before the app starts) opens on Light
 // 11 Nov 2026 (card B-X1): a dark ground under the data pages' map (the public map's labelsDark test), and the zone
 // names' paint on it: the public map's name rule (labelPaint), near-white on a near-black halo, else ink on white
+const SIM_ROUTE_LINE = "#A9ABB0";   // 26 Nov 2026 (lines-prints Q3): the Simulation's route lines, the public map's quiet grey
 const mapGroundDark = (style) => /dark|night|satellite|maaamet/.test(String(style || ""));
 const zoneLabelPaint = (dark) => ({ "text-color": dark ? "#F5F5F4" : "#1F2024",
   "text-halo-color": dark ? "rgba(18,19,22,0.92)" : "#FFFFFF", "text-halo-width": 1.75, "text-halo-blur": 0.5 });
@@ -14677,10 +14704,12 @@ function SimMap({ meta, D, store, frame, site, wall, full }){
       const dk = mapGroundDark(styleNow), nm = simLabelPaint(dk);
       const empty = { type: "FeatureCollection", features: [] };
       ["sim-routes", "sim-ends", "sim-haul", "sim-gates", "sim-lorries", "sim-areas", "sim-area-pts", "sim-wash", "sim-called", "sim-busy", "sim-busy-main"].forEach(s => m.addSource(s, { type: "geojson", data: empty }));
-      m.addLayer({ id: "sim-routes", type: "line", source: "sim-routes", paint: { "line-color": "#94A3B8", "line-width": 1.6, "line-opacity": 0.75 } });
+      // 26 Nov 2026 (lines-prints Q3; John: "Yes, as recommended"; card 2): the public map's quiet grey for a route line (was
+      // the slate #94A3B8); the lorry marks keep their own colours
+      m.addLayer({ id: "sim-routes", type: "line", source: "sim-routes", paint: { "line-color": SIM_ROUTE_LINE, "line-width": 1.6, "line-opacity": 0.75 } });
       // 5 Nov 2026 (task 0d-2, Q14 = C): a busy-hours road shows only in its hours, in the navy with a soft glow, and
       // the stretch of the main road it replaces fades (the frame sets both); its main road is drawn here, not in sim-routes
-      m.addLayer({ id: "sim-busy-main", type: "line", source: "sim-busy-main", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#94A3B8", "line-width": 1.6, "line-opacity": 0.75 } });
+      m.addLayer({ id: "sim-busy-main", type: "line", source: "sim-busy-main", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": SIM_ROUTE_LINE, "line-width": 1.6, "line-opacity": 0.75 } });
       m.addLayer({ id: "sim-busy-glow", type: "line", source: "sim-busy", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": tok("--navy", "#1D4ED8"), "line-width": 12, "line-blur": 6, "line-opacity": 0 } });
       m.addLayer({ id: "sim-busy", type: "line", source: "sim-busy", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": tok("--navy", "#1D4ED8"), "line-width": 2.6, "line-opacity": 0 } });
       m.addLayer({ id: "sim-ends", type: "line", source: "sim-ends", paint: { "line-color": "#94A3B8", "line-width": 1, "line-dasharray": [2, 2] } });
@@ -15737,6 +15766,7 @@ function CommitMap({ meta, bucket, tick, lines, title, height, flush, fill, toda
   const [geo, setGeo] = useState(null);
   const [err, setErr] = useState("");
   const [ready, setReady] = useState(false);
+  const [cmDark] = useState(() => mapGroundDark(lookMapStyle()));   // the ground the one map opens on (it is never re-styled)
   const ids = lines.map(l => l.route_id).filter((v, i, a) => a.indexOf(v) === i);
   const idKey = ids.join(",");
   const byRoute = useMemo(() => {
@@ -15781,14 +15811,15 @@ function CommitMap({ meta, bucket, tick, lines, title, height, flush, fill, toda
       const before = under ? under.id : undefined;
       const OFF = ["interpolate", ["linear"], ["zoom"], 8, -1.5, 12, -4];    // each leg left of its own travel (UK)
       const round = { "line-cap": "round", "line-join": "round" };
+      const L = cmLegs(cmDark);   // the same ground the key reads (both taken when the one map is made)
       m.addLayer({ id: "la-faded", type: "line", source: "la-routes", filter: ["==", ["get", "kind"], "faded"], layout: round,
-                   paint: { "line-color": CM_FADED, "line-width": 2, "line-opacity": 0.55 } }, before);
+                   paint: { "line-color": L.faded, "line-width": 2, "line-opacity": CM_FADED_OPACITY } }, before);
       m.addLayer({ id: "la-routes-casing", type: "line", source: "la-routes", filter: ["!=", ["get", "kind"], "faded"], layout: round,
-                   paint: { "line-color": "#ffffff", "line-width": ["match", ["get", "kind"], "out", 6.5, 5], "line-opacity": 0.9, "line-offset": OFF } }, before);
+                   paint: { "line-color": L.edge, "line-width": ["match", ["get", "kind"], "out", 6.5, 5], "line-opacity": 0.9, "line-offset": OFF } }, before);
       m.addLayer({ id: "la-back", type: "line", source: "la-routes", filter: ["==", ["get", "kind"], "back"], layout: round,
-                   paint: { "line-color": CM_BACK, "line-width": 2.5, "line-offset": OFF } }, before);
+                   paint: { "line-color": L.back, "line-width": 2.5, "line-offset": OFF } }, before);
       m.addLayer({ id: "la-routes", type: "line", source: "la-routes", filter: ["==", ["get", "kind"], "out"], layout: round,
-                   paint: { "line-color": CM_OUT, "line-width": 4, "line-offset": OFF } }, before);
+                   paint: { "line-color": L.out, "line-width": 4, "line-offset": OFF } }, before);
       m.addLayer({ id: "la-ends", type: "circle", source: "la-ends",
                    paint: { "circle-radius": 5.5, "circle-color": "#1F2024", "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 } });
       m.addLayer({ id: "la-gates", type: "symbol", source: "la-gates", minzoom: CM_GATE_ZOOM,
@@ -15875,7 +15906,7 @@ function CommitMap({ meta, bucket, tick, lines, title, height, flush, fill, toda
       <div className={(flush ? "" : "ruled overflow-hidden") + (fill ? " flex-1 flex flex-col min-h-0" : "")}>
         {/* 14 Oct 2026: on a filled big screen the map takes the whole card; its ResizeObserver follows */}
         <div ref={mapDiv} style={fill ? { flex: "1 1 auto", minHeight: 0 } : { height: height || 380 }} />
-        <div className="cm-key px-3 py-2 text-[13px] text-slate-600 border-t border-slate-100 flex flex-wrap items-center gap-x-4 gap-y-1" data-commit-key={today ? "today" : "week"}>
+        <div className="cm-key px-3 py-2 text-[13px] text-slate-600 border-t border-slate-100 flex flex-wrap items-center gap-x-4 gap-y-1" data-commit-key={today ? "today" : "week"} data-cm-dark={cmDark ? "1" : "0"}>
           <span data-key="out"><i className="cm-k cm-k-out" aria-hidden="true" />{today ? "Today, out (loaded)" : "Out (loaded)"}</span>
           {today && <span data-key="back"><i className="cm-k cm-k-back" aria-hidden="true" />Today, back (empty)</span>}
           {today && <span data-key="faded"><i className="cm-k cm-k-faded" aria-hidden="true" />Later this week</span>}
@@ -15897,7 +15928,17 @@ function CommitMap({ meta, bucket, tick, lines, title, height, flush, fill, toda
 // Look-ahead passes none and every line of the week is drawn at full strength, out only. Colours by leg as on the public
 // map and the route sheet (out #059669, back #f59e0b, each left of its own travel); the team is in the hover box. One dot a
 // place with its name; gates (with names) from town-level zoom; a tag on each drawn line with its load.
-const CM_OUT = "#059669", CM_BACK = "#f59e0b", CM_FADED = "#9CA3AF";
+// 26 Nov 2026 (lines-prints Q1, Q2; John: "Yes, as recommended"; notes map-lines-prints-mockup-1125 card 1): the public map's
+// and the Routes page's pair in place of green and amber (BENDS 8 Nov "out green, back amber"; "as on the public map" stays):
+// out (loaded) ink, back (empty) grey, "later this week" the line grey #C6C8CC at 0.9 so it parts from the empty leg. On a
+// dark ground the Routes page's Dark pair on its dark casing (LEG_OUT_DARK / LEG_BACK_DARK / LEG_CASE_DARK); "later this week"
+// there is the Routes page's dark quiet grey #7D8087 (darker than the back leg, as the light one is paler).
+const CM_OUT = "#3A3C41", CM_BACK = "#8E9197", CM_FADED = "#C6C8CC", CM_FADED_OPACITY = 0.9;
+const CM_FADED_DARK = "#7D8087";
+function cmLegs(dark){
+  return dark ? { out: LEG_OUT_DARK, back: LEG_BACK_DARK, faded: CM_FADED_DARK, edge: LEG_CASE_DARK }
+              : { out: CM_OUT, back: CM_BACK, faded: CM_FADED, edge: "#ffffff" };
+}
 const CM_GATE_ZOOM = 11.5;
 // Per route: is it on today's plan, and the words of its tag (today's on the Dashboard, the week's on the Look-ahead).
 // Pure, so dom_frontend tests it. Quantities in the lines' own unit when they share one (m³ for concrete), else tonnes.
@@ -20556,9 +20597,9 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
       {/* 5 Nov 2026: in full screen (sl-full) the same grid lies over the whole window: the Drawing bar, then palette | map |
           settings filling the height (either side folds to a strip); before Draw, the map | the site's panel */}
       <div ref={fullGrid} className={(drawing ? "grid gap-3" : "grid dm-grid gap-4") + (full ? " sl-full" : "")} data-drawing={drawing ? "1" : undefined} data-full={full ? "1" : undefined}
-        style={full ? (drawing ? { gridTemplateColumns: `${fold.l ? 44 : 232}px minmax(0, 1fr) ${fold.r ? 44 : 300}px`, gridTemplateRows: "auto minmax(0, 1fr)" }
-          : onRoutes ? { gridTemplateColumns: `${fold.l ? 44 : 300}px minmax(0, 1fr) ${fold.r ? 44 : 380}px`, gridTemplateRows: "minmax(0, 1fr)" }
-          : { gridTemplateColumns: "minmax(0, 1fr) 380px", gridTemplateRows: "minmax(0, 1fr)" })
+        style={full ? (drawing ? { gridTemplateColumns: `${fold.l ? 44 : 257}px minmax(0, 1fr) ${fold.r ? 44 : 325}px`, gridTemplateRows: "auto minmax(0, 1fr)" }
+          : onRoutes ? { gridTemplateColumns: `${fold.l ? 44 : 325}px minmax(0, 1fr) ${fold.r ? 44 : 405}px`, gridTemplateRows: "minmax(0, 1fr)" }
+          : { gridTemplateColumns: "minmax(0, 1fr) 405px", gridTemplateRows: "minmax(0, 1fr)" })
           : drawing && isWide ? { gridTemplateColumns: "232px minmax(0, 1fr) 300px" } : undefined}>
         {/* ONE map instance, shared by both sub-tabs — this div is never unmounted */}
         <div className={drawing ? "card overflow-hidden" : "dm-map card overflow-hidden"}
