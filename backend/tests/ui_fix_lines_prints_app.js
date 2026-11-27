@@ -63,7 +63,7 @@ ok("Q1: the key's words are unchanged (Today, out (loaded) / Today, back (empty)
    ["Today, out (loaded)", "Today, back (empty)", "Later this week", '"Out (loaded)"', "Gate (zoom in)"].every(w => cmSrc.includes(w)));
 
 // ---- Q3: the Simulation ----
-ok("⭐ Q3: the Simulation's route lines and the busy-hours road's main road are the quiet grey #A9ABB0 (was the slate #94A3B8)",
+ok("⭐ Q3: the Simulation's route lines and the peak-hour road's main road are the quiet grey #A9ABB0 (was the slate #94A3B8)",
    html.includes('const SIM_ROUTE_LINE = "#A9ABB0";')
    && simSrc.includes('m.addLayer({ id: "sim-routes", type: "line", source: "sim-routes", paint: { "line-color": SIM_ROUTE_LINE, "line-width": 1.6, "line-opacity": 0.75 } });')
    && /id: "sim-busy-main"[^\n]*"line-color": SIM_ROUTE_LINE, "line-width": 1\.6, "line-opacity": 0\.75/.test(simSrc));

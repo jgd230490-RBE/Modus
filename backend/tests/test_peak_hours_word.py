@@ -191,7 +191,7 @@ ok("Q1: the rule, the file and the Working list say it too",
    '"Peak hours"' in BR and 'LINE_BUSY = "peak hours"' in BR and "Peak-hour times" in RAR and '"name": "Peak-hour times"' in WK)
 ok("the public map's key says 'Used in peak hours only'", "Used in peak hours only" in MAP)
 ok("Q2: the two windows are the peak-hour window, in the guide and the technical guide",
-   "peak-hour windows" in TG and "busy band" not in TG)
+   "peak-hour window" in TG and "busy band" not in TG)
 ok("Q3: 'Busiest hour' at a gate stays (Dashboard, Simulation fold, guide)",
    FE.count("Busiest hour") >= 6 and "Busiest hour at each gate" in UG)
 ok("Q4: the Simulation's gate table column is 'Busiest hour', no 'Peak hour' column left",
