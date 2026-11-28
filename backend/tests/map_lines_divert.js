@@ -111,6 +111,12 @@ ok("A2 the one grey #7B7E85 2.6 px on a 5 px white casing, an × in ink #1F2024 
   ok("⭐ A9 its layers (casing, line, crosses, end bars) go UNDER the forecast casing, so every line is drawn over it; the closure plate goes on top",
      low.length === 4 && low.every(x => x.before === 'forecast-casing') && low.map(x => x.l.id).join() === 'div-usual-casing,div-usual,div-usual-x,div-usual-ends'
      && !!plate && plate.before == null, u.map(x => [x.l.id, x.before]));
+  // 28 Nov 2026 (build S1, the built picture): the diamond is a drawn picture in the way round's amber (the font drew a speck),
+  // and the plate is moved to the top each time it is placed, over the basemap's names
+  ok("A9b the closure plate reads '<diamond>  Closed  <road>  <when>' with the diamond as a drawn image, and is kept on top",
+     !!plate && JSON.stringify(plate.l.layout['text-field']).startsWith('["format",["image",["get","mark"]],{},"  Closed",{},["get","tail"]')
+     && fnSrc("rlDiamond").includes("RLSP.way_round.color_dark : RLSP.way_round.color") && fnSrc("placeDivPlate").includes("mark: rlDiamond(dark)")
+     && fnSrc("placeDivPlate").includes("map.moveLayer('div-plate')"), plate && plate.l.layout['text-field']);
   const x = (u.find(z => z.l.id === 'div-usual-x') || {}).l || {};
   ok("A10 the crosses: '×' along the line every 70 px, size 15, kept upright off, shown even where names collide",
      x.layout && x.layout['text-field'] === '×' && x.layout['symbol-placement'] === 'line' && x.layout['symbol-spacing'] === 70
