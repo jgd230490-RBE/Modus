@@ -31,74 +31,89 @@ const simSrc = noComments(html.slice(html.indexOf('m.on("style.load", () => {\n 
 // ---- Q1, Q2: the week maps' constants and the pair a ground gets ----
 // NARROWED 27 Nov 2026 (claude/route-line-spec): the values are the route-line table's (RLS_C, RLS_R, RLS_S: the page's copy
 // of backend/route_line_styles.py); today's values stay pinned as literals and the page must read them from the copy
-ok("⭐ Q1: CM_OUT is ink #3A3C41 and CM_BACK grey #8E9197 (was green #059669 and amber #f59e0b)",
-   html.includes('const CM_OUT = RLS_C.loaded_leg.color, CM_BACK = RLS_C.empty_leg.color') && RC.loaded_leg.color === "#3A3C41" && RC.empty_leg.color === "#8E9197"
+// REVERSED 28 Nov 2026 (S3, claude/lines-language-small; John's "Yes, as recommended" to notes\lines-language-small-mockup-1128):
+// the week maps' legs are the route blue (out full, back hollow), no longer ink and grey
+ok("⭐ Q1 (S3): CM_OUT and CM_BACK are the route blue #0051C4, the back leg hollow (was ink #3A3C41 and grey #8E9197; before that green and amber)",
+   html.includes('const CM_OUT = RLS_C.loaded_leg.color, CM_BACK = RLS_C.empty_leg.color') && RC.loaded_leg.color === "#0051C4" && RC.empty_leg.color === "#0051C4"
+   && RC.empty_leg.hollow === "#ffffff" && RC.loaded_leg.color !== "#3A3C41"
    && !/const CM_OUT = "#059669"/.test(html) && !/CM_BACK = "#f59e0b"/.test(html));
-ok("⭐ Q2: \"later this week\" is the line grey #C6C8CC at 0.9 (was #9CA3AF at 0.55)",
+// REVERSED 28 Nov 2026 (S3, claude/lines-language-small; John's "Yes, as recommended" to notes\lines-language-small-mockup-1128):
+// "later this week" is the ONE grey at full strength (S3 Q5), no longer the paler line grey at 0.9
+ok("⭐ Q2 (S3 Q5): \"later this week\" is the one grey #7B7E85 at full strength, 2 px (was #C6C8CC at 0.9)",
    html.includes('CM_FADED = RLS_C.later_this_week.color, CM_FADED_OPACITY = RLS_C.later_this_week.opacity;')
-   && RC.later_this_week.color === "#C6C8CC" && RC.later_this_week.opacity === 0.9 && RC.later_this_week.width === 2
+   && RC.later_this_week.color === "#7B7E85" && RC.later_this_week.opacity === 1 && RC.later_this_week.width === 2
    && cmSrc.includes('"line-color": L.faded, "line-width": RLS_C.later_this_week.width, "line-opacity": CM_FADED_OPACITY')
    && !cmSrc.includes('"line-opacity": 0.55'));
 // the page's own cmLegs, run with the Routes page's Dark constants as the page defines them
 const pick = (re) => { const m = html.match(re); return m ? m[0] : ""; };
-const legsFn = TRY(() => new Function(
+const legsFn = TRY(() => new Function("RLS_C",
   pick(/const LEG_OUT_DARK = [^\n]*;/) + "\n" + pick(/const CM_OUT = [^\n]*;/) + "\n" + pick(/const CM_FADED_DARK = [^\n]*;/) + "\n"
-  + pick(/function cmLegs\(dark\)\{[\s\S]*?\n\}/) + "\nreturn cmLegs;")());
+  + pick(/function cmLegs\(dark\)\{[\s\S]*?\n\}/) + "\nreturn cmLegs;")(RC));
 const light = TRY(() => legsFn(false)), dark = TRY(() => legsFn(true));
-ok("⭐ Q1, Q2: cmLegs(light) = ink out, grey back, the line grey for the week, a white casing",
-   light && light.out === "#3A3C41" && light.back === "#8E9197" && light.faded === "#C6C8CC" && light.edge === "#ffffff", JSON.stringify(light));
-ok("⭐ Q1: cmLegs(dark) = the Routes page's Dark pair #D4D6DA / #9A9DA3 on its dark casing #1F2024; the week in the dark quiet grey #7D8087",
-   dark && dark.out === "#D4D6DA" && dark.back === "#9A9DA3" && dark.faded === "#7D8087" && dark.edge === "#1F2024", JSON.stringify(dark));
-ok("Q1: the Dark pair is the Routes page's own (LEG_OUT_DARK / LEG_BACK_DARK / LEG_CASE_DARK), not a copy",
-   /return dark \? \{ out: LEG_OUT_DARK, back: LEG_BACK_DARK, faded: CM_FADED_DARK, edge: LEG_CASE_DARK \}/.test(html)
-   // NARROWED 27 Nov 2026: the Routes page's pair is the table's routes_map surface; the week map holds no Dark pair of its own
+// REVERSED 28 Nov 2026 (S3, claude/lines-language-small; John's "Yes, as recommended" to notes\lines-language-small-mockup-1128):
+// cmLegs reads the week map's OWN values; on Dark the Dark route blue #B0CDFF (Q1) on a dark edge, not the Routes page's ink
+ok("⭐ Q1, Q2 (S3): cmLegs(light) = the route blue out and back, white inside the hollow leg, the one grey for the week, a white casing, the amber",
+   light && light.out === "#0051C4" && light.back === "#0051C4" && light.hollow === "#ffffff" && light.faded === "#7B7E85" && light.edge === "#ffffff" && light.way === "#D97706", JSON.stringify(light));
+ok("⭐ Q1 (S3): cmLegs(dark) = the Dark route blue #B0CDFF on the dark edge #1F2024, the dark inside the hollow leg, the Dark grey #8A8D93, the Dark amber",
+   dark && dark.out === "#B0CDFF" && dark.back === "#B0CDFF" && dark.hollow === "#1F2024" && dark.faded === "#8A8D93" && dark.edge === "#1F2024" && dark.way === "#FBBF24", JSON.stringify(dark));
+ok("Q1 (S3): the Dark pair is the week map's own (the table's commit_map *_dark), no longer the Routes page's LEG_*_DARK",
+   !/return dark \? \{ out: LEG_OUT_DARK, back: LEG_BACK_DARK, faded: CM_FADED_DARK/.test(html) && /function cmLegs\(dark\)\{[\s\S]*?O\.color_dark[\s\S]*?\n\}/.test(html)
+   // the Routes page's own pair is untouched (S2's to change)
    && html.includes('const LEG_OUT_DARK = RLS_R.loaded_leg.color_dark, LEG_BACK_DARK = RLS_R.empty_leg.color_dark, LEG_CASE = RLS_R.loaded_leg.casing, LEG_CASE_DARK = RLS_R.loaded_leg.casing_dark;')
-   && RR.loaded_leg.color_dark === "#D4D6DA" && RR.empty_leg.color_dark === "#9A9DA3" && RR.loaded_leg.casing === "#ffffff" && RR.loaded_leg.casing_dark === "#1F2024"
-   && !("color_dark" in RC.loaded_leg) && !("color_dark" in RC.empty_leg));
-ok("⭐ Q1: every CommitMap line layer reads its colour from the pair for the ground its one map opens on (no green, amber or #9CA3AF left in it)",
-   cmSrc.includes("const [cmDark] = useState(() => mapGroundDark(lookMapStyle()));") && cmSrc.includes("style: lookMapStyle(),") && cmSrc.includes("const L = cmLegs(cmDark);")
-   && ['"line-color": L.out', '"line-color": L.back', '"line-color": L.faded', '"line-color": L.edge'].every(w => cmSrc.includes(w))
+   && RR.loaded_leg.color_dark === "#D4D6DA" && RR.empty_leg.color_dark === "#9A9DA3"
+   && RC.loaded_leg.color_dark === "#B0CDFF" && RC.empty_leg.color_dark === "#B0CDFF");
+// REVERSED 28 Nov 2026 (S3, claude/lines-language-small; John's "Yes, as recommended" to notes\lines-language-small-mockup-1128):
+// the map follows a change of look (Q6): its layers are made on every style.load for the ground of that style
+ok("⭐ Q1 (S3 Q6): every CommitMap line layer reads its colour from the pair for the ground of the style it is drawn on (no green, amber or #9CA3AF left in it)",
+   cmSrc.includes("const [cmDark, setCmDark] = useState(() => mapGroundDark(lookMapStyle()));") && cmSrc.includes("style: lookMapStyle(),")
+   && cmSrc.includes("const dk = mapGroundDark(styleNow), L = cmLegs(dk);") && cmSrc.includes('m.on("style.load", () => {')
+   && ['"line-color": L.out', '"line-color": L.hollow', '"line-color": L.faded', '["match", ["get", "kind"], "back", L.back, L.edge]', '"line-color": L.way'].every(w => cmSrc.includes(w))
    && !/#059669|#f59e0b|#9CA3AF/i.test(cmSrc));
-ok("Q1: the legs keep their widths and their side of the road (4 / 2.5 px, the white casing 6.5 / 5, OFF to the left)",
-   // NARROWED 27 Nov 2026: the widths are the table's (RLS_C), today's pinned here
-   cmSrc.includes('"line-color": L.out, "line-width": CO.width, "line-offset": OFF') && cmSrc.includes('"line-color": L.back, "line-width": CB.width, "line-offset": OFF')
-   && cmSrc.includes('"line-width": ["match", ["get", "kind"], "out", CO.casing_width, CB.casing_width], "line-opacity": CO.casing_opacity, "line-offset": OFF')
-   && cmSrc.includes("const OFF = RLS_C.loaded_leg.offset;") && cmSrc.includes("const CO = RLS_C.loaded_leg, CB = RLS_C.empty_leg;")
-   && RC.loaded_leg.width === 4 && RC.empty_leg.width === 2.5 && RC.loaded_leg.casing_width === 6.5 && RC.empty_leg.casing_width === 5
+// REVERSED 28 Nov 2026 (S3, claude/lines-language-small; John's "Yes, as recommended" to notes\lines-language-small-mockup-1128):
+// the back leg is hollow: 4.6 px of blue with 1.8 px of the ground inside, no white casing of its own; out keeps 4 on 6.5
+ok("Q1 (S3): the legs' widths and their side of the road (out 4 px on a 6.5 px white casing; back hollow 4.6 / 1.8; OFF to the left)",
+   cmSrc.includes('"line-color": L.out, "line-width": CO.width, "line-offset": OFF') && cmSrc.includes('"line-color": L.hollow, "line-width": CB.hollow_width, "line-offset": OFF')
+   && cmSrc.includes('"line-width": ["match", ["get", "kind"], "back", CB.width, CO.casing_width]')
+   && cmSrc.includes("const OFF = RLS_C.loaded_leg.offset;") && cmSrc.includes("const CO = RLS_C.loaded_leg, CB = RLS_C.empty_leg, CW = RLS_C.way_round;")
+   && RC.loaded_leg.width === 4 && RC.empty_leg.width === 4.6 && RC.empty_leg.hollow_width === 1.8 && RC.loaded_leg.casing_width === 6.5 && !("casing_width" in RC.empty_leg)
    && RC.loaded_leg.casing_opacity === 0.9 && JSON.stringify(RC.loaded_leg.offset) === JSON.stringify(["interpolate", ["linear"], ["zoom"], 8, -1.5, 12, -4]));
 
 // ---- the key ----
-ok("⭐ Q1, Q2: the key's swatches: ink out, grey back, the line grey at .9 for later this week",
-   // NARROWED 27 Nov 2026: the swatches read the table's custom properties; today's values pinned
-   html.includes(".cm-k-out{height:4px;background:var(--rl-commit-map-loaded-leg-color);} .cm-k-back{height:3px;background:var(--rl-commit-map-empty-leg-color);} .cm-k-faded{height:2px;background:var(--rl-commit-map-later-this-week-color);opacity:.9;}")
-   && ["--rl-commit-map-loaded-leg-color:#3A3C41;", "--rl-commit-map-empty-leg-color:#8E9197;", "--rl-commit-map-later-this-week-color:#C6C8CC;"].every(w => html.includes(w)));
-ok("⭐ Q1: on a dark ground the key follows the map (data-cm-dark on the key row; the Dark pair in the CSS)",
-   cmSrc.includes('data-cm-dark={cmDark ? "1" : "0"}') && cmSrc.includes("const [cmDark] = useState(() => mapGroundDark(lookMapStyle()));")
-   // NARROWED 27 Nov 2026: the Routes page's Dark pair (the table's routes_map) and the week's own dark grey, as properties
-   && html.includes('.cm-key[data-cm-dark="1"] .cm-k-out{background:var(--rl-routes-map-loaded-leg-color-dark);} .cm-key[data-cm-dark="1"] .cm-k-back{background:var(--rl-routes-map-empty-leg-color-dark);} .cm-key[data-cm-dark="1"] .cm-k-faded{background:var(--rl-commit-map-later-this-week-color-dark);}')
-   && ["--rl-routes-map-loaded-leg-color-dark:#D4D6DA;", "--rl-routes-map-empty-leg-color-dark:#9A9DA3;", "--rl-commit-map-later-this-week-color-dark:#7D8087;"].every(w => html.includes(w)));
+// REVERSED 28 Nov 2026 (S3, claude/lines-language-small; John's "Yes, as recommended" to notes\lines-language-small-mockup-1128):
+// the key's swatches in the route blue (full, hollow), the one grey and the amber rails; on Dark the week map's own Dark values
+ok("⭐ Q1, Q2 (S3): the key's swatches: the route blue full out and hollow back, the one grey for later this week",
+   html.includes(".cm-k-out{height:4px;background:var(--rl-commit-map-loaded-leg-color);} .cm-k-back{height:5px;box-sizing:border-box;background:var(--rl-commit-map-empty-leg-hollow);border:1.4px solid var(--rl-commit-map-empty-leg-color);} .cm-k-faded{height:2px;background:var(--rl-commit-map-later-this-week-color);}")
+   && ["--rl-commit-map-loaded-leg-color:#0051C4;", "--rl-commit-map-empty-leg-color:#0051C4;", "--rl-commit-map-later-this-week-color:#7B7E85;"].every(w => html.includes(w)));
+ok("⭐ Q1 (S3 Q6): on a dark ground the key follows the map, which follows the look (data-cm-dark from the style drawn; the week map's own Dark values in the CSS)",
+   cmSrc.includes('data-cm-dark={cmDark ? "1" : "0"}') && cmSrc.includes("setCmDark(dk);")
+   && html.includes('.cm-key[data-cm-dark="1"] .cm-k-out{background:var(--rl-commit-map-loaded-leg-color-dark);}')
+   && !html.includes('.cm-key[data-cm-dark="1"] .cm-k-out{background:var(--rl-routes-map-loaded-leg-color-dark);}')
+   && ["--rl-commit-map-loaded-leg-color-dark:#B0CDFF;", "--rl-commit-map-empty-leg-color-dark:#B0CDFF;", "--rl-commit-map-later-this-week-color-dark:#8A8D93;"].every(w => html.includes(w)));
 ok("Q1: the key's words are unchanged (Today, out (loaded) / Today, back (empty) / Later this week / Out (loaded))",
    ["Today, out (loaded)", "Today, back (empty)", "Later this week", '"Out (loaded)"', "Gate (zoom in)"].every(w => cmSrc.includes(w)));
 
 // ---- Q3: the Simulation ----
-ok("⭐ Q3: the Simulation's route lines and the busy-hours road's main road are the quiet grey #A9ABB0 (was the slate #94A3B8)",
-   // NARROWED 27 Nov 2026: the values are the table's (RLS_S), today's pinned here
-   html.includes('const SIM_ROUTE_LINE = RLS_S.simulation_route.color;') && RS.simulation_route.color === "#A9ABB0"
-   && simSrc.includes('m.addLayer({ id: "sim-routes", type: "line", source: "sim-routes", paint: { "line-color": SIM_ROUTE_LINE, "line-width": SR.width, "line-opacity": SR.opacity } });')
-   && /id: "sim-busy-main"[^\n]*"line-color": SIM_ROUTE_LINE, "line-width": SB\.main_width, "line-opacity": SR\.opacity/.test(simSrc)
-   && RS.simulation_route.width === 1.6 && RS.simulation_route.opacity === 0.75 && RS.peak_hours_road.main_width === 1.6);
-ok("Q3: the lorry marks and the dashed route-end line are left as they were (not this task's)",
-   // NARROWED 27 Nov 2026: the end line's values are the table's (RLS_S.simulation_route end*), unchanged
-   simSrc.includes('m.addLayer({ id: "sim-ends", type: "line", source: "sim-ends", paint: { "line-color": SR.end, "line-width": SR.end_width, "line-dasharray": SR.end_dash } });')
-   && RS.simulation_route.end === "#94A3B8" && RS.simulation_route.end_width === 1 && JSON.stringify(RS.simulation_route.end_dash) === "[2,2]"
-   && html.includes(".sim-line-end{border-top:1.5px dashed var(--rl-simulation-map-simulation-route-end);}") && html.includes("--rl-simulation-map-simulation-route-end:#94A3B8;"));
+// REVERSED 28 Nov 2026 (S3, claude/lines-language-small; John's "Yes, as recommended" to notes\lines-language-small-mockup-1128):
+// the Simulation's routes, busy-hours main road and route end are the ONE grey at full strength, under the road names (Q14)
+ok("⭐ Q3 (S3 Q14): the Simulation's route lines and the busy-hours road's main road are the one grey #7B7E85 at full strength, under the basemap's names (was the quiet grey #A9ABB0 at 0.75, over them)",
+   html.includes("const simRouteLine = (dark) => dark ? RLS_S.simulation_route.color_dark : RLS_S.simulation_route.color;") && RS.simulation_route.color === "#7B7E85"
+   && simSrc.includes('m.addLayer({ id: "sim-routes", type: "line", source: "sim-routes", paint: { "line-color": grey, "line-width": SR.width, "line-opacity": SR.opacity } }, under);')
+   && /id: "sim-busy-main"[^\n]*"line-color": grey, "line-width": SB\.main_width, "line-opacity": SR\.opacity \} \}, under\);/.test(simSrc)
+   && RS.simulation_route.width === 2 && RS.simulation_route.opacity === 1 && RS.peak_hours_road.main_width === 2);
+ok("Q3 (S3): the dashed route-end line is the one grey too (was the slate #94A3B8), its Dark its own",
+   simSrc.includes('m.addLayer({ id: "sim-ends", type: "line", source: "sim-ends", paint: { "line-color": dk ? SR.end_dark : SR.end, "line-width": SR.end_width, "line-dasharray": SR.end_dash } }, under);')
+   && RS.simulation_route.end === "#7B7E85" && RS.simulation_route.end_dark === "#8A8D93" && RS.simulation_route.end_width === 1 && JSON.stringify(RS.simulation_route.end_dash) === "[2,2]"
+   && html.includes(".sim-line-end{border-top:1.5px dashed var(--rl-simulation-map-simulation-route-end);}") && !html.includes("--rl-simulation-map-simulation-route-end:#94A3B8;"));
 
 // ---- the user guide ----
-ok("⭐ guide: Today on the map says dark grey out, light grey back, the week thinner and paler (not green, amber, faded grey)",
-   guide.includes("out (loaded) in dark grey and back (empty) in light grey, each on the left of its own direction, with today's load on a tag; lines later this week thinner and paler.")
-   && !guide.includes("out (loaded) in green and back (empty) in amber"));
-ok("⭐ guide: the Look-ahead's week map says dark grey (not green)",
-   guide.includes("draws this week's lines, out (loaded) in dark grey, with the week's load on a tag") && !guide.includes("draws this week's lines, out (loaded) in green"));
+// REVERSED 28 Nov 2026 (S3, claude/lines-language-small; John's "Yes, as recommended" to notes\lines-language-small-mockup-1128):
+// the guide's two sentences name the blue, full and hollow, the grey for the week and the amber rails
+ok("⭐ guide (S3): Today on the map says a full blue line out, a hollow one back, the week thinner in grey, amber rails on a way round",
+   guide.includes("out (loaded) a full blue line and back (empty) a hollow blue one, each on the left of its own direction, with today's load on a tag; lines later this week thinner, in grey; where a route runs on a way round a closure, thin amber rails along it.")
+   && !guide.includes("out (loaded) in dark grey and back (empty) in light grey, each on the left of its own direction"));
+ok("⭐ guide (S3): the Look-ahead's week map says a full blue line (not dark grey)",
+   guide.includes("draws this week's lines, out (loaded) a full blue line, with the week's load on a tag; where a route runs on a way round a closure, thin amber rails along it.")
+   && !guide.includes("draws this week's lines, out (loaded) in dark grey"));
 ok("guide: the same words as 9.2's Routes map for the pair (dark grey / light grey)",
    guide.includes("out (laden) in dark grey and back (empty) in light grey"));
 
