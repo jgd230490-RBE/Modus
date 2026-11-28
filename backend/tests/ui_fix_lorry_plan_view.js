@@ -428,6 +428,10 @@ const cells = (el) => [...el.querySelectorAll(".lp-kpi")].map(e => ({ l: norm(e.
        && /\.lp-sh-gate\{white-space:nowrap;vertical-align:top\}/.test(html));
   }
 
+  // 28 Nov 2026 (two faults found walking the CLOCS routine on live at 1,150 px): the sheet's trips table (511 px) ran over its Take care block in an 870 px sheet
+  ok("🔴 1150: the driver sheet is two columns only from 960 px, the trips column never narrower than its table",
+     html.includes("@container (min-width:960px){ .lp-sh-body{grid-template-columns:minmax(auto,1.1fr) minmax(0,1fr);gap:18px} }")
+     && !html.includes("@container (min-width:760px){ .lp-sh-body") && html.includes(".lp-sh-body{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}"));
   console.log(`ui_fix_lorry_plan_view.js: ${pass} passed, ${fail.length} failed`);
   for (const f of fail) console.log("  FAIL: " + f);
   process.exit(fail.length ? 1 : 0);

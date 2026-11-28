@@ -817,7 +817,9 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .lp-sh-h h5:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
   .lp-sh-acts{display:flex;flex-wrap:wrap;gap:8px}
   .lp-sh-body{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
-  @container (min-width:760px){ .lp-sh-body{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px} }
+  /* 28 Nov 2026 (two faults found walking the CLOCS routine on live at 1,150 px): at 760 px of the sheet the trips table (511 px, its cells never wrap) ran 47 px over the Take care block. Two
+     columns now only from 960 px, and the trips column is never narrower than its table (minmax(auto, …)) */
+  @container (min-width:960px){ .lp-sh-body{grid-template-columns:minmax(auto,1.1fr) minmax(0,1fr);gap:18px} }
   .lp-sh-tbl{width:100%}
   .lp-sh-tbl tr.is-break td{color:var(--muted)}
   .lp-sh-sub{display:block;font-size:12px;color:var(--muted)}
@@ -1377,6 +1379,9 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .rd-table tr.rd-details td{height:auto;white-space:normal;background:var(--surface-2);padding:0;border-bottom:1px solid var(--line);}
   .rd-table tr.rd-details[hidden]{display:none;}
   .rd-scroll{container-type:inline-size;}
+  /* 28 Nov 2026 (two faults found walking the CLOCS routine on live at 1,150 px): the week table needed 939 px in an 886 px box, the Week column cut behind a sideways scroll: its status
+     words (and "Short … last week" under them) wrap when the room is short; nothing changes where the table fits */
+  [data-rd-table="lookahead"] td.rd-status,[data-rd-table="lookahead"] td.rd-status .row-st{white-space:normal;}
   .rd-dl{position:sticky;left:0;max-width:min(100cqw, 1100px);display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 24px;margin:0;padding:10px 16px 12px 40px;}
   .rd-i{min-width:0;}
   .rd-i dt{font-size:12px;font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;}
@@ -14543,7 +14548,7 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
                 </span>}
               </div>
               <div className={laTab ? "rd-scroll" : "overflow-auto rd-scroll"} data-la-cards={laTab ? "1" : undefined}>
-                <table className={"tbl compact rd-table" + (laTab ? " tab-cards la-cards" : "")} data-rd-table="lookahead" style={laTab ? { "--tc-n": dates.length + 1 } : { minWidth: `${440 + dates.length * 96}px` }}>
+                <table className={"tbl compact rd-table" + (laTab ? " tab-cards la-cards" : "")} data-rd-table="lookahead" style={laTab ? { "--tc-n": dates.length + 1 } : { minWidth: `${420 + dates.length * 80}px` }}>
                   <caption><b>{unitSel === "loads" ? "Loads by day" : unitSel === "lorries" ? "Lorries needed by day" : "Planned quantity by day"}</b><InfoTip id="la.commit" /></caption>
                   <thead>
                     <tr>

@@ -373,6 +373,10 @@ ok("CSS: a status chip in any tablet card keeps its shape (inline-flex), found b
 ok("CSS: the total row's second line wraps (its one long line held the Site column at 339 px; 280 px again, as before the sites)",
    html.includes(".tbl tr.la-total td.la-stick .la-sub{white-space:normal;}"));
 
+// 28 Nov 2026 (two faults found walking the CLOCS routine on live at 1,150 px): the week table needed 939 px in an 886 px box and cut the Week column
+ok("🔴 1150: the week table's status words wrap when room is short, and its desk floor is 420 + 80 a day",
+   html.includes('[data-rd-table="lookahead"] td.rd-status,[data-rd-table="lookahead"] td.rd-status .row-st{white-space:normal;}')
+   && html.includes("{ minWidth: `${420 + dates.length * 80}px` }") && !html.includes("${440 + dates.length * 96}px"));
 console.log(`ui_fix_la_sites.js: ${pass} passed, ${fail.length} failed`);
 fail.forEach(f => console.log("  ✗ " + f));
 process.exit(fail.length ? 1 : 0);
