@@ -624,7 +624,8 @@ ok("REBRAND: the map's brand ink is #1F2024 and its forecast routes stay blue (n
   // table (RLSP.month_line, the page's copy); the config keeps the brand pair, today's line values are pinned on the copy
   /brandDark:\s+"#1F2024"/.test(cfgSrc) && !/forecastCasing:/.test(cfgSrc.replace(/\/\/[^\n]*/g, ''))
   && /brand:\s+"#0B4EA2"/.test(cfgSrc) && !/\bforecast:/.test(cfgSrc.replace(/\/\/[^\n]*/g, '')) && !/#FF8C14/i.test(cfgSrc)
-  && RLS.load("map").public_map.month_line.color === "#0B4EA2" && RLS.load("map").public_map.month_line.casing === "#FFFFFF"
+  // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128), Q2: the heat map Off is the route blue #0051C4 (still blue, never orange)
+  && RLS.load("map").public_map.month_line.color === "#0051C4" && RLS.load("map").public_map.month_line.casing === "#FFFFFF"
   && !/#2563EB|#3B82F6/i.test(cfgSrc.replace(/\/\/[^\n]*/g, '')));
 // 11 Oct 2026 NARROWED (the user): "corridor map" is now "public map" wherever a person reads the name
 ok("REBRAND: the map is titled Wayscope, defaults its tenant to Wayscope, and never says Modus",
@@ -1140,7 +1141,8 @@ ok("thin, grey and translucent — context, not content (NARROWED 24 Nov 2026: a
   /'id': 'route-alt-lines'[\s\S]{0,600}'line-color': NET\.alt,/.test(code)
   && /'id': 'route-alt-lines'[\s\S]{0,700}'line-width': NET\.altWidth,/.test(code)
   && /'id': 'route-alt-lines'[\s\S]{0,800}'line-opacity': NET\.altOpacity,/.test(code)
-  && /alt: '#A9ABB0', altDark: '#[0-9A-F]{6}', altOpacity: 0\.9,/.test(code)
+  // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128): the ONE grey #7B7E85 for what waits, at full strength (thinner, never paler)
+  && /alt: '#7B7E85', altDark: '#[0-9A-F]{6}', altOpacity: 1,/.test(code)
   && /altWidth: \['interpolate', \['linear'\], \['zoom'\], 7, 0\.6, 12, 1\.2, 16, 2\]/.test(code)
   && !/'id': 'route-alt-lines'[\s\S]{0,800}#94a3b8/i.test(code));
 ok("solid, not dotted — the dots are what say 'this is a haul route'",
@@ -2809,7 +2811,7 @@ ok("reduced motion: no motion while playing when it matches — the arrowheads s
      && !/'line-color':\s?CONFIG\.COLORS\.forecast,\s?'line-width':\s?3\.5/.test(code));
   // NARROWED 27 Nov 2026 (claude/route-line-spec): the forecast colour is the route-line table's (RLSP.month_line.color)
   ok("...and the routes stay blue: the forecast colour is untouched", (htmlRaw.match(/'line-color':\s?RLSP\.month_line\.color,/g) || []).length === 2
-     && RLS.load("map").public_map.month_line.color === "#0B4EA2");
+     && RLS.load("map").public_map.month_line.color === "#0051C4");   // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128), Q2: the route blue
   // the drawer's half of review bug (d)
   // NARROWED 12 Nov 2026 (claude/ui-map-forecast-detail-1111, option A1 "This route"; John's "Yes, option A"): the route's story is
   // built from the month figures, every line of the route in every month (routeFigures adds the lines' loads and vehicles,
@@ -3426,12 +3428,15 @@ ok("reduced motion: no motion while playing when it matches — the arrowheads s
      && !code.includes("ROAD_LOAD_LINE_WIDTH") && !code.includes("ROAD_LOAD_CASING_WIDTH")
      && /id: 'road-load-line', type: 'line', source: 'road-load-source',[\s\S]{0,200}'line-width': FORECAST_LINE_WIDTH,/.test(blkCode)
      && /id: 'road-load-casing', type: 'line', source: 'road-load-source',[\s\S]{0,200}'line-width': FORECAST_CASING_WIDTH,/.test(blkCode)
-     && blkCode.includes("map.setPaintProperty('road-load-line', 'line-width', FORECAST_LINE_WIDTH);"));
-  ok("⭐ C1: routes stay blue — the road-load line is the plan blue (CONFIG.COLORS.brand) under an ink casing",
+     // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128), Q9: one width still; while a route is picked the others take the quiet width (rlMonthWidth)
+     && blkCode.includes("map.setPaintProperty('road-load-line', 'line-width', rlMonthWidth(false));"));
+  // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128): the shared sections are the route blue #0051C4 (Off) on a white edge, #141518 on a dark ground
+  ok("⭐ C1: routes stay blue — the road-load line is the route blue under a white casing",
      // NARROWED 27 Nov 2026 (claude/route-line-spec): the pair is the route-line table's (RLSP.shared_section), today's pinned
      /id: 'road-load-line'[\s\S]{0,200}'line-color': RLSP\.shared_section\.color,/.test(htmlRaw)
      && /id: 'road-load-casing'[\s\S]{0,200}'line-color': RLSP\.shared_section\.casing,/.test(htmlRaw)
-     && RLS.load("map").public_map.shared_section.color === "#0B4EA2" && RLS.load("map").public_map.shared_section.casing === "#FFFFFF");
+     && RLS.load("map").public_map.shared_section.color === "#0051C4" && RLS.load("map").public_map.shared_section.casing === "#FFFFFF"
+     && RLS.load("map").public_map.shared_section.casing_dark === "#141518");
   // NARROWED 19 Oct 2026 (the user: map controls, council view and labels) ("labels too wordy and noisy — a small icon label with a legend"): the run's
   // label is its NUMBER on a badge with a two-way arrow (mv-badge), what it counts in the key; none under 1 a day
   ok("⭐ C1: ONE label per run with its OWN text expression (the number, on the arrow badge), never the per-route f_avg concat",
@@ -3485,9 +3490,10 @@ ok("reduced motion: no motion while playing when it matches — the arrowheads s
      && (code.match(/raiseMarks\(\);/g) || []).length >= 11);   // 9 on the base, + the two new adders
   // NARROWED 29 Oct 2026 (the diversion edge): both lists also remove 'diversion-edge', after the labels
   // NARROWED 24 Nov 2026 (card 5, the usual road): + 'div-usual-x', 'div-usual', 'div-usual-casing' after the edge
+  // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128), Q12: + the closure's end bars and its plate
   ok("⭐ C1: the road-load and carbon-label ids are in BOTH removal lists (Show forecast off, and closeTimeline)",
      // NARROWED 24 Nov 2026 (Q6): the forecast labels' id is gone from both lists; (card 3) and the lanes' 'forecast-flow'
-     (code.match(/\['road-load-labels','road-load-line','road-load-casing','carbon-route-labels','diversion-edge','div-usual-x','div-usual','div-usual-casing','forecast-layer','forecast-casing','forecast-flow-light','forecast-cap-badge'\]\.forEach\(l\s?=>\s?\{ if\(map\.getLayer\(l\)\) map\.removeLayer\(l\); \}\);/g) || []).length === 2);
+     (code.match(/\['road-load-labels','road-load-line','road-load-casing','carbon-route-labels','diversion-edge','div-plate','div-usual-ends','div-usual-x','div-usual','div-usual-casing','forecast-layer','forecast-casing','forecast-flow-light','forecast-cap-badge'\]\.forEach\(l\s?=>\s?\{ if\(map\.getLayer\(l\)\) map\.removeLayer\(l\); \}\);/g) || []).length === 2);
   ok("⭐ C1: re-added on style.load (setStyle drops every source and layer): the handler calls refreshMapModes() after the month re-render",
      (() => { const a = code.indexOf("map.on('style.load', async () => {"); const b = code.indexOf("let ALIGNMENT_POPUP_WIRED");
               const sl = a > 0 && b > a ? code.slice(a, b) : "";
@@ -3502,9 +3508,10 @@ ok("reduced motion: no motion while playing when it matches — the arrowheads s
   ok("⭐ C1: the per-route forecast label is gone, and so is the switch that hid it (REVERSED 24 Nov 2026)",
      !blkCode.includes("'forecast-labels'") && !/setForecastLabelsVisible/.test(code));
   // 12 Oct 2026 (night, the user: By council "would be good to see by itself")
+  // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128), Q12: + the closure's end bars and its plate
   ok("⭐ council view: while a By council box is ticked the routes are thin pale grey with no casing, flow dashes or cap badges, and the route labels hide",
      blkCode.includes("const COUNCIL_ROUTE_COLOR = '#A8A29E', COUNCIL_ROUTE_WIDTH = 2;")
-     && blkCode.includes("const COUNCIL_QUIET_LAYERS = ['forecast-casing', 'forecast-flow-light', 'forecast-cap-badge', 'div-usual-casing', 'div-usual', 'div-usual-x'];")   /* NARROWED 26 Nov 2026 (card 5): + the usual road */   // NARROWED 28 Oct 2026 (8d): + the light's dots layer; NARROWED 24 Nov 2026 (card 3): the lane layer is gone
+     && blkCode.includes("const COUNCIL_QUIET_LAYERS = ['forecast-casing', 'forecast-flow-light', 'forecast-cap-badge', 'div-usual-casing', 'div-usual', 'div-usual-x', 'div-usual-ends', 'div-plate'];")   /* NARROWED 26 Nov 2026 (card 5): + the usual road */   // NARROWED 28 Oct 2026 (8d): + the light's dots layer; NARROWED 24 Nov 2026 (card 3): the lane layer is gone
      && blkCode.includes("COUNCIL_QUIET_LAYERS.forEach(l => { if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', focus ? 'none' : 'visible'); });")
      && blkCode.includes("function councilFocus(){ return typeof areaTierOn === 'function' && (areaTierOn('district') || areaTierOn('county')); }"));
   ok("⭐ council view: ticking a council box turns the heat map Off; picking Volume or Carbon unticks the council boxes (one picture at a time); both write the link",
@@ -3564,7 +3571,8 @@ ok("reduced motion: no motion while playing when it matches — the arrowheads s
      && code.includes("const c = (rt.co2_t||{})[k];")
      && code.includes("Object.keys(byR).forEach(rid=>{ Object.keys(byR[rid].co2||{}).forEach(k=>{ if(byR[rid].co2[k] > co2Max) co2Max = byR[rid].co2[k]; }); });"));
   ok("C1: a route-month with no figure paints grey and is COUNTED, never a zero dressed as a figure",
-     blkCode.includes("const CARBON_NONE = '#A8A29E';")
+     // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128): no figure is the ONE grey #7B7E85 (#8A8D93 on a dark ground, rlNoValue)
+     blkCode.includes("const CARBON_NONE = '#7B7E85';") && code.includes("function rlNoValue(){ return netDark() ? '#8A8D93' : CARBON_NONE; }")
      && code.includes("if(c == null || j.co2_error) acc.co2Missing[k] = (acc.co2Missing[k]||0) + 1;")
      // REVERSED 12 Oct 2026 (wording review): the label on a DRAWN route with no figure says 'no carbon figure' - the
      // route is on the map, so 'no stored road route' contradicted it (and a failed carbon read is not that either)
@@ -3577,9 +3585,11 @@ ok("reduced motion: no motion while playing when it matches — the arrowheads s
   ok("⭐ heat map: Volume paints routes (f_avg) and shared sections (rl_mv) on the volume stops; Carbon paints the routes only; one width in every mode (NARROWED 25 Nov 2026)",
      // NARROWED 12 Oct 2026 (night): the council view (By council on) paints the routes thin and grey before either mode
      // NARROWED 27 Nov 2026 (claude/route-line-spec): the Off colour is the route-line table's (RLSP.month_line.color)
-     htmlRaw.includes("const paint = focus ? COUNCIL_ROUTE_COLOR : vol ? volumeColor('f_avg', ROUTE_VOLUME_STOPS) : co2 ? carbonColor('f_co2', stops) : RLSP.month_line.color;")
+     // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128): the three paints in rlMonthPaint (Off the route blue by ground); the others thinner while a route is picked
+     htmlRaw.includes("const paint = focus ? COUNCIL_ROUTE_COLOR : rlMonthPaint(m);")
+     && htmlRaw.includes("return mode === 'volume' ? volumeColor('f_avg', ROUTE_VOLUME_STOPS) : mode === 'carbon' ? carbonColor('f_co2', carbonScale(false).stops) : rlMonthBlue();")
      && !blkCode.includes("bandW") && blkCode.includes("const caseW = FORECAST_CASING_WIDTH;")
-     && blkCode.includes("map.setPaintProperty('forecast-layer', 'line-width', focus ? COUNCIL_ROUTE_WIDTH : FORECAST_LINE_WIDTH);")
+     && blkCode.includes("map.setPaintProperty('forecast-layer', 'line-width', focus ? COUNCIL_ROUTE_WIDTH : rlMonthWidth(false));")
      // REVERSED 9 Nov 2026 (v2.1 2.1-11b: each leg counts where it runs, in the organisation's count, 2 movements a visit by default): the sections on the stops in the count (rlStops(): VOLUME_STOPS × PV())
      && blkCode.includes("map.setPaintProperty('road-load-line', 'line-color', volumeColor('rl_mv', rlStops()));")
      && !blkCode.includes("carbonColor('rl_co2'") && !blkCode.includes("paintRuns")
@@ -3594,7 +3604,8 @@ ok("reduced motion: no motion while playing when it matches — the arrowheads s
      // NARROWED 12 Oct 2026 (evening): the sections are drawn in Volume only, so their label is always the volume one
      && blkCode.includes("map.setLayoutProperty('road-load-labels', 'text-field', ROAD_LOAD_LABEL);") && !code.includes("ROAD_LOAD_CARBON_LABEL"));
   ok("⭐ C1: the carbon legend is a stepped gradient with the note 'Approved plan only, average-laden factor on both legs, excludes N …'",
-     blkCode.includes("'<div class=\"ml-steps\">' + CARBON_RAMP.map(c => '<i style=\"background:' + c + '\"></i>').join('') + '</div>'")
+     // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128), Q11: the steps are the ground's list (rlBands), on a small dark tile on a dark ground
+     blkCode.includes("'<div class=\"ml-steps' + (netDark() ? ' rl-tile' : '') + '\">' + rlBands().map(c => '<i style=\"background:' + c + '\"></i>').join('') + '</div>'")
      // NARROWED 12 Oct 2026 (browser check): the excluded-line clause is written only when a line is excluded; the demo
      // read "excludes 0 lines with no stored road route"
      // NARROWED 19 Oct 2026 (the user: map controls, council view and labels): the note moved behind the heat map's "i" (#heat-info-more), word for word
@@ -3722,7 +3733,8 @@ ok("reduced motion: no motion while playing when it matches — the arrowheads s
     try {
       blkApi = new Function("document", "map", "TL", "CONFIG", "a1_data", "routePassesFilters", "monthLabel", "teamText", "fmtDist", "DU", "raiseMarks", "labelAnchor",
         "forecastLayerFilter", "FORECAST_LINE_WIDTH", "FORECAST_CASING_WIDTH", "fetch", "ensureTimelineMatrix", "openTimeline", "tlLoopBounds", "ROUTEINFO", "mapboxgl", "forecastWindow", "FLOW_LANES_SHOWN",
-        blk + "\nreturn { RL, carbonStops, carbonColor, roadLoadFeatures, mapModeMonth, refreshMapModes, refreshMapModeFilters, toggleRoadLoad, toggleCarbon, stampCarbon, carbonMissingLines, roadLoadPopupHTML, renderModeLegends, CARBON_RAMP, CARBON_NONE, ROAD_LOAD_LABEL, runMidpoint, roadLoadLabelPoints, fmtTonnes, volumeColor, VOLUME_STOPS, heatMode, toggleHeatOff, carbonLabelPoints };")(
+        // 28 Nov 2026 (build S1): the page's dark-ground test (outside this block) stubbed as a light ground
+        "function netDark(){ return false; } function rlMonthWidth(c){ return c ? FORECAST_CASING_WIDTH : FORECAST_LINE_WIDTH; }\n" + blk + "\nreturn { RL, carbonStops, carbonColor, roadLoadFeatures, mapModeMonth, refreshMapModes, refreshMapModeFilters, toggleRoadLoad, toggleCarbon, stampCarbon, carbonMissingLines, roadLoadPopupHTML, renderModeLegends, CARBON_RAMP, CARBON_NONE, ROAD_LOAD_LABEL, runMidpoint, roadLoadLabelPoints, fmtTonnes, volumeColor, VOLUME_STOPS, heatMode, toggleHeatOff, carbonLabelPoints };")(
         document, fmap, TL, CONFIG, a1_data, p => passFilter(p), monthLabel, teamApi ? teamApi.teamText : (x => x), (k, d) => Number(k).toFixed(d), () => "km", () => {}, () => undefined,
         () => ["all"], "FLW", "FCW", url => fetchImpl(url), () => Promise.resolve(TL.matrix), () => { opened++; }, () => [9, 12],
         { r1: { origin: "Kilby Ridge Quarry", dest: "Harborough Compound" }, r2: { origin: "Northfield Quarry", dest: "Harborough Compound" } }, {},
@@ -3841,7 +3853,8 @@ ok("reduced motion: no motion while playing when it matches — the arrowheads s
         ok("C1: the legend says the month, the five colour steps of the volume stops and the counting rule",
            // REVERSED 9 Nov 2026 (v2.1 2.1-11b: the organisation's count, 2 movements a visit by default; a cap stays in visits): the stretches' stops in movements (the visit stops × 2)
            el("road-load-legend").hidden === false && el("road-load-legend").innerHTML.includes("Volume · lorry movements a day in Oct 2026")
-           && el("road-load-legend").innerHTML.includes("under 20") && el("road-load-legend").innerHTML.includes("200 and over")
+           // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED"), Q11: each band's row starts with a capital ("Under 20")
+           && el("road-load-legend").innerHTML.includes("Under 20") && el("road-load-legend").innerHTML.includes("200 and over")
            && el("road-load-legend").innerHTML.includes("ml-steps") && !el("road-load-legend").innerHTML.includes("ml-w")
            // NARROWED 19 Oct 2026 (the user: map controls, council view and labels): the counting rule is behind the heat map's "i" (#heat-info-more); the legend
            // carries the badge's key instead
@@ -3903,7 +3916,8 @@ ok("reduced motion: no motion while playing when it matches — the arrowheads s
         // NARROWED 12 Oct 2026 (evening): per route (carbon never paints the shared sections now)
         ok("⭐ C1: the carbon legend: per route, the five ranges from the fixed stops, 'excludes 3 lines with no stored road route'",
            el("carbon-legend").hidden === false && el("carbon-legend").innerHTML.includes("Carbon · t CO₂e in Oct 2026, per route")
-           && el("carbon-legend").innerHTML.includes("under 11 t") && el("carbon-legend").innerHTML.includes("44 t and over")
+           // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED"), Q11: each band's row starts with a capital ("Under 11 t")
+           && el("carbon-legend").innerHTML.includes("Under 11 t") && el("carbon-legend").innerHTML.includes("44 t and over")
            // NARROWED 19 Oct 2026 (the user: map controls, council view and labels): the note is behind the heat map's "i"; the legend keeps the exclusion in
            // one line and the CO2 badge's key
            // REVERSED 10 Nov 2026 (live test finding 7): no "both legs"
@@ -4003,7 +4017,8 @@ ok("reduced motion: no motion while playing when it matches — the arrowheads s
         ok("heat map: with neither mode picked, refreshMapModes shows the 'Off' radio picked", el("heat-off").checked === true);
         ok("⭐ C1: both off: the forecast routes are plan blue at their one width again, the carbon labels gone (no route label: REVERSED 24 Nov 2026)",
            // NARROWED 27 Nov 2026 (claude/route-line-spec): the Off colour is the table's (#0B4EA2), not the stub config's
-           fmap.layers["forecast-layer"].paint["line-color"] === "#0B4EA2" && fmap.layers["forecast-layer"].paint["line-width"] === "FLW"
+           // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED"), Q2: the heat map Off is the route blue #0051C4
+           fmap.layers["forecast-layer"].paint["line-color"] === "#0051C4" && fmap.layers["forecast-layer"].paint["line-width"] === "FLW"
            && fmap.layers["forecast-casing"].paint["line-width"] === "FCW" && !fmap.layers["carbon-route-labels"]
            // REVERSED 24 Nov 2026 (Q6): no route label comes back (there is none)
            && fmap.layers["forecast-labels"].layout.visibility === undefined && el("carbon-legend").hidden === true && el("road-load-legend").hidden === true);
@@ -4154,7 +4169,8 @@ ok("reduced motion: no motion while playing when it matches — the arrowheads s
   ok("C3 hover: the ONE mousemove handler drives the card (setRouteHover) from its own query, and the glow brightens the hovered leg by feature-state",
      (code.match(/map\.on\('mousemove'/g) || []).length === 1
      && code.includes("if (typeof setRouteHover === 'function') setRouteHover(features.length ? features[0] : null, e);")
-     && code.includes("'line-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.85, 0.6],")
+     // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128): the hover is an ink edge (white on a dark ground) at 0.5, nothing when not hovered (was a blue glow 0.85 / 0.6)
+     && code.includes("'line-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.5, 0],")
      && code.includes("map.setFeatureState({ source: 'routes-source', id: id }, { hover: true });"));
   ok("C3 hover: the card is a tooltip outside the canvas, never on a phone or a touch-only screen, and goes when the pointer leaves the map",
      html.includes('<div id="route-hover-card" role="tooltip" hidden></div>') && /#route-hover-card\{ display:none !important; \}/.test(shell)
@@ -4550,7 +4566,7 @@ function qrRead(mod) {
      (code.match(/map\.on\('mousemove'/g) || []).length === 1 && (code.match(/generateId: true/g) || []).length === 1
      && !/promoteId/.test(code));
   ok("Track C: the two removal lists are the one list, unchanged by the merge (Road load, Carbon and the forecast layers; the council areas are their own group and stay)",
-     (code.match(/\['road-load-labels','road-load-line','road-load-casing','carbon-route-labels','diversion-edge','div-usual-x','div-usual','div-usual-casing','forecast-layer','forecast-casing','forecast-flow-light','forecast-cap-badge'\]\.forEach/g) || []).length === 2   /* NARROWED 24 Nov 2026 (Q6): no forecast labels; (card 3) no lanes' layer */   // NARROWED 28 Oct 2026 (8d): + the light's dots layer; NARROWED 29 Oct 2026: + the diversion edge   // NARROWED 26 Nov 2026 (card 5): + the usual road's three layers
+     (code.match(/\['road-load-labels','road-load-line','road-load-casing','carbon-route-labels','diversion-edge','div-plate','div-usual-ends','div-usual-x','div-usual','div-usual-casing','forecast-layer','forecast-casing','forecast-flow-light','forecast-cap-badge'\]\.forEach/g) || []).length === 2   /* NARROWED 24 Nov 2026 (Q6): no forecast labels; (card 3) no lanes' layer */   // NARROWED 28 Oct 2026 (8d): + the light's dots layer; NARROWED 29 Oct 2026: + the diversion edge   // NARROWED 26 Nov 2026 (card 5): + the usual road's three layers
      && !/'area-fill','forecast/.test(code));
   // the deep link carries Road load and Carbon
   ok("⭐ Track C link: the Road load and Carbon boxes travel in &layers= (the box list names them; a change to either writes the link)",
@@ -6097,7 +6113,8 @@ ok("D115: the old flow (a 2 px white [0,4,3] on routes-source, on top of both le
     api = new Function("map", "document", "a1_data", "modeRoutesPassing", "councilFocus", "mapModeMonth", "forecastWindow", "rlEsc", "monthLabel",
       "stepRanges", "VOLUME_STOPS", "ROUTE_VOLUME_STOPS", "CONFIG", "FORECAST_LINE_WIDTH", "FORECAST_CASING_WIDTH", "raiseMarks",
       "heatMode", "CARBON_RAMP", "LINE_BAND_WIDTHS", "LINE_BAND_PAD",
-      fblk + "\nreturn { FLOW, FLOW_MARK_GAP, FLOW_MARK_SPEED, FLOW_MARK_SIDE, FLOW_CYCLE, flowLanes, flowFeatures, drawFlow, ensureFlowLayer, flowMarkPoints, laneMerc, mercX, mercY, mercLngLat, FLOW_LIGHT_SOURCE, setFlowMarks, renderFlowLegend, flowMarkSample };")(
+      // 28 Nov 2026 (build S1): the page's ground tests (outside this block) stubbed as a light ground
+      "function netDark(){ return false; } function heatEdgeColour(){ return '#FFFFFF'; } function rlMonthBlue(){ return '#0051C4'; } function rlBands(){ return CARBON_RAMP; }\n" + fblk + "\nreturn { FLOW, FLOW_MARK_GAP, FLOW_MARK_SPEED, FLOW_MARK_SIDE, FLOW_CYCLE, flowLanes, flowFeatures, drawFlow, ensureFlowLayer, flowMarkPoints, laneMerc, mercX, mercY, mercLngLat, FLOW_LIGHT_SOURCE, setFlowMarks, renderFlowLegend, flowMarkSample };")(
       fmap, document, a1_data, () => passing, () => focus, () => month, () => [9, 12], rlEsc, monthLabel, stepRanges, VS, VS, CONFIG, 5, 7.6, () => {},
       () => heat, ['#72A7FF', '#006AFD', '#0051C4', '#00388E', '#00215B'], [3, 4.5, 6, 8, 10], 2.4);
   } catch (e) { err = e.message; }
@@ -6670,7 +6687,8 @@ ok("D115: the old flow (a 2 px white [0,4,3] on routes-source, on top of both le
      /'id': 'haul-eraser',[\s\S]{0,400}'line-color': haulEraserColour\(\), 'line-width': WIDTH_CASING, 'line-opacity': 1, 'line-offset': OFFSET_IN \}\n\s+\}, labelAnchor\(\)\);/.test(code)
      // NARROWED 24 Nov 2026 (the route lines rethink, card 1): the dots in the leg's colour, now ink and grey (netHaulColour)
      && /'id': 'haul-dots',[\s\S]{0,500}'line-color': netHaulColour\(\), 'line-width': HAUL_DOT_WIDTH,[\s\S]{0,120}'line-dasharray': HAUL_DOTS \}\n\s+\}, labelAnchor\(\)\);/.test(code)
-     && /function netHaulColour\(\)\{ const dark = netDark\(\); return \['match', \['get', 'type'\], 'Inbound Haul', dark \? NET\.loadedDark : NET\.loaded, dark \? NET\.emptyDark : NET\.empty\]; \}/.test(code)
+     // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128): both legs are the route blue, so the dots are one blue by ground
+     && /function netHaulColour\(\)\{ return netDark\(\) \? NET\.loadedDark : NET\.loaded; \}/.test(code)
      && /const HAUL_DOT_WIDTH = \['interpolate', \['linear'\], \['zoom'\], 7, 1\.1, 12, 2\.4, 16, 3\.8\];/.test(code)
      && /function haulEraserColour\(\)\{\s*const bm = String[\s\S]{0,500}return \(\/dark\|night\/\.test\(bm\) \|\| standardDark\) \? '#1F2024' : '#ffffff';/.test(code)   /* NARROWED 28 Oct 2026 (8d): + Standard at dusk / night */);   // NARROWED 27 Oct 2026 (8a): the Navigation night style is dark ground too
   ok("23 Oct: the pieces follow the Laden / Empty ticks and the route filters (applyFilters), the ticks alone when no filter is set",
@@ -6706,16 +6724,21 @@ ok("D115: the old flow (a 2 px white [0,4,3] on routes-source, on top of both le
               geometry: { type: 'LineString', coordinates: [[-0.9008, 52.5], [-0.9008, 52.502]] } }] }).features.length === 2);
     }
   }
-  ok("⭐ 23 Oct: a clicked route — a blue halo (the sign blue, never the breach red), its casing and an ink line re-drawn on top, under the labels; the rest dim to 0.42 (NARROWED 24 Nov 2026)",
+  // REVERSED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128), Q9: the pick keeps its own colour inside an INK ring (white on a dark ground; solid on
+  // Light, a gap on Dark): sel-glow is the ring (a gap the width of the pick), sel-casing the gap, sel-core the route's
+  // colour; applyPickLook sets them by ground and month; the others go THINNER, never paler (DIM_OPACITY 1)
+  ok("⭐ 23 Oct: a clicked route — its own colour inside an ink ring (never the breach red), drawn on top, under the labels; the rest go thinner (REVERSED 28 Nov 2026)",
+     /id:'sel-glow'[^\n]*'line-color':selPaint\(\)\.ring,'line-width':1\.8,'line-gap-width':SEL_CASING_WIDTH,'line-opacity':1,'line-offset':0\}\}, labelAnchor\(\)\);/.test(code)
+     && /const SEL = \{ ring: '#1F2024', ringDark: '#FFFFFF', gap: '#FFFFFF', gapDark: '#141518' \};/.test(code)
+     && /id:'sel-casing'[^\n]*'line-color':selPaint\(\)\.gap,'line-width':SEL_CASING_WIDTH/.test(code)
+     && /id:'sel-core'[^\n]*'line-color':rlMonthBlue\(\),/.test(code) && !/'#059669','Outbound Highway','#f59e0b'/.test(code)
+     && !/sel-(glow|core|casing)[^\n]*CONFIG\.COLORS\.selection/.test(code)
+     && /const DIM_OPACITY = 1;/.test(code) && /function setRouteDim\(routeId\)\{/.test(code) && /\['case', \['==', \['get', 'route_id'\], routeId\], 1, DIM_OPACITY\] : 1/.test(code)
+     && /setRouteDim\(routeId\);/.test(code) && /setRouteDim\(null\);/.test(code));
+  ok("(the 24 Nov pick, its blue halo at 0.3 and the dim to 0.42, is gone)",
      // NARROWED 24 Nov 2026 (John: "Yes, as recommended" to the route lines mockup, card 6): the halo is the sign blue #0B4EA2
      // at 0.3 (was the accent at 0.28); the picked route is INK on its casing (was its own green / amber), pale on a dark ground
-     /id:'sel-glow'[^\n]*'line-color':SEL\.glow,'line-width':14,'line-opacity':SEL\.glowOpacity,'line-blur':3,'line-offset':SEL_OFFSET\}\}, labelAnchor\(\)\);/.test(code)
-     && /const SEL = \{ core: '#1F2024', coreDark: '#[0-9A-F]{6}', casing: '#ffffff', casingDark: '#[0-9A-F]{6}', glow: '#0B4EA2', glowOpacity: 0\.3 \};/.test(code)
-     && /id:'sel-casing'[^\n]*'line-color':selPaint\(\)\.casing,'line-width':SEL_CASING_WIDTH/.test(code)
-     && /id:'sel-core'[^\n]*'line-color':selPaint\(\)\.core,/.test(code) && !/'#059669','Outbound Highway','#f59e0b'/.test(code)
-     && !/sel-(glow|core|casing)[^\n]*CONFIG\.COLORS\.selection/.test(code)
-     && /const DIM_OPACITY = 0\.42;/.test(code) && /function setRouteDim\(routeId\)\{/.test(code) && /\['case', \['==', \['get', 'route_id'\], routeId\], 1, DIM_OPACITY\] : 1/.test(code)
-     && /setRouteDim\(routeId\);/.test(code) && /setRouteDim\(null\);/.test(code));
+     !/SEL\.glow|glowOpacity|const DIM_OPACITY = 0\.42;/.test(code));
   ok("23 Oct: the planned routes, the heat map's sections and the alternatives go under the labels too",
      /id:'forecast-casing'[^\n]*\}, labelAnchor\(\)\);/.test(code) && /id:'forecast-layer'[^\n]*\}, labelAnchor\(\)\);/.test(code)
      && /id: 'road-load-casing'[\s\S]{0,300}\}, labelAnchor\(\)\);/.test(code) && /id: 'road-load-line'[\s\S]{0,300}\}, labelAnchor\(\)\);/.test(code)
@@ -7273,7 +7296,7 @@ ok("D115: the old flow (a 2 px white [0,4,3] on routes-source, on top of both le
   // on screen at every zoom); the lanes' layer left the council list and the removal lists
   ok("8d: the flow's marks layer: one arrowhead picture with a thin dark blue outline, on its own source, quietened in the council view and removed with the forecast layers (NARROWED 24 Nov 2026; NARROWED 24 Nov 2026, 22:46 UTC (Q14, card 3b: arrowheads drifting))",
      /id: 'forecast-flow-light', type: 'symbol', source: FLOW_LIGHT_SOURCE,[\s\S]{0,400}'icon-image': FLOW_MARK_IMG/.test(code) && /g\.strokeStyle = FLOW_MARK_RING;/.test(code)
-     && code.includes("const COUNCIL_QUIET_LAYERS = ['forecast-casing', 'forecast-flow-light', 'forecast-cap-badge', 'div-usual-casing', 'div-usual', 'div-usual-x'];")   // NARROWED 26 Nov 2026 (card 5): + the usual road
+     && code.includes("const COUNCIL_QUIET_LAYERS = ['forecast-casing', 'forecast-flow-light', 'forecast-cap-badge', 'div-usual-casing', 'div-usual', 'div-usual-x', 'div-usual-ends', 'div-plate'];")   // NARROWED 26 Nov 2026 (card 5): + the usual road
     
      && (code.match(/'forecast-casing','forecast-flow-light','forecast-cap-badge'\]/g) || []).length === 2 && !/flowPulse\(|line-progress/.test(code));
   const guide = fs.readFileSync(path.join(ROOT, "frontend", "help", "index.html"), "utf8");
@@ -7352,7 +7375,8 @@ ok("D115: the old flow (a 2 px white [0,4,3] on routes-source, on top of both le
      && !html.includes('<span style="font-size:14px;color:var(--note);">A dimmed row has none in force this month.</span>')
      && html.includes('aria-controls="info-zones"'));
   ok("0a card 2: Alternative routes carries its count beside the label, no sentence",
-     html.includes('Alternative routes <span class="lim-n" id="alts-note"></span>') && !code.includes("other ways the routes could go"));
+     // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128), Q5: the row is named "An alternative, not in use"
+     html.includes('An alternative, not in use <span class="lim-n" id="alts-note"></span>') && !code.includes("other ways the routes could go"));
   ok("0a card 2: the staff groups — one 'Staff layers' heading, a count and an 'i' on each row, no credit line in the panel",
      html.includes("<h3>Staff layers</h3>") && /id="community-count"/.test(html) && /id="collision-count"/.test(html) && /id="abnormal-count"/.test(html)
      && !/id="community-attribution"|id="collision-attribution"/.test(html) && !/Show community considerations|Show collision history|Show abnormal loads/.test(html)
@@ -7451,7 +7475,7 @@ ok("D115: the old flow (a 2 px white [0,4,3] on routes-source, on top of both le
   {
     const a = src.indexOf("const DIV = { orig: new Map()"), b = src.indexOf("function renderMonthFrame(m){");
     ok("⭐ 0c: the map holds a diversion swap before renderMonthFrame", a > 0 && b > a);
-    const D = new Function(src.slice(a, b) + "\nreturn { DIV, applyDiversions, divWhen };")();
+    const D = new Function(/* 28 Nov 2026 (build S1): the new end-bar and plate helpers stubbed */ "function rlBearing(){ return 0; } function rlPlates(){} var BADGE_FONT = ['Open Sans Bold']; function divAmber(){ return '#D97706'; } function rlMonthBlue(){ return '#0051C4'; } function netDark(){ return false; } function heatEdgeColour(){ return '#FFFFFF'; }\n" + src.slice(a, b) + "\nreturn { DIV, applyDiversions, divWhen };")();
     const main = [[0, 0], [1, 0], [2, 0]], way = [[0, 0], [1, 1], [2, 0]];
     const fc = { type: "FeatureCollection", features: [
       { type: "Feature", properties: { type: "Inbound Highway", route_id: "R1", leg: "loaded", distance_km: 7 }, geometry: { type: "LineString", coordinates: main } },
@@ -7495,7 +7519,7 @@ ok("D115: the old flow (a 2 px white [0,4,3] on routes-source, on top of both le
                   addLayer: (l, before) => added.push([l.id, before, l.paint['line-width'], l.paint['line-color'], l.paint['line-gap-width'], l.layout && l.layout['line-cap']]) };
     let legend = 0;
     const E = new Function("map", "DIV", "forecastLayerFilter", "FORECAST_CASING_WIDTH", "FORECAST_LINE_WIDTH", "CONFIG", "renderFlowLegend",
-      src.slice(a, b) + "\nreturn { DIV_EDGE, divOffPieces, updateDiversionEdge, ensureDiversionEdge };")(
+      /* 28 Nov 2026 (build S1): the new end-bar and plate helpers stubbed */ "function rlBearing(){ return 0; } function rlPlates(){} var BADGE_FONT = ['Open Sans Bold']; function divAmber(){ return '#D97706'; } function rlMonthBlue(){ return '#0051C4'; } function netDark(){ return false; } function heatEdgeColour(){ return '#FFFFFF'; }\n" + src.slice(a, b) + "\nreturn { DIV_EDGE, divOffPieces, updateDiversionEdge, ensureDiversionEdge };")(
       map, { orig: new Map() }, () => ['all'], 8.5, 6, { COLORS: { forecast: '#3B6FE0' } }, () => { legend++; });
     // a main line along lat 52.5 and a diversion that leaves it between lon -0.96 and -0.94 (a 0.01 deg hump, ~1.1 km)
     const mainL = []; for (let i = 0; i <= 20; i++) mainL.push([-1.0 + i * 0.005, 52.5]);
@@ -7507,7 +7531,7 @@ ok("D115: the old flow (a 2 px white [0,4,3] on routes-source, on top of both le
     ok("edge: a diversion that never leaves its road has no piece", E.divOffPieces(mainL, mainL).length === 0);
     const DIVm = new Map([["R1|Inbound Highway", { coords: mainL }]]);
     const E2 = new Function("map", "DIV", "forecastLayerFilter", "FORECAST_CASING_WIDTH", "FORECAST_LINE_WIDTH", "CONFIG", "renderFlowLegend",
-      src.slice(a, b) + "\nreturn { DIV_EDGE, updateDiversionEdge, ensureDiversionEdge };")(
+      /* 28 Nov 2026 (build S1): the new end-bar and plate helpers stubbed */ "function rlBearing(){ return 0; } function rlPlates(){} var BADGE_FONT = ['Open Sans Bold']; function divAmber(){ return '#D97706'; } function rlMonthBlue(){ return '#0051C4'; } function netDark(){ return false; } function heatEdgeColour(){ return '#FFFFFF'; }\n" + src.slice(a, b) + "\nreturn { DIV_EDGE, updateDiversionEdge, ensureDiversionEdge };")(
       map, { orig: DIVm }, () => ['all'], 8.5, 6, { COLORS: { forecast: '#3B6FE0' } }, () => { legend++; });
     const fc = { features: [{ type: 'Feature', properties: { type: 'Inbound Highway', route_id: 'R1', div_when: '1–31 Dec 2027', is_forecast: true },
                               geometry: { type: 'LineString', coordinates: divL } }] };
@@ -7528,7 +7552,8 @@ ok("D115: the old flow (a 2 px white [0,4,3] on routes-source, on top of both le
     // of amber beyond the casing (here the sandbox's 6 on 8.5: 2.95 px), never a written 3
     const ed = added.find(x => x[0] === 'diversion-edge');
     ok("⭐ edge: two amber rails outside the line (a gap the line's width), 1.7 px beyond the casing a side, round caps; the usual road under the forecast casing",
-       !!ed && ed[1] === 'forecast-layer' && Math.abs(ed[2] - ((8.5 - 6) / 2 + 1.7)) < 1e-9 && ed[3] === '#F59E0B'
+       // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128), Q12: the way round's amber #D97706 (#FBBF24 on a dark ground), divAmber()
+       !!ed && ed[1] === 'forecast-layer' && Math.abs(ed[2] - ((8.5 - 6) / 2 + 1.7)) < 1e-9 && ed[3] === '#D97706'
        && ed[4] === 6 && ed[5] === 'round'
        && ['div-usual-casing', 'div-usual', 'div-usual-x'].every(id => (added.find(x => x[0] === id) || [])[1] === 'forecast-casing'), added);
     ok("edge: the legend line, only in a month with a diversion, and the edge rides with the overlay (added, filtered, removed)",
@@ -7794,9 +7819,12 @@ ok("D115: the old flow (a 2 px white [0,4,3] on routes-source, on top of both le
 // 5 Nov 2026 (task 0d-2, Q15 = P2, Q16): the busy-hours road on the public map
 ok("BUSY HOURS: a picked route's busy-hours road ('BusyHours' features) is drawn thin blue with a white edge under the pick, its hours as a text beside it (no DOM marker); cleared with the pick",
    code.includes("if(!map.getLayer('busy-casing')) map.addLayer({id:'busy-casing',type:'line',source:'busy-route'")
-   // NARROWED 24 Nov 2026 (card 5): the sign blue (CONFIG.COLORS.brand), drawn with no click in a month its route runs
-   && code.includes("'line-color':BUSY_ROAD_COLOR,'line-width':2.6") && htmlRaw.includes("const BUSY_ROAD_COLOR = RLSP.peak_hours_road.color;") && RLS.load("map").public_map.peak_hours_road.color === "#0B4EA2"   // NARROWED 27 Nov 2026: the table's
-   && code.includes("type:'symbol',source:'busy-hours-at'") && code.includes("hours: f.properties.from + '–' + f.properties.to")
+   // REVERSED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128), Q3 / Q12: a peak-hours road is drawn AS IN USE: the month line's width and its route's band
+   // (rlMonthPaint), a bar across each end ('busy-ends'), the hours on a plate ("Lorries 16:00 to 19:00 only")
+   && code.includes("paint:{'line-color':rlMonthPaint(),'line-width':4,'line-offset':0}") && code.includes("paint:{'line-color':heatEdgeColour(true),'line-width':6.6,'line-offset':0}")
+   && htmlRaw.includes("const BUSY_ROAD_COLOR = RLSP.peak_hours_road.color;") && RLS.load("map").public_map.peak_hours_road.color === "#0051C4"
+   && code.includes("if(!map.getLayer('busy-ends')) map.addLayer({id:'busy-ends',type:'symbol',source:'busy-ends'")   // NARROWED 27 Nov 2026: the table's
+   && code.includes("type:'symbol',source:'busy-hours-at'") && code.includes("hours: 'Lorries ' + f.properties.from + ' to ' + f.properties.to + ' only'")
    // NARROWED 5 Nov 2026 (merged with main's Report a concern, whose pin IS a marker): no marker in the busy-hours code itself
    && code.includes("        showBusyRoad(rl);\n") && code.includes("        showBusyRoad(null);\n")
    && !/new mapboxgl\.Marker/.test(code.slice(code.indexOf("const BUSY_ROAD_COLOR"), code.indexOf("\n    }\n", code.indexOf("function showBusyRoad(rl){")))));
@@ -7809,7 +7837,8 @@ ok("BUSY HOURS: the route card says it in one line — 'Weekdays 16:00–19:00' 
 // layer but the busy-hours road's own reads the type, and the flow and the busiest roads stay on the main road
 ok("BUSY HOURS (Q16): the flow lanes and the busiest roads stay on the main road — no layer but the pick's reads 'BusyHours'; the pick's highlight and the route info leave it out",
    (code.match(/'BusyHours'/g) || []).length === 5 && code.includes("if (p.type !== 'BusyHours' || !f.geometry) return false;")
-   && code.includes("&&f.properties.type!=='BusyHours'&&(f.properties.route_id||'').toString().trim().toLowerCase()===rl);")
+   // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128): the pick's own features are read by selFeatures (the same rule, written out)
+   && code.includes("&& f.properties && f.properties.type !== 'BusyHours' && (f.properties.route_id || '').toString().trim().toLowerCase() === rl);")
    && code.includes("if(!rid || f.properties.type==='BusyHours') return;"));
 
 // 8 Nov 2026 (v2.1 items 2.1-2 / 2.1-3; mockup notes/map-export-default-mockup-1108, John: "Yes, as recommended")

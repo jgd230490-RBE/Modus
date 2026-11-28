@@ -54,6 +54,8 @@ const BASE = (m, over) => Object.assign({
   renderFlowLegend: () => {}, heatMode: () => null, councilFocus: () => false, mapModeMonth: () => 16, styleReady: () => true,
   LINE_BAND_WIDTHS: [3, 4.5, 6, 8, 10], ROUTE_VOLUME_STOPS: [20, 50, 100, 200], carbonScale: () => ({ stops: [1, 2, 3, 4] }),
   rlStops: () => [20, 50, 100, 200], RL: { month: 16, cache: { 16: true } }, netDark: () => false, labelAnchor: () => undefined,
+  // 28 Nov 2026 (build S1): the end bars' bearing, the plates' pictures and their font live outside the diversion block
+  rlBearing: () => 0, rlPlates: () => {}, BADGE_FONT: ['Open Sans Bold'],
 }, over || {});
 
 // a usual road along lat 52.5 and a diversion that leaves it between lon -0.96 and -0.94 (a 0.01 deg hump, ~1.1 km)
@@ -66,10 +68,11 @@ console.log("A. The usual road (card 5, Q8): the stretch a diversion leaves, und
 ok("A1 the code sits beside the amber edge, before renderMonthFrame", a > 0 && b > a);
 // NARROWED 27 Nov 2026 (claude/route-line-spec): the values are the route-line table's (RLSP, the page's copy of
 // backend/route_line_styles.py); today's values stay pinned here as literals and the page must read them from the copy
-ok("A2 grey #B4B6BA 2.6 px on a 5 px white casing, an × in #6B6E74 about every 70 px; a dark ground has its own pale pair",
+// NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED"): the usual road is the ONE grey #7B7E85 with ink crosses
+ok("A2 the one grey #7B7E85 2.6 px on a 5 px white casing, an × in ink #1F2024 about every 70 px; a dark ground has its own pair",
    /core: RLSP\.usual_road\.color, casing: RLSP\.usual_road\.casing, x: RLSP\.usual_road\.x, coreDark: RLSP\.usual_road\.color_dark, casingDark: RLSP\.usual_road\.casing_dark, xDark: RLSP\.usual_road\.x_dark,/.test(block)
    && /coreW: RLSP\.usual_road\.width, casingW: RLSP\.usual_road\.casing_width, xEvery: RLSP\.usual_road\.x_every,/.test(block)
-   && RLSP.usual_road.color === '#B4B6BA' && RLSP.usual_road.casing === '#FFFFFF' && RLSP.usual_road.x === '#6B6E74'
+   && RLSP.usual_road.color === '#7B7E85' && RLSP.usual_road.casing === '#FFFFFF' && RLSP.usual_road.x === '#1F2024'
    && ['color_dark', 'casing_dark', 'x_dark'].every(k => /^#[0-9A-F]{6}$/.test(RLSP.usual_road[k]))
    && RLSP.usual_road.width === 2.6 && RLSP.usual_road.casing_width === 5 && RLSP.usual_road.x_every === 70);
 {
@@ -103,8 +106,11 @@ ok("A2 grey #B4B6BA 2.6 px on a 5 px white casing, an × in #6B6E74 about every 
   const m = stubMap(); const E = load(BASE(m));
   E.ensureDiversionEdge();
   const u = m.added.filter(x => E.DIV_USUAL_LAYERS.includes(x.l.id));
-  ok("⭐ A9 its three layers (casing, line, crosses) go UNDER the forecast casing, so every line is drawn over it",
-     u.length === 3 && u.every(x => x.before === 'forecast-casing') && u.map(x => x.l.id).join() === 'div-usual-casing,div-usual,div-usual-x', u.map(x => [x.l.id, x.before]));
+  // NARROWED 28 Nov 2026 (build S1): + the bars across its ends, under the lines too; the picked route's closure plate on TOP
+  const low = u.filter(x => x.l.id !== 'div-plate'), plate = u.find(x => x.l.id === 'div-plate');
+  ok("⭐ A9 its layers (casing, line, crosses, end bars) go UNDER the forecast casing, so every line is drawn over it; the closure plate goes on top",
+     low.length === 4 && low.every(x => x.before === 'forecast-casing') && low.map(x => x.l.id).join() === 'div-usual-casing,div-usual,div-usual-x,div-usual-ends'
+     && !!plate && plate.before == null, u.map(x => [x.l.id, x.before]));
   const x = (u.find(z => z.l.id === 'div-usual-x') || {}).l || {};
   ok("A10 the crosses: '×' along the line every 70 px, size 15, kept upright off, shown even where names collide",
      x.layout && x.layout['text-field'] === '×' && x.layout['symbol-placement'] === 'line' && x.layout['symbol-spacing'] === 70
@@ -119,8 +125,9 @@ ok("A12 the crosses are marks, not names: not in LABEL_RULES (they stay under La
    && /marks, not names/.test(block));
 ok("A13 a council view hides it; both removal lists drop it; no popup and no tip on it",
    // NARROWED 26 Nov 2026 (after the arrowheads' PR #327): the lanes' 'forecast-flow' left the council list
-   html.includes("const COUNCIL_QUIET_LAYERS = ['forecast-casing', 'forecast-flow-light', 'forecast-cap-badge', 'div-usual-casing', 'div-usual', 'div-usual-x'];")
-   && (html.match(/'diversion-edge','div-usual-x','div-usual','div-usual-casing','forecast-layer'/g) || []).length === 2
+   // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128): + its end bars and the closure plate
+   html.includes("const COUNCIL_QUIET_LAYERS = ['forecast-casing', 'forecast-flow-light', 'forecast-cap-badge', 'div-usual-casing', 'div-usual', 'div-usual-x', 'div-usual-ends', 'div-plate'];")
+   && (html.match(/'diversion-edge','div-plate','div-usual-ends','div-usual-x','div-usual','div-usual-casing','forecast-layer'/g) || []).length === 2
    && !/map\.on\('(click|mouseenter|mousemove)',\s*'div-usual/.test(html));
 ok("A14 the filter or a pick redraws it (applyForecastFilter), and a look change repaints it (raiseMarks)",
    fnSrc("applyForecastFilter").includes("updateUsualRoad()") && fnSrc("raiseMarks").includes("restyleUsualRoad()"));
@@ -132,9 +139,10 @@ console.log("B. The way round: two amber rails outside the one line");
 {
   const railAt = (lw, cw) => load(BASE(stubMap(), { FORECAST_LINE_WIDTH: lw, FORECAST_CASING_WIDTH: cw })).DIV_EDGE.rail;
   const beyond = (lw, cw) => railAt(lw, cw) - (cw - lw) / 2;
-  ok("B1 amber #F59E0B, round caps, the gap the line's own width; each rail 1.7 px of amber beyond the casing at 4 on 6.6 AND at 5 on 7.6 (at least 2 px of amber each side of the line)",
+  // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128): the amber #D97706 (a lighter #FBBF24 on a dark ground)
+  ok("B1 amber #D97706 (Dark #FBBF24), round caps, the gap the line's own width; each rail 1.7 px of amber beyond the casing at 4 on 6.6 AND at 5 on 7.6 (at least 2 px of amber each side of the line)",
      /const DIV_EDGE = \{ colour: RLSP\.way_round\.color, near_m: RLSP\.way_round\.near_m, beyond: RLSP\.way_round\.beyond,\n\s*get rail\(\)\{ return \(FORECAST_CASING_WIDTH - FORECAST_LINE_WIDTH\) \/ 2 \+ this\.beyond; \},/.test(block)
-     && RLSP.way_round.color === '#F59E0B' && RLSP.way_round.near_m === 25 && RLSP.way_round.beyond === 1.7   // NARROWED 27 Nov 2026: the table's copy
+     && RLSP.way_round.color === '#D97706' && RLSP.way_round.color_dark === '#FBBF24' && RLSP.way_round.near_m === 25 && RLSP.way_round.beyond === 1.7   // NARROWED 27 Nov 2026: the table's copy
      && Math.abs(beyond(4, 6.6) - 1.7) < 1e-9 && Math.abs(beyond(5, 7.6) - 1.7) < 1e-9 && railAt(4, 6.6) >= 2
      && /'line-cap': 'round'/.test(fnSrc("ensureDiversionEdge")) && fnSrc("ensureDiversionEdge").includes("'line-gap-width': divEdgeGap(),"),
      [railAt(4, 6.6), railAt(5, 7.6)]);
@@ -144,8 +152,9 @@ console.log("B. The way round: two amber rails outside the one line");
   const lw = html.includes("const FORECAST_LINE_WIDTH = RLSP.month_line.width;") && [0, String(RLSP.month_line.width)],
         du = /coreW: RLSP\.usual_road\.width,/.test(block) && [0, String(RLSP.usual_road.width)],
         bz = /id:'busy-core'[^\n]*'line-width':RLSP\.peak_hours_road\.width/.test(html) && [0, String(RLSP.peak_hours_road.width)];
-  ok("B1c the usual road and the busy-hours road stay thinner than the one forecast line",
-     !!(lw && du && bz) && +du[1] < +lw[1] && +bz[1] < +lw[1], [lw && lw[1], du && du[1], bz && bz[1]]);
+  // REVERSED 28 Nov 2026 (build S1, Q3): a road used at set hours is drawn as a line IN USE: the one forecast width
+  ok("B1c the usual road stays thinner than the one forecast line; the set-hours road is that one width",
+     !!(lw && du && bz) && +du[1] < +lw[1] && +bz[1] === +lw[1], [lw && lw[1], du && du[1], bz && bz[1]]);
 }
 // 25 Nov 2026: John reversed Q4 ("all lines should be the same thickess"): every blue line is ONE width in every mode (4 px on 6.6 since his "Keep 4 px"),
 // so the rails' gap is the one width; the band-width gaps built on 24 Nov (pieces cut where the width changed) are GONE
@@ -183,17 +192,22 @@ ok("B8 a mode change (a council view) sets the gap again (applyCarbonMode)",
 ok("B9 amber is the way round's alone: the busy-hours road and its hours carry none",
    !/#F59E0B|#f59e0b|amber/i.test(fnSrc("busyInk") + fnSrc("busySample"))
    // NARROWED 27 Nov 2026 (claude/route-line-spec): the table's sign blue (was CONFIG.COLORS.brand, the same #0B4EA2)
-   && html.includes("const BUSY_ROAD_COLOR = RLSP.peak_hours_road.color;") && RLSP.peak_hours_road.color === '#0B4EA2');
+   // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128): the route blue #0051C4
+   && html.includes("const BUSY_ROAD_COLOR = RLSP.peak_hours_road.color;") && RLSP.peak_hours_road.color === '#0051C4');
 
 // ---------------------------------------------------------------------------------------------------------------
 console.log("C. Busy hours with no click (card 5, Q9)");
-ok("C1 the sign blue (#0B4EA2), thin on a white casing; its hours in ink with a halo, a pale ink on a dark ground",
-   // NARROWED 27 Nov 2026 (claude/route-line-spec): read from the route-line table's copy (RLSP); today's values pinned
-   /brand:\s*"#0B4EA2"/.test(cfg) && RLSP.peak_hours_road.color === '#0B4EA2'
+// REVERSED 28 Nov 2026 (build S1, Q3, Q12): on the road in the band of its route's count (Off: the route blue #0051C4),
+// 4 px on the ground's 6.6 px edge, a bar across each end; its hours on ONE plate
+ok("C1 in its route's band (Off: the route blue), 4 px on the ground's edge, on the road; bars at its ends; its words in ink",
+   /brand:\s*"#0B4EA2"/.test(cfg) && RLSP.peak_hours_road.color === '#0051C4' && RLSP.peak_hours_road.color_dark === '#B0CDFF'
    && fnSrc("busyInk").includes("const P = RLSP.peak_hours_road;") && fnSrc("busyInk").includes("return { ink: dark ? P.label_dark : P.label, halo: dark ? P.label_halo_dark : P.label_halo };")
    && RLSP.peak_hours_road.label_dark === '#F4F4F5' && RLSP.peak_hours_road.label === '#1F2024'
    && RLSP.peak_hours_road.label_halo_dark === '#1F2024' && RLSP.peak_hours_road.label_halo === '#ffffff'
-   && html.includes("'line-color':BUSY_ROAD_COLOR,'line-width':RLSP.peak_hours_road.width") && RLSP.peak_hours_road.width === 2.6);
+   && html.includes("'line-color':rlMonthPaint(),'line-width':RLSP.peak_hours_road.width,'line-offset':0") && RLSP.peak_hours_road.width === 4
+   && html.includes("'line-color':heatEdgeColour(true),'line-width':RLSP.peak_hours_road.casing_width,'line-offset':0") && RLSP.peak_hours_road.casing_width === 6.6
+   && /id:'busy-ends'[^\n]*'text-field':'\|'[^\n]*'text-rotation-alignment':'map','text-rotate':\['get','rot'\]/.test(html)
+   && fnSrc("restyleBusyRoads").includes("map.setPaintProperty('busy-core', 'line-color', rlMonthPaint());"));
 {
   const bs = html.indexOf("    const BUSY_ROAD_COLOR"), be = html.indexOf("    function fillBusyRoads(");
   const busy = (TL, focus, filt, feats) => new Function("TL", "councilFocus", "divOverlayPasses", "a1_data", "CONFIG", "netDark",
@@ -215,23 +229,27 @@ ok("C1 the sign blue (#0B4EA2), thin on a white casing; its hours in ink with a 
 ok("C6 a pick still draws its own (showBusyRoad), refilled with the month on every frame, filter and closing of the bar",
    fnSrc("showBusyRoad").includes("fillBusyRoads();") && fnSrc("renderMonthFrame").includes("fillBusyRoads()")
    && fnSrc("applyForecastFilter").includes("fillBusyRoads()") && fnSrc("closeTimeline").includes("fillBusyRoads()"));
-ok("C7 the hours sit beside the loaded leg's road, read '16:00–19:00' (from–to), one a route and hours",
-   fnSrc("fillBusyRoads").includes("properties: { hours: f.properties.from + '–' + f.properties.to }"));
+// NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128), Q3: the plate reads "Lorries 16:00 to 19:00 only"; on every such road while 3 or fewer are drawn, else the picked route's
+ok("C7 the hours sit beside the loaded leg's road on ONE plate, 'Lorries <from> to <to> only', one a route and hours; more than plate_max: the picked route's only",
+   fnSrc("fillBusyRoads").includes("properties: { hours: 'Lorries ' + f.properties.from + ' to ' + f.properties.to + ' only', route_id: f.properties.route_id }")
+   && RLSP.peak_hours_road.plate_max === 3 && fnSrc("restyleBusyRoads").includes("const many = (BUSY.at.features || []).length > RLSP.peak_hours_road.plate_max;")
+   && fnSrc("restyleBusyRoads").includes("map.setFilter('busy-hours-at', many ? mine : null);"));
 
 // ---------------------------------------------------------------------------------------------------------------
 console.log("D. The key");
 {
   const ks = html.indexOf("    function divLegendRows("), ke = html.indexOf("    function divUsualSample(");
   const rows = (edge, usual, busy) => new Function("divOverlayPasses", "DIV_EDGE", "DIV_USUAL", "BUSY", "flowKeySvg", "FORECAST_LINE_WIDTH", "CONFIG", "rlEsc",
-    html.slice(ks, ke) + "\nfunction divUsualSample(){return ''} function busySample(){return ''}\nreturn divLegendRows();")(
+    html.slice(ks, ke) + "\nfunction divUsualSample(){return ''} function busySample(){return ''} function divAmber(){return ''} function rlMonthBlue(){return ''}\nreturn divLegendRows();")(
     () => ({ ok: () => true }), { colour: '#F59E0B', rail: 3, fc: { features: edge ? [{ properties: {} }] : [] } }, { fc: { features: usual ? [{}] : [] } },
     { shown: busy }, () => '', 5, { COLORS: { forecast: '#1F5FD6' } }, s => s);
   const bf = (f, t) => ({ properties: { from: f, to: t } });
   const r1 = rows(true, true, [bf('16:00', '19:00'), bf('16:00', '19:00')]);
   ok("⭐ D1 three rows, each only when its thing is on the map: the way round, the usual road, the busy hours with their hours",
-     r1.includes('The way round a closure') && r1.includes('Usual road, not used this month') && r1.includes('Used 16:00 to 19:00 only'), r1);
-  ok("D2 busy roads with different hours read 'Used in busy hours only'; nothing on the map, no row",
-     rows(false, false, [bf('16:00', '19:00'), bf('07:00', '09:00')]).includes('Used in busy hours only') && rows(false, false, []) === '');
+     // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128): the key's one set of words
+     r1.includes('The way round a closure') && r1.includes('Usual road, not used now') && r1.includes('Lorries 16:00 to 19:00 only'), r1);
+  ok("D2 roads with different hours read 'Lorries at set hours only'; nothing on the map, no row",
+     rows(false, false, [bf('16:00', '19:00'), bf('07:00', '09:00')]).includes('Lorries at set hours only') && rows(false, false, []) === '');
 }
 ok("D3 the key's samples are hidden from a screen reader (the row's words say it)", fnSrc("flowKeySvg").includes('aria-hidden="true"'));
 // 25 Nov 2026: static's 2f1bc34 hid the old white lanes and gave the key an early path with its own single "goes round"
@@ -249,7 +267,7 @@ ok("D3 the key's samples are hidden from a screen reader (the row's words say it
 // ---------------------------------------------------------------------------------------------------------------
 console.log("E. The guides");
 ok("E1 the user guide's key row and busy-hours item say what the map now draws",
-   help.includes("Where a route goes round a closure") && help.includes("Usual road, not used this month") && /busy hours[\s\S]{0,400}without a click|with no click/i.test(help));
+   help.includes("Where a route goes round a closure") && help.includes("Usual road, not used now") && /busy hours[\s\S]{0,400}without a click|with no click/i.test(help));
 ok("E2 the technical guide says how the rails sit outside the line, and no band width", /line-gap-width/.test(tech) && /div-usual/.test(tech) && !/dv_gap|DIV_GAP_NEAR_M/.test(tech));
 
 for (const f of fail) console.log("  FAIL: " + f);

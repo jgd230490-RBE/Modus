@@ -136,9 +136,9 @@
         #ipt-legend label{ min-height:24px; }   /* 18 Oct 2026 (UI audit #26): a team row is its box's label, 24 px (the phone block makes it 48) */
         .color-dot { width:11px; height:11px; border-radius:50%; display:inline-block; margin-left:auto; box-sizing:border-box; }
         /* 28 Nov 2026 (S1, Q5): the legs' rows show a line as the map draws it: full out, hollow back, thin grey alternative */
-        .color-dot[style*="--rl-public-map-loaded-leg-color"]{ width:18px; height:4px; border-radius:2px; }
-        .color-dot[style*="--rl-public-map-empty-leg-color"]{ width:18px; height:7px; border-radius:4px; background:transparent !important; border:2px solid var(--rl-public-map-empty-leg-color); }
-        .color-dot[style*="--rl-public-map-alternative-color"]{ width:18px; height:2px; border-radius:1px; }
+        .color-dot[style*="--rl-public-map-loaded-leg-color"]{ width:18px; height:4px; border-radius:3px; }
+        .color-dot[style*="--rl-public-map-empty-leg-color"]{ width:18px; height:7px; border-radius:3px; background:transparent !important; border:2px solid var(--rl-public-map-empty-leg-color); }
+        .color-dot[style*="--rl-public-map-alternative-color"]{ width:18px; height:2px; border-radius:3px; }
         /* D24: a zone kind with nothing in force in the month on screen reads as dimmed, not gone */
         #zone-kinds .control-item { padding:4px 2px; font-size:14px; }   /* 12 Oct fix pass: the 14 px floor on new text (was 12.5) */
         #zone-kinds .control-item + .control-item { border-top:none; }
@@ -7135,7 +7135,7 @@
             let status = document.getElementById('forecast-status');
 
             if (!isChecked) {
-                ['road-load-labels','road-load-line','road-load-casing','carbon-route-labels','diversion-edge','div-usual-x','div-usual','div-usual-casing','forecast-layer','forecast-casing','forecast-flow-light','forecast-cap-badge'].forEach(l => { if(map.getLayer(l)) map.removeLayer(l); });
+                ['road-load-labels','road-load-line','road-load-casing','carbon-route-labels','diversion-edge','div-plate','div-usual-ends','div-usual-x','div-usual','div-usual-casing','forecast-layer','forecast-casing','forecast-flow-light','forecast-cap-badge'].forEach(l => { if(map.getLayer(l)) map.removeLayer(l); });
                 const sd = map.getSource('routes-source');
                 if (sd) { const d = sd._data; d.features.forEach(f => { if (f.properties) f.properties.is_forecast = false; }); sd.setData(d); }
                 applyFilters();            // §9: and the cards drop back to the network count
@@ -7357,7 +7357,7 @@
     // filters), with no click; a picked route's own is drawn as before, month or not. A dated diversion wins on its days
     // (PR #220): a leg diverted this month shows its diversion, never its busy-hours road. Thin sign blue on a white
     // casing, its hours in ink beside the loaded leg's road (else the empty leg's); nothing amber.
-    const BUSY_ROAD_COLOR = RLSP.peak_hours_road.color;     // the sign blue (was the forecast blue)
+    const BUSY_ROAD_COLOR = RLSP.peak_hours_road.color;     // the route blue (28 Nov 2026: drawn as in use, in its band while a month is on)
     // REVERSED 28 Nov 2026 (build S1, Q3, Q12): a peak-hours road is drawn as a line IN USE, on the road (no offset), in the
     // band of its route's count (Off: the route blue), on the ground's edge, with a bar across each end (BUSY.ends) and
     // ONE plate "Lorries <from> to <to> only": on every such road while plate_max or fewer are drawn, else on the picked
@@ -9910,7 +9910,7 @@
                  d.features.forEach(f=>{ if(f.geometry.type==='LineString'||f.geometry.type==='MultiLineString') f.properties.is_forecast=false; }); src.setData(d); }
         // 12 Oct 2026 (review §2.2d): the road-load and carbon-label layers go with the overlay, or closing the bar
         // left the month's shared sections on the map
-        ['road-load-labels','road-load-line','road-load-casing','carbon-route-labels','diversion-edge','div-usual-x','div-usual','div-usual-casing','forecast-layer','forecast-casing','forecast-flow-light','forecast-cap-badge'].forEach(l=>{ if(map.getLayer(l)) map.removeLayer(l); });
+        ['road-load-labels','road-load-line','road-load-casing','carbon-route-labels','diversion-edge','div-plate','div-usual-ends','div-usual-x','div-usual','div-usual-casing','forecast-layer','forecast-casing','forecast-flow-light','forecast-cap-badge'].forEach(l=>{ if(map.getLayer(l)) map.removeLayer(l); });
         if (typeof updateDiversionEdge === 'function') updateDiversionEdge(src && src._data);   // 29 Oct 2026: no month, no edge
         if (typeof fillBusyRoads === 'function') fillBusyRoads();   // 24 Nov 2026 (card 5): no month, a picked route's own only
         if (typeof updateHoldingChevrons === 'function') updateHoldingChevrons(src && src._data);   // 29 Oct 2026 (task 3c): every route again
