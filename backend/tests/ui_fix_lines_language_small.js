@@ -44,8 +44,9 @@ ok("⭐ CM: cmLegs reads the week map's own values on both grounds (not the Rout
 ok("⭐ CM: the map follows a change of look: it listens on THEME.subs, re-styles, makes its layers on every style.load, lets go on unmount",
    cm.includes("THEME.subs.add(onLook);") && cm.includes("m.setStyle(want)") && cm.includes('m.on("style.load", () => {')
    && cm.includes('if(m.getSource("la-routes")) return;') && cm.includes("THEME.subs.delete(onLook);") && !cm.includes('m.on("load", () => {'));
-ok("⭐ CM: the hover box is hooked once (a style change does not pile handlers up)",
-   cm.includes("if(!hooked){") && cm.includes("hooked = true;") && (cm.match(/m\.on\("mousemove", id,/g) || []).length === 1);
+ok("⭐ CM: the hover box is hooked once (a style change does not pile handlers up), the hollow leg's edges (the casing layer) answer too",
+   cm.includes("if(!hooked){") && cm.includes("hooked = true;") && (cm.match(/m\.on\("mousemove", id,/g) || []).length === 1
+   && cm.includes('["la-routes", "la-routes-casing", "la-back", "la-faded"].forEach(id => {'));
 ok("⭐ CM: the lines are set again on each style drawn (styleN), the camera fitted only when they change",
    cm.includes("}, [drawn, ready, styleN]);") && cm.includes("}, [drawn, ready]);") && cm.includes("setStyleN(n => n + 1);"));
 ok("⭐ CM: the key's ground follows the style drawn (data-cm-dark from setCmDark)", cm.includes("setCmDark(dk);") && cm.includes('data-cm-dark={cmDark ? "1" : "0"}'));
@@ -74,6 +75,8 @@ ok("⭐ SIM: the lorries carry the route blue (Dark #699AEE), laden full, empty 
 ok("⭐ SIM: the key has a Route row, sampled in the grey", sim.includes('["sim-line sim-line-route", "Route"]')
    && html.includes(".sim-line-route{border-top:2px solid var(--rl-simulation-map-simulation-route-color);}"));
 ok("SIM: a concrete mixer keeps its own colour", sim.includes('"pour", tok("--sim-mixer", "#E8590C")'));
+ok("SIM: a waiting lorry stays white inside its red ring on both grounds, as the key draws it", sim.includes('"held", LY.held, "wait", "#FFFFFF",')
+   && html.includes(".sim-dot-wait{background:#FFFFFF;border:2px solid #DC2626;}"));
 
 console.log(`ui_fix_lines_language_small.js: ${pass} passed, ${fail.length} failed`);
 fail.forEach(f => console.log("  FAIL: " + f));

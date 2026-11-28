@@ -168,7 +168,7 @@ def account_stock(pm, pw):
     return out
 
 
-def week_geometry(route_ids, vehicles=None, days=None):
+def week_geometry(route_ids, vehicles=None, days=None, way_round=False):
     """
     10 Sep — the Commit view's map and the PDF's map read this. For each route id (in the
     order given): the LOADED alt-0 geometry baked for that line's vehicle, else any baked
@@ -189,7 +189,8 @@ def week_geometry(route_ids, vehicles=None, days=None):
     than its main line (a diversion that week) also carries `way_round` / `return_way_round`: the stretches where that
     option leaves its main line, by the server's one rule (route_pieces.pieces, its own thresholds), as a list of
     [[lon, lat], ...] lines along the option; [] when the option is the main line or its main line is not stored.
-    The week map draws them as thin amber rails; the PDFs ignore them.
+    The week map draws them as thin amber rails; only its read asks for them (`way_round=True`), so the PDFs, which
+    ignore them, do not work them out; a fault in working them out gives [] and never fails the read.
     """
     ids = [r for r in dict.fromkeys(route_ids or []) if r]
     if not ids:
@@ -287,8 +288,8 @@ def week_geometry(route_ids, vehicles=None, days=None):
                     "vehicle_profile": used, "vehicle_as_planned": (used == want) if used else None,
                     "distance_km": (float(per[used]["distance_km"]) if used and per[used].get("distance_km") is not None else None),
                     "geometry": coords, "return_geometry": back,
-                    "way_round": _way_round(coords, per.get(used) if used else None, main0.get(("loaded", rid, used))),
-                    "return_way_round": _way_round(back, rper.get(used) if used else None, main0.get(("return", rid, used)))})
+                    "way_round": _way_round(coords, per.get(used) if used else None, main0.get(("loaded", rid, used))) if way_round else [],
+                    "return_way_round": _way_round(back, rper.get(used) if used else None, main0.get(("return", rid, used))) if way_round else []})
     return out
 
 
@@ -305,14 +306,18 @@ def _way_round(coords, row, main_row):
         return []
     import chainage
     import route_pieces
-    proj = chainage.Proj.around([coords, base])
-    out = []
-    for pc in route_pieces.pieces(proj, coords, base):
-        for a, b in pc["option"]["off"]:
-            seg = chainage.line_between(proj, coords, a, b)
-            if len(seg) >= 2:
-                out.append([[round(x, 6), round(y, 6)] for x, y in seg])
-    return out
+    try:
+        proj = chainage.Proj.around([coords, base])
+        out = []
+        for pc in route_pieces.pieces(proj, coords, base):
+            for a, b in pc["option"]["off"]:
+                seg = chainage.line_between(proj, coords, a, b)
+                if len(seg) >= 2:
+                    out.append([[round(x, 6), round(y, 6)] for x, y in seg])
+        return out
+    except Exception as e:      # the rails are a picture's detail: never fail the week's read for them
+        print(f"lookahead: way round not worked out: {e!r}")
+        return []
 
 
 def horizon_rows(commit_mi, commit_wi, route_id=None):

@@ -2094,7 +2094,7 @@ def lookahead_geometry(ids: str = "", vehicles: str = "", bucket: str = "commit"
     except Exception:
         wk = None
     return _staff_json("lookahead/geometry", {"ids": id_list, "veh": veh, "bucket": bucket},
-                       lambda: {"routes": lookahead.week_geometry(id_list, veh, days=wk)})
+                       lambda: {"routes": lookahead.week_geometry(id_list, veh, days=wk, way_round=True)})
 
 
 @app.get("/api/forecast-weeks/restrictions")

@@ -15586,7 +15586,7 @@ function SimMap({ meta, D, store, frame, site, wall, full }){
         "circle-radius": ["match", ["get", "k"], "wait", 4.5, 4],
         // 28 Nov 2026 (S3, Q10, Q14): the lorries carry the route blue: laden a full dot on the ground's edge, empty the
         // ground's colour ringed in the blue, held a mid grey (the table's simulation_lorry; was the stock blue and a slate)
-        "circle-color": ["match", ["get", "k"], "laden", dk ? LY.color_dark : LY.color, "pour", tok("--sim-mixer", "#E8590C"), "held", LY.held, dk ? LY.empty_fill_dark : LY.empty_fill],
+        "circle-color": ["match", ["get", "k"], "laden", dk ? LY.color_dark : LY.color, "pour", tok("--sim-mixer", "#E8590C"), "held", LY.held, "wait", "#FFFFFF", dk ? LY.empty_fill_dark : LY.empty_fill],
         "circle-stroke-color": ["match", ["get", "k"], "wait", tok("--red", "#DC2626"), "pour", "#FFFFFF", "held", "#FFFFFF", "laden", dk ? LY.empty_fill_dark : LY.empty_fill, dk ? LY.color_dark : LY.color],
         "circle-stroke-width": ["match", ["get", "k"], "laden", LY.edge_width, "pour", 1, LY.ring_width] } });
       // 28 Oct 2026 (v2): a lorry being unloaded, loaded or washed — green, over the lorry layer
@@ -16705,7 +16705,8 @@ function CommitMap({ meta, bucket, tick, lines, title, height, flush, fill, toda
       if(!hooked){
         hooked = true;
         const popup = new window.mapboxgl.Popup({ closeButton: false, closeOnClick: false, offset: 8 });
-        ["la-routes", "la-back", "la-faded"].forEach(id => {
+        // 28 Nov 2026 (S3): + the casing layer, which draws the hollow back leg's blue edges (la-back is only its inside)
+        ["la-routes", "la-routes-casing", "la-back", "la-faded"].forEach(id => {
           m.on("mousemove", id, (e) => {
             m.getCanvas().style.cursor = "pointer";
             const f = e.features && e.features[0];
@@ -16824,9 +16825,11 @@ function CommitMap({ meta, bucket, tick, lines, title, height, flush, fill, toda
 // 26 Nov 2026 (lines-prints Q1, Q2; John: "Yes, as recommended"; notes map-lines-prints-mockup-1125 card 1): the public map's
 // and the Routes page's pair in place of green and amber (BENDS 8 Nov "out green, back amber"; "as on the public map" stays):
 // out (loaded) ink, back (empty) grey, "later this week" the line grey #C6C8CC at 0.9 so it parts from the empty leg. On a
-// dark ground the Routes page's Dark pair on its dark casing (LEG_OUT_DARK / LEG_BACK_DARK / LEG_CASE_DARK); "later this week"
-// there is the Routes page's dark quiet grey #7D8087 (darker than the back leg, as the light one is paler).
+// dark ground the Routes page's Dark pair on its dark casing; "later this week" the Routes page's dark quiet grey.
 // 27 Nov 2026 (claude/route-line-spec): the values are the route-line table's commit_map surface (RLS_C)
+// 28 Nov 2026 (S3, claude/lines-language-small): out full and back hollow in the route blue, the week in the one grey, the
+// way round's amber rails, each with its own Dark value (cmLegs reads the table whole; the CM_* names are kept for their
+// readers in the harnesses)
 const CM_OUT = RLS_C.loaded_leg.color, CM_BACK = RLS_C.empty_leg.color, CM_FADED = RLS_C.later_this_week.color, CM_FADED_OPACITY = RLS_C.later_this_week.opacity;
 const CM_FADED_DARK = RLS_C.later_this_week.color_dark;   // (kept for its readers; cmLegs reads the table whole)
 function cmLegs(dark){

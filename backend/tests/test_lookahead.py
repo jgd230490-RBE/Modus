@@ -1758,7 +1758,7 @@ _maj = _rc.majority_alt
 _rc.majority_alt = lambda rid, prof, leg, wd: 1 if (rid, leg) == ("R1", "loaded") else 0
 try:
     _wk = [datetime.date(2026, 11, 23) + datetime.timedelta(days=i) for i in range(7)]
-    gm3 = lookahead.week_geometry(["R1"], {"R1": V8}, days=_wk)
+    gm3 = lookahead.week_geometry(["R1"], {"R1": V8}, days=_wk, way_round=True)
     _wr = gm3[0]["way_round"]
     ok("⭐ S3: a week on its diversion draws the diversion and carries its way round: one stretch, along the option, off the main line",
        gm3[0]["geometry"] == _ALT1 and len(_wr) == 1 and len(_wr[0]) >= 3
@@ -1766,6 +1766,18 @@ try:
     ok("⭐ S3: ...the empty leg on its main line carries none", gm3[0]["return_way_round"] == [], str(gm3[0]["return_way_round"]))
     ok("S3: ...and without the week's days (the PDFs' read) the main line is drawn, with no way round",
        lookahead.week_geometry(["R1"], {"R1": V8})[0]["way_round"] == [])
+    ok("S3: ...and the PDFs' reads (no way_round asked) do not work it out, the diversion drawn all the same",
+       lookahead.week_geometry(["R1"], {"R1": V8}, days=_wk)[0]["way_round"] == [] and lookahead.week_geometry(["R1"], {"R1": V8}, days=_wk)[0]["geometry"] == _ALT1)
+    import route_pieces as _rp
+    _pc = _rp.pieces
+    _rp.pieces = lambda *a, **k: (_ for _ in ()).throw(ValueError("x"))
+    try:
+        ok("S3: a fault in working out the way round gives [] and never fails the week's read",
+           lookahead.week_geometry(["R1"], {"R1": V8}, days=_wk, way_round=True)[0]["way_round"] == [])
+    finally:
+        _rp.pieces = _pc
+    ok("S3: only the week map's endpoint asks for the way round",
+       "lookahead.week_geometry(id_list, veh, days=wk, way_round=True)" in open(os.path.join(BACKEND, "main.py"), encoding="utf-8").read())
     ok("S3: the stretches come from route_pieces (the server's one rule), not a rule of the week map's own",
        "route_pieces.pieces(proj, coords, base)" in open(os.path.join(BACKEND, "lookahead.py"), encoding="utf-8").read())
 finally:
