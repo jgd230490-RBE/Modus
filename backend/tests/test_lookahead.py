@@ -1746,6 +1746,31 @@ ok("⭐ 2.1-13: each end lists its ACTIVE, placed gates with name and coordinate
    gm2[0]["dest"]["gates"] == [{"id": "G2A", "name": "Main gate", "lat": 58.601, "lon": 24.401}]
    and gm2[0]["origin"]["gates"] == [], str(gm2[0]["dest"]["gates"]))
 db.execute("DELETE FROM location_gates WHERE id IN ('G2A', 'G2B', 'G2C')")
+# 28 Nov 2026 (S3, claude/lines-language-small, Q2): a route drawn on another option that week carries the stretches where
+# that option leaves its main line (route_pieces' one rule), for the week map's amber rails; none on the main line
+ok("⭐ S3: every route carries way_round / return_way_round, [] on its main line",
+   all(g.get("way_round") == [] and g.get("return_way_round") == [] for g in gm2) and all("way_round" in g for g in gm1), str([g.get("way_round") for g in gm1]))
+_ALT1 = [[24.0, 58.5], [24.1, 58.525], [24.2, 58.62], [24.3, 58.575], [24.4, 58.6]]   # leaves the main line in the middle
+db.execute("INSERT INTO route_geometry (tenant_id, route_id, vehicle_profile, leg, alt_index, geometry, distance_km, duration_hr) "
+           "VALUES (?, ?, ?, ?, ?, ?, ?, ?)", ("default", "R1", V8, "loaded", 1, json.dumps(_ALT1), 33.0, 0.8))
+import route_choice as _rc
+_maj = _rc.majority_alt
+_rc.majority_alt = lambda rid, prof, leg, wd: 1 if (rid, leg) == ("R1", "loaded") else 0
+try:
+    _wk = [datetime.date(2026, 11, 23) + datetime.timedelta(days=i) for i in range(7)]
+    gm3 = lookahead.week_geometry(["R1"], {"R1": V8}, days=_wk)
+    _wr = gm3[0]["way_round"]
+    ok("⭐ S3: a week on its diversion draws the diversion and carries its way round: one stretch, along the option, off the main line",
+       gm3[0]["geometry"] == _ALT1 and len(_wr) == 1 and len(_wr[0]) >= 3
+       and all(24.0 < p[0] < 24.4 for p in _wr[0]) and any(abs(p[0] - 24.2) < 1e-6 and abs(p[1] - 58.62) < 1e-6 for p in _wr[0]), str(_wr))
+    ok("⭐ S3: ...the empty leg on its main line carries none", gm3[0]["return_way_round"] == [], str(gm3[0]["return_way_round"]))
+    ok("S3: ...and without the week's days (the PDFs' read) the main line is drawn, with no way round",
+       lookahead.week_geometry(["R1"], {"R1": V8})[0]["way_round"] == [])
+    ok("S3: the stretches come from route_pieces (the server's one rule), not a rule of the week map's own",
+       "route_pieces.pieces(proj, coords, base)" in open(os.path.join(BACKEND, "lookahead.py"), encoding="utf-8").read())
+finally:
+    _rc.majority_alt = _maj
+    db.execute("DELETE FROM route_geometry WHERE route_id = 'R1' AND alt_index = 1")
 ok("the endpoint parses ids and aligned vehicles, and needs a code",
    [g["route_id"] for g in main.lookahead_geometry(ids="R1,R2", vehicles=V8 + ",")["routes"]] == ["R1", "R2"])
 _as(None)

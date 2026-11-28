@@ -184,6 +184,12 @@ def week_geometry(route_ids, vehicles=None, days=None):
     the week's majority option for that leg; null when not worked out) and each end its active `gates`
     ([{id, name, lat, lon}]), for the Dashboard's Today map and the week map's key. Readers that do not draw them
     (the PDFs) ignore them.
+
+    28 Nov 2026 (S3, claude/lines-language-small; John's "Yes, as recommended", Q2): a route drawn on another option
+    than its main line (a diversion that week) also carries `way_round` / `return_way_round`: the stretches where that
+    option leaves its main line, by the server's one rule (route_pieces.pieces, its own thresholds), as a list of
+    [[lon, lat], ...] lines along the option; [] when the option is the main line or its main line is not stored.
+    The week map draws them as thin amber rails; the PDFs ignore them.
     """
     ids = [r for r in dict.fromkeys(route_ids or []) if r]
     if not ids:
@@ -228,6 +234,9 @@ def week_geometry(route_ids, vehicles=None, days=None):
                 continue
             gates.setdefault(g["location_id"], []).append(
                 {"id": g["id"], "name": g.get("name") or g["id"], "lat": float(g["lat"]), "lon": float(g["lon"])})
+    # 28 Nov 2026 (S3): each leg's main line (option 0) kept before a week's diversion takes its place, for the way round
+    main0 = {("loaded", rid, prof): g for rid, per in geo.items() for prof, g in per.items()}
+    main0.update({("return", rid, prof): g for rid, per in rgeo.items() for prof, g in per.items()})
     if days and alts:
         import route_choice
         wd = route_choice.working_days(days)
@@ -277,7 +286,32 @@ def week_geometry(route_ids, vehicles=None, days=None):
                     "origin": end(r.get("origin_id")), "dest": end(r.get("dest_id")),
                     "vehicle_profile": used, "vehicle_as_planned": (used == want) if used else None,
                     "distance_km": (float(per[used]["distance_km"]) if used and per[used].get("distance_km") is not None else None),
-                    "geometry": coords, "return_geometry": back})
+                    "geometry": coords, "return_geometry": back,
+                    "way_round": _way_round(coords, per.get(used) if used else None, main0.get(("loaded", rid, used))),
+                    "return_way_round": _way_round(back, rper.get(used) if used else None, main0.get(("return", rid, used)))})
+    return out
+
+
+def _way_round(coords, row, main_row):
+    """28 Nov 2026 (S3): the stretches of a drawn option off its main line (route_pieces' one rule): [[lon, lat]...] each,
+    [] when the drawn line IS the main line, either is missing, or the main line cannot be read."""
+    if not coords or len(coords) < 2 or not row or not main_row or row is main_row:
+        return []
+    try:
+        base = [[float(p[0]), float(p[1])] for p in json.loads(main_row["geometry"])]
+    except Exception:
+        return []
+    if len(base) < 2:
+        return []
+    import chainage
+    import route_pieces
+    proj = chainage.Proj.around([coords, base])
+    out = []
+    for pc in route_pieces.pieces(proj, coords, base):
+        for a, b in pc["option"]["off"]:
+            seg = chainage.line_between(proj, coords, a, b)
+            if len(seg) >= 2:
+                out.append([[round(x, 6), round(y, 6)] for x, y in seg])
     return out
 
 
