@@ -238,7 +238,8 @@ PINNED = {'loaded_leg': {'public_map': {'color': '#0051C4',
                          'ring_width': 1.8,
                          'solid_light': True,
                          'solid_width': 3,
-                         'pair_span': ['interpolate', ['linear'], ['zoom'], 7, 5, 10, 8, 12, 12, 14, 10, 16, 8],
+                         # NARROWED 28 Nov 2026 (S1, the review): the gap clears the pair (|offset| + the hollow leg's half width + 0.5) at every zoom
+                         'pair_span': ['interpolate', ['linear'], ['zoom'], 7, 9.6, 10, 10.8, 12, 13.4, 14, 12.4, 16, 9.4],
                          'offset': ['interpolate', ['linear'], ['zoom'], 7, -1, 12, -4, 14, -3, 17, 0],
                          'dim_opacity': 1,
                          'photo_quiet': 0.67},
@@ -346,6 +347,9 @@ PINNED = {'loaded_leg': {'public_map': {'color': '#0051C4',
                           'edge_dark': '#4B4D52',
                           'ink': '#1F2024',
                           'ink_dark': '#E6E7EA',
+                          # NARROWED 28 Nov 2026 (S1, the closure plate as the mockup drew it): its quieter words
+                          'ink_soft': '#44464B',
+                          'ink_soft_dark': '#C9CACE',
                           'on_fill': '#E7EDF6',
                           'on_fill_dark': '#26324A',
                           'on_ink': '#0B4EA2',
@@ -411,6 +415,14 @@ for role, want in PINNED.items():
     ok(f"1: {role}: says what it is", isinstance(R.ROLES.get(role, {}).get("what"), str) and len(R.ROLES[role]["what"]) > 10)
 ok("1: every surface a role names is a surface in SURFACES",
    all(s in R.SURFACES for v in R.ROLES.values() for s in v if s != "what"))
+# 28 Nov 2026 (build S1, the plan session's word): the measured Dark list is a SCREEN list (the public map only); band 1
+# stays #72A7FF in BAND_BLUES until the paper build, so no paper surface may carry or read a Dark list
+_paper = [s for s, v in R.SURFACES.items() if v.get("ground") == "paper"]
+ok("1: bands_dark is the public map's alone: no paper surface carries a Dark list, and the shared band list is unchanged",
+   _paper and all("bands_dark" not in (R.ROLES[r].get(s) or {}) for r in R.ROLES for s in _paper)
+   and [s for r in R.ROLES for s in R.ROLES[r] if "bands_dark" in R.ROLES[r][s]] == ["public_map"]
+   and R.BAND_BLUES == ["#72A7FF", "#006AFD", "#0051C4", "#00388E", "#00215B"],
+   [(r, s) for r in R.ROLES for s in R.ROLES[r] if "bands_dark" in R.ROLES[r][s]])
 ok("1: the known oddities are recorded, not changed (at least the nine of 27 Nov 2026)", len(R.KNOWN_ODDITIES) >= 9)
 
 # ================================================================================================================

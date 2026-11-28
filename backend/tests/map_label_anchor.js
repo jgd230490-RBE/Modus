@@ -303,7 +303,8 @@ ok("⭐ C5 raiseMarks() (every forecast re-add) and selectRoute() both put the s
 // NARROWED 28 Nov 2026 (build S1): the set-hours road's end bars ('busy-ends', a new layer over the month's lines) join
 // the list right after the road itself, as the comment asks of a new layer; the order is otherwise unchanged
 ok("C6 OVER_LINES lists the shared sections first, then the rails, the abnormal loads, a limit's fill / band / edge, the busy road and its end bars, the pick and the limit's badge last, as the comment says",
-   !!olm && /'road-load-casing', 'road-load-line', 'diversion-edge', 'abnormal-public-casing', 'abnormal-public-lines',\s+'traffic-limit-fill', 'traffic-limit-band', 'traffic-limit-edge', 'busy-casing', 'busy-core', 'busy-ends',\s+'sel-glow', 'sel-casing', 'sel-core', 'traffic-limit-badge'\]/.test(olm[0])
+   // NARROWED 28 Nov 2026 (build S1, the independent review): each second edge (hairline) just under its casing, and the closure plate last
+   !!olm && /'road-load-casing-hair', 'road-load-casing', 'road-load-line', 'diversion-edge', 'abnormal-public-casing', 'abnormal-public-lines',\s+'traffic-limit-fill', 'traffic-limit-band', 'traffic-limit-edge', 'busy-casing-hair', 'busy-casing', 'busy-core', 'busy-ends',\s+'sel-glow', 'sel-casing', 'sel-core', 'traffic-limit-badge', 'div-plate'\]/.test(olm[0])
    && !/'sel-core', 'abnormal-public-casing'/.test(olm[0])
    && html.includes("A NEW layer\n    // that must draw over the month's lines joins OVER_LINES here"));
 ok("⭐ C11 the two month functions put the stack back in the one order right after their own move (the flip over the pick ends)",

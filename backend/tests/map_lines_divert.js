@@ -55,7 +55,7 @@ const BASE = (m, over) => Object.assign({
   LINE_BAND_WIDTHS: [3, 4.5, 6, 8, 10], ROUTE_VOLUME_STOPS: [20, 50, 100, 200], carbonScale: () => ({ stops: [1, 2, 3, 4] }),
   rlStops: () => [20, 50, 100, 200], RL: { month: 16, cache: { 16: true } }, netDark: () => false, labelAnchor: () => undefined,
   // 28 Nov 2026 (build S1): the end bars' bearing, the plates' pictures and their font live outside the diversion block
-  rlBearing: () => 0, rlPlates: () => {}, BADGE_FONT: ['Open Sans Bold'],
+  rlBearing: () => 0, rlPlates: () => {}, BADGE_FONT: ['Open Sans Bold'], LABEL_FONT: ['Open Sans Semibold'],
 }, over || {});
 
 // a usual road along lat 52.5 and a diversion that leaves it between lon -0.96 and -0.94 (a 0.01 deg hump, ~1.1 km)
@@ -232,7 +232,9 @@ ok("C6 a pick still draws its own (showBusyRoad), refilled with the month on eve
 // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128), Q3: the plate reads "Lorries 16:00 to 19:00 only"; on every such road while 3 or fewer are drawn, else the picked route's
 ok("C7 the hours sit beside the loaded leg's road on ONE plate, 'Lorries <from> to <to> only', one a route and hours; more than plate_max: the picked route's only",
    fnSrc("fillBusyRoads").includes("properties: { hours: 'Lorries ' + f.properties.from + ' to ' + f.properties.to + ' only', route_id: f.properties.route_id }")
-   && RLSP.peak_hours_road.plate_max === 3 && fnSrc("restyleBusyRoads").includes("const many = (BUSY.at.features || []).length > RLSP.peak_hours_road.plate_max;")
+   // NARROWED 28 Nov 2026 (build S1, the independent review): plate_max counts the plates ON SCREEN, re-counted at each move
+   && RLSP.peak_hours_road.plate_max === 3 && fnSrc("restyleBusyRoads").includes("const many = seen > RLSP.peak_hours_road.plate_max;")
+   && fnSrc("restyleBusyRoads").includes("b.contains(f.geometry.coordinates)") && fnSrc("restyleBusyRoads").includes("map.on('moveend'")
    && fnSrc("restyleBusyRoads").includes("map.setFilter('busy-hours-at', many ? mine : null);"));
 
 // ---------------------------------------------------------------------------------------------------------------

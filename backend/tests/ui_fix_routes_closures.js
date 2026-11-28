@@ -84,9 +84,14 @@ ok("⭐ SRC: the busy-hours and in-use limit lines are margin lines (bo-cl), no 
      /\}\)\)\(RLS_R\.way_round, RLS_R\.usual_road\);/.test(ol) && /edge: W\.color, edgeW: W\.width, core: U\.color,/.test(ol)
      && RW.way_round.color === "#F59E0B" && RW.way_round.width === 10.5 && RW.usual_road.color === "#B4B6BA" && RW.usual_road.width === 2.6
      && RW.usual_road.casing_width === 5 && RW.usual_road.x === "#6B6E74" && RW.usual_road.x_every >= 64 && RW.usual_road.x_every <= 70, ol);
-  ok("MAP: where the public map carries DIV_USUAL its colours are the same as these (kept in step)",
+  // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128): the public map's usual road took the route-line language (the ONE grey #7B7E85, ink crosses, the
+  // near-black edge on Dark) while the Routes page is left as it is (John, 28 Nov: "LEAVE THE ROUTES PAGE AS IT IS"): the
+  // two are no longer kept in step; the Routes page's values above are unchanged, the public map's are pinned here
+  ok("MAP: the public map's DIV_USUAL reads the table's public_map values (the route-line language); the Routes page's stay its own",
      /const DIV_USUAL = \{ core: RLSP\.usual_road\.color,/.test(du)
-     && ["color", "x", "color_dark", "casing_dark", "x_dark", "width", "casing_width"].every(k => PW.usual_road[k] === RW.usual_road[k]), du);
+     && PW.usual_road.color === "#7B7E85" && PW.usual_road.x === "#1F2024" && PW.usual_road.casing_dark === "#141518"
+     && PW.usual_road.color_dark === "#8A8D93" && PW.usual_road.x_dark === "#F5F5F6"
+     && PW.usual_road.width === RW.usual_road.width && PW.usual_road.casing_width === RW.usual_road.casing_width, du);
 }
 {
   const anl = (() => { const a = html.indexOf("const addNetworkLayers = (m) => {"); return html.slice(a, html.indexOf("\n  };\n", a)); })();

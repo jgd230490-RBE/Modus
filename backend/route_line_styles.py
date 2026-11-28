@@ -182,7 +182,7 @@ ROLES = {
         # dim_opacity 1: the others go thinner (loaded_leg thin_factor, month_line quiet_width), never paler.
         "public_map": {"color": "#1F2024", "color_dark": "#FFFFFF", "gap": "#FFFFFF", "gap_dark": _PM_EDGE_DARK,
                        "core_width": 5, "gap_width": 3, "ring_width": 1.8, "solid_light": True, "solid_width": 3,
-                       "pair_span": ["interpolate", ["linear"], ["zoom"], 7, 5, 10, 8, 12, 12, 14, 10, 16, 8],
+                       "pair_span": ["interpolate", ["linear"], ["zoom"], 7, 9.6, 10, 10.8, 12, 13.4, 14, 12.4, 16, 9.4],
                        "offset": _PM_OFFSET, "dim_opacity": 1, "photo_quiet": 0.67},
         "routes_map": {"color": "#0B4EA2", "color_dark": "#8AB4F8", "width": 3.4, "casing": "#ffffff", "casing_dark": "#1F2024",
                        "casing_width": 6.4, "halo": "#0B4EA2", "halo_opacity": 0.3,
@@ -253,7 +253,8 @@ ROLES = {
     "plate": {
         "what": "A plate by a line: one grey edge, a 6 px corner; a tint and blue words when its route is picked",
         "public_map": {"fill": "#FFFFFF", "fill_dark": "#1F2024", "edge": "#C6C8CC", "edge_dark": "#4B4D52",
-                       "ink": "#1F2024", "ink_dark": "#E6E7EA", "on_fill": "#E7EDF6", "on_fill_dark": "#26324A",
+                       "ink": "#1F2024", "ink_dark": "#E6E7EA", "ink_soft": "#44464B", "ink_soft_dark": "#C9CACE",
+                       "on_fill": "#E7EDF6", "on_fill_dark": "#26324A",
                        "on_ink": "#0B4EA2", "on_ink_dark": "#8AB4F8", "corner": 6},
     },
     # ---- the rest ------------------------------------------------------------------------------------------------

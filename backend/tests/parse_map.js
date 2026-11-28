@@ -2615,7 +2615,7 @@ ok("reduced motion: no motion while playing when it matches — the arrowheads s
      /id:'forecast-cap-badge',type:'symbol',source:'routes-source'/.test(code)
      && code.includes("['concat', 'over planning flag ', ['to-string', ['get', 'max_vehicles_per_day']]]")
      && code.includes("return ['all', ['==', ['get', 'type'], 'Inbound Highway'], ['in', ['get', 'route_id'], ['literal', ids]]];")
-     && (code.match(/'forecast-casing','forecast-flow-light','forecast-cap-badge'\]\.forEach\(l\s?=>\s?\{ if\(map\.getLayer\(l\)\) map\.removeLayer\(l\); \}\);/g) || []).length === 2 && !/'forecast-flow',/.test(code)   // NARROWED 28 Oct 2026 (8d): + the light's dots layer; NARROWED 24 Nov 2026 (card 3): the lane layer is gone
+     && (code.match(/'forecast-casing','forecast-flow-light','forecast-cap-badge','forecast-casing-hair','road-load-casing-hair'\]\.forEach\(l\s?=>\s?\{ if\(map\.getLayer\(l\)\) map\.removeLayer\(l\); \}\);/g) || []).length === 2 && !/'forecast-flow',/.test(code)   // NARROWED 28 Oct 2026 (8d): + the light's dots layer; NARROWED 24 Nov 2026 (card 3): the lane layer is gone   /* NARROWED 28 Nov 2026 (build S1, the independent review): + the two second edges (hairlines) */
      && code.includes("setCapBadges(overCap.filter(rid => live.some(i => i.src === 'cap' && i.id === rid)));"));
 
   // 6. review §3 row 3 — the overlay honours the filters; per-route roll-up; WS names; the stockpile sentence
@@ -3493,7 +3493,7 @@ ok("reduced motion: no motion while playing when it matches — the arrowheads s
   // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128), Q12: + the closure's end bars and its plate
   ok("⭐ C1: the road-load and carbon-label ids are in BOTH removal lists (Show forecast off, and closeTimeline)",
      // NARROWED 24 Nov 2026 (Q6): the forecast labels' id is gone from both lists; (card 3) and the lanes' 'forecast-flow'
-     (code.match(/\['road-load-labels','road-load-line','road-load-casing','carbon-route-labels','diversion-edge','div-plate','div-usual-ends','div-usual-x','div-usual','div-usual-casing','forecast-layer','forecast-casing','forecast-flow-light','forecast-cap-badge'\]\.forEach\(l\s?=>\s?\{ if\(map\.getLayer\(l\)\) map\.removeLayer\(l\); \}\);/g) || []).length === 2);
+     (code.match(/\['road-load-labels','road-load-line','road-load-casing','carbon-route-labels','diversion-edge','div-plate','div-usual-ends','div-usual-x','div-usual','div-usual-casing','forecast-layer','forecast-casing','forecast-flow-light','forecast-cap-badge','forecast-casing-hair','road-load-casing-hair'\]\.forEach\(l\s?=>\s?\{ if\(map\.getLayer\(l\)\) map\.removeLayer\(l\); \}\);/g) || []).length === 2);   /* NARROWED 28 Nov 2026 (build S1, the independent review): + the two second edges (hairlines) */
   ok("⭐ C1: re-added on style.load (setStyle drops every source and layer): the handler calls refreshMapModes() after the month re-render",
      (() => { const a = code.indexOf("map.on('style.load', async () => {"); const b = code.indexOf("let ALIGNMENT_POPUP_WIRED");
               const sl = a > 0 && b > a ? code.slice(a, b) : "";
@@ -4566,7 +4566,7 @@ function qrRead(mod) {
      (code.match(/map\.on\('mousemove'/g) || []).length === 1 && (code.match(/generateId: true/g) || []).length === 1
      && !/promoteId/.test(code));
   ok("Track C: the two removal lists are the one list, unchanged by the merge (Road load, Carbon and the forecast layers; the council areas are their own group and stay)",
-     (code.match(/\['road-load-labels','road-load-line','road-load-casing','carbon-route-labels','diversion-edge','div-plate','div-usual-ends','div-usual-x','div-usual','div-usual-casing','forecast-layer','forecast-casing','forecast-flow-light','forecast-cap-badge'\]\.forEach/g) || []).length === 2   /* NARROWED 24 Nov 2026 (Q6): no forecast labels; (card 3) no lanes' layer */   // NARROWED 28 Oct 2026 (8d): + the light's dots layer; NARROWED 29 Oct 2026: + the diversion edge   // NARROWED 26 Nov 2026 (card 5): + the usual road's three layers
+     (code.match(/\['road-load-labels','road-load-line','road-load-casing','carbon-route-labels','diversion-edge','div-plate','div-usual-ends','div-usual-x','div-usual','div-usual-casing','forecast-layer','forecast-casing','forecast-flow-light','forecast-cap-badge','forecast-casing-hair','road-load-casing-hair'\]\.forEach/g) || []).length === 2   /* NARROWED 24 Nov 2026 (Q6): no forecast labels; (card 3) no lanes' layer */   // NARROWED 28 Oct 2026 (8d): + the light's dots layer; NARROWED 29 Oct 2026: + the diversion edge   // NARROWED 26 Nov 2026 (card 5): + the usual road's three layers   /* NARROWED 28 Nov 2026 (build S1, the independent review): + the two second edges (hairlines) */
      && !/'area-fill','forecast/.test(code));
   // the deep link carries Road load and Carbon
   ok("⭐ Track C link: the Road load and Carbon boxes travel in &layers= (the box list names them; a change to either writes the link)",
@@ -7298,7 +7298,7 @@ ok("D115: the old flow (a 2 px white [0,4,3] on routes-source, on top of both le
      /id: 'forecast-flow-light', type: 'symbol', source: FLOW_LIGHT_SOURCE,[\s\S]{0,400}'icon-image': FLOW_MARK_IMG/.test(code) && /g\.strokeStyle = FLOW_MARK_RING;/.test(code)
      && code.includes("const COUNCIL_QUIET_LAYERS = ['forecast-casing', 'forecast-flow-light', 'forecast-cap-badge', 'div-usual-casing', 'div-usual', 'div-usual-x', 'div-usual-ends', 'div-plate'];")   // NARROWED 26 Nov 2026 (card 5): + the usual road
     
-     && (code.match(/'forecast-casing','forecast-flow-light','forecast-cap-badge'\]/g) || []).length === 2 && !/flowPulse\(|line-progress/.test(code));
+     && (code.match(/'forecast-casing','forecast-flow-light','forecast-cap-badge','forecast-casing-hair','road-load-casing-hair'\]/g) || []).length === 2 && !/flowPulse\(|line-progress/.test(code));   /* NARROWED 28 Nov 2026 (build S1, the independent review): + the two second edges (hairlines) */
   const guide = fs.readFileSync(path.join(ROOT, "frontend", "help", "index.html"), "utf8");
   ok("8d: the user guide names Standard, Standard satellite and the Light row in a few words; the technical guide says the engine is 3.33.0",
      guide.includes("Standard (3D buildings and landmarks when zoomed in), Standard satellite,") && guide.includes("On Standard a Light row sets the time of day (Day, Dawn, Dusk, Night).")
@@ -7475,7 +7475,7 @@ ok("D115: the old flow (a 2 px white [0,4,3] on routes-source, on top of both le
   {
     const a = src.indexOf("const DIV = { orig: new Map()"), b = src.indexOf("function renderMonthFrame(m){");
     ok("⭐ 0c: the map holds a diversion swap before renderMonthFrame", a > 0 && b > a);
-    const D = new Function(/* 28 Nov 2026 (build S1): the new end-bar and plate helpers stubbed */ "function rlBearing(){ return 0; } function rlPlates(){} var BADGE_FONT = ['Open Sans Bold']; function divAmber(){ return '#D97706'; } function rlMonthBlue(){ return '#0051C4'; } function netDark(){ return false; } function heatEdgeColour(){ return '#FFFFFF'; }\n" + src.slice(a, b) + "\nreturn { DIV, applyDiversions, divWhen };")();
+    const D = new Function(/* 28 Nov 2026 (build S1): the new end-bar and plate helpers stubbed */ "function rlBearing(){ return 0; } function rlPlates(){} var BADGE_FONT = ['Open Sans Bold']; var LABEL_FONT = ['Open Sans Semibold']; function labelAnchor(){ return undefined; } function divAmber(){ return '#D97706'; } function rlMonthBlue(){ return '#0051C4'; } function netDark(){ return false; } function heatEdgeColour(){ return '#FFFFFF'; }\n" + src.slice(a, b) + "\nreturn { DIV, applyDiversions, divWhen };")();
     const main = [[0, 0], [1, 0], [2, 0]], way = [[0, 0], [1, 1], [2, 0]];
     const fc = { type: "FeatureCollection", features: [
       { type: "Feature", properties: { type: "Inbound Highway", route_id: "R1", leg: "loaded", distance_km: 7 }, geometry: { type: "LineString", coordinates: main } },
@@ -7519,7 +7519,7 @@ ok("D115: the old flow (a 2 px white [0,4,3] on routes-source, on top of both le
                   addLayer: (l, before) => added.push([l.id, before, l.paint['line-width'], l.paint['line-color'], l.paint['line-gap-width'], l.layout && l.layout['line-cap']]) };
     let legend = 0;
     const E = new Function("map", "DIV", "forecastLayerFilter", "FORECAST_CASING_WIDTH", "FORECAST_LINE_WIDTH", "CONFIG", "renderFlowLegend",
-      /* 28 Nov 2026 (build S1): the new end-bar and plate helpers stubbed */ "function rlBearing(){ return 0; } function rlPlates(){} var BADGE_FONT = ['Open Sans Bold']; function divAmber(){ return '#D97706'; } function rlMonthBlue(){ return '#0051C4'; } function netDark(){ return false; } function heatEdgeColour(){ return '#FFFFFF'; }\n" + src.slice(a, b) + "\nreturn { DIV_EDGE, divOffPieces, updateDiversionEdge, ensureDiversionEdge };")(
+      /* 28 Nov 2026 (build S1): the new end-bar and plate helpers stubbed */ "function rlBearing(){ return 0; } function rlPlates(){} var BADGE_FONT = ['Open Sans Bold']; var LABEL_FONT = ['Open Sans Semibold']; function labelAnchor(){ return undefined; } function divAmber(){ return '#D97706'; } function rlMonthBlue(){ return '#0051C4'; } function netDark(){ return false; } function heatEdgeColour(){ return '#FFFFFF'; }\n" + src.slice(a, b) + "\nreturn { DIV_EDGE, divOffPieces, updateDiversionEdge, ensureDiversionEdge };")(
       map, { orig: new Map() }, () => ['all'], 8.5, 6, { COLORS: { forecast: '#3B6FE0' } }, () => { legend++; });
     // a main line along lat 52.5 and a diversion that leaves it between lon -0.96 and -0.94 (a 0.01 deg hump, ~1.1 km)
     const mainL = []; for (let i = 0; i <= 20; i++) mainL.push([-1.0 + i * 0.005, 52.5]);
@@ -7531,7 +7531,7 @@ ok("D115: the old flow (a 2 px white [0,4,3] on routes-source, on top of both le
     ok("edge: a diversion that never leaves its road has no piece", E.divOffPieces(mainL, mainL).length === 0);
     const DIVm = new Map([["R1|Inbound Highway", { coords: mainL }]]);
     const E2 = new Function("map", "DIV", "forecastLayerFilter", "FORECAST_CASING_WIDTH", "FORECAST_LINE_WIDTH", "CONFIG", "renderFlowLegend",
-      /* 28 Nov 2026 (build S1): the new end-bar and plate helpers stubbed */ "function rlBearing(){ return 0; } function rlPlates(){} var BADGE_FONT = ['Open Sans Bold']; function divAmber(){ return '#D97706'; } function rlMonthBlue(){ return '#0051C4'; } function netDark(){ return false; } function heatEdgeColour(){ return '#FFFFFF'; }\n" + src.slice(a, b) + "\nreturn { DIV_EDGE, updateDiversionEdge, ensureDiversionEdge };")(
+      /* 28 Nov 2026 (build S1): the new end-bar and plate helpers stubbed */ "function rlBearing(){ return 0; } function rlPlates(){} var BADGE_FONT = ['Open Sans Bold']; var LABEL_FONT = ['Open Sans Semibold']; function labelAnchor(){ return undefined; } function divAmber(){ return '#D97706'; } function rlMonthBlue(){ return '#0051C4'; } function netDark(){ return false; } function heatEdgeColour(){ return '#FFFFFF'; }\n" + src.slice(a, b) + "\nreturn { DIV_EDGE, updateDiversionEdge, ensureDiversionEdge };")(
       map, { orig: DIVm }, () => ['all'], 8.5, 6, { COLORS: { forecast: '#3B6FE0' } }, () => { legend++; });
     const fc = { features: [{ type: 'Feature', properties: { type: 'Inbound Highway', route_id: 'R1', div_when: '1–31 Dec 2027', is_forecast: true },
                               geometry: { type: 'LineString', coordinates: divL } }] };

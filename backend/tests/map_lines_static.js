@@ -110,16 +110,18 @@ if (sb.applyLegLook) {
   var J = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   ok("A9 no month on screen, light ground: the loaded leg full blue on white, the empty leg hollow (blue edges, white between), one line below zoom 11",
      P('inbound-lines', 'line-color') === '#0051C4' && P('inbound-lines-casing', 'line-color') === '#ffffff'
-     && P('outbound-lines-casing', 'line-color') === '#0051C4' && P('outbound-lines', 'line-color') === '#ffffff'
+     // NARROWED 28 Nov 2026 (build S1, the independent review): below zoom 11 the hollow leg's middle is filled (a full line on the road, so a return on its own road
+     // is still drawn); hollow from zoom 11 on; drawn at every zoom
+     && P('outbound-lines-casing', 'line-color') === '#0051C4' && J(P('outbound-lines', 'line-color'), ['step', ['zoom'], '#0051C4', 10.75, '#ffffff'])
      && J(P('inbound-lines', 'line-width'), RLSP.loaded_leg.width) && J(P('outbound-lines-casing', 'line-width'), RLSP.empty_leg.width)
      && J(P('outbound-lines', 'line-width'), RLSP.empty_leg.hollow_in)
      && J(P('inbound-lines', 'line-offset'), OFF) && J(P('outbound-lines', 'line-offset'), OFF) && J(P('haul-dots', 'line-offset'), OFF)
-     && J(P('outbound-lines', 'line-opacity'), ['interpolate', ['linear'], ['zoom'], 10.5, 0, 11, 1]) && P('inbound-lines', 'line-opacity') === 1, sb.layers);
+     && P('outbound-lines', 'line-opacity') === 1 && P('inbound-lines', 'line-opacity') === 1, sb.layers);
   ok("A10 the haul dots are the route blue on either leg", P('haul-dots', 'line-color') === '#0051C4', P('haul-dots', 'line-color'));
   layersOn(LEGS); sb.DARK = true; sb.applyLegLook();
   ok("A11 a dark ground: the pale route blue #B0CDFF on the near-black edge #141518, the hollow leg's middle the same edge",
      P('inbound-lines', 'line-color') === '#B0CDFF' && P('outbound-lines-casing', 'line-color') === '#B0CDFF'
-     && P('inbound-lines-casing', 'line-color') === '#141518' && P('outbound-lines', 'line-color') === '#141518'
+     && P('inbound-lines-casing', 'line-color') === '#141518' && J(P('outbound-lines', 'line-color'), ['step', ['zoom'], '#B0CDFF', 10.75, '#141518'])
      && contrast('#B0CDFF', '#141518') >= 3, sb.layers);
   layersOn(LEGS); sb.DARK = false; sb.selectedRouteId = 'R050'; sb.applyLegLook();
   const thin = P('inbound-lines', 'line-width');
