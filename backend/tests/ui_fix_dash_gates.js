@@ -193,10 +193,15 @@ const panel = (gates, extra) => ({ ga: { ...GAF, gates }, err: false, month: GAF
        css(".ga-d-ok .ga-d-arc") === "stroke:var(--green);" && css(".ga-d-warn .ga-d-arc") === "stroke:var(--gold);" && css(".ga-d-bad .ga-d-arc") === "stroke:var(--red);"
        && /stroke:var\(--line-2\)/.test(css(".ga-d-track")) && /stroke:var\(--muted\)/.test(css(".ga-d-near")) && /stroke-dasharray/.test(css(".ga-d-near")) && /stroke:var\(--ink\)/.test(css(".ga-d-cap"))
        && gaCss.length > 200 && !/#[0-9A-Fa-f]{3,8}\b|rgba?\(/.test(gaCss), gaCss.slice(0, 200));
-    ok("CSS: six across on a desk, three on a tablet, two on a phone; type 12 px or more; the name cut with an ellipsis (whole in its title)",
+    ok("CSS: six across on a desk, three on a tablet, two on a phone; type 12 px or more; a name too long for its room ends in an ellipsis (whole in its title)",
        /grid-template-columns:repeat\(6,/.test(css(".ga-dials")) && /repeat\(3,/.test(html.match(/@media \(max-width:1024px\)[^@]*\.ga-dials\{[^}]*\}/) ? html.match(/@media \(max-width:1024px\)[^@]*\.ga-dials\{[^}]*\}/)[0] : "")
        && /repeat\(2,/.test(css(".ga-dials-phone")) && /font-size:12px/.test(css(".ga-d-name")) && /font-size:12px/.test(css(".ga-d-fig")) && /text-overflow:ellipsis/.test(css(".ga-d-name"))
        && !/font-size:(9|10|11)px/.test(gaCss));
+    // 28 Nov 2026: at 1,150 px a gate's name was cut on one line ("Wolds Link Asphalt Pl…"); it now takes a second line
+    // before it is cut, and the dial's parts sit on the list's rows so every figure stays level
+    ok("CSS: a dial's name takes two lines before it is cut (no one-line cut), and the dial's parts sit on the list's own rows",
+       /-webkit-line-clamp:2/.test(css(".ga-d-name")) && !/white-space:nowrap/.test(css(".ga-d-name")) && /display:-webkit-box/.test(css(".ga-d-name"))
+       && /grid-template-rows:subgrid/.test(css(".ga-dial")) && /grid-row:span 4/.test(css(".ga-dial")), css(".ga-d-name") + " | " + css(".ga-dial"));
 
     // ---- what went ---------------------------------------------------------------------------------------------------
     ok("GONE: the bullet chart, its capacity-marks plugin, its tooltip and its config",
