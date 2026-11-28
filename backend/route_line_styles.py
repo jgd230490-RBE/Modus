@@ -60,14 +60,27 @@ _PM_CORE = ["interpolate", ["linear"], ["zoom"], 7, 1.1, 12, 2.6, 16, 4.6]
 _PM_CASING = ["interpolate", ["linear"], ["zoom"], 7, 2.9, 12, 4.8, 16, 7]
 # the band blues: ONE list, the bulletin's VOLUME_RAMP == the public map's CARBON_RAMP (11 Nov 2026, PR #278)
 BAND_BLUES = ["#72A7FF", "#006AFD", "#0051C4", "#00388E", "#00215B"]
+# 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes/lines-language-map-mockup-1128): the public map's own
+# values in the route-line language. Paper and BAND_BLUES are NOT changed here (band 1 #5590F2 waits: one list with paper).
+_PM_ROUTE = "#0051C4"            # a route in use, no month on (light)
+_PM_ROUTE_DARK = "#B0CDFF"       # and on a dark ground (step 4 of the measured Dark list; Q1)
+_PM_GREY = "#7B7E85"             # ONE grey for what waits
+_PM_GREY_DARK = "#8A8D93"
+_PM_EDGE_DARK = "#141518"        # the edge under a line on a dark ground (Q6)
+# the measured Dark list, palest = busiest (the screen only: paper is light)
+BAND_BLUES_DARK = ["#4F84DB", "#699AEE", "#89B2FB", "#B0CDFF", "#DCE9FF"]
+# the hollow empty leg: its two blue edges (the outer width) and the ground between them
+_PM_HOLLOW_OUT = ["interpolate", ["linear"], ["zoom"], 7, 2.4, 12, 4.4, 16, 6.4]
+_PM_HOLLOW_IN = ["interpolate", ["linear"], ["zoom"], 7, 0.9, 12, 2.0, 16, 3.4]
 
 ROLES = {
     # ---- the approved network ------------------------------------------------------------------------------------
     "loaded_leg": {
         "what": "A route's loaded leg, out",
-        "public_map": {"color": "#3A3C41", "color_dark": "#D4D6DA", "width": _PM_CORE, "offset": _PM_OFFSET,
-                       "casing": "#ffffff", "casing_dark": "#1F2024", "casing_width": _PM_CASING, "cap": "round",
-                       "key": "Laden (out)"},
+        # a FULL line in the route blue on the ground's edge; below one_line_zoom the pair is one line on the road (Q10)
+        "public_map": {"color": _PM_ROUTE, "color_dark": _PM_ROUTE_DARK, "width": _PM_CORE, "offset": _PM_OFFSET,
+                       "casing": "#ffffff", "casing_dark": _PM_EDGE_DARK, "casing_width": _PM_CASING, "cap": "round",
+                       "one_line_zoom": 11, "thin_factor": 0.62, "key": "Loaded, out"},
         "routes_map": {"color": "#3A3C41", "color_dark": "#D4D6DA", "width": 3, "offset": ["interpolate", ["linear"], ["zoom"], 9, -2.2, 14, -4.5],
                        "casing": "#ffffff", "casing_dark": "#1F2024", "casing_width": 5, "casing_opacity": 0.85,
                        # the tab in focus leans the shared map (EMPHASIS): the legs' width and opacity, the casing's opacity
@@ -87,9 +100,10 @@ ROLES = {
     },
     "empty_leg": {
         "what": "A route's empty leg, back",
-        "public_map": {"color": "#8E9197", "color_dark": "#9A9DA3", "width": _PM_CORE, "offset": _PM_OFFSET,
-                       "casing": "#ffffff", "casing_dark": "#1F2024", "casing_width": _PM_CASING, "cap": "round",
-                       "key": "Empty (return)"},
+        # a HOLLOW line: two edges in the route blue (width = the outer) with the ground between (hollow_in)
+        "public_map": {"color": _PM_ROUTE, "color_dark": _PM_ROUTE_DARK, "width": _PM_HOLLOW_OUT, "hollow_in": _PM_HOLLOW_IN,
+                       "offset": _PM_OFFSET, "casing": "#ffffff", "casing_dark": _PM_EDGE_DARK, "cap": "round",
+                       "key": "Empty, back"},
         "routes_map": {"color": "#8E9197", "color_dark": "#9A9DA3", "width": 3, "offset": ["interpolate", ["linear"], ["zoom"], 9, -2.2, 14, -4.5],
                        "casing": "#ffffff", "casing_dark": "#1F2024", "casing_width": 5, "casing_opacity": 0.85,
                        "key": "Back"},
@@ -110,13 +124,13 @@ ROLES = {
     },
     "quiet_route": {
         "what": "A route with no lorries in the month on screen: one quiet line on the road, no side step",
-        "public_map": {"color": "#A9ABB0", "color_dark": "#6B6E74", "width": ["interpolate", ["linear"], ["zoom"], 7, 1, 12, 2, 16, 3.4],
+        "public_map": {"color": _PM_GREY, "color_dark": _PM_GREY_DARK, "width": ["interpolate", ["linear"], ["zoom"], 7, 1, 12, 2, 16, 3.4],
                        "casing_width": ["interpolate", ["linear"], ["zoom"], 7, 2.6, 12, 4, 16, 5.6], "offset": 0},
     },
     "alternative": {
         "what": "Another option a route had",
-        "public_map": {"color": "#A9ABB0", "color_dark": "#7D8087", "opacity": 0.9,
-                       "width": ["interpolate", ["linear"], ["zoom"], 7, 0.6, 12, 1.2, 16, 2], "key": "Alternative routes"},
+        "public_map": {"color": _PM_GREY, "color_dark": _PM_GREY_DARK, "opacity": 1,
+                       "width": ["interpolate", ["linear"], ["zoom"], 7, 0.6, 12, 1.2, 16, 2], "key": "An alternative, not in use"},
         "routes_map": {"color": "#8E9197", "color_dark": "#7D8087", "width": 2.4, "opacity": 1,
                        "casing": "#ffffff", "casing_dark": "#1F2024", "casing_width": 5.4, "key": "Alternative"},
         "collision_map": {"color": "#71717A", "width": 1.8},
@@ -137,8 +151,12 @@ ROLES = {
     # ---- the month's lorries -------------------------------------------------------------------------------------
     "month_line": {
         "what": "A route's line in the month on screen: one width, the band blues by count (Volume) or carbon",
-        "public_map": {"color": "#0B4EA2", "bands": BAND_BLUES, "no_value": "#A8A29E", "width": 4,
-                       "casing": "#FFFFFF", "casing_dark": "#E7E5E4", "casing_width": 6.6,
+        # color = the heat map Off (the route blue, Q2); bands_dark = the measured Dark list; round ends; a route picked:
+        # the others at quiet_width on quiet_casing_width (thinner, never paler)
+        "public_map": {"color": _PM_ROUTE, "color_dark": _PM_ROUTE_DARK, "bands": BAND_BLUES, "bands_dark": BAND_BLUES_DARK,
+                       "no_value": _PM_GREY, "no_value_dark": _PM_GREY_DARK, "width": 4,
+                       "casing": "#FFFFFF", "casing_dark": _PM_EDGE_DARK, "casing_width": 6.6, "cap": "round",
+                       "quiet_width": 2.4, "quiet_casing_width": 4.6,
                        "council": "#A8A29E", "council_width": 2},
         "bulletin": {"bands": BAND_BLUES, "width": 2.2, "casing": "#1F2024", "casing_width": 3.4},
         "bulletin_web": {"bands": BAND_BLUES, "width": 5, "casing": "#1F2024", "casing_width": 7.5, "casing_opacity": 0.9},
@@ -147,7 +165,7 @@ ROLES = {
     },
     "shared_section": {
         "what": "A road two or more routes share, in its summed colour, over the month's lines",
-        "public_map": {"color": "#0B4EA2", "casing": "#FFFFFF"},
+        "public_map": {"color": _PM_ROUTE, "casing": "#FFFFFF", "casing_dark": _PM_EDGE_DARK},
         "bulletin": {"width": 2.2, "casing": "#1F2024", "casing_width": 3.4},
     },
     "flow_arrow": {
@@ -157,19 +175,23 @@ ROLES = {
     },
     # ---- picking and hovering ------------------------------------------------------------------------------------
     "pick": {
-        "what": "The route picked: both legs in ink on a white casing over a soft sign-blue halo; the rest dimmed",
-        "public_map": {"color": "#1F2024", "color_dark": "#F5F5F4", "casing": "#ffffff", "casing_dark": "#1F2024",
-                       "width": ["interpolate", ["linear"], ["zoom"], 7, 2, 12, 4.2, 16, 6.6],
-                       "casing_width": ["interpolate", ["linear"], ["zoom"], 7, 4.4, 12, 6.6, 16, 9],
-                       "offset": _PM_OFFSET, "glow": "#0B4EA2", "glow_opacity": 0.3, "glow_width": 14, "glow_blur": 3,
-                       "dim_opacity": 0.42},
+        "what": "The route picked: on the public map kept in the band of its own count inside a ring; the rest thinner",
+        # 28 Nov 2026 (S1, Q9): an ink ring (white on Dark). On LIGHT a solid halo, no gap (solid_light); on Dark a clear
+        # gap so the pale bands still read. With a month on, the pick is redrawn on the road: core_width in its band, then
+        # the gap, then the ring; with no month the ring goes round the pair of legs (pair_span, by zoom).
+        # dim_opacity 1: the others go thinner (loaded_leg thin_factor, month_line quiet_width), never paler.
+        "public_map": {"color": "#1F2024", "color_dark": "#FFFFFF", "gap": "#FFFFFF", "gap_dark": _PM_EDGE_DARK,
+                       "core_width": 5, "gap_width": 3, "ring_width": 1.8, "solid_light": True, "solid_width": 3,
+                       "pair_span": ["interpolate", ["linear"], ["zoom"], 7, 5, 10, 8, 12, 12, 14, 10, 16, 8],
+                       "offset": _PM_OFFSET, "dim_opacity": 1, "photo_quiet": 0.67},
         "routes_map": {"color": "#0B4EA2", "color_dark": "#8AB4F8", "width": 3.4, "casing": "#ffffff", "casing_dark": "#1F2024",
                        "casing_width": 6.4, "halo": "#0B4EA2", "halo_opacity": 0.3,
                        "halo_width": ["interpolate", ["linear"], ["zoom"], 9, 11, 14, 16], "key": "Picked"},
     },
     "hover": {
         "what": "The route under the pointer on the public map",
-        "public_map": {"color": "#ffffff", "width": 12, "blur": 4, "opacity": 0.85, "opacity_dim": 0.6},
+        # half a ring: the ring's colour at half strength, no gap
+        "public_map": {"color": "#1F2024", "color_dark": "#FFFFFF", "width": 9.6, "blur": 0, "opacity": 0.5, "opacity_dim": 0},
     },
     "in_use": {
         "what": "An open route's line in use, on Data → Routes",
@@ -193,7 +215,11 @@ ROLES = {
     # ---- the ways round ------------------------------------------------------------------------------------------
     "peak_hours_road": {
         "what": "A route's busy-hours road",
-        "public_map": {"color": "#0B4EA2", "width": 2.6, "casing": "#ffffff", "casing_width": 5.5,
+        # 28 Nov 2026 (S1): drawn as a line IN USE, on the road, in the band of its route's count (Off: the route blue),
+        # a bar across each end (Q12), ONE plate "Lorries <from> to <to> only" (always when plate_max or fewer are on
+        # screen, else for the picked route only: Q3)
+        "public_map": {"color": _PM_ROUTE, "color_dark": _PM_ROUTE_DARK, "width": 4, "casing": "#ffffff",
+                       "casing_dark": _PM_EDGE_DARK, "casing_width": 6.6, "plate_max": 3,
                        "label": "#1F2024", "label_dark": "#F4F4F5", "label_halo": "#ffffff", "label_halo_dark": "#1F2024"},
         # drawn unseen (opacity 0); in its hours the frame shows it at on_opacity with its glow, and the main road's stretch
         # it replaces fades to main_faded_opacity (else the route's own 0.75)
@@ -205,8 +231,9 @@ ROLES = {
     },
     "usual_road": {
         "what": "The usual road while a closure diverts a route: pale grey with crosses",
-        "public_map": {"color": "#B4B6BA", "color_dark": "#6E7177", "casing": "#FFFFFF", "casing_dark": "#26282C",
-                       "x": "#6B6E74", "x_dark": "#C9CBCF", "width": 2.6, "casing_width": 5, "x_every": 70, "x_size": 15},
+        # 28 Nov 2026 (S1): the one grey, ink crosses and a bar across each end
+        "public_map": {"color": _PM_GREY, "color_dark": _PM_GREY_DARK, "casing": "#FFFFFF", "casing_dark": _PM_EDGE_DARK,
+                       "x": "#1F2024", "x_dark": "#F5F5F6", "width": 2.6, "casing_width": 5, "x_every": 70, "x_size": 15},
         "routes_map": {"color": "#B4B6BA", "color_dark": "#6E7177", "casing": "#FFFFFF", "casing_dark": "#26282C",
                        "x": "#6B6E74", "x_dark": "#C9CBCF", "width": 2.6, "casing_width": 5, "x_every": 66, "x_size": 15},
         "route_analysis": {"color": "#71717A", "width": 1.8, "dash": [4, 3], "casing": "#ffffff", "casing_extra": 1.6,
@@ -214,9 +241,20 @@ ROLES = {
     },
     "way_round": {
         "what": "The way round a closure: amber rails (screens) or a soft amber edge (paper)",
-        "public_map": {"color": "#F59E0B", "near_m": 25, "beyond": 1.7},
+        "public_map": {"color": "#D97706", "color_dark": "#FBBF24", "near_m": 25, "beyond": 1.7},
         "routes_map": {"color": "#F59E0B", "width": 10.5, "near_m": 30, "min_run_m": 150},
         "plan": {"color": "#F59E0B", "width": 7.0, "opacity": 0.5, "key": "Way round a closure"},
+    },
+    # ---- what is around a line (28 Nov 2026, S1) ---------------------------------------------------------------
+    "edges": {
+        "what": "Two edges on a photo, Streets and Outdoors: the white edge, then an ink hairline outside it",
+        "public_map": {"hair_photo": "#101114", "hair_streets": "#3A3C41", "extra": 1.6},
+    },
+    "plate": {
+        "what": "A plate by a line: one grey edge, a 6 px corner; a tint and blue words when its route is picked",
+        "public_map": {"fill": "#FFFFFF", "fill_dark": "#1F2024", "edge": "#C6C8CC", "edge_dark": "#4B4D52",
+                       "ink": "#1F2024", "ink_dark": "#E6E7EA", "on_fill": "#E7EDF6", "on_fill_dark": "#26324A",
+                       "on_ink": "#0B4EA2", "on_ink_dark": "#8AB4F8", "corner": 6},
     },
     # ---- the rest ------------------------------------------------------------------------------------------------
     "holding_chevrons": {
