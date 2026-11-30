@@ -390,7 +390,8 @@ ok("...the grid's Flags, Week and Status columns, ▶ to expand, ✎ for a typed
    and "Press the arrow (<strong>›</strong>) at the left of a row, or move to it with Tab and press Enter or Space, to open its details" in src
    and "The day shows ✎" in src and "<strong>Show</strong> above the grid switches every day cell between <strong>Tonnes</strong>" in src
    and "The <strong>Flags</strong> column" not in src and "Press <strong>▶</strong> at the left of a row" not in src and "17 tr · 3 veh" not in src
-   and "<strong>Fuel</strong> sheet" in src and "DRAFT — not confirmed" in src and "Click a row</strong> to see" not in src)
+   and "<strong>Fuel</strong> sheet" in src and "<strong>DRAFT · not confirmed</strong> in red" in src   # NARROWED 30 Nov 2026 (Q-P7): one stamp, a middle dot, red
+   and "DRAFT — not confirmed" not in src and "Click a row</strong> to see" not in src)
 # 13 Oct 2026 (W6): the other three tables and the marks, as the screens now show them
 ok("W6: the guide tells the route table, Forecasts and the marks as they are: the switch, the arrow and its details, one status, no hover",
    "<strong>Sort by</strong>, to sort" in src and "Click Route or the total to sort, or pick Total, Months or Route from <strong>Sort by</strong>" in src

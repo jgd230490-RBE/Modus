@@ -918,7 +918,7 @@ def build_pdf(data, view, day, yard=None, vehicle=None, lorry=None, sheet=None):
     driver_pages() (25 Nov 2026: the same data the sheet read returns)."""
     import export
     from export import (rl_canvas, A4, mm, colors, ParagraphStyle, Paragraph, Spacer, LongTable, TableStyle,
-                        NAVY_RGB, GREY, DEMO_FG_RGB, MISSING)
+                        NAVY_RGB, RED_RGB, GREY, DEMO_FG_RGB, MISSING)
     if rl_canvas is None:
         raise RuntimeError("reportlab is not installed: " + MISSING.get("pdf", ""))
     from reportlab.platypus import PageBreak, KeepTogether, Table
@@ -947,7 +947,8 @@ def build_pdf(data, view, day, yard=None, vehicle=None, lorry=None, sheet=None):
         onto a second page keeps its stamp there."""
         c.saveState()
         c.setFont("Helvetica-Bold", 9)
-        c.setFillColorRGB(*NAVY_RGB)
+        # 30 Nov 2026 (Q-P7, John's "Yes, as recommended"): a draft lorry's stamp in red, as the other papers'; it was ink
+        c.setFillColorRGB(*(NAVY_RGB if cur["stamp"] == "CONFIRMED" else RED_RGB))
         c.drawRightString(W - rm, H - 15 * mm, safe(cur["stamp"]))
         c.restoreState()
 
@@ -1179,11 +1180,22 @@ def build_xlsx(data, view, day, yard=None, vehicle=None, lorry=None):
     ws.title = "Lorry plan"
     head, fill = Font(bold=True, color="FFFFFF"), PatternFill("solid", fgColor=NAVY)
     tenant = export._tenant_name() or "Wayscope"
-    # 27 Nov 2026 (Q8): the title says the day's own trips ("DRAFT, 57 of 70 trips confirmed"), not the whole week's
+    # 27 Nov 2026 (Q8): the title says the day's own trips ("DRAFT · 57 of 70 trips confirmed"), not the whole week's.
+    # 30 Nov 2026 (Q-P7, John's "Yes, as recommended"): the drivers' sheets' own words (gate_time.stamp, a middle dot,
+    # it was a comma), the stamp in red when it is a draft, the rest of the title as before
     import gate_time
     ok, n = gate_time.day_count(blocks)
-    word = "CONFIRMED" if (n and ok >= n) else ("DRAFT, not confirmed" if not ok else f"DRAFT, {ok} of {n} trips confirmed")
-    ws.cell(row=1, column=1, value=f"{tenant} · lorry plan · {_day_words(day)} · {view} · {word}").font = Font(bold=True, size=13)
+    word = gate_time.stamp(ok, n)
+    head_words = f"{tenant} · lorry plan · {_day_words(day)} · {view} · "
+    title_cell = ws.cell(row=1, column=1)
+    title_cell.font = Font(bold=True, size=13)
+    if word == "CONFIRMED":
+        title_cell.value = head_words + word
+    else:
+        from openpyxl.cell.rich_text import CellRichText, TextBlock
+        from openpyxl.cell.text import InlineFont
+        title_cell.value = CellRichText([TextBlock(InlineFont(b=True, sz=13), head_words),
+                                         TextBlock(InlineFont(b=True, sz=13, color="DC2626"), word)])
     ws.cell(row=2, column=1, value=(f"DEMO · {export._demo_notice()}. " if export._demo_notice() else "") + RULE_WORDS + " " + PLANNING_WORDS)
     ws.cell(row=3, column=1, value=f"Made {data['made_at']} by {data['made_by']}" + (f" · {data['team_only']}'s lines only" if data.get("team_only") else ""))
     # 27 Nov 2026 (Q7 / Q8): "About" became "Leave"; "At the gate", "Gate" (gate shut / no deliveries) and "Confirmed"

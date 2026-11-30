@@ -1033,6 +1033,38 @@ def diamond_count(pdf):
 _n_out = sum(1 for pg in SALL["pages"] for x in pg["rows"] if x.get("gate_word"))
 ok("9 (Q7): the PDF draws one warning diamond a trip outside delivery hours, as a shape, and none on a sheet with none",
    _n_out > 0 and diamond_count(_pdfm) == _n_out and diamond_count(lp.build_pdf(D, "chained", DAY)) == 0, str((diamond_count(_pdfm), _n_out)))
+
+
+def stamp_fills(pdf):
+    """30 Nov 2026 (Q-P7): each stamp a PDF prints (CONFIRMED / DRAFT · …) with the fill colour set last before it, as
+    (word, (r, g, b)) rounded to 3 places, read from the page streams (zlib or plain)."""
+    import zlib
+    out = []
+    for m in re.finditer(rb"stream\r?\n(.*?)endstream", pdf, re.S):
+        raw = m.group(1).strip()
+        try:
+            s_ = zlib.decompress(raw)
+        except Exception:
+            s_ = raw
+        for t in re.finditer(rb"\(((?:DRAFT|CONFIRMED)[^)]*)\) Tj", s_):
+            fills = re.findall(rb"([\d.]+) ([\d.]+) ([\d.]+) rg", s_[:t.start()])
+            if fills:
+                out.append((t.group(1).decode("latin-1"), tuple(round(float(x), 3) for x in fills[-1])))
+    return out
+
+
+_RED3 = tuple(round(x, 3) for x in export.RED_RGB)
+_NAVY3 = tuple(round(x, 3) for x in export.NAVY_RGB)
+_sf = stamp_fills(_pdfm)
+ok("⭐ Q-P7 (30 Nov 2026, John's 'Yes, as recommended'): the driver sheets' draft stamp is RED (it was ink), CONFIRMED stays navy",
+   any(w.startswith("DRAFT ") and ("not confirmed" in w or "trips confirmed" in w) for w, _ in _sf) and any(w == "CONFIRMED" for w, _ in _sf)
+   and all(c == _RED3 for w, c in _sf if w.startswith("DRAFT")) and all(c == _NAVY3 for w, c in _sf if w == "CONFIRMED"), str(_sf))
+_wbr = openpyxl.load_workbook(io.BytesIO(lp.build_xlsx(DM, "chained", _md)), rich_text=True).active.cell(row=1, column=1).value
+_red_runs = [b_.text for b_ in _wbr if hasattr(b_, "font") and b_.font.color is not None and str(b_.font.color.rgb).upper().endswith("DC2626")] \
+    if not isinstance(_wbr, str) else []
+ok("⭐ Q-P7: the lorry plan's XLSX title prints its draft stamp in red ('DRAFT · …'), the rest of the title as before",
+   len(_red_runs) == 1 and _red_runs[0].startswith("DRAFT · ")
+   and str(_wbr).endswith(_red_runs[0]) and " · lorry plan · " in str(_wbr), str((_wbr, _red_runs)))
 _wb9 = openpyxl.load_workbook(io.BytesIO(lp.build_xlsx(DM, "chained", _md))).active
 _h9x = [c.value for c in _wb9[5]]
 _rows9 = [[c.value for c in r_] for r_ in _wb9.iter_rows(min_row=6)]
@@ -1043,7 +1075,8 @@ ok("9 (Q7 / Q8): the XLSX: 'Leave', 'At the gate', 'Gate' and 'Confirmed' column
    and all(re.match(r"^\d\d:\d\d$", str(x[5])) and x[13] in ("yes", "no") for x in _rows9 if x[7] != "Break")
    and all(x[5] is None and x[13] is None for x in _rows9 if x[7] == "Break")
    and sum(1 for x in _rows9 if x[13] == "yes") == _ok9
-   and f"DRAFT, {_ok9} of {_n9} trips confirmed" in str(_wb9.cell(row=1, column=1).value) and 0 < _ok9 < _n9,
+   and f"DRAFT · {_ok9} of {_n9} trips confirmed" in str(_wb9.cell(row=1, column=1).value) and 0 < _ok9 < _n9   # NARROWED 30 Nov 2026 (Q-P7): a middle dot, was a comma
+   and "DRAFT," not in str(_wb9.cell(row=1, column=1).value),
    str((_h9x, _wb9.cell(row=1, column=1).value)))
 ok("9 (Q7 / Q8): plan() still leaves its page unchanged", PG == PG_COPY)
 db.execute("DELETE FROM route_geometry WHERE tenant_id = ?", (db.current_tenant(),))
