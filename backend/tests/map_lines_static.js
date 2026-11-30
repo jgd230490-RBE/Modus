@@ -88,7 +88,7 @@ sb.map = {
 sb.labelsDark = () => sb.DARK;
 // 28 Nov 2026 (build S1): the legs' look now also asks for the pick's look and the second edge (stubbed: no pick, plain map)
 sb.selectedRouteId = null; sb.mapModeMonth = () => null; sb.councilFocus = () => false; sb.rlMonthPaint = () => '#0051C4';
-sb.rlMonthBlue = () => '#0051C4'; sb.heatEdgeColour = () => '#FFFFFF'; sb.BASEMAP = { shown: 'mapbox://styles/mapbox/light-v11' };
+sb.rlMonthBlue = () => '#0051C4'; sb.heatEdgeColour = () => '#FFFFFF'; sb.BASEMAP = { shown: 'mapbox://styles/mapbox/light-v11' }; sb.BASEMAP_IMG = 'client-imagery';   // 30 Nov 2026 (S1): rlBasemapClass counts a client's imagery as a photo
 require("./lib/route_line_styles").install(sb);   // 27 Nov 2026: the block reads the route-line table's copy (RLSP)
 vm.createContext(sb);
 let sbErr = "";
@@ -299,11 +299,14 @@ const SELS = ['sel-core', 'sel-casing', 'sel-glow'];
 const grab = () => SELS.map(l => [P(l, 'line-color'), P(l, 'line-width'), P(l, 'line-gap-width'), P(l, 'line-opacity')]);
 try {
   const S = vm.runInContext("({ SEL, applySelLook })", sb);
-  for (const [k, dark, month] of [['light', false, null], ['dark', true, null], ['lightM', false, 16], ['darkM', true, 16]]) {
-    sb.layers = {}; SELS.forEach(l => { sb.layers[l] = {}; }); sb.DARK = dark; sb.mapModeMonth = () => month;
+  // NARROWED 30 Nov 2026 (S1, the plan session's review 1 and 2): the month look follows the legs' own test (netMonthOn)
+  // AND a forecast line of the picked route; 'offM' is a month on with the picked route carrying nothing that month
+  for (const [k, dark, month, fc] of [['light', false, null, true], ['dark', true, null, true], ['lightM', false, 16, true], ['darkM', true, 16, true], ['offM', false, 16, false]]) {
+    sb.layers = {}; SELS.forEach(l => { sb.layers[l] = {}; }); sb.DARK = dark; sb.mapModeMonth = () => month; sb.netMonthOn = () => month != null;
+    sb.selectedRouteId = 'R9'; sb.selFeatures = () => [{ properties: { is_forecast: fc } }];
     S.applySelLook(); sel[k] = grab();
   }
-  sb.DARK = false; sb.mapModeMonth = () => null; selOk = true;
+  sb.DARK = false; sb.mapModeMonth = () => null; sb.netMonthOn = () => false; selOk = true;
 } catch (e) { selOk = e.message; }
 const J2 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 ok("G3 sandbox, no month: ONE ring round the pair of legs (gap = pair_span), solid 3 px ink on Light, 1.8 px white on Dark; the pick's own layers hidden",
@@ -312,6 +315,8 @@ ok("G3 sandbox, no month: ONE ring round the pair of legs (gap = pair_span), sol
 ok("G4 sandbox, a month on: the pick on the road in its band (5 px), on Light inside a solid ink halo (11 px, no ring), on Dark a #141518 gap inside a white ring",
    selOk === true && J2(sel.lightM[0], ['#0051C4', 5, undefined, 1]) && J2(sel.lightM[1], ['#1F2024', 11, undefined, 1]) && sel.lightM[2][3] === 0
    && J2(sel.darkM[1], ['#141518', 11, undefined, 1]) && J2(sel.darkM[2], ['#FFFFFF', 1.8, 11, 1]) && contrast('#FFFFFF', '#141518') >= 7, [sel.lightM, sel.darkM]);
+ok("⭐ G4b sandbox, a month on but the picked route carries nothing that month: ONE ring round its own legs, as with no month (it lost its highlight)",
+   selOk === true && J2(sel.offM, sel.light), [sel.offM, sel.light]);
 // the click box: the point first, then ROUTE_HIT_PAD px either side; never a wider line
 const hitSrc = between("    const ROUTE_HIT_PAD = ", "    (function initAnalysis(){");
 const hb = { calls: [], answer: [] };

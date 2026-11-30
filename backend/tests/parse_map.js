@@ -6690,7 +6690,7 @@ ok("D115: the old flow (a 2 px white [0,4,3] on routes-source, on top of both le
      // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128): both legs are the route blue, so the dots are one blue by ground
      && /function netHaulColour\(\)\{ return netDark\(\) \? NET\.loadedDark : NET\.loaded; \}/.test(code)
      && /const HAUL_DOT_WIDTH = \['interpolate', \['linear'\], \['zoom'\], 7, 1\.1, 12, 2\.4, 16, 3\.8\];/.test(code)
-     && /function haulEraserColour\(\)\{\s*const bm = String[\s\S]{0,500}return \(\/dark\|night\/\.test\(bm\) \|\| standardDark\) \? '#1F2024' : '#ffffff';/.test(code)   /* NARROWED 28 Oct 2026 (8d): + Standard at dusk / night */);   // NARROWED 27 Oct 2026 (8a): the Navigation night style is dark ground too
+     && /function haulEraserColour\(\)\{\s*const bm = String[\s\S]{0,500}return \(\/dark\|night\/\.test\(bm\) \|\| standardDark\) \? '#141518' : '#ffffff';/.test(code)   /* NARROWED 30 Nov 2026 (S1, the review): the dark cut-out is the one Dark edge #141518 */   /* NARROWED 28 Oct 2026 (8d): + Standard at dusk / night */);   // NARROWED 27 Oct 2026 (8a): the Navigation night style is dark ground too
   ok("23 Oct: the pieces follow the Laden / Empty ticks and the route filters (applyFilters), the ticks alone when no filter is set",
      /function haulPieceFilter\(\)\{/.test(code)
      // NARROWED 24 Nov 2026 (card 2): and NET_IDLE, so a piece of a leg on the month's forecast is not drawn either
@@ -6992,7 +6992,7 @@ ok("D115: the old flow (a 2 px white [0,4,3] on routes-source, on top of both le
        && mk('EE').join('|') === 'Satellite|Satellite (no names)' && mk('').join('|') === 'Satellite|Satellite (no names)');
   }
   ok("🔴 8a: the Navigation night ground is dark for the haul-road cut-out, and no banned public word came in with the new options",
-     /function haulEraserColour\(\)\{\s*const bm = String[\s\S]{0,500}return \(\/dark\|night\/\.test\(bm\) \|\| standardDark\) \? '#1F2024' : '#ffffff';/.test(code)   /* NARROWED 28 Oct 2026 (8d): + Standard at dusk / night */ && !/truck|real-time|live tracking|telematics/i.test(sel));
+     /function haulEraserColour\(\)\{\s*const bm = String[\s\S]{0,500}return \(\/dark\|night\/\.test\(bm\) \|\| standardDark\) \? '#141518' : '#ffffff';/.test(code)   /* NARROWED 30 Nov 2026 (S1, the review): the dark cut-out is the one Dark edge #141518 */   /* NARROWED 28 Oct 2026 (8d): + Standard at dusk / night */ && !/truck|real-time|live tracking|telematics/i.test(sel));
 }
 
 // ===== 28 Oct 2026 (task 8b): the OS map and the tenant's own imagery as basemaps =====
