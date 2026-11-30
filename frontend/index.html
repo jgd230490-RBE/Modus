@@ -519,7 +519,7 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .la-fig-sub.warn-line>span:first-child::before{width:8px;height:8px;margin:0 6px 1px 1px;}
   /* 30 Nov 2026 (the L4 critique, G1 card A3): a failed read, the square and the words in ink, no tint */
   .la-err{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;font-size:14px;}
-  .la-err .row-st{color:var(--ink);font-weight:500;}
+  .la-err .row-st.rs-bad{color:var(--ink);font-weight:500;}   /* outranks .row-st.rs-bad (the same weight, later): the words in ink, the square red */
   /* 10 Oct 2026 — the one-screen Dashboard (mockups 1 and 8): six cards, collapsed detail sections */
   /* 24 Nov 2026 (the Dashboard rethink, A1; John's round 2): the strip's columns follow ITS OWN width (.dash-cards-box is a
      size container): two below 560 px, three to 1,000 px, six from 1,000 px (his 1150 px window with the rail folded
@@ -2282,7 +2282,7 @@ const INFO = {
   // 14 Oct 2026 (bundle G, W17)
   "la.lorryplan": { title: "Lorry plan", text: "Each lorry's day used to the full: a day's loads from one load point in one kind of lorry, chained into as few lorry-days as the UK drivers' hours rule allows, trips in the driver's order.",
     how: "As booked is each line's own whole lorries, as the grid counts them. Chained by load point keeps the same loads on the same days with fewer lorries. Week compressed pools the week's loads so a part-used last lorry becomes one full lorry on fewer days: a suggestion until Apply. Planners and admins can drag a trip to another lorry of its load point (or, compressed, to another day); a drop that would pass the driver's day is refused, and the arrangement is kept for the week until its loads change. A planning figure, never a check of anyone's hours.", guide: "ug-lorry-plan", tech: "t1-lorry-plan" },
-  // 30 Nov 2026 (the L4 critique, G1 card A17): the Lorry plan's note, its one line on screen and the rest here (the server's
+  // 30 Nov 2026 (the L4 critique, G1 card A17): the Lorry plan's note, its one line on screen and the rest here (the plan's
   // own sentences, shown as the box's values)
   "la.lorryplan_rule": { title: "How each lorry's day is planned", text: "A planning figure. The rule each lorry's day is planned by:", guide: "6-3-commit-view-this-week-by-day" },
   "la.gates": { title: "Gates this week", text: "Each gate's planned lorries a day this week, every team together, against what it can check in. Gold, Queue likely, from 85 %; red, Over gate capacity, past it or on a closed day.",
@@ -12953,7 +12953,7 @@ function LaColdFrame({ view, bucket }){
   if(view === "commit") return (
     <div className="la-figs-box mb-3" data-la-cold="commit">
       <div className="fig-strip la-figs" aria-hidden="true">
-        <LaKpi label="Planned" value={dash} unit="t" />
+        <LaKpi label="Planned" value={dash} />
         <LaKpi label="Loads" value={dash} />
         <LaKpi label="Lorries, busiest day" value={dash} />
         <LaKpi label={DU() === "mi" ? "Tonne-miles" : "Tonne-km"} value={dash} />
@@ -12967,8 +12967,8 @@ function LaColdFrame({ view, bucket }){
     <div className="la-figs-box mb-3" data-la-cold="account">
       <div className="fig-strip la-figs la-figs-4" aria-hidden="true">
         <LaKpi label="Delivered" value={dash} />
-        <LaKpi label="Moved" value={dash} unit="t" />
-        <LaKpi label="Short" value={dash} unit="t" />
+        <LaKpi label="Moved" value={dash} />
+        <LaKpi label="Short" value={dash} />
         <LaKpi label="Can be added" value={dash} />
       </div>
     </div>
@@ -13519,7 +13519,7 @@ function LorryPlan({ bucket, tick, access, onData, weekConfirmed, today, show, v
             </>
           )}
           {/* 30 Nov 2026 (the L4 critique, G1 card A17): ONE line under the plan (was two sentences, 57 words); the rule, the
-              view's own sentence and an arrangement's sentence are in its "i" (the server's words, unchanged) and the guide */}
+              view's own sentence and an arrangement's sentence are in its "i" (the plan's own words, unchanged) and the guide */}
           <div className="ct-note" data-lp-note="1">{LP_NOTE_LINE}{data.team_only ? ` ${data.team_only}'s lines only.` : ""}
             <InfoTip id="la.lorryplan_rule" value={[data.words.rule, view === "compressed" ? data.words.compress : data.words.planning, arrangedHere ? data.words.arranged : null]} /></div>
         </>

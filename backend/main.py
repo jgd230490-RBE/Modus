@@ -4719,21 +4719,25 @@ def _warm_staff():
         access._ACCESS.reset(tok)
 
 
-read_cache.WARMERS["staff"] = _warm_staff
-
-
 def _warm_lookahead_next():
     """30 Nov 2026 (the L4 critique, G1 card A10; John's answer to Q-F28): the admin's Next week, as the Look-ahead asks
     for it (`/api/lookahead?bucket=next`), so the first open after a merge or a write does not build it (about 20 s on live,
-    28 Nov). Its own entry: one more build on live after every write, so the rest wait for a measured figure."""
+    28 Nov). Its own entry: one more build on live after every write, so the rest wait for a measured figure.
+    It is registered FIRST: the week's first read writes its derived days (as a person's first open of Next week does),
+    which moves the data version; run after the staff entry, that write threw away every read the staff entry had just
+    kept."""
     tok = access._ACCESS.set(STAFF_WARM_ACC)
     try:
+        v = db.data_version()
         lookahead_page(bucket="next", route_id=None, restrictions_on=1, tark_tee=None)
+        if db.data_version() != v:   # its own write moved the version: the reply was kept under the old one, read again
+            lookahead_page(bucket="next", route_id=None, restrictions_on=1, tark_tee=None)
     finally:
         access._ACCESS.reset(tok)
 
 
 read_cache.WARMERS["lookahead_next"] = _warm_lookahead_next
+read_cache.WARMERS["staff"] = _warm_staff
 read_cache.WARMERS[AREAS_MONTHS_CACHE] = lambda: read_cache.cached(AREAS_MONTHS_CACHE, _areas_months_key(),
                                                                    _areas_months_build)
 # 27 Oct 2026 (group 2a): the public map's route check against the closures, built after start-up and after writes

@@ -76,12 +76,13 @@ ok("the best-option table has its own warm-up entry, registered after the staff 
    'read_cache.WARMERS["best_option"] = _warm_best' in MAIN
    and MAIN.index('read_cache.WARMERS["public_map"]') < MAIN.index('read_cache.WARMERS["best_option"]')
    and "_best_table(_dt.date.today())" in MAIN.split("def _warm_best():")[1].split("\nread_cache.WARMERS")[0])
-# 30 Nov 2026 (the L4 critique, G1 card A10; John's Q-F28): the admin's Next week is warmed too, its own entry right after
-# the staff one, read as the page asks for it
+# 30 Nov 2026 (the L4 critique, G1 card A10; John's Q-F28): the admin's Next week is warmed too, its own entry, read as the
+# page asks for it. REVERSED the same day: it is registered BEFORE the staff entry, because the week's first read writes its
+# derived days and so moved the data version under the staff reads just kept (test_staff_cache §6 failed)
 _wn = MAIN.split("def _warm_lookahead_next():")[1].split(chr(10) + "read_cache.WARMERS")[0] if "def _warm_lookahead_next():" in MAIN else ""
-ok("🔴 (A10) the admin's Next week has its own warm-up entry, after the staff entry, as the page asks for it",
+ok("🔴 (A10) the admin's Next week has its own warm-up entry, BEFORE the staff entry (its first read writes), as the page asks for it",
    'read_cache.WARMERS["lookahead_next"] = _warm_lookahead_next' in MAIN
-   and MAIN.index('read_cache.WARMERS["staff"]') < MAIN.index('read_cache.WARMERS["lookahead_next"]')
+   and MAIN.index('read_cache.WARMERS["lookahead_next"]') < MAIN.index('read_cache.WARMERS["staff"]')
    < MAIN.index('read_cache.WARMERS["best_option"]')
    and 'lookahead_page(bucket="next", route_id=None, restrictions_on=1, tark_tee=None)' in _wn
    and "access._ACCESS.set(STAFF_WARM_ACC)" in _wn and "access._ACCESS.reset(tok)" in _wn)

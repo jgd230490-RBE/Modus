@@ -5903,7 +5903,7 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      && LA.includes("<LaLoadErr err={err} onRetry={!page ? () => setTick(t => t + 1) : null} />")
      && PH.includes("<LaLoadErr err={err} onRetry={!page ? () => setPhTick(t => t + 1) : null} />") && PH.includes("[bucket, phTick]")
      && !LA.includes(">Loading…</div>") && !PH.includes(">Loading…</div>")
-     && html.includes(".la-err .row-st{color:var(--ink);font-weight:500;}"));
+     && html.includes(".la-err .row-st.rs-bad{color:var(--ink);font-weight:500;}"));
   ok("🔴 (A4) concrete counted in tonnes is said on Last week's Moved, the phone's day total and Weeks ahead's site totals",
      code.includes("function laMixWords(lines){") && LA.includes("sub={laMixWords((account.rows || []).filter(r => r.actual_qty != null))")
      && PH.includes('data-la-mix="ph"') && LA.includes('data-la-mix="hz"'));
@@ -5924,7 +5924,9 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      && html.includes(".la-note-cell{width:34%;min-width:220px;}"));
   ok("🔴 (A11) a cold first load draws the week's frame; one loading line, the subtitle's",
      code.includes("function LaColdFrame({ view, bucket }){") && LA.includes("<LaColdFrame view={view} bucket={bucket} />")
-     && LA.includes('subtitle={page ? subtitle : err ? null : "Loading the week…"}'));
+     && LA.includes('subtitle={page ? subtitle : err ? null : "Loading the week…"}')
+     // the frame's figures are a bare dash, no unit beside it (as card A11 draws them)
+     && !code.slice(code.indexOf("function LaColdFrame({ view, bucket }){"), code.indexOf("function LaColdFrame({ view, bucket }){") + 2500).includes("value={dash} unit="));
   ok("🔴 (A12) the Lorry plan's track, hatch and key take the look's grey tokens (no fixed light greys)",
      !html.includes("var(--soft,#EDEEEF)") && !html.includes("#C6C8CC 0 4px,#E1E2E4 4px 8px")
      && html.includes(".lp-track{position:relative;height:28px;background:var(--surface-3);")
