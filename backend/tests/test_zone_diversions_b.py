@@ -308,7 +308,8 @@ wg = {g["route_id"]: g for g in lookahead.week_geometry(["R1", "R3"], days=wk)}
 wg0 = {g["route_id"]: g for g in lookahead.week_geometry(["R1", "R3"])}
 ok("⭐ the Look-ahead week map: the week of 6 Dec 2027 draws R1's diversion and its distance; no week, the main line",
    wg["R1"]["geometry"] == NORTH and wg["R1"]["distance_km"] == 8.0 and wg0["R1"]["geometry"] == MAIN, str(wg["R1"]["distance_km"]))
-ok("source: the week map's read and the PDF pass the week", "lookahead.week_geometry(id_list, veh, days=wk)" in read("backend/main.py")
+# 30 Nov 2026 (S3 review): narrowed to the call's start: the read now also asks for the way round (way_round=True ...)
+ok("source: the week map's read and the PDF pass the week", "lookahead.week_geometry(id_list, veh, days=wk," in read("backend/main.py")
    and "days=_page_week_days(page)" in read("backend/export.py") and "&bucket=${bucket === \"next\" ? \"next\" : \"commit\"}" in read("frontend/index.html"))
 
 # =========================================================================== #

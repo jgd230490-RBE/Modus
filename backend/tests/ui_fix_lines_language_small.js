@@ -41,12 +41,43 @@ const legs = TRY(() => new Function("RLS_C", pick(/function cmLegs\(dark\)\{[\s\
 ok("⭐ CM: cmLegs reads the week map's own values on both grounds (not the Routes page's Dark ink)",
    TRY(() => legs(false).out === "#0051C4" && legs(true).out === "#B0CDFF" && legs(true).edge === "#1F2024" && legs(true).way === "#FBBF24")
    && !/LEG_OUT_DARK/.test(pick(/function cmLegs\(dark\)\{[\s\S]*?\n\}/)));
-ok("⭐ CM: the map follows a change of look: it listens on THEME.subs, re-styles, makes its layers on every style.load, lets go on unmount",
-   cm.includes("THEME.subs.add(onLook);") && cm.includes("m.setStyle(want)") && cm.includes('m.on("style.load", () => {')
+// NARROWED 30 Nov 2026 (S3 review): the new style is a whole one (diff: false), so style.load fires and the layers are made again
+ok("⭐ CM: the map follows a change of look: it listens on THEME.subs, re-styles whole (diff: false), makes its layers on every style.load, lets go on unmount",
+   cm.includes("THEME.subs.add(onLook);") && cm.includes("m.setStyle(want, { diff: false })") && cm.includes('m.on("style.load", () => {')
    && cm.includes('if(m.getSource("la-routes")) return;') && cm.includes("THEME.subs.delete(onLook);") && !cm.includes('m.on("load", () => {'));
+// REVERSED 30 Nov 2026 (S3 review): one map-wide handler, not a mousemove / mouseleave pair a layer (the pair made the box
+// blink off between the hollow leg's inside and its edge)
 ok("⭐ CM: the hover box is hooked once (a style change does not pile handlers up), the hollow leg's edges (the casing layer) answer too",
-   cm.includes("if(!hooked){") && cm.includes("hooked = true;") && (cm.match(/m\.on\("mousemove", id,/g) || []).length === 1
-   && cm.includes('["la-routes", "la-routes-casing", "la-back", "la-faded"].forEach(id => {'));
+   cm.includes("if(!hooked){") && cm.includes("hooked = true;")
+   && cm.includes('const HOVER = ["la-routes", "la-routes-casing", "la-back", "la-faded"];'));
+ok("⭐ CM: ONE hover handler for the map, asking which of our lines lie under the pointer; no per-layer mouseleave to take the box away",
+   (cm.match(/m\.on\("mousemove", \(e\) => \{/g) || []).length === 1 && cm.includes("m.queryRenderedFeatures(e.point, { layers: ids })[0]")
+   && !/m\.on\("mouseleave", id/.test(cm) && !/m\.on\("mousemove", id/.test(cm) && cm.includes('m.on("mouseout", off);'));
+// the handler itself, on a stand-in map: the box stays while the pointer goes from the inside (la-back) to the edge (casing)
+{
+  const body = cm.slice(cm.indexOf("const HOVER = ["), cm.indexOf('m.on("mouseout", off);') + 'm.on("mouseout", off);'.length);
+  const hits = { in: ["la-back", "la-routes-casing"], edge: ["la-routes-casing"], out: [] };
+  const log = []; let open = false, move = null, outFn = null;
+  const popup = { setLngLat() { return this; }, setHTML() { return this; }, addTo() { open = true; log.push("add"); return this; }, remove() { open = false; log.push("remove"); } };
+  const canvas = { style: {} };
+  const m = { getLayer: () => true, getCanvas: () => canvas,
+    queryRenderedFeatures: (p) => hits[p].map(id => ({ layer: { id }, properties: { label: "R" } })),
+    on: (ev, fn) => { if (ev === "mousemove") move = fn; if (ev === "mouseout") outFn = fn; } };
+  const run = TRY(() => { new Function("m", "popup", body)(m, popup); return true; });
+  const seen = [];
+  if (run && move) for (const p of ["in", "edge", "in", "edge"]) { move({ point: p, lngLat: [0, 0] }); seen.push(open); }
+  ok("⭐ CM: on a stand-in map the box stays open from the hollow leg's inside to its edge and back, and goes when the pointer leaves",
+     run && seen.join() === "true,true,true,true" && !log.includes("remove") && TRY(() => { move({ point: "out", lngLat: [0, 0] }); return !open && canvas.style.cursor === ""; }), log.join());
+}
+ok("⭐ CM: the map of today sends its day (the way back's rails, and rails only on a day a closure is in force); the week map none",
+   cm.includes('${today ? `&day=${encodeURIComponent(today)}` : ""}') && cm.includes("}, [idKey, bucket, tick, today]);"));
+ok("⭐ CM: the key samples' sizes and the hollow leg's edge strength are the table's, not typed in the page",
+   html.includes(".cm-k-out{height:var(--rl-commit-map-loaded-leg-key-height);") && html.includes(".cm-k-back{height:var(--rl-commit-map-empty-leg-key-height);")
+   && html.includes("border:var(--rl-commit-map-empty-leg-key-edge) solid") && html.includes(".cm-k-faded{height:var(--rl-commit-map-later-this-week-key-height);")
+   && html.includes(".cm-k-way{height:var(--rl-commit-map-way-round-key-height);") && html.includes("height:var(--rl-commit-map-way-round-key-inset-height);")
+   && !/\.cm-k-(out|back|faded|way)\{height:\d/.test(html) && !/0 0 0 1\.25px/.test(html)
+   && html.includes('"back", CB.opacity, CO.casing_opacity') && TRY(() => C.empty_leg.opacity === 1 && C.empty_leg.key_height === 5 && C.empty_leg.key_edge === 1.4)
+   && /--rl-commit-map-empty-leg-key-height:5px;/.test(html));
 ok("⭐ CM: the lines are set again on each style drawn (styleN), the camera fitted only when they change",
    cm.includes("}, [drawn, ready, styleN]);") && cm.includes("}, [drawn, ready]);") && cm.includes("setStyleN(n => n + 1);"));
 ok("⭐ CM: the key's ground follows the style drawn (data-cm-dark from setCmDark)", cm.includes("setCmDark(dk);") && cm.includes('data-cm-dark={cmDark ? "1" : "0"}'));
@@ -57,7 +88,8 @@ ok("⭐ CM: the key names the way round only while a rail is drawn, in the table
    cm.includes('{drawn && drawn.way.features.length > 0 && <span data-key="way"><i className="cm-k cm-k-way" aria-hidden="true" />Way round a closure</span>}')
    && TRY(() => C.way_round.key === "Way round a closure"));
 ok("⭐ CM: the key's samples: hollow back, amber rails, Dark from the week map's own values",
-   html.includes(".cm-k-back{height:5px;box-sizing:border-box;") && html.includes(".cm-k-way{height:9px;")
+   // NARROWED 30 Nov 2026 (S3 review): the sizes are the table's now (checked below), so the start of each rule only
+   html.includes(".cm-k-back{height:var(--rl-commit-map-empty-leg-key-height);box-sizing:border-box;") && html.includes(".cm-k-way{height:var(--rl-commit-map-way-round-key-height);")
    && html.includes('.cm-key[data-cm-dark="1"] .cm-k-way{background:var(--rl-commit-map-way-round-color-dark);}'));
 ok("CM: the week map draws no pick and no ring (Q8)", !/id: "(la-pick|la-ring|sel-)/.test(cm));
 
@@ -72,8 +104,17 @@ ok("⭐ SIM: the route lines go under the basemap's first symbol layer (they wer
 ok("⭐ SIM: the lorries carry the route blue (Dark #699AEE), laden full, empty ringed on the ground's colour; no stock blue, no slate",
    TRY(() => S.simulation_lorry.color === "#0051C4" && S.simulation_lorry.color_dark === "#699AEE" && S.simulation_lorry.empty_fill_dark === "#1F2024")
    && sim.includes('"laden", dk ? LY.color_dark : LY.color') && !/#2563EB|#475569/i.test(sim));
-ok("⭐ SIM: the key has a Route row, sampled in the grey", sim.includes('["sim-line sim-line-route", "Route"]')
-   && html.includes(".sim-line-route{border-top:2px solid var(--rl-simulation-map-simulation-route-color);}"));
+// NARROWED 30 Nov 2026 (S3 review): the sample's width is the table's key_width (it was typed 2px)
+ok("⭐ SIM: the key has a Route row, sampled in the grey at the table's width", sim.includes('["sim-line sim-line-route", "Route"]')
+   && html.includes(".sim-line-route{border-top:var(--rl-simulation-map-simulation-route-key-width) solid var(--rl-simulation-map-simulation-route-color);}")
+   && /--rl-simulation-map-simulation-route-key-width:2px;/.test(html));
+ok("⭐ SIM: every key sample's width is the table's (route end, haul road, busy-hours road), none typed",
+   html.includes(".sim-line-end{border-top:var(--rl-simulation-map-simulation-route-end-key-width) dashed")
+   && html.includes(".sim-line-haul{border-top:var(--rl-simulation-map-haul-stretch-key-width) dashed")
+   && html.includes(".sim-line-busy{border-top:var(--rl-simulation-map-peak-hours-road-key-width) solid")
+   && !/\.sim-line-(route|end|haul|busy)\{border-top:\d/.test(html));
+ok("⭐ SIM: the unused SIM_ROUTE_LINE is gone (simRouteLine reads the table on both grounds)", !html.includes("SIM_ROUTE_LINE")
+   && html.includes("const simRouteLine = (dark) => dark ? RLS_S.simulation_route.color_dark : RLS_S.simulation_route.color;"));
 ok("SIM: a concrete mixer keeps its own colour", sim.includes('"pour", tok("--sim-mixer", "#E8590C")'));
 ok("SIM: a waiting lorry stays white inside its red ring on both grounds, as the key draws it", sim.includes('"held", LY.held, "wait", "#FFFFFF",')
    && html.includes(".sim-dot-wait{background:#FFFFFF;border:2px solid #DC2626;}"));

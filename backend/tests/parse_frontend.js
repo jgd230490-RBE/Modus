@@ -2823,7 +2823,10 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
     // the stock #2563EB / #5B8FF0; a mixer keeps its orange
     && mapSrc.includes('"laden", dk ? LY.color_dark : LY.color, "pour", tok("--sim-mixer", "#E8590C")')
     && !mapSrc.includes("#2563EB") && !/--sim-lorry:#2563EB|--sim-lorry:#5B8FF0/.test(html)
-    && html.includes(":root{--sim-lorry:var(--rl-simulation-map-simulation-lorry-color);") && html.includes('html[data-theme="dark"]{--sim-lorry:var(--rl-simulation-map-simulation-lorry-color-dark);'));
+    && html.includes(":root{--sim-lorry:var(--rl-simulation-map-simulation-lorry-color);") && html.includes('html[data-theme="dark"]{--sim-lorry:var(--rl-simulation-map-simulation-lorry-color-dark);')
+    // RE-PINNED 30 Nov 2026 (S3 review): the mixer's two oranges, light and Dark, as before the move
+    && /:root\{--sim-lorry:[^;]+;--sim-lorry-fill:[^;]+;--sim-mixer:#E8590C;\}/.test(html)
+    && /html\[data-theme="dark"\]\{--sim-lorry:[^;]+;--sim-lorry-fill:[^;]+;--sim-mixer:#E8681E;\}/.test(html));
   ok("🔴 S7: its own Mapbox instance (CommitMap's pattern), never removed; the only .remove() is a waiting badge's marker; no new script",
     (mapSrc.match(/new window\.mapboxgl\.Map\(/g) || []).length === 1 && (mapSrc.match(/\.remove\(\)/g) || []).length === 1 && mapSrc.includes("try { x.m.remove(); } catch(e){}")
     // no new third-party script: the page loads the same six scripts it loaded on main ba295a4

@@ -80,7 +80,7 @@ ROLES = {
         # (it no longer borrows the Routes map's Dark ink)
         "commit_map": {"color": "#0051C4", "color_dark": "#B0CDFF", "width": 4, "offset": ["interpolate", ["linear"], ["zoom"], 8, -1.5, 12, -4],
                        "casing": "#ffffff", "casing_dark": "#1F2024", "casing_width": 6.5, "casing_opacity": 0.9,
-                       "key": "Out (loaded)", "key_today": "Today, out (loaded)"},
+                       "key": "Out (loaded)", "key_today": "Today, out (loaded)", "key_height": 4},
         "plan": {"color": "#0051C4", "width": 2.2, "casing": "#ffffff", "casing_extra": 1.4, "offset": 1.5,
                  "keyline": "#1F2024", "keyline_extra": 0.4, "key": "Laden (out)"},
         "route_sheet": {"color": "#0051C4", "width": 2.8, "casing": "#ffffff", "casing_extra": 1.6, "offset": 1.8,
@@ -98,9 +98,10 @@ ROLES = {
         # 28 Nov 2026 (S3): a HOLLOW line in the same route blue: two thin blue edges (`width` across) with the ground's
         # colour inside (`hollow`, `hollow_width`), no white casing of its own
         "commit_map": {"color": "#0051C4", "color_dark": "#B0CDFF", "width": 4.6, "offset": ["interpolate", ["linear"], ["zoom"], 8, -1.5, 12, -4],
-                       "hollow": "#ffffff", "hollow_dark": "#1F2024", "hollow_width": 1.8,
-                       # the key shows the back leg only on the map of today (no "Back" row on the week's map)
-                       "key_height": 3, "key_today": "Today, back (empty)"},
+                       "hollow": "#ffffff", "hollow_dark": "#1F2024", "hollow_width": 1.8, "opacity": 1,
+                       # the key shows the back leg only on the map of today (no "Back" row on the week's map); its sample
+                       # is hollow too: `key_height` across, a `key_edge` blue edge (30 Nov 2026: read by the page, was typed)
+                       "key_height": 5, "key_edge": 1.4, "key_today": "Today, back (empty)"},
         "plan": {"color": "#72A7FF", "width": 2.2, "casing": "#ffffff", "casing_extra": 1.4, "offset": 1.5,
                  "key": "Empty (return)"},
         "route_sheet": {"color": "#72A7FF", "width": 2.8, "casing": "#ffffff", "casing_extra": 1.6, "offset": 1.8,
@@ -111,7 +112,7 @@ ROLES = {
     "later_this_week": {
         "what": "The rest of this week's lines, faded, on the map of today",
         # 28 Nov 2026 (S3, Q5): the ONE grey for what waits, thinner, not paler
-        "commit_map": {"color": "#7B7E85", "color_dark": "#8A8D93", "width": 2, "opacity": 1, "key": "Later this week"},
+        "commit_map": {"color": "#7B7E85", "color_dark": "#8A8D93", "width": 2, "opacity": 1, "key": "Later this week", "key_height": 2},
     },
     "quiet_route": {
         "what": "A route with no lorries in the month on screen: one quiet line on the road, no side step",
@@ -225,7 +226,9 @@ ROLES = {
         # differ from the main line (route_pieces.pieces, its own thresholds); `width` under the full leg, `width_back`
         # under the hollow one; square ends; a key row only while one is drawn
         "commit_map": {"color": "#D97706", "color_dark": "#FBBF24", "width": 9, "width_back": 7.4, "cap": "butt",
-                       "key": "Way round a closure"},
+                       # its key sample: the rails `key_height` across with the full leg (`key_inset_height`, on a
+                       # `key_inset_edge` edge) down its middle
+                       "key": "Way round a closure", "key_height": 9, "key_inset_height": 4, "key_inset_edge": 1.25},
         "plan": {"color": "#F59E0B", "width": 7.0, "opacity": 0.5, "key": "Way round a closure"},
     },
     # ---- the rest ------------------------------------------------------------------------------------------------
@@ -244,7 +247,7 @@ ROLES = {
         "what": "A route on the Simulation's map, and the end of a lorry's run",
         # 28 Nov 2026 (S3, Q13, Q14): the ONE grey at full strength under the basemap's road names; the lorries carry the
         # blue (the design language's one exception to "Grey waits"); the route end to its gate dashed in the same grey
-        "simulation_map": {"color": "#7B7E85", "color_dark": "#8A8D93", "width": 2, "opacity": 1, "key": "Route",
+        "simulation_map": {"color": "#7B7E85", "color_dark": "#8A8D93", "width": 2, "opacity": 1, "key": "Route", "key_width": 2,
                            "end": "#7B7E85", "end_dark": "#8A8D93", "end_width": 1, "end_dash": [2, 2],
                            "end_key_width": 1.5, "end_key": "Route end to its gate"},
     },
@@ -317,13 +320,16 @@ def page_data(page):
 
 
 def page_css(page):
-    """The style region written in a page's head: a custom property for every colour field (the HTML key samples)."""
+    """The style region written in a page's head: a custom property for every colour field (the HTML key samples), and
+    (30 Nov 2026, S3) for every number a key sample is drawn with (a field named `key_…` or `…_key_…`), in px."""
     props = []
     for s in page_surfaces(page):
         for r, sp in surface_roles(s).items():
             for f, v in sp.items():
                 if isinstance(v, str) and (v.startswith("#") or v.startswith("rgba(")):
                     props.append(f"{_css_name(s, r, f)}:{v};")
+                elif (f.startswith("key_") or "_key_" in f) and isinstance(v, (int, float)) and not isinstance(v, bool):
+                    props.append(f"{_css_name(s, r, f)}:{v:g}px;")
     return (f"<!-- route-line-styles:css:begin ({_GEN}) -->\n"
             "<style id=\"route-line-styles\">html:root{" + "".join(props) + "}</style>\n"
             "<!-- route-line-styles:css:end -->")
