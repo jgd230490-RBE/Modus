@@ -5958,7 +5958,11 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      && !LA.includes("'s plan, ${grp(draft[k] ?? d.planned_qty, 1)} ${unitLbl(line.unit)}: click to type"));
   ok("🔴 (A17) the Lorry plan's note is one line; the rule's sentences are in its 'i'",
      code.includes("const LP_NOTE_LINE = \"A planning figure: each lorry's day within the drivers' hours rules and the shift.\";")
-     && LP.includes('<InfoTip id="la.lorryplan_rule" value={[data.words.rule,') && !LP.includes("{data.words.rule} {view"));
+     && LP.includes('<InfoTip id="la.lorryplan_rule" value={[data.words.rule,') && !LP.includes("{data.words.rule} {view"))
+  // 30 Nov 2026 (John: "A planning figure" once, at the top of the opened "i")
+  ok("🔴 (A17) the opened \"i\" says \"A planning figure\" once: the plan's planning sentence is shown without it",
+     code.includes('const lpOnceWords = s => (typeof s === "string" && s.startsWith("A planning figure: ")) ? s.charAt(19).toUpperCase() + s.slice(20) : s;')
+     && LP.includes('view === "compressed" ? data.words.compress : lpOnceWords(data.words.planning), arrangedHere'));;
   ok("🔴 (A18) the phone's figures and headings in Sora; 'Lorry plan' under a 1 px ink line",
      html.includes(".ph-day b{font-size:18px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;font-family:var(--f-head);}")
      && html.includes(".ph-figs b{display:block;font-size:20px;font-weight:700;color:var(--ink);font-family:var(--f-head);}")

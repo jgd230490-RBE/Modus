@@ -13521,7 +13521,7 @@ function LorryPlan({ bucket, tick, access, onData, weekConfirmed, today, show, v
           {/* 30 Nov 2026 (the L4 critique, G1 card A17): ONE line under the plan (was two sentences, 57 words); the rule, the
               view's own sentence and an arrangement's sentence are in its "i" (the plan's own words, unchanged) and the guide */}
           <div className="ct-note" data-lp-note="1">{LP_NOTE_LINE}{data.team_only ? ` ${data.team_only}'s lines only.` : ""}
-            <InfoTip id="la.lorryplan_rule" value={[data.words.rule, view === "compressed" ? data.words.compress : data.words.planning, arrangedHere ? data.words.arranged : null]} /></div>
+            <InfoTip id="la.lorryplan_rule" value={[data.words.rule, view === "compressed" ? data.words.compress : lpOnceWords(data.words.planning), arrangedHere ? data.words.arranged : null]} /></div>
         </>
       )}
     </section>
@@ -13569,6 +13569,9 @@ function gwHoldWords(days){
 }
 // 30 Nov 2026 (G1 card A17): the Lorry plan's one line, from its rule's first sentence (a planning figure, as the drivers' hours rule says)
 const LP_NOTE_LINE = "A planning figure: each lorry's day within the drivers' hours rules and the shift.";
+// 30 Nov 2026 (John, G1 card A17: "A planning figure" once, at the top of the "i"): the plan's planning sentence
+// starts with it too, so the "i" shows that sentence without its first words
+const lpOnceWords = s => (typeof s === "string" && s.startsWith("A planning figure: ")) ? s.charAt(19).toUpperCase() + s.slice(20) : s;
 function GatesWeek({ gw, initialOpen, team }){
   const [open, setOpen] = useState(() => (initialOpen === true && gw && gw.gates ? Object.fromEntries(gw.gates.map(g => [g.gate_id, true])) : {}));
   const [allGates, setAllGates] = useState(false);
