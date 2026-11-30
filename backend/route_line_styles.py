@@ -138,7 +138,7 @@ ROLES = {
     "haul_stretch": {
         "what": "A leg's haul-road stretch: dots in the leg's own colour over a cut-out of the ground",
         "public_map": {"width": ["interpolate", ["linear"], ["zoom"], 7, 1.1, 12, 2.4, 16, 3.8], "dash": [0, 2.2],
-                       "eraser": "#ffffff", "eraser_dark": "#1F2024"},
+                       "eraser": "#ffffff", "eraser_dark": _PM_EDGE_DARK},
         "route_sheet": {"width": 1.7, "gap": 4.4},
         "simulation_map": {"color": "#7C3AED", "app_var": "--chart-4", "width": 4, "dash": [1.5, 1], "key_width": 3,
                            "key": "Haul road (assigned speed)"},
@@ -183,7 +183,7 @@ ROLES = {
         "public_map": {"color": "#1F2024", "color_dark": "#FFFFFF", "gap": "#FFFFFF", "gap_dark": _PM_EDGE_DARK,
                        "core_width": 5, "gap_width": 3, "ring_width": 1.8, "solid_light": True, "solid_width": 3,
                        "pair_span": ["interpolate", ["linear"], ["zoom"], 7, 9.6, 10, 10.8, 12, 13.4, 14, 12.4, 16, 9.4],
-                       "offset": _PM_OFFSET, "dim_opacity": 1, "photo_quiet": 0.67},
+                       "offset": _PM_OFFSET, "dim_opacity": 1, "photo_quiet": 0.67, "photo_saturation": -0.35},
         "routes_map": {"color": "#0B4EA2", "color_dark": "#8AB4F8", "width": 3.4, "casing": "#ffffff", "casing_dark": "#1F2024",
                        "casing_width": 6.4, "halo": "#0B4EA2", "halo_opacity": 0.3,
                        "halo_width": ["interpolate", ["linear"], ["zoom"], 9, 11, 14, 16], "key": "Picked"},
@@ -219,7 +219,7 @@ ROLES = {
         # a bar across each end (Q12), ONE plate "Lorries <from> to <to> only" (always when plate_max or fewer are on
         # screen, else for the picked route only: Q3)
         "public_map": {"color": _PM_ROUTE, "color_dark": _PM_ROUTE_DARK, "width": 4, "casing": "#ffffff",
-                       "casing_dark": _PM_EDGE_DARK, "casing_width": 6.6, "plate_max": 3,
+                       "casing_dark": _PM_EDGE_DARK, "casing_width": 6.6, "plate_max": 3, "end_bar_size": 16,
                        "label": "#1F2024", "label_dark": "#F4F4F5", "label_halo": "#ffffff", "label_halo_dark": "#1F2024"},
         # drawn unseen (opacity 0); in its hours the frame shows it at on_opacity with its glow, and the main road's stretch
         # it replaces fades to main_faded_opacity (else the route's own 0.75)
@@ -248,7 +248,7 @@ ROLES = {
     # ---- what is around a line (28 Nov 2026, S1) ---------------------------------------------------------------
     "edges": {
         "what": "Two edges on a photo, Streets and Outdoors: the white edge, then an ink hairline outside it",
-        "public_map": {"hair_photo": "#101114", "hair_streets": "#3A3C41", "extra": 1.6},
+        "public_map": {"hair_photo": "#101114", "hair_streets": "#3A3C41", "extra": 1.6, "hollow_white": 1.8},
     },
     "plate": {
         "what": "A plate by a line: one grey edge, a 6 px corner; a tint and blue words when its route is picked",

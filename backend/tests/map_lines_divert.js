@@ -108,15 +108,21 @@ ok("A2 the one grey #7B7E85 2.6 px on a 5 px white casing, an × in ink #1F2024 
   const u = m.added.filter(x => E.DIV_USUAL_LAYERS.includes(x.l.id));
   // NARROWED 28 Nov 2026 (build S1): + the bars across its ends, under the lines too; the picked route's closure plate on TOP
   const low = u.filter(x => x.l.id !== 'div-plate'), plate = u.find(x => x.l.id === 'div-plate');
-  ok("⭐ A9 its layers (casing, line, crosses, end bars) go UNDER the forecast casing, so every line is drawn over it; the closure plate goes on top",
+  // NARROWED 30 Nov 2026 (S1, the plan session's review 5): the plate is added just under the marks (rlPlateBefore), not on top
+  ok("⭐ A9 its layers (casing, line, crosses, end bars) go UNDER the forecast casing, so every line is drawn over it; the closure plate goes just under the marks",
      low.length === 4 && low.every(x => x.before === 'forecast-casing') && low.map(x => x.l.id).join() === 'div-usual-casing,div-usual,div-usual-x,div-usual-ends'
-     && !!plate && plate.before == null, u.map(x => [x.l.id, x.before]));
+     && !!plate && html.includes("RLSP.plate.ink_dark : RLSP.plate.ink } }, rlPlateBefore());"), u.map(x => [x.l.id, x.before]));
   // 28 Nov 2026 (build S1, the built picture): the diamond is a drawn picture in the way round's amber (the font drew a speck),
   // and the plate is moved to the top each time it is placed, over the basemap's names
-  ok("A9b the closure plate reads '<diamond>  Closed  <road>  <when>' with the diamond as a drawn image, and is kept on top",
+  // NARROWED 30 Nov 2026 (S1, the plan session's review 5): no move of its own; its one place is just under the marks (A9c)
+  ok("A9b the closure plate reads '<diamond>  Closed  <road>  <when>' with the diamond as a drawn image, and never moves itself",
      !!plate && JSON.stringify(plate.l.layout['text-field']).startsWith('["format",["image",["get","mark"]],{},"  Closed",{},["get","tail"]')
      && fnSrc("rlDiamond").includes("RLSP.way_round.color_dark : RLSP.way_round.color") && fnSrc("placeDivPlate").includes("mark: rlDiamond(dark)")
-     && fnSrc("placeDivPlate").includes("map.moveLayer('div-plate')"), plate && plate.l.layout['text-field']);
+     && !fnSrc("placeDivPlate").includes("moveLayer"), plate && plate.l.layout['text-field']);
+  ok("⭐ A9c the plate's ONE place: over the basemap's names and the lines, just UNDER the site marks; raiseMarks keeps it there with them in one pass",
+     /const present = \['div-plate'\]\.concat\(MARK_LAYERS\)\.filter/.test(fnSrc("raiseMarks"))
+     && /return MARK_LAYERS\.find\(id => ids\.indexOf\(id\) >= 0\)/.test(fnSrc("rlPlateBefore"))
+     && (html.match(/moveLayer\('div-plate'/g) || []).length === 0);
   const x = (u.find(z => z.l.id === 'div-usual-x') || {}).l || {};
   ok("A10 the crosses: '×' along the line every 70 px, size 15, kept upright off, shown even where names collide",
      x.layout && x.layout['text-field'] === '×' && x.layout['symbol-placement'] === 'line' && x.layout['symbol-spacing'] === 70
@@ -270,6 +276,31 @@ ok("D3 the key's samples are hidden from a screen reader (the row's words say it
      /const divRows = councilFocus\(\) \? '' : divLegendRows\(\);/.test(rfl) && early.includes("box.innerHTML = divRows")
      && rfl.indexOf('Direction of travel') > 0 && rfl.lastIndexOf('divRows;') > rfl.indexOf('Direction of travel') && !/FLOW_LANES_SHOWN/.test(rfl)
      && !html.includes("Where a route goes round a closure</div>"), early);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// 30 Nov 2026 (build S1, the plan session's review of ec66d8e): each fault reproduced in Chrome first, each check fails on ec66d8e
+console.log("F. The review of 30 Nov");
+{
+  const pick = fnSrc("applyPickLook");
+  ok("⭐ F1 the pick's month look uses the legs' own test (netMonthOn), and only where the picked route HAS a line this month: one off this month keeps its ring",
+     /const month = netMonthOn\(\) && !!selectedRouteId && selFeatures\(selectedRouteId\)\.some\(f => f\.properties\.is_forecast === true\);/.test(pick)
+     && !/mapModeMonth\(\)/.test(pick), pick.slice(0, 300));
+  const fb = fnSrc("fillBusyRoads");
+  ok("⭐ F2 the peak-hours road carries the route's carbon (f_co2) too, and its signature follows it, so Carbon paints busy-core",
+     /typeof p\.f_co2 === 'number'\) co2\[p\.route_id\]/.test(fb) && /co2\[f\.properties\.route_id\] != null \? \{ f_co2: co2\[f\.properties\.route_id\] \}/.test(fb)
+     && /cnt\[f\.properties\.route_id\] \+ '\/' \+ co2\[f\.properties\.route_id\]/.test(fb));
+  ok("⭐ F3 a change of Standard's light restyles the usual road, the closure plate's ink and the rails",
+     fnSrc("setLightPreset").includes("restyleUsualRoad()"));
+  ok("⭐ F4 one rule for every photo ground: satellite, aerial, the ortho and a client's imagery",
+     fnSrc("rlBasemapClass").includes("(/satellite|aerial|maaamet/.test(bm) || bm === BASEMAP_IMG) ? 'photo'"));
+  ok("⭐ F5 the typed values come from the table: the hollow edge, the photo's saturation, the end bar's size, the key's dark tile",
+     html.includes("rlEdgeLayer(hollow + '-edge', hollow, NET.casing, RLSP.edges.hollow_white);")
+     && html.includes("'raster-saturation', RLSP.pick.photo_saturation)") && !/'raster-saturation', -?\d/.test(html)
+     && html.includes("'text-size': RLSP.peak_hours_road.end_bar_size,")
+     && /\.rl-tile\{[^}]*background:var\(--rl-public-map-month-line-casing-dark\)/.test(html) && !/\.rl-tile\{[^}]*#141518/.test(html)
+     && RLSP.edges.hollow_white === 1.8 && RLSP.pick.photo_saturation === -0.35 && RLSP.peak_hours_road.end_bar_size === 16);
+  ok("⭐ F6 the haul stretches' cut-out on a dark ground is the one Dark edge #141518", RLSP.haul_stretch.eraser_dark === '#141518');
 }
 
 // ---------------------------------------------------------------------------------------------------------------

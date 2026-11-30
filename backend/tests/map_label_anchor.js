@@ -305,8 +305,9 @@ ok("⭐ C5 raiseMarks() (every forecast re-add) and selectRoute() both put the s
 ok("C6 OVER_LINES lists the shared sections first, then the rails, the abnormal loads, a limit's fill / band / edge, the busy road and its end bars, the pick and the limit's badge last, as the comment says",
    // NARROWED 28 Nov 2026 (build S1, the independent review): each second edge (hairline) just under its casing
    !!olm && /'road-load-casing-hair', 'road-load-casing', 'road-load-line', 'diversion-edge', 'abnormal-public-casing', 'abnormal-public-lines',\s+'traffic-limit-fill', 'traffic-limit-band', 'traffic-limit-edge', 'busy-casing-hair', 'busy-casing', 'busy-core', 'busy-ends',\s+'sel-glow', 'sel-casing', 'sel-core', 'traffic-limit-badge'\]/.test(olm[0])
-   // (the closure plate is NOT in it: it is kept on top of the map, over the basemap's names, by placeDivPlate)
-   && /function placeDivPlate\(\)\{[\s\S]{0,200}map\.moveLayer\('div-plate'\)/.test(html)
+   // (the closure plate is NOT in it: NARROWED 30 Nov 2026 (S1, the plan session's review 5): its one place is just under
+   // the site marks, kept there by raiseMarks with the marks, never a move of its own)
+   && /const present = \['div-plate'\]\.concat\(MARK_LAYERS\)/.test(html) && !/moveLayer\('div-plate'/.test(html)
    && !/'sel-core', 'abnormal-public-casing'/.test(olm[0])
    && html.includes("A NEW layer\n    // that must draw over the month's lines joins OVER_LINES here"));
 ok("⭐ C11 the two month functions put the stack back in the one order right after their own move (the flip over the pick ends)",
