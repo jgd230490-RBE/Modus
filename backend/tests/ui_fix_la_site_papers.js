@@ -130,9 +130,10 @@ try {
      norm(hA.querySelector(".la-sn").textContent) === "Harborough Compound" && norm(hA.textContent).includes("Compound · 2 lines")
      && norm(hC.querySelector("[data-la-acct-site]").textContent).startsWith("2 of 3 delivered"), norm(hC.textContent));
   ok("⭐ LAST WEEK: \"n t short\" AMBER only where a row is past the share (short_flag); grey under it",
-     hA.querySelector("[data-la-acct-site]").getAttribute("data-la-acct-site") === "short" && !!hA.querySelector(".la-acct-short")
-     && norm(hA.querySelector(".la-acct-short").textContent) === "120 t short"
-     && hC.querySelector("[data-la-acct-site]").getAttribute("data-la-acct-site") === "quiet" && !hC.querySelector(".la-acct-short")
+     // NARROWED 30 Nov 2026 (G1 card A8): past the share it is the status chip (the warning's shape and its word), not amber words
+     hA.querySelector("[data-la-acct-site]").getAttribute("data-la-acct-site") === "short" && !!hA.querySelector("[data-la-acct-site] .row-st.rs-warn")
+     && norm(hA.querySelector("[data-la-acct-site] .row-st.rs-warn").textContent) === "120 t short"
+     && hC.querySelector("[data-la-acct-site]").getAttribute("data-la-acct-site") === "quiet" && !hC.querySelector("[data-la-acct-site] .row-st")
      && norm(hC.querySelector("[data-la-acct-site]").textContent).includes("20 t short"));
   ok("LAST WEEK: a site with nothing short says only \"n of m delivered\"",
      hB.querySelector("[data-la-acct-site]").getAttribute("data-la-acct-site") === "ok" && norm(hB.querySelector("[data-la-acct-site]").textContent) === "0 of 1 delivered");

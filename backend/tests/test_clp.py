@@ -293,8 +293,10 @@ ok("⭐ 11 Nov 2026 (card 4): the planned and recorded tonnes chart is FIRST in 
    and "compl" not in C["recorded_tonnes"]["serves"].lower())
 ok("🔴 card 4: the limit stays word for word (John says it on Friday)",
    M["limit"] == clp.SPREAD == "Planned figures, not observed: Wayscope holds no gate log or arrival times.")
-ok("⭐ card 4, nothing typed on Account yet: the tonnes chart is empty with a plain sentence, no recorded line, no figure 0",
-   C["recorded_tonnes"]["state"] == "empty" and C["recorded_tonnes"]["missing"] == "No tonnes typed on Account up to Oct 2026."
+# NARROWED 30 Nov 2026 (G1 card A20): the CLP words name the tab as Look-ahead → Last week (was "Account", a retired tab)
+ok("⭐ card 4, nothing typed on Look-ahead → Last week yet: the tonnes chart is empty with a plain sentence, no recorded line, no figure 0",
+   # NARROWED 30 Nov 2026 (G1 card A20): the CLP words name the tab as Look-ahead → Last week (was "Account", a retired tab)
+   C["recorded_tonnes"]["state"] == "empty" and C["recorded_tonnes"]["missing"] == "No tonnes typed on Look-ahead → Last week up to Oct 2026."
    and "months" not in C["recorded_tonnes"] and M["recorded_line"] is None, str(C["recorded_tonnes"]))
 ok("29 Oct 2026 (task 3c): with no holding area the Holding areas table is empty and says what to type",
    C["holding_areas"]["state"] == "empty" and "Holding area" in (C["holding_areas"]["missing"] or ""), str(C["holding_areas"]))
@@ -453,7 +455,7 @@ if _had_tok is None:
     os.environ.pop("ADMIN_TOKEN", None)
 else:
     os.environ["ADMIN_TOKEN"] = _had_tok
-# 11 Nov 2026 (card 4): tonnes typed on Account (a week's actual) — R001 Oct weeks 1 and 2, R002 Oct week 1; nothing in Nov
+# 11 Nov 2026 (card 4): tonnes typed on Look-ahead → Last week (a week's actual) — R001 Oct weeks 1 and 2, R002 Oct week 1; nothing in Nov
 weeks.materialise_window(10, 11)
 _ra = [weeks.set_actual(R1, 10, "earthworks", "WS1", 1, actual_qty=700.0, by="clerk"),
        weeks.set_actual(R1, 10, "earthworks", "WS1", 2, actual_qty=800.0, by="clerk"),
@@ -493,10 +495,12 @@ ok("⭐ card 4: no month after the chosen one (the window runs Oct–Nov; Oct is
 ok("⭐ card 4: recorded to the latest week typed (Oct week 2, Mon 5 to Sun 11 Oct 2026), the WEEK named in the headline and the line",
    RT["recorded_to"] == _sun.isoformat() == "2026-10-11" and RT.get("recorded_week") == "2026-10-05"
    and RT["headline"] == "Oct 2026: 2,000 t recorded, 91 % of the 2,192 t planned · recorded to the week of 5 Oct"   # D-I4: the plan to that week   # REVERSED 11 Nov 2026 (D-F1/D-F3, John's yes): commas for thousands; the week, not a day
-   and M2["recorded_line"] == "Recorded tonnes as typed on Account, weeks to 5 Oct 2026."
+   # NARROWED 30 Nov 2026 (G1 card A20): the CLP words name the tab as Look-ahead → Last week (was "Account", a retired tab)
+   and M2["recorded_line"] == "Recorded tonnes as typed on Look-ahead → Last week, weeks to 5 Oct 2026."
    and M2["limit"] == clp.SPREAD, RT["headline"] + " | " + str(M2["recorded_line"]))
 ok("card 4: the basis says what planned and recorded mean, and that a month with nothing typed is not recorded, not zero",
-   "Recorded: tonnes typed on Account (a week's actual)" in RT["basis"] and "Delivered against plan" in RT["basis"]
+   # NARROWED 30 Nov 2026 (G1 card A20): the CLP words name the tab as Look-ahead → Last week (was "Account", a retired tab)
+   "Recorded: tonnes typed on Look-ahead → Last week (a week's actual)" in RT["basis"] and "Delivered against plan" in RT["basis"]
    and "not recorded, not zero" in RT["basis"] and RT["source"].startswith("Wayscope"))
 M11 = clp.monitoring(11, acc_planner, factors=factors, working_days=WD)
 RT11 = M11["charts"]["recorded_tonnes"]
@@ -514,7 +518,8 @@ ok("🔴 11 Nov 2026: a week typed part-way through never says a date after toda
    _RT8["charts"]["recorded_tonnes"]["recorded_to"] == "2026-10-08"
    and _RT8["charts"]["recorded_tonnes"]["headline"].endswith("· recorded to the week of 5 Oct")   # NARROWED 11 Nov 2026 (D-F3): the week
    and "11 Oct" not in _RT8["charts"]["recorded_tonnes"]["headline"] and "8 Oct" not in _RT8["charts"]["recorded_tonnes"]["headline"]
-   and _RT8["recorded_line"] == "Recorded tonnes as typed on Account, weeks to 5 Oct 2026.", str(_RT8.get("recorded_line")))
+   # NARROWED 30 Nov 2026 (G1 card A20): the CLP words name the tab as Look-ahead → Last week (was "Account", a retired tab)
+   and _RT8["recorded_line"] == "Recorded tonnes as typed on Look-ahead → Last week, weeks to 5 Oct 2026.", str(_RT8.get("recorded_line")))
 _HA = C2["holding_areas"]
 ok("⭐ 29 Oct 2026 (task 3c): the Holding areas table is set: one row, 10 spaces, its hours, the site it serves, the mixers straight to the gate",
    _HA["state"] == "set" and len(_HA["rows"]) == 1 and _HA["rows"][0]["holding_area"] == "Lane holding area" and _HA["rows"][0]["spaces"] == 10
@@ -646,7 +651,8 @@ ok("⭐ card 4, team scope: the team code's tonnes are its own lines only (R002:
    and [(m.get("planned_month_t"), m["recorded_t"], m["lines_reported"]) for m in MT["charts"]["recorded_tonnes"]["months"]] == [(2000.0, 500.0, 1)]   # NARROWED 11 Nov 2026 (D-I4, John's yes): a part month is set against the plan of the same weeks
    and MT["charts"]["recorded_tonnes"]["months"][0]["planned_t"] == 400.0   # D-I4: R002 is typed to week 1 only: 1 of Oct's 5 weeks
    and MT["charts"]["recorded_tonnes"]["recorded_to"] == weeks.week_span(10, 1)[1].isoformat()
-   and MT["recorded_line"] == f"Recorded tonnes as typed on Account, weeks to {clp._day_words(weeks.week_span(10, 1)[0], year=True)}.",   # REVERSED 11 Nov 2026 (D-F3): the week's Monday (Oct week 1 starts Mon 28 Sep)
+   # NARROWED 30 Nov 2026 (G1 card A20): the CLP words name the tab as Look-ahead → Last week (was "Account", a retired tab)
+   and MT["recorded_line"] == f"Recorded tonnes as typed on Look-ahead → Last week, weeks to {clp._day_words(weeks.week_span(10, 1)[0], year=True)}.",   # REVERSED 11 Nov 2026 (D-F3): the week's Monday (Oct week 1 starts Mon 28 Sep)
    str(MT["charts"]["recorded_tonnes"])[:300])
 ok("the endpoint: main.clp_monitoring(10) returns the same dict as clp.monitoring(10, acc, …)",
    main.clp_monitoring(10) == clp.monitoring(10, access.current(), factors=conversions.load_factors(), working_days=main._working_days(conversions.load_factors())))
@@ -690,15 +696,18 @@ ok("⭐ card 4 PDF: the planned and recorded tonnes come first, with their table
    MP["with_data"][0] == "recorded_tonnes" and "Planned and recorded tonnes" in _pt
    and _pt.index("Planned and recorded tonnes") < _pt.index(MP["charts"]["route_caps"]["title"])
    and "Oct 2026 (part) 2,192 to the week of 5 Oct 2,000 91 % 2" in _pt   # NARROWED 11 Nov 2026 (D-I4, John's yes): a part month is set against the plan of the same weeks   # NARROWED 11 Nov 2026 (7a): Oct is typed to 11 Oct only, so labelled a part month; REVERSED (D-F1/D-F3): "(part)", commas
-   and "Planned figures, not observed: Wayscope holds no gate log or arrival times. Recorded tonnes as typed on Account, weeks to 5 Oct 2026." in _pt
-   and _pt.count("Recorded tonnes as typed on Account") == 1
+   # NARROWED 30 Nov 2026 (G1 card A20): the CLP words name the tab as Look-ahead → Last week (was "Account", a retired tab)
+   and "Planned figures, not observed: Wayscope holds no gate log or arrival times. Recorded tonnes as typed on Look-ahead → Last week, weeks to 5 Oct 2026." in _pt
+   # NARROWED 30 Nov 2026 (G1 card A20): the CLP words name the tab as Look-ahead → Last week (was "Account", a retired tab)
+   and _pt.count("Recorded tonnes as typed on Look-ahead → Last week") == 1
    and "Planned figures from the approved plan, not observed: Wayscope holds no gate log or arrival times." in _pt
    and "avoided" not in _pt[_pt.index("Planned and recorded tonnes"):_pt.index(MP["charts"]["route_caps"]["title"])], _pt[:600])
 # 11 Nov 2026 (D-F8, John: "do it now"): the recorded words are their own line under the scope + limit, in the pack as on
 # the screen (one line ran to 26 words and failed the audit's long-prose rule); the words themselves do not change
 _ptl = [ln.strip() for ln in (_pdf_text(_pdf) or "").splitlines()]
 ok("🔴 D-F8 PDF: the recorded line starts a line of its own; no line runs the limit and the recorded words together",
-   any(ln.startswith("Recorded tonnes as typed on Account, weeks to 5 Oct 2026.") for ln in _ptl)   # REVERSED 12 Nov 2026 (batch 2, D-F3 on D-F8): the week's Monday, "weeks to"
+   # NARROWED 30 Nov 2026 (G1 card A20): the CLP words name the tab as Look-ahead → Last week (was "Account", a retired tab)
+   any(ln.startswith("Recorded tonnes as typed on Look-ahead → Last week, weeks to 5 Oct 2026.") for ln in _ptl)   # REVERSED 12 Nov 2026 (batch 2, D-F3 on D-F8): the week's Monday, "weeks to"
    and not any("arrival times." in ln and "Recorded tonnes" in ln for ln in _ptl),
    str([ln for ln in _ptl if "Recorded tonnes" in ln or "arrival times." in ln][:4]))
 ok("D-F8: each of the two note lines stays within the long-prose rule (25 words): the scope + limit, and the recorded line",
@@ -714,11 +723,13 @@ ok("⭐ card 4 pack: a month nobody typed prints 'not recorded', never 0 (table,
 _ME0 = copy.deepcopy(MP)
 _ME0["recorded_line"] = None
 _ME0["charts"]["recorded_tonnes"] = {**{x: MP["charts"]["recorded_tonnes"][x] for x in ("key", "number", "title", "serves")},
-                                     "state": "empty", "missing": "No tonnes typed on Account up to Oct 2026."}
+                                     # NARROWED 30 Nov 2026 (G1 card A20): the CLP words name the tab as Look-ahead → Last week (was "Account", a retired tab)
+                                     "state": "empty", "missing": "No tonnes typed on Look-ahead → Last week up to Oct 2026."}
 _ME0["with_data"] = [k for k in _ME0["order"] if _ME0["charts"][k]["state"] == "set"]
 _p0 = re.sub(r"\s+", " ", _pdf_text(clp_pack.build_pdf(_ME0, generated="11 Nov 2026")) or "")
 ok("card 4 pack: with nothing recorded there is no recorded line, and the tonnes are listed as not drawn with their sentence",
-   "Recorded tonnes as typed on Account" not in _p0 and "Planned and recorded tonnes: No tonnes typed on Account up to Oct 2026." in _p0)
+   # NARROWED 30 Nov 2026 (G1 card A20): the CLP words name the tab as Look-ahead → Last week (was "Account", a retired tab)
+   "Recorded tonnes as typed on Look-ahead → Last week" not in _p0 and "Planned and recorded tonnes: No tonnes typed on Look-ahead → Last week up to Oct 2026." in _p0)
 ok("W10 PDF: the figures are printed as a table too (Pit West → Yard East 4.5 against 4, 114 %; 31 trips avoided)",
    "Pit West → Yard East 4.5 4 114 % Over the cap" in _pt and "Oct 2026 220 189 31" in _pt, _pt[:200])
 ok("🔴 W10 PDF: no team id, none of the banned words",
@@ -747,7 +758,8 @@ ok("⭐ card 4 XLSX: the 'Planned and recorded' sheet comes right after About, w
    _wb.sheetnames[1] == clp_pack.SHEET["recorded_tonnes"] == "Planned and recorded" and len(clp_pack.SHEET["recorded_tonnes"]) <= 31
    and ["Month", "Planned t", "Recorded t", "Recorded share", "Lines reported"] in [r[:5] for r in _rt_x]
    and ["Oct 2026 (part)", "2,192 to the week of 5 Oct", "2,000", "91 %", "2"] in [r[:5] for r in _rt_x]   # NARROWED 11 Nov 2026 (D-I4, John's yes): a part month is set against the plan of the same weeks   # NARROWED 11 Nov 2026 (7a); REVERSED (D-F1/D-F3)
-   and any(x[0] == "Recorded" and x[1] == "Recorded tonnes as typed on Account, weeks to 5 Oct 2026." for x in _ab)   # REVERSED 11 Nov 2026 (D-F3)
+   # NARROWED 30 Nov 2026 (G1 card A20): the CLP words name the tab as Look-ahead → Last week (was "Account", a retired tab)
+   and any(x[0] == "Recorded" and x[1] == "Recorded tonnes as typed on Look-ahead → Last week, weeks to 5 Oct 2026." for x in _ab)   # REVERSED 11 Nov 2026 (D-F3)
    and any(x[0] == "Basis" and x[1] == clp.SPREAD for x in _ab), str(_wb.sheetnames))
 _x11 = [[c.value for c in r] for r in _openpyxl.load_workbook(_io.BytesIO(clp_pack.build_xlsx(_M11P)))[clp_pack.SHEET["recorded_tonnes"]].iter_rows()]
 ok("card 4 XLSX: the month nobody typed reads 'not recorded'", ["Nov 2026", "1,450", "not recorded", "—", "—"] in [r[:5] for r in _x11])   # REVERSED 11 Nov 2026 (D-F1)
@@ -933,7 +945,8 @@ ok("⭐ 7a: the part month keeps its bar and row, labelled 'Nov 2026 (part)' (D-
    and _byi[10]["part_to"] is None and _byi[10]["label"] == "Oct 2026", str(_R7a.get("months")))
 ok("🔴 7a: the headline names the last COMPLETE month (Oct), not the part month picked; 'recorded to' names the part month's week",
    _R7a["headline"].startswith("Oct 2026: 2,000 t recorded, 36 % of the 5,480 t planned") and _R7a["headline"].endswith(f"· recorded to the week of {_nm}")
-   and not _R7a["headline"].startswith("Nov") and _M7a["recorded_line"] == f"Recorded tonnes as typed on Account, weeks to {_nm} 2026.", _R7a["headline"])   # REVERSED 11 Nov 2026 (D-F1/D-F3)
+   # NARROWED 30 Nov 2026 (G1 card A20): the CLP words name the tab as Look-ahead → Last week (was "Account", a retired tab)
+   and not _R7a["headline"].startswith("Nov") and _M7a["recorded_line"] == f"Recorded tonnes as typed on Look-ahead → Last week, weeks to {_nm} 2026.", _R7a["headline"])   # REVERSED 11 Nov 2026 (D-F1/D-F3)
 _p7a = re.sub(r"\s+", " ", _pdf_text(clp_pack.build_pdf(_M7a, generated="12 Nov 2026")) or "")
 ok("7a: the pack's table prints the part month as 'Nov 2026 (part)' with its own figures", "Nov 2026 (part) 362 to the week of 2 Nov 300 83 % 1" in _p7a,   # NARROWED 11 Nov 2026 (D-I4, John's yes): a part month is set against the plan of the same weeks   # REVERSED 11 Nov 2026 (D-F1/D-F3)
    _p7a[_p7a.find("Month Planned"):_p7a.find("Month Planned") + 200])

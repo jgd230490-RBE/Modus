@@ -33,7 +33,8 @@ ok("🔴 D-F8: the pack prints the recorded line as its own paragraph under the 
    && /if M\.get\("recorded_line"\):\n\s+story\.append\(P_\(E\(M\["recorded_line"\]\), st_g\)\)/.test(pack)
    && !pack.includes('(M.get("scope_line"), M.get("limit"), M.get("recorded_line"))'));
 ok("D-F8: no new long-prose pin for CLP monitoring's note (the split is the fix, not a pin)",
-   !/Every team's approved lines|Recorded tonnes as typed on Account/.test(rules));
+   // NARROWED 30 Nov 2026 (G1 card A20): the CLP words name the tab as Look-ahead → Last week (was "Account", a retired tab)
+   !/Every team's approved lines|Recorded tonnes as typed on Look-ahead → Last week/.test(rules));
 
 console.log(`ui_fix_clp_note.js: ${pass} passed, ${fail.length} failed`);
 if (fail.length) { fail.forEach(f => console.log("  FAIL: " + f)); process.exit(1); }
