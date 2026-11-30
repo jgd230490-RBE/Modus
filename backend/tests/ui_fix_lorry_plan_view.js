@@ -153,8 +153,9 @@ const cells = (el) => [...el.querySelectorAll(".lp-kpi")].map(e => ({ l: norm(e.
      !!sec() && !m.el.querySelector("[data-lp-toggle]") && !m.el.querySelector("[data-lp-head]") && m.el.querySelectorAll(".lp-row").length === 2
      && reads.filter(u => /lorry-plan\?/.test(u)).length === 1);
   let kc = cells(m.el);
+  // NARROWED 30 Nov 2026 (G1 card A7): the second line says what it counts ("80 lorry-days against 135 this week")
   ok("⭐ C1: three cells, a label over each: 'Lorries, Wed 4' 16 (27 as booked · 80 against 135 this week)",
-     kc.length === 3 && kc[0].l === "Lorries, Wed 4" && kc[0].v === "16" && kc[0].s === "27 as booked · 80 against 135 this week", JSON.stringify(kc[0]));
+     kc.length === 3 && kc[0].l === "Lorries, Wed 4" && kc[0].v === "16" && kc[0].s === "27 as booked · 80 lorry-days against 135 this week", JSON.stringify(kc[0]));
   ok("C1: 'Lorry-days saved' 11 (55 this week)", kc[1].l === "Lorry-days saved" && kc[1].v === "11" && kc[1].s === "55 this week", JSON.stringify(kc[1]));
   ok("⭐ C1: no day rate typed: 'Saved this week' a dash and the link 'Set a day rate' for a planner",
      kc[2].l === "Saved this week" && / —$/.test(kc[2].v) && kc[2].s === "Set a day rate" && !!m.el.querySelector('button[data-lp-rate="1"]'), JSON.stringify(kc[2]));
@@ -195,7 +196,8 @@ const cells = (el) => [...el.querySelectorAll(".lp-kpi")].map(e => ({ l: norm(e.
   const brk = [...m.el.querySelectorAll(".lp-blk.is-break")];
   ok("⭐ C1: a break block's word is a measured name (is-cut hides it whole, never clipped); the hatch and the row's name keep the break",
      brk.length > 0 && brk.every(b => b.querySelector(".lp-name.lp-brk") && norm(b.textContent) === "break" && b.getAttribute("aria-hidden") === "true")
-     && /\.lp-blk\.is-break\{background:repeating-linear-gradient/.test(html) && /\.lp-name\.lp-brk\{font-weight:400\}/.test(html)
+     // NARROWED 30 Nov 2026 (G1 card A12): the hatch is shared with the key's swatch, from the look's grey tokens
+     && /\.lp-blk\.is-break,\.lp-key i\.lp-key-brk\{background:repeating-linear-gradient/.test(html) && /\.lp-name\.lp-brk\{font-weight:400\}/.test(html)
      && between("function LorryPlanRow(", "function LorryPlan(").includes("break ${b.minutes} min"), brk.map(b => b.innerHTML).join(" | "));
   const colours = new Set([...m.el.querySelectorAll(".lp-blk:not(.is-break)")].map(b => b.style.background));
   ok("C1: one colour a site (three sites, three colours)", colours.size === 3, [...colours].join(" "));

@@ -803,13 +803,18 @@ if (loaded) {
         && cP.indexOf(escH(CLPF.recorded_line)) < cP.indexOf('data-clp-chart="recorded_tonnes"'));
       {
         const N = JSON.parse(JSON.stringify(CLPF)); N.recorded_line = null;
-        N.charts.recorded_tonnes = { ...N.charts.recorded_tonnes, state: "empty", missing: "No tonnes typed on Account up to Oct 2026." };
-        const nP = seg(render("the Dashboard renders CLP monitoring with nothing typed on Account", h(Dashboard, { meta: ctMeta, initialData: cl, initialTarget: CT, initialClp: N, onOpen(){} })),
+        // NARROWED 30 Nov 2026 (G1 card A20): the CLP words name the tab as Look-ahead → Last week (was "Account", a retired tab)
+        N.charts.recorded_tonnes = { ...N.charts.recorded_tonnes, state: "empty", missing: "No tonnes typed on Look-ahead → Last week up to Oct 2026." };
+        // NARROWED 30 Nov 2026 (G1 card A20): the CLP words name the tab as Look-ahead → Last week (was "Account", a retired tab)
+        const nP = seg(render("the Dashboard renders CLP monitoring with nothing typed on Look-ahead → Last week", h(Dashboard, { meta: ctMeta, initialData: cl, initialTarget: CT, initialClp: N, onOpen(){} })),
                        '<details class="dash-more" data-clp="1"', '<summary>Stockpile capacity');
         const nCard = seg(nP, 'data-clp-chart="recorded_tonnes"', 'data-clp-chart="route_caps"');
-        ok("CLP card 4: with nothing typed on Account, no recorded line and the card is an empty state with the sentence, no figure",
-          !nP.includes("Recorded tonnes as typed on Account") && nCard.includes('data-clp-state="empty"')
-          && nCard.includes(">No tonnes typed on Account up to Oct 2026.<") && !nCard.includes("<canvas") && !/>0</.test(nCard));
+        // NARROWED 30 Nov 2026 (G1 card A20): the CLP words name the tab as Look-ahead → Last week (was "Account", a retired tab)
+        ok("CLP card 4: with nothing typed on Look-ahead → Last week, no recorded line and the card is an empty state with the sentence, no figure",
+          // NARROWED 30 Nov 2026 (G1 card A20): the CLP words name the tab as Look-ahead → Last week (was "Account", a retired tab)
+          !nP.includes("Recorded tonnes as typed on Look-ahead → Last week") && nCard.includes('data-clp-state="empty"')
+          // NARROWED 30 Nov 2026 (G1 card A20): the CLP words name the tab as Look-ahead → Last week (was "Account", a retired tab)
+          && nCard.includes(">No tonnes typed on Look-ahead → Last week up to Oct 2026.<") && !nCard.includes("<canvas") && !/>0</.test(nCard));
       }
       ok("CLP: the routes and sites with no cap are one line each, never a bar; the councils' double-count sentence and licence lines print",
         // NARROWED 14 Oct 2026 (seen in the browser at 1366 px: 17 uncapped routes were a wall of text): folded behind one line
@@ -1220,8 +1225,9 @@ if (loaded) {
         const want = s.forecast ? "plan " + (+s.plan_out).toLocaleString("en-GB", { maximumFractionDigits: 0 }) : "out —";
         return tag.includes('placeholder="' + want + '"');
       }));
+    // NARROWED 30 Nov 2026 (G1 card A8): "Over by <figure> <unit>" in the status chip, the figure to one decimal as the column's own
     ok("...and says the fixture's stockpile is OVER, with the same figure the server sent",
-      acctOut.includes("OVER by " + Math.round(-fixture.account.stock[0].remaining).toLocaleString("en-US")));
+      acctOut.includes("Over by " + (-fixture.account.stock[0].remaining).toLocaleString("en-GB", { maximumFractionDigits: 1 })) && !acctOut.includes("OVER by"));
 
     // ---- 10 Sep evening: the fuel widget and Quote + BAF, from test_costing.py's fixture --
     const fuelFixPath = path.join(__dirname, "fixtures", "lookahead_page_fuel.json");

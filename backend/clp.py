@@ -29,7 +29,7 @@ THE CHARTS (numbers as in the outside brief's item 5 table)
   16  trips_avoided  loads per month as planned and with the agreed decisions; the difference, and the
                      lorry-miles it saves — the same scenario
   R   recorded_tonnes  11 Nov 2026 (card 4 of the CLP-before-Friday mockup, John's yes; drawn FIRST): each
-                     month's planned tonnes beside the tonnes typed on Account (a week's actual), the months of the
+                     month's planned tonnes beside the tonnes typed on Look-ahead → Last week (a week's actual), the months of the
                      window up to and including the chosen one — costlines.lines, the Dashboard's "Delivered against
                      plan" read, so the two cannot disagree. A month with nothing typed is None ("not recorded"),
                      never 0. The only recorded figure in the pack: tonnes typed by a person, never a lorry count.
@@ -93,7 +93,7 @@ CAP_DIFF = ("The Look-ahead's ROUTE CAP flag compares the same cap with the lorr
 SPREAD = "Planned figures, not observed: Wayscope holds no gate log or arrival times."
 # 11 Nov 2026 (D-F3, John's yes): Account takes a week's tonnes with no day, so the words name the latest typed week
 # (its Monday), never a day ("to 11 Nov" read as counted up to that day)
-RECORDED_LINE = "Recorded tonnes as typed on Account, weeks to {date}."
+RECORDED_LINE = "Recorded tonnes as typed on Look-ahead → Last week, weeks to {date}."
 PART_MONTH = "(part)"
 
 
@@ -632,7 +632,7 @@ def recorded_tonnes(acc, months, mi, factors, label):
             recorded[i] = (recorded[i] or 0.0) + float(l["actual_tonnes"])
             reported[i] += 1
     if all(r is None for r in recorded):
-        return _chart("recorded_tonnes", "empty", f"No tonnes typed on Account up to {label}."), None
+        return _chart("recorded_tonnes", "empty", f"No tonnes typed on Look-ahead → Last week up to {label}."), None
     rows = [{"month_index": m, "label": month_label(m), "planned_t": _r3(planned[i]), "recorded_t": _r3(recorded[i]),
              "recorded_pct": (round(recorded[i] * 100.0 / planned[i]) if (recorded[i] is not None and planned[i] > 0) else None),
              "lines_reported": reported[i]} for i, m in enumerate(shown)]
@@ -665,11 +665,11 @@ def recorded_tonnes(acc, months, mi, factors, label):
     return _chart("recorded_tonnes", "set", months=rows, recorded_to=(to.isoformat() if to else None),
                   recorded_week=(wk.isoformat() if wk else None),
                   headline=headline, subtitle="tonnes a month",
-                  basis=("Planned: the approved plan's tonnes. Recorded: tonnes typed on Account (a week's actual), as the "
+                  basis=("Planned: the approved plan's tonnes. Recorded: tonnes typed on Look-ahead → Last week (a week's actual), as the "
                          "Dashboard's Delivered against plan. A month with nothing typed is not recorded, not zero. "
                          "A part month is set against the plan of the same weeks. "
                          "The months up to the one picked."),
-                  source="Wayscope: the approved plan; the tonnes typed on Account"), wk   # D-F3: the line names the week
+                  source="Wayscope: the approved plan; the tonnes typed on Look-ahead → Last week"), wk   # D-F3: the line names the week
 
 
 # --------------------------------------------------------------------------- #

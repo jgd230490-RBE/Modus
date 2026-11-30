@@ -184,7 +184,9 @@ try {
   m.done(); ROUTES = {};
 
   // ---------------------------------------------------------------- the tabs
-  w.localStorage.clear(); CALLS = [];
+  // NARROWED 30 Nov 2026 (G1 card A2): a tab that changes the week empties the page until the week's read answers, so the
+  // router answers the week's read here (it waited for ever before, and the old week's figures stayed under the new tab)
+  w.localStorage.clear(); CALLS = []; ROUTES = { "/lookahead?bucket=": () => page() };
   m = await mount({ meta: META, who: "t", initialPage: page() });
   const tabs = () => [...m.el.querySelectorAll("button.ws-tab[data-la-tab-id]")];
   const cur = () => tabs().filter(b => b.getAttribute("aria-current") === "page").map(b => b.textContent).join("|");
@@ -200,7 +202,8 @@ try {
   const L4 = figs(m.el, "lookahead-last");
   ok("⭐ LAST WEEK: four figures: Delivered 19 of 22 lines · within 2 % of plan; Moved 7,891 t · 22 of 22 reported; Short 575 t · not yet added; Can be added 3 lines",
      L4.map(x => `${x.label}=${x.num}/${x.sub}`).join("|")
-     === "Delivered=19 of 22lines/within 2 % of plan|Moved=7,891t/22 of 22 reported|Short=575t/not yet added|Can be added=3lines/", L4.map(x => `${x.label}=${x.num}/${x.sub}`).join("|"));
+     // NARROWED 30 Nov 2026 (G1 card A8): Short's second line counts the lines short past the share ("3 lines short", amber)
+     === "Delivered=19 of 22lines/within 2 % of plan|Moved=7,891t/22 of 22 reported|Short=575t/3 lines short|Can be added=3lines/", L4.map(x => `${x.label}=${x.num}/${x.sub}`).join("|"));
   ok("LAST WEEK: reads the week before (bucket=commit), remembered as \"account\", the place line \"Track · Last week\"",
      CALLS.some(u => u.includes("/lookahead?bucket=commit")) && cur() === "Last week" && w.localStorage.getItem("modus_la_view") === "account"
      && norm(m.el.textContent).includes("Track · Last week"));
@@ -226,7 +229,7 @@ try {
   w.localStorage.setItem("modus_la_view", "sofar");
   m = await mount({ meta: META, who: "t", initialPage: page() });
   ok("TABS: a stored \"sofar\" opens This week, never the running week's account", [...m.el.querySelectorAll("button.ws-tab[aria-current=page]")].map(b => b.textContent).join() === "This week");
-  m.done();
+  m.done(); ROUTES = {};
 
   // ---------------------------------------------------------------- the road-closures line
   const closures = async (s) => { w.localStorage.clear(); const mm = await mount({ meta: META, who: "t", initialPage: page({ sources: s }) });
