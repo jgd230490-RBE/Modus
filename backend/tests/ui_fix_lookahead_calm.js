@@ -134,8 +134,8 @@ ok("⭐ 6: under Tonnes a non-tonne row reads tonnes (the server's derived.tonne
    laGrid.includes('<span className="tabular-nums font-semibold text-slate-700" data-la-tonnes="1">{grp(f.tonnes)} t<span className="la-sub">{grp(d.planned_qty)}{own}</span></span>')
    && laGrid.includes('own && wd.tonnes != null ? <>{grp(wd.tonnes)} <span className="text-slate-400 font-normal text-[13px]">t</span><span className="la-sub">{grp(w.planned_qty)}{own}</span></>'));
 ok("...an editable cell shows the same, and while typing the box is in the line's own unit (its label says m³)",
-   // NARROWED 30 Nov 2026 (G1 card A16): a tonnes cell carries its unit too
-   laGrid.includes("? <>{grp(f.tonnes)} t<span className=\"la-sub\">{grp(d.planned_qty)}{own}</span></> : <>{grp(draft[k] ?? d.planned_qty)}{own || \" t\"}</>}")
+   // NARROWED 30 Nov 2026 (G1 card A16): a tonnes cell carries its unit too; (G1, axe 2.5.3) a space before the m³ line
+   laGrid.includes("? <>{grp(f.tonnes)} t{\" \"}<span className=\"la-sub\">{grp(d.planned_qty)}{own}</span></> : <>{grp(draft[k] ?? d.planned_qty)}{own || \" t\"}</>}")
    && laGrid.includes("aria-label={`${dayName(d.day_date)}'s plan (${unitLbl(line.unit)})`}"));
 // NARROWED 25 Nov 2026 (task A): the same note joined with what of the week goes out ("400 t of the week goes out")
 ok("...the total row says what the tonnes include (Tonnes only)", laGrid.includes('<span className="la-sub" data-la-mix="1">{[unitSel === "tonnes" ? laMixNote(lines) : "", outWeekT > 0 ? `${grp(outWeekT)} t of the week goes out` : ""].filter(Boolean).join(" · ")}</span>}'));

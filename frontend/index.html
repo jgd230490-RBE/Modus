@@ -14467,8 +14467,12 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
                     onBlur={() => { saveDay(line, d); setEditing(null); }} />
                 ) : !locked ? (
                   <button type="button" className="la-cell" onClick={() => setEditing(k)}
-                    aria-label={`${dayName(d.day_date)}'s plan, ${grp(draft[k] ?? d.planned_qty, 1)} ${unitLbl(line.unit)}: click to type`}>{own && f.tonnes != null && draft[k] == null
-                      ? <>{grp(f.tonnes)} t<span className="la-sub">{grp(d.planned_qty)}{own}</span></> : <>{grp(draft[k] ?? d.planned_qty)}{own || " t"}</>}</button>
+                    // 30 Nov 2026 (G1, the mended audit's axe label-content-name-mismatch): the name holds the cell's own
+                    // visible words (a concrete day showed "22 t 9 m³" and was named "9.2 m³" only); nothing seen changes
+                    aria-label={own && f.tonnes != null && draft[k] == null
+                      ? `${dayName(d.day_date)}'s plan: ${grp(f.tonnes)} t ${grp(d.planned_qty)}${own}, click to type`
+                      : `${dayName(d.day_date)}'s plan: ${grp(draft[k] ?? d.planned_qty)}${own || " t"}, click to type`}>{own && f.tonnes != null && draft[k] == null
+                      ? <>{grp(f.tonnes)} t{" "}<span className="la-sub">{grp(d.planned_qty)}{own}</span></> : <>{grp(draft[k] ?? d.planned_qty)}{own || " t"}</>}</button>
                 ) : own && f.tonnes != null ? (
                   // 10 Nov 2026 (UI critique finding 6, card 6): under Tonnes a concrete row reads tonnes too (its m³ at
                   // the material's density, the server's figure), its own m³ under it, so the total never mixes units unseen

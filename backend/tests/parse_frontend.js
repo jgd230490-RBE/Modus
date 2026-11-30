@@ -5941,7 +5941,14 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      code.includes('DAYS_NE_WEEK: "Days do not add up to the week"') && !code.includes('"Days ≠ week"') && !code.includes("MONTH CHANGED")
      && code.includes('|| code === "DAYS_NE_WEEK" || code === "PARENT_CHANGED") ? "warn" : "bad";')
      && !LA.includes('<RdItem t="Parent month changed" wide bad>') && code.includes("<span className=\"la-fl-n\">{` · ${e.n} lines`}</span>"));
-  ok("🔴 (A16) every tonnes cell carries its unit", (LA.match(/\{own \|\| " t"\}/g) || []).length === 2);
+  ok("🔴 (A16) every tonnes cell carries its unit", (LA.match(/[^$]\{own \|\| " t"\}/g) || []).length === 2);
+  // 30 Nov 2026 (G1, the mended audit's axe label-content-name-mismatch on every Look-ahead stop): a day cell's name holds
+  // its own visible words, the tonnes and the m³ with a space between (the m³ is its own line, so the space shows nothing)
+  ok("🔴 (axe 2.5.3) a Look-ahead day cell's name holds its visible words: \"Mon's plan: 22 t 9 m³, click to type\"",
+     LA.includes("`${dayName(d.day_date)}'s plan: ${grp(f.tonnes)} t ${grp(d.planned_qty)}${own}, click to type`")
+     && LA.includes("`${dayName(d.day_date)}'s plan: ${grp(draft[k] ?? d.planned_qty)}${own || \" t\"}, click to type`")
+     && LA.includes('{grp(f.tonnes)} t{" "}<span className="la-sub">{grp(d.planned_qty)}{own}</span>')
+     && !LA.includes("'s plan, ${grp(draft[k] ?? d.planned_qty, 1)} ${unitLbl(line.unit)}: click to type"));
   ok("🔴 (A17) the Lorry plan's note is one line; the rule's sentences are in its 'i'",
      code.includes("const LP_NOTE_LINE = \"A planning figure: each lorry's day within the drivers' hours rules and the shift.\";")
      && LP.includes('<InfoTip id="la.lorryplan_rule" value={[data.words.rule,') && !LP.includes("{data.words.rule} {view"));
