@@ -380,6 +380,36 @@ if working:
     ok("5. ...a second press of the closures check joins the one running, as before (no refusal)",
        st == "ok" and d.get("running") is True, f"{st} {d}")
     wipe()
+    # 30 Nov 2026 (the L4 critique, G1-a; John: "Yes, as recommended"): only a planner or an admin may start the
+    # all-routes closures check; a team's login or code (a demo lead's login is a team slot) is refused with 403 before
+    # anything is re-checked. Fails on the old code, where any signed-in staff code started it.
+    _rfa, _sc = restrictions.refresh_async, limits.store_checks
+    _ran = []
+    restrictions.refresh_async = lambda sync=False: _ran.append("closures") or {"running": True, "status": "running"}
+    limits.store_checks = lambda *a, **k: _ran.append("limits")
+    _who = {}
+    for _name, _acc in (("team login", TEAM), ("team code", {"via": "code", "role": "ipt", "ipt": "IPT1", "label": "North Team"}),
+                        ("planner", PLANNER), ("admin login", ADMIN), ("admin code", ADMIN_CODE)):
+        _ran.clear()
+        as_(_acc)
+        _st, _d = http(main.forecast_week_restrictions_refresh)
+        _who[_name] = (_st, list(_ran))
+    as_(None)
+    _who["signed out"] = (http(main.forecast_week_restrictions_refresh)[0], [])
+    restrictions.refresh_async, limits.store_checks = _rfa, _sc
+    ok("🔴 5. (G1-a) the closures check: a team's login or code gets 403 and nothing is re-checked; a planner and an admin start it",
+       _who["team login"] == (403, []) and _who["team code"] == (403, [])
+       and all(_who[n] == ("ok", ["limits", "closures"]) for n in ("planner", "admin login", "admin code"))
+       and _who["signed out"][0] == 401, str(_who))
+    ok("🔴 5. (G1-a) ...and the Working list's kind says so: 'closures' may be started by a planner or an admin, not a team",
+       working.KINDS["closures"]["may"] == "planner" and working.may_start("closures", PLANNER)
+       and working.may_start("closures", ADMIN_CODE) and not working.may_start("closures", TEAM))
+    _msrc = open(os.path.join(os.path.dirname(main.__file__), "main.py"), encoding="utf-8").read()
+    _fn = _msrc[_msrc.index("def forecast_week_restrictions_refresh("):]
+    _fn = _fn[:_fn.index("\n@app.")]
+    ok("5. (G1-a) ...the endpoint's guard is the planner-or-admin rule, never the any-staff one",
+       '_require_planner_or_admin("check the road closures again")' in _fn and "_require_access()" not in _fn)
+    wipe()
     as_(ADMIN)
     st, d = http(main.working_start, main.WorkStartIn(kind="route_all", profiles=["A", "B"]))
     ok("5. with nothing running a start is taken, and Route all's total is the legs to do over its lorry types",
@@ -576,8 +606,10 @@ if working:
     ok("8. the closures check, finished a minute ago: 'Road closures: checked' on the Look-ahead's page",
        row["line"] == "Road closures: checked" and row["state"] == "done" and row["page"] == "lookahead")
     restrictions._REFRESH.update({"finished_at": iso(1), "status": "unavailable"})
-    ok("8. ...and one that could not reach its source reads stopped, with Carry on for any staff sign-in",
-       working.listing(TEAM)["jobs"][0]["line"] == "Road closures: check stopped" and working.listing(TEAM)["jobs"][0]["can_carry"] is True)
+    # REVERSED 30 Nov 2026 (the L4 critique, G1-a): Carry on for a planner or an admin only (it was "any staff sign-in")
+    ok("8. ...and one that could not reach its source reads stopped, with Carry on for a planner or an admin, not a team",
+       working.listing(TEAM)["jobs"][0]["line"] == "Road closures: check stopped" and working.listing(TEAM)["jobs"][0]["can_carry"] is False
+       and working.listing(PLANNER)["jobs"][0]["can_carry"] is True)
     wipe()
     # a held request that refuses or fails leaves no line
     network.promote_alternative = lambda *a, **k: {"error": "that alternative is not stored"}
