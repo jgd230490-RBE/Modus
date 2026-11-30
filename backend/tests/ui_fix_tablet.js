@@ -169,13 +169,15 @@ ok("⭐ 6: at 768–1024 the Look-ahead is cards (REVERSED 25 Nov: was the Statu
    && !la.includes("{!laTab && <td></td>}") && la.includes("colSpan={3 + dates.length}") && !la.includes("colSpan={(laTab ? 2 : 3) + dates.length}")
    && la.includes('(laTab ? " tab-cards la-cards" : "")'));
 ok("...the cards: no narrowed day columns or 200 px route column any more (REVERSED 25 Nov), a day a column of the card",
-   !la.includes("${200 + (dates.length + 1) * 70}px") && la.includes('style={laTab ? { "--tc-n": dates.length + 1 } : { minWidth: `${440 + dates.length * 96}px` }}')
+   // NARROWED 28 Nov 2026 (two faults found walking the CLOCS routine on live at 1,150 px): the desk's floor is 420 + 80 a day
+   !la.includes("${200 + (dates.length + 1) * 70}px") && la.includes('style={laTab ? { "--tc-n": dates.length + 1 } : { minWidth: `${420 + dates.length * 80}px` }}')
    && la.includes('<div className={laTab ? "rd-scroll" : "overflow-auto rd-scroll"} data-la-cards={laTab ? "1" : undefined}>')
    && !css.includes('[data-la-tab="1"]') && !css.includes(".la-st-under{") && !la.includes("data-la-tab="));
 // NARROWED 25 Nov 2026 (task A): the first column is the Site
-ok("🔴 6: the desk's grid is as it was (the Site column 280 px, one Status column, 96 px a day)",
+// NARROWED 28 Nov 2026 (two faults found walking the CLOCS routine on live at 1,150 px): the floor 420 + 80 a day (920 px for five days did not fit an 886 px box at 1,150 px)
+ok("🔴 6: the desk's grid is as it was (the Site column 280 px, one Status column), its floor 420 + 80 a day",
    la.includes('<th className="la-stick" style={{ minWidth: 280 }}>Site</th>') && la.includes('firstStyle={{ minWidth: 280 }}')
-   && la.includes("`${440 + dates.length * 96}px`"));
+   && la.includes("`${420 + dates.length * 80}px`") && !la.includes("`${440 + dates.length * 96}px`"));
 // NARROWED 24 Nov 2026 (own look, B1 stage 4): the same grid, now one ruled strip (.fig-strip)
 // NARROWED 25 Nov 2026 (the Look-ahead rethink, B1, card 2): SEVEN figures; the columns follow the strip's own width (a size
 // container): four (then three) a row from 560 px of the strip, seven from 1,000 px, so a tablet still reads two rows

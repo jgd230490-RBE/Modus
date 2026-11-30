@@ -3347,9 +3347,10 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
   // pinned with their count: a pinned box may not grow, and the list may ONLY SHRINK — a pinned box brought within 30 words
   // (or removed) must leave the list, and INFO_PINNED_MAX comes down with it; never raise either. A box not on the list fails
   // at 31 words. The guide link (a new or changed box links to its user-guide section) is not checked yet: FR7.
-  const INFO_PINNED_30 = { "dash.carbon": 40, "dash.today_veh": 40, "fc.cost": 39, "dash.delivered": 38, "dash.sim": 38, "clp.holding_areas": 38,
+  const INFO_PINNED_30 = { "dash.carbon": 40, "dash.today_veh": 40, "fc.cost": 39, "dash.delivered": 37, "dash.sim": 38, "clp.holding_areas": 38,
     // NARROWED 25 Nov 2026 (the Look-ahead rethink, C1): la.lorryplan 37 -> 36 ("load point" for "yard")
-    "la.lorryplan": 36, "la.commit": 37, "routes.return": 35, "units": 35, "la.gates": 34, "la.spread": 34,
+    // NARROWED 28 Nov 2026 (the L4 critique's ratchet, each to the box's own count on main e1175d4): dash.delivered 38 -> 37, la.commit 37 -> 36
+    "la.lorryplan": 36, "la.commit": 36, "routes.return": 35, "units": 35, "la.gates": 34, "la.spread": 34,
     "map.commit.today": 33, "map.commit.week": 33, "dash.stock": 33, "dash.vehicles": 32, "la.cost_quote": 32, "clp.euro_class": 31, "clp.carbon_rate": 31 };
   const INFO_PINNED_MAX = 19;   // 24 Nov 2026 (the Dashboard rethink): 21 -> 19, dash.deliveries (A1) and dash.gates (A2) each brought within 30 words and left the list
   const over30 = (dict) => Object.keys(dict).filter(k => words(dict[k].text) > 30);

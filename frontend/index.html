@@ -820,7 +820,9 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .lp-sh-h h5:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
   .lp-sh-acts{display:flex;flex-wrap:wrap;gap:8px}
   .lp-sh-body{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
-  @container (min-width:760px){ .lp-sh-body{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px} }
+  /* 28 Nov 2026 (two faults found walking the CLOCS routine on live at 1,150 px): at 760 px of the sheet the trips table (511 px, its cells never wrap) ran 47 px over the Take care block. Two
+     columns now only from 960 px, and the trips column is never narrower than its table (minmax(auto, …)) */
+  @container (min-width:960px){ .lp-sh-body{grid-template-columns:minmax(auto,1.1fr) minmax(0,1fr);gap:18px} }
   .lp-sh-tbl{width:100%}
   .lp-sh-tbl tr.is-break td{color:var(--muted)}
   .lp-sh-sub{display:block;font-size:12px;color:var(--muted)}
@@ -940,6 +942,10 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
      desk, three across on a tablet, two on a phone; the arc in the status's colour (the look's tokens), a word only on a gate that
      is not fine; one key line for the two marks. The table folds under it */
   .ga-chart{margin-top:8px;}
+  /* 29 Nov 2026: while a picked month loads, the month before keeps its room and is not shown or read out; the
+     line takes no room of its own */
+  .ga-wait-line{height:0;overflow:visible;position:relative;top:8px;white-space:nowrap;}
+  .ga-strip:has(> .ga-wait-line) > :not(.ct-row):not(.ga-wait-line), .ga-strip:has(> .ga-wait-line) .chart-tools{visibility:hidden;}
   .ga-tools{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;}
   .ga-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:4px;}
   .ga-head-v .row-st{font-family:var(--f-head);font-size:16px;font-weight:600;white-space:normal;}
@@ -948,7 +954,9 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   @media (max-width:1024px){ .ga-dials{grid-template-columns:repeat(3,minmax(0,1fr));} }
   @media (max-width:767px){ .ga-dials{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px;} }
   .ga-dials.ga-dials-phone{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px;}
-  .ga-dial{min-width:0;text-align:center;}
+  /* 28 Nov 2026: a dial's four parts (ring, name, figure, status word) sit on the list's own rows, so a name on two lines
+     keeps every gate's figure level with its neighbours' */
+  .ga-dial{min-width:0;text-align:center;display:grid;grid-template-rows:subgrid;grid-row:span 4;row-gap:0;align-content:start;}
   .ga-d-svg{display:block;width:100%;max-width:150px;height:auto;margin:0 auto;overflow:visible;}
   .ga-d-track{fill:none;stroke:var(--line-2);stroke-width:8;}
   .ga-d-arc{fill:none;stroke-width:8;stroke:var(--ink);}
@@ -956,7 +964,7 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .ga-d-near{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:2 2;}
   .ga-d-cap{stroke:var(--ink);stroke-width:2.5;}
   .ga-d-pct{font-family:var(--f-head);font-size:15px;font-weight:600;fill:var(--ink);}
-  .ga-d-name{margin-top:2px;font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .ga-d-name{margin-top:2px;font-size:12px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;text-wrap:balance;overflow-wrap:anywhere;}
   .ga-d-fig{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;}
   .ga-dial .row-st{margin-top:3px;font-size:12px;white-space:normal;justify-content:center;}
   .ga-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:10px;font-size:12px;color:var(--muted);}
@@ -1374,6 +1382,9 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .rd-table tr.rd-details td{height:auto;white-space:normal;background:var(--surface-2);padding:0;border-bottom:1px solid var(--line);}
   .rd-table tr.rd-details[hidden]{display:none;}
   .rd-scroll{container-type:inline-size;}
+  /* 28 Nov 2026 (two faults found walking the CLOCS routine on live at 1,150 px): the week table needed 939 px in an 886 px box, the Week column cut behind a sideways scroll: its status
+     words (and "Short … last week" under them) wrap when the room is short; nothing changes where the table fits */
+  [data-rd-table="lookahead"] td.rd-status,[data-rd-table="lookahead"] td.rd-status .row-st{white-space:normal;}
   .rd-dl{position:sticky;left:0;max-width:min(100cqw, 1100px);display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 24px;margin:0;padding:10px 16px 12px 40px;}
   .rd-i{min-width:0;}
   .rd-i dt{font-size:12px;font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;}
@@ -3152,6 +3163,8 @@ function GateArrivalsPanel({ ga, err, month, months, onMonth, sited, phone, onOp
     ? <div className="ct-strip ga-strip" data-gate-arrivals="error" data-guide="dash-gates"><span className="ct-line">The gate arrivals did not load.</span></div>
     : null;
   const gates = ga.gates || [];
+  // 29 Nov 2026: the gates held are another month's until the picked month's read returns (the reply names its month)
+  const waiting = ga.month != null && month != null && ga.month !== month;
   const state = gates.length === 0 ? "none" : "set";
   const count = (months && months.count) || 60, startYear = (months && months.start_year) || 2026;
   // the dials: one a gate, the fullest first (by share of capacity; gates with none after, busiest first)
@@ -3183,6 +3196,9 @@ function GateArrivalsPanel({ ga, err, month, months, onMonth, sited, phone, onOp
           {dialsOn && <ChartTools inline title={picTitle} scope={[ga.label, sited || null]} getPlot={async () => gaDialsPicture(shown, dialName)} />}
         </div>
       </div>
+      {/* 29 Nov 2026: a month picked whose read has not come back. The month before stays in place, unseen (so nothing
+          below moves), and this line stands where its headline was: never one month's name over another month's gates */}
+      {waiting && <div className="ga-wait-line" data-ga-wait={err ? "error" : "loading"} role="status"><span className="ct-line">{err ? "The gate arrivals did not load." : `Loading ${monthLabelAbs(month, startYear)}…`}</span></div>}
       {state === "none" && <EmptyState kind="none" title={sited ? `No gates at these sites in ${ga.label}` : `No approved lines in ${ga.label}`} body={sited ? "Pick another month or more sites." : "Pick another month, or approve a line."}
         action={!sited && onOpen ? <button type="button" className="btn-sec" data-ga-empty-go="forecasts" onClick={() => onOpen("forecasts")}>Open Forecasts</button> : null} />}
       {state === "none" && nextLine && <div className="ga-head">{nextLine}</div>}
@@ -14530,7 +14546,7 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
                 </span>}
               </div>
               <div className={laTab ? "rd-scroll" : "overflow-auto rd-scroll"} data-la-cards={laTab ? "1" : undefined}>
-                <table className={"tbl compact rd-table" + (laTab ? " tab-cards la-cards" : "")} data-rd-table="lookahead" style={laTab ? { "--tc-n": dates.length + 1 } : { minWidth: `${440 + dates.length * 96}px` }}>
+                <table className={"tbl compact rd-table" + (laTab ? " tab-cards la-cards" : "")} data-rd-table="lookahead" style={laTab ? { "--tc-n": dates.length + 1 } : { minWidth: `${420 + dates.length * 80}px` }}>
                   <caption><b>{unitSel === "loads" ? "Loads by day" : unitSel === "lorries" ? "Lorries needed by day" : "Planned quantity by day"}</b><InfoTip id="la.commit" /></caption>
                   <thead>
                     <tr>
@@ -16505,7 +16521,8 @@ function PhoneSimulation({ meta, months }){
 }
 // the Dashboard's one line (card 1): the busiest gate from the Gate arrivals reply it already holds, and the way to the page
 function SimDashLine({ ga, month, months, onOpen }){
-  const gates = (ga && ga.gates) || [];
+  // 29 Nov 2026: never another month's busiest gate under the month picked (the gates' read has not come back yet)
+  const gates = (ga && !(ga.month != null && month != null && ga.month !== month) && ga.gates) || [];
   const top = gates.filter(g => g.arrivals_per_day > 0).sort((a, b) => b.arrivals_per_day - a.arrivals_per_day)[0];
   const startYear = (months && months.start_year) || 2026;
   return (
