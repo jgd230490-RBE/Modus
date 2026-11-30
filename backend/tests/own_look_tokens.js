@@ -186,8 +186,9 @@ ok("⭐ 6 chart blue: --chart-2 is the sign blue in light (#0B4EA2) and Dark (#8
 // an orange --action 3, filled selections 3 (the phone segment, the wall bar's chosen button, PalBtn): each fails there.
 const CEIL = {
   INTER: 0,           // "Inter" as a font name on the app page
-  STOCK_BLUE: 7,      // literal #2563EB / #3B82F6 outside the chart tokens: all data colours on a map or a plan block
-                      //   (--sim-lorry, .pb-there, two sim fallbacks, ROUTE_COLOR, NODE_COLORS' Port, one place stroke)
+  STOCK_BLUE: 6,      // LOWERED 28 Nov 2026 (the L4 critique's ratchet), 7 -> 6: ROUTE_COLOR left the page with the Routes rethink.
+                      //   literal #2563EB / #3B82F6 outside the chart tokens: all data colours on a map or a plan block
+                      //   (--sim-lorry, .pb-there, two sim fallbacks, NODE_COLORS' Port, one place stroke)
   DATA_ACCENT: 0,     // data-accent anywhere on the page
   ACTION_ORANGE: 0,   // a --action defined as an orange anywhere (a token block or an inline style)
   FILLED_SELECTION: 0 // a selected / pressed / current thing drawn as a solid blue fill
@@ -223,8 +224,8 @@ for (const re of [new RegExp('\\b(?:on|active|sel|selected|picked|isOn|chosen|cu
   for (const m of script.matchAll(re)) fills.push(m[0].slice(0, 60));
 ok("⭐ 7 ceiling: no selection is a solid blue fill (CSS for a chosen / pressed / current thing; a ternary on a chosen flag)",
    fills.length <= CEIL.FILLED_SELECTION, JSON.stringify(fills));
-ok("7 the ceilings only come down: every one is at or under its figure of 24 Nov 2026",
-   CEIL.INTER <= 0 && CEIL.STOCK_BLUE <= 7 && CEIL.DATA_ACCENT <= 0 && CEIL.ACTION_ORANGE <= 0 && CEIL.FILLED_SELECTION <= 0);
+ok("7 the ceilings only come down: every one is at or under its figure of 24 Nov 2026 (the stock blue its 28 Nov figure, 6)",
+   CEIL.INTER <= 0 && CEIL.STOCK_BLUE <= 6 && CEIL.DATA_ACCENT <= 0 && CEIL.ACTION_ORANGE <= 0 && CEIL.FILLED_SELECTION <= 0);
 
 // 26 Nov 2026: the four server-made gate pages' style block (backend/main.py _GATE_CSS) is in the own look; the old parts may not return.
 const mainPy = fs.readFileSync(path.join(ROOT, "backend", "main.py"), "utf8").replace(/\r\n?/g, "\n");

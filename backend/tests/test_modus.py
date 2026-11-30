@@ -1244,6 +1244,27 @@ ok("UI AUDIT: Plan > CLP documents is a portal and team page with its title, and
 ok("ui_audit.js strips the harness's server origin from the compare keys (finding #34: the port is picked per run)",
    'const noOrigin = (s) => String(s).replace(/^https?:\\/\\/(127\\.0\\.0\\.1|localhost|\\[::1\\])(:\\d+)?/, "")' in _audit
    and "(x.url ? noOrigin(x.url) : null)" in _audit and "noOrigin(x).slice(0, 80)" in _audit)
+# 29 Nov 2026 (the L4 critique): three deep stops had pressed a button by words the page no longer says ("Account",
+# "Horizon", a "Save" in the page header) and so did nothing, with no note, from PR #343 on; and Track > Concerns
+# (on main since 5 Nov) had no stop at all. The stops now press the page's own attributes, the Concerns page is
+# walked, a stop that cannot be taken is a NOTE, and the attributes they press are pinned in the page HERE, in CI,
+# so that a rename fails the suite and not, silently, the next audit.
+ok("UI AUDIT: Track > Concerns is a portal page with its title (it had no stop: no picture, no axe, no keyboard pass)",
+   re.search(r'const PORTAL_PAGES = [^\n]*"lookahead", "concerns", "locations"', _audit) is not None and 'concerns: "Concerns"' in _audit
+   and '{ id: "concerns", label: "Concerns"' in fe_src and '<PageHeader title="Concerns"' in fe_src)
+ok("UI AUDIT: the Look-ahead's stops press the week tabs by data-la-tab-id (Last week, Next week, Weeks ahead), go back to This week, "
+   "and picture the week by lorry; the words 'Account' / 'Horizon' / 'Commit' are no longer what they look for",
+   'for (const k of ["account", "next", "horizon"])' in _audit and '`[data-la-tab-id="${k}"]`' in _audit
+   and '\'[data-la-tab-id="commit"]\'' in _audit and 'meta("lookahead-" + k, w)' in _audit
+   and '\'[data-la-by-btn="lorry"]\'' in _audit and 'meta("lookahead+bylorry", w)' in _audit
+   and '["account", "Account"]' not in _audit and '"Horizon"]' not in _audit and 'button\', "Commit")' not in _audit)
+ok("UI AUDIT: what those stops press exists in the app page (the week tabs' and the view switch's attributes, the Lorry plan, "
+   "Config's save bar), so a rename fails here first",
+   "data-la-tab-id={id}" in fe_src and "data-la-by-btn={k}" in fe_src and 'data-lorry-plan="1"' in fe_src
+   and 'data-cfg-savebar="1"' in fe_src and '"[data-cfg-savebar] button", "Save"' in _audit
+   and all(('%s: "' % k) in fe_src for k in ("account", "commit", "next", "horizon")))
+ok("UI AUDIT: a deep stop that cannot be taken says so in the report's notes (it was silent)",
+   _audit.count("deep stop NOT taken: ") >= 3 and "the Look-ahead was not put back on This week" in _audit)
 
 print(f"\n{PASS} passed, {len(FAIL)} failed")
 for f in FAIL:

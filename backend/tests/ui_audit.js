@@ -165,12 +165,12 @@ const OPT = parseArgs(process.argv.slice(2));
 const HEIGHT = { 320: 568, 360: 780, 390: 844, 768: 1024, 1024: 768, 1366: 768, 1920: 1080 };
 const WIDTHS = OPT.widths || (OPT.full ? [320, 360, 390, 768, 1024, 1366, 1920] : [390, 1366]);
 const LOOKS = OPT.looks || (OPT.full ? ["ink", "light", "dark"] : ["ink", "dark"]);
-const PORTAL_PAGES = OPT.pages || ["dashboard", "submit", "forecasts", "carbon", "abnormal", "stockpiles", "pours", "simulation", "clp", "lookahead", "locations", "routes", "zones", "config", "users", "map"];   // 22 Oct 2026: + abnormal (S16 / B5); 28 Oct 2026: + stockpiles (Plan > Stockpiles, PR #144); 29 Oct 2026: + pours (Plan > Pours, task 3a); 29 Oct 2026: + simulation (its own page)   // 31 Oct 2026: + clp (Plan > CLP documents, PR 3a)
+const PORTAL_PAGES = OPT.pages || ["dashboard", "submit", "forecasts", "carbon", "abnormal", "stockpiles", "pours", "simulation", "clp", "lookahead", "concerns", "locations", "routes", "zones", "config", "users", "map"];   // 29 Nov 2026 (the L4 critique): + concerns (Track > Concerns, on main since 5 Nov with no stop: no picture, no axe, no keyboard pass until now)   // 22 Oct 2026: + abnormal (S16 / B5); 28 Oct 2026: + stockpiles (Plan > Stockpiles, PR #144); 29 Oct 2026: + pours (Plan > Pours, task 3a); 29 Oct 2026: + simulation (its own page)   // 31 Oct 2026: + clp (Plan > CLP documents, PR 3a)
 const DESK_W = Math.max(...WIDTHS);           // where the deep stops and the keyboard pass run
 const PHONE_W = Math.min(...WIDTHS);
 const CONFIG_TABS = ["Vehicles", "Materials", "Planning", "Costing · fuel", "Seasonal restrictions", "Map and bulletin", "Everything (JSON)"];
 // what the page header says on each portal page (the NAV labels, except Config); the map page has no header
-const PAGE_TITLE = { dashboard: "Dashboard", submit: "Submit forecast", forecasts: "Forecasts", carbon: "Carbon planner", abnormal: "Abnormal loads", stockpiles: "Stockpiles", pours: "Pours", simulation: "Simulation", clp: "CLP documents", lookahead: "Look-ahead",
+const PAGE_TITLE = { dashboard: "Dashboard", submit: "Submit forecast", forecasts: "Forecasts", carbon: "Carbon planner", abnormal: "Abnormal loads", stockpiles: "Stockpiles", pours: "Pours", simulation: "Simulation", clp: "CLP documents", lookahead: "Look-ahead", concerns: "Concerns",
                      locations: "Locations", routes: "Routes", zones: "Zones", config: "Configuration", users: "Users" };
 const TEAM_PAGES = ["dashboard", "submit", "forecasts", "carbon", "abnormal", "stockpiles", "pours", "simulation", "clp", "lookahead", "map"];   // 31 Oct 2026: + clp (a team sees its own CLPs)   // 29 Oct 2026: + simulation (a team reads its own lines)   // 22 Oct 2026: + abnormal (a team plans its own); 28 Oct 2026: + stockpiles (read-only for a team)
 const PHONE_PAGES = ["dashboard", "lookahead", "map"];   // what a phone shows as itself (frontend PHONE_PAGES); the rest is the desk-only card
@@ -1130,15 +1130,33 @@ async function deepStops(page, store, meta, id, w) {
     await audit(page, store, meta("locations+site-layout", w));
   }
   if (id === "lookahead") {
-    for (const [k, t] of [["account", "Account"], ["horizon", "Horizon"]]) if (await clickText(page, '[data-guide="lookahead-tabs"] button', t)) await audit(page, store, meta("lookahead-" + k, w));
-    await clickText(page, '[data-guide="lookahead-tabs"] button', "Commit");
+    // 29 Nov 2026 (the L4 critique): since PR #343 the tabs are the weeks ("Last week · This week · Next week · Weeks ahead"), and
+    // these stops, which pressed a button by the words "Account" / "Horizon" / "Commit", found nothing and said nothing: no
+    // Last week or Weeks ahead picture in any run from 27 Nov. They now press the tab by its own attribute (the stop names are
+    // kept, so an older run still pairs), Next week has a stop, and a stop that cannot be taken is a NOTE in the report.
+    for (const k of ["account", "next", "horizon"]) {
+      if (await tryClick(page, `[data-la-tab-id="${k}"]`)) { await page.waitForTimeout(1500); await audit(page, store, meta("lookahead-" + k, w)); }
+      else note(`deep stop NOT taken: lookahead-${k} (no [data-la-tab-id="${k}"] on the Look-ahead)`);
+    }
+    if (!(await tryClick(page, '[data-la-tab-id="commit"]'))) note('the Look-ahead was not put back on This week: no [data-la-tab-id="commit"]');
+    // the week by lorry (the Lorry plan as the week's second view, PR #343)
+    if (await tryClick(page, '[data-la-by-btn="lorry"]')) {
+      await page.waitForSelector("[data-lorry-plan]", { timeout: 20000 }).catch(() => {}); await page.waitForTimeout(1500);
+      await audit(page, store, meta("lookahead+bylorry", w));
+      await tryClick(page, '[data-la-by-btn="site"]');
+    } else note('deep stop NOT taken: lookahead+bylorry (no [data-la-by-btn="lorry"] on the Look-ahead)');
   }
   if (id === "config") {
-    for (const t of CONFIG_TABS.slice(1)) if (await clickText(page, ".cfg-nav-item", t)) await audit(page, store, meta("config-" + t.toLowerCase().replace(/[^a-z]+/g, "-").replace(/-$/, ""), w));
+    for (const t of CONFIG_TABS.slice(1)) {
+      if (await clickText(page, ".cfg-nav-item", t)) await audit(page, store, meta("config-" + t.toLowerCase().replace(/[^a-z]+/g, "-").replace(/-$/, ""), w));
+      else note(`deep stop NOT taken: Config's "${t}" (no .cfg-nav-item with those words)`);   // 29 Nov 2026: a stop that is not taken says so
+    }
     await clickText(page, ".cfg-nav-item", CONFIG_TABS[0]);
     // Save, on the copy: the page's saved state (its status line) is a screen too. 27 Oct 2026 (F3 c / P5): only an admin
     // LOGIN has Save (no token box any more), so this stop is taken only when the run signs in as one.
-    if (await clickText(page, '[data-guide="page-header"] button', "Save")) { await page.waitForTimeout(800); await audit(page, store, meta("config+saved", w)); }
+    // 29 Nov 2026 (the L4 critique): Save sits in the save bar ([data-cfg-savebar]) since 9 Nov, not in the page header, so this
+    // stop had not fired for an admin login either.
+    if (await clickText(page, "[data-cfg-savebar] button", "Save")) { await page.waitForTimeout(800); await audit(page, store, meta("config+saved", w)); }
   }
   // 27 Oct 2026 (F3 c): Users opens for an admin LOGIN only; the login walk pictures it (login-user-users). A code's run
   // no longer reaches it, so the old "users+table" stop (the token typed) is gone.
