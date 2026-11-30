@@ -147,8 +147,9 @@ try {
      hA.querySelector(".la-fold").getAttribute("aria-expanded") === "true" && hA.querySelector(".la-fold").getAttribute("aria-label") === "Fold Harborough Compound");
   ok("LAST WEEK: a heading of several rows keeps the pinned Action column (an empty .la-pin cell, so the pin stays opaque)",
      !!hA.querySelector("td.la-pin") && norm(hA.querySelector("td.la-pin").textContent) === "");
+  // REVERSED 30 Nov 2026 (L4 T35, T27 card 1, Q-A6): no row wash; the short row is marked for code only (data-la-short)
   ok("KEPT: the short row's amber wash; the Tonnes | Cost switch beside \"Open all · Fold all\"",
-     under(hA)[0].getAttribute("style").includes("rgba(217, 119, 6, 0.06)") || under(hA)[0].getAttribute("style").includes("rgba(217,119,6,.06)"));
+     under(hA)[0].getAttribute("data-la-short") === "1" && !/rgba\(217, ?119, ?6/.test(under(hA)[0].getAttribute("style") || ""));
   ok("KEPT: the Show switch and the folds on one bar", !!el.querySelector(".la-xbar [data-acct-show]") && !!el.querySelector('.la-xbar [data-la-folds="account"]'));
   ok("KEPT: an unreported actual's box is still there for the one-row site", !!hB.querySelector("input"));
   // fold one, then Fold all / Open all

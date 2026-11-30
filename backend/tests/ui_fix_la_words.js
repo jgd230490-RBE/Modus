@@ -203,7 +203,15 @@ try {
   ok("⭐ LAST WEEK: four figures: Delivered 19 of 22 lines · within 2 % of plan; Moved 7,891 t · 22 of 22 reported; Short 575 t · not yet added; Can be added 3 lines",
      L4.map(x => `${x.label}=${x.num}/${x.sub}`).join("|")
      // NARROWED 30 Nov 2026 (G1 card A8): Short's second line counts the lines short past the share ("3 lines short", amber)
-     === "Delivered=19 of 22lines/within 2 % of plan|Moved=7,891t/22 of 22 reported|Short=575t/3 lines short|Can be added=3lines/", L4.map(x => `${x.label}=${x.num}/${x.sub}`).join("|"));
+     // NARROWED 30 Nov 2026 (L4 T35, T27 card 4, Q4 (a)): the status moves to Delivered ("3 short", the edge); Short reads "not yet added" in ink
+     === "Delivered=19 of 22lines/3 short|Moved=7,891t/22 of 22 reported|Short=575t/not yet added|Can be added=3lines/", L4.map(x => `${x.label}=${x.num}/${x.sub}`).join("|"));
+  {
+    // 30 Nov 2026 (L4 T35, T27 card 4): the edge and the diamond on Delivered, none on Short (fails on main ad00bfa)
+    const cell = (lab) => m.el.querySelector(`[data-fig-strip="lookahead-last"] [data-la-fig="${lab}"]`);
+    ok("🔴 (T35 card 4) LAST WEEK: Delivered takes the 4 px status edge and the warning line; Short is a figure in ink with a plain line",
+       !!cell("Delivered") && cell("Delivered").classList.contains("la-fig-warn") && !!cell("Delivered").querySelector('[data-la-fig-sub="warn"]')
+       && !!cell("Short") && !cell("Short").classList.contains("la-fig-warn") && !!cell("Short").querySelector('[data-la-fig-sub="plain"]'));
+  }
   ok("LAST WEEK: reads the week before (bucket=commit), remembered as \"account\", the place line \"Track · Last week\"",
      CALLS.some(u => u.includes("/lookahead?bucket=commit")) && cur() === "Last week" && w.localStorage.getItem("modus_la_view") === "account"
      && norm(m.el.textContent).includes("Track · Last week"));

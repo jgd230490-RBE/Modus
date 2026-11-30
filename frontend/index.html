@@ -918,8 +918,19 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .lp-moves{font-size:13px;margin-top:6px}
   .lp-moves td{padding:2px 10px 2px 0;border-top:1px solid var(--line);vertical-align:top}
   .lp-moves .lp-flag{color:var(--warn-text);font-weight:600}
-  .ph-lp{border-top:1px solid var(--line);padding:9px 0;font-size:14px}
+  /* 30 Nov 2026 (L4 T35, T27 card 2): a lorry is a card (the look's 6 px corner) whose button opens its driver sheet in place */
+  .ph-lp{border:1px solid var(--line);border-radius:6px;margin:8px 0;font-size:14px}
+  .ph-lp-b{display:block;width:100%;min-height:48px;padding:9px 10px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;border-radius:6px}
+  .ph-lp-b:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+  .ph-lp-t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .ph-lp-go{flex:none;color:var(--navy);font-weight:600;display:inline-flex;align-items:center;gap:6px}
+  .ph-lp-go .ph-tw{transform:rotate(-45deg)}
+  .ph-lp-b[aria-expanded="true"] .ph-lp-go .ph-tw{transform:rotate(45deg);margin-top:-3px}
   .ph-lp small{display:block;color:var(--muted);font-size:13px}
+  .ph-lp .lp-sheet{border-left:0;border-top:2px solid var(--ink);margin:0 10px 10px;padding:8px 0 0}
+  .ph-lp .lp-sh-tbl th,.ph-lp .lp-sh-tbl td{padding-left:4px;padding-right:4px}
+  .lp-sh-ro{font-size:12px;color:var(--muted)}
+  .lp-sh-phdl{margin-top:10px}
   .ct-h{font-size:16px;font-weight:600;color:var(--ink);margin:0;}
   /* 23 Nov 2026 (the own look): Sora for page headings, box titles and large figures */
   h1,h2,h3,h4,.ct-h,.kpi-num,.rc-tile b,.sim-clock{font-family:var(--f-head);}
@@ -1350,7 +1361,7 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
      starting scroll, brings it out from under the pin. */
   .la-acct-scroll{scroll-padding-right:176px;}
   .la-pin{position:sticky;right:0;z-index:2;background:var(--surface);box-shadow:-1px 0 0 var(--line),-8px 0 10px -8px rgba(15,23,42,.28);}
-  .la-pin.la-pin-short{background:linear-gradient(rgba(217,119,6,.06),rgba(217,119,6,.06)),var(--surface);}
+  /* 30 Nov 2026 (L4 T35, T27 card 1, Q-A6): no row wash; a short row's pinned Action cell is the plain surface, as every row's */
   /* 22 Oct 2026 (UI fix 6, card 2; finding #11): the Account table's headings take the .tbl th look, 13 px in ordinary
      capitals, muted on the second surface (4.56:1; Dark 6.48:1), one line each, about 40 px tall (they were 10 px
      capitals, the smallest headings in the app). The pinned Action heading paints the same surface. */
@@ -1667,6 +1678,13 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .ph-figs b{display:block;font-size:20px;font-weight:700;color:var(--ink);font-family:var(--f-head);}
   .ph-note{font-size:14px;color:var(--muted);margin:2px 0 6px;}
   .ph-line{border-top:1px solid var(--line);}
+  /* 30 Nov 2026 (L4 T35, T27 card 2): an opened site's lines are cards (6 px corner) under its ruled heading; the status
+     and the shortfall sit on the card, a shape and a word each. The flagged sites come first under their own heading. */
+  .ph-line.ph-lcard{border:1px solid var(--line);border-radius:6px;margin:0 0 8px 18px;padding:0 10px 8px;}
+  .ph-site .ph-line.ph-lcard>button{padding-left:0;}
+  .ph-lst{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;}
+  .ph-lst .row-st{margin-top:0;}
+  .ph-grp{font:600 14px/1.3 var(--f-head);color:var(--ink);border-top:2px solid var(--ink);margin-top:14px;padding-top:6px;}
   .ph-line>button{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;width:100%;min-height:48px;padding:10px 0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer;}
   .ph-line>button:focus-visible{outline:2px solid var(--action);outline-offset:2px;}
   .ph-line .ph-l{min-width:0;}
@@ -13152,7 +13170,9 @@ function lpDayMonth(iso){ const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); 
 // A lorry's driver sheet on the screen, under its row (Q11): the read GET /api/forecast-weeks/lorry-plan/sheet gives the
 // page the PDF prints (lorry_plan.driver_pages), so the screen and the paper cannot differ. "Download this sheet" is that
 // one page; "Print" prints this panel alone. Escape, or a second press of the lorry, closes it.
-function LpSheet({ id, bucket, view, day, yard, n, rev, onClose }){
+// 30 Nov 2026 (L4 T35, T27 card 2, Q2): `phone` is the same sheet opened in place under a lorry's card on a phone: read
+// only, no Print, no round-trip column, the trip named by where it goes, "Download this sheet" at its foot
+function LpSheet({ id, bucket, view, day, yard, n, rev, onClose, phone }){
   const [pg, setPg] = useState(null);
   const [err, setErr] = useState("");
   const [dl, setDl] = useState(false);
@@ -13193,10 +13213,10 @@ function LpSheet({ id, bucket, view, day, yard, n, rev, onClose }){
       onKeyDown={e => { if(e.key === "Escape"){ e.stopPropagation(); onClose(); } }}>
       <div className="lp-sh-h">
         <h5 ref={head} tabIndex={-1}>Lorry {n}{pg ? ` of ${pg.of}` : ""} · {lpDayMonth(day)}</h5>
-        <span className="lp-sh-acts">
+        {phone ? <span className="lp-sh-ro">read only</span> : <span className="lp-sh-acts">
           <button type="button" className="btn-sec" onClick={download} disabled={dl || !pg} data-lp-sheet-pdf="1">{dl ? "Preparing…" : "Download this sheet"}</button>
           <button type="button" className="btn-sec" onClick={print} disabled={!pg} data-lp-sheet-print="1">Print</button>
-        </span>
+        </span>}
       </div>
       {err && <div className="clp-note" role="alert" style={{ color: "var(--bad-text)" }} data-lp-sheet-err="1">{err}</div>}
       {!pg && !err && <div className="clp-note" role="status">Reading the sheet…</div>}
@@ -13205,11 +13225,11 @@ function LpSheet({ id, bucket, view, day, yard, n, rev, onClose }){
           <div className="lp-sh-trips">
             <div className="lp-sh-print-h">{pg.head} · {pg.day_words}</div>
             <table className="tbl compact lp-sh-tbl">
-              <thead><tr><th>About</th><th>Trip</th><th className="num">Load</th><th className="num">Round trip</th></tr></thead>
+              <thead><tr><th>About</th><th>Trip</th><th className="num">Load</th>{!phone && <th className="num">Round trip</th>}</tr></thead>
               <tbody>{(pg.rows || []).map((b, i) => b.kind === "break" ? (
-                <tr key={i} className="is-break"><td>{b.about}</td><td colSpan={3}>{b.text}</td></tr>
+                <tr key={i} className="is-break"><td>{b.about}</td><td colSpan={phone ? 2 : 3}>{b.text}</td></tr>
               ) : (
-                <tr key={i}><td>{b.about}</td><td>{b.from} → {b.to}{b.material && <span className="lp-sh-sub">{b.material}</span>}</td><td className="num">{b.load}</td><td className="num">{b.round_trip}</td></tr>
+                <tr key={i}><td>{b.about}</td><td>{phone ? "→ " : `${b.from} → `}{b.to}{b.material && <span className="lp-sh-sub">{b.material}</span>}</td><td className="num">{b.load}</td>{!phone && <td className="num">{b.round_trip}</td>}</tr>
               ))}</tbody>
             </table>
             <div className="lp-sh-foot">{pg.line}.</div>
@@ -13222,6 +13242,7 @@ function LpSheet({ id, bucket, view, day, yard, n, rev, onClose }){
           </div>
         </div>
       )}
+      {phone && <div className="lp-sh-phdl"><button type="button" className="btn-sec" onClick={download} disabled={dl || !pg} data-lp-sheet-pdf="1">{dl ? "Preparing…" : "Download this sheet"}</button></div>}
     </div>
   );
 }
@@ -14771,14 +14792,16 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
               about 20; the four figures as one ruled strip (the design language: a row of figures is one strip) */}
           <div className="la-figs-box mb-3">
           <div className="fig-strip la-figs la-figs-4" data-fig-strip="lookahead-last">
-            <LaKpi label="Delivered" value={account.lines ? `${account.delivered} of ${account.lines}` : "—"} unit={account.lines ? "lines" : null} sub="within 2 % of plan" />
+            {/* 30 Nov 2026 (L4 T35, T27 card 4, Q4 (a)): the status edge on Delivered, as This week's "Delivered last week": the
+                same fact takes the same mark on both tabs; Short below is a quantity in ink, not a second status */}
+            <LaKpi label="Delivered" value={account.lines ? `${account.delivered} of ${account.lines}` : "—"} unit={account.lines ? "lines" : null}
+              sub={(account.short_flagged || 0) > 0 ? `${account.short_flagged} short` : "within 2 % of plan"}
+              warn={(account.short_flagged || 0) > 0} edge={(account.short_flagged || 0) > 0 ? "warn" : null} />
             {/* 30 Nov 2026 (G1 card A4): Moved adds concrete in tonnes and says so, as This week's total does */}
             <LaKpi label="Moved" value={grp(account.actual_t)} unit="t"
               sub={laMixWords((account.rows || []).filter(r => r.actual_qty != null)) || `${account.reported || 0} of ${account.lines || 0} reported`} />
             {/* 30 Nov 2026 (G1 card A8): the figure in ink, its status a diamond and a word beside it (was amber by colour alone) */}
-            <LaKpi label="Short" value={grp(laShortT(account))} unit="t"
-              sub={(account.short_flagged || 0) > 0 ? `${account.short_flagged} line${account.short_flagged === 1 ? "" : "s"} short` : laShortT(account) > 0 ? "not yet added" : null}
-              warn={(account.short_flagged || 0) > 0} />
+            <LaKpi label="Short" value={grp(laShortT(account))} unit="t" sub={laShortT(account) > 0 ? "not yet added" : null} />
             <LaKpi label="Can be added" value={String(account.open_to_calibrate || 0)} unit={account.open_to_calibrate === 1 ? "line" : "lines"} />
           </div>
           </div>
@@ -14825,7 +14848,7 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
                       const short = r.action === "spread" && !!r.short_flag;   // 10 Nov 2026 (finding 5): a small miss is not tinted
                       return (
                         <tr key={k} className={"border-t border-slate-100 align-middle" + (mode === "one" ? " la-xsite" : mode === "line" ? " la-xln" : "")}
-                          data-la-site={mode === "one" ? String(g.id ?? "") : undefined} style={short ? { background: "rgba(217,119,6,.06)" } : {}}>
+                          data-la-site={mode === "one" ? String(g.id ?? "") : undefined} data-la-short={short ? "1" : undefined}>
                           <td className="px-3 py-2 min-w-[260px]">
                             {mode === "one" && <span className="la-site-h"><span className="la-sn">{g.name}</span>
                               {laSiteMeta(g, false) && <span className="la-sm">{laSiteMeta(g, false)}</span>}<LaAcctSiteWords g={g} /></span>}
@@ -14838,7 +14861,6 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
                           <td className="px-2 py-2 text-right tabular-nums font-semibold whitespace-nowrap">{grp(r.planned_qty, 1)} {unitLbl(r.unit)}</td>
                           {!acctCost && <td className="px-2 py-2 text-right">
                             <input className={fld + " max-w-[110px] ml-auto"} inputMode="decimal" placeholder="—"
-                              style={short ? { borderColor: "var(--gold)" } : {}}
                               value={draft[k + "|a"] ?? (r.actual_qty ?? "")}
                               onChange={e => setDraft(d => ({ ...d, [k + "|a"]: e.target.value }))}
                               onBlur={() => saveActual(r)} />
@@ -14883,7 +14905,7 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
                               onChange={e => setDraft(d => ({ ...d, [k + "|n"]: e.target.value }))}
                               onBlur={() => saveActual(r)} />
                           </td>
-                          <td className={"px-2 py-2 text-right whitespace-nowrap la-pin" + (short ? " la-pin-short" : "")}>
+                          <td className="px-2 py-2 text-right whitespace-nowrap la-pin">
                             {/* 10 Nov 2026 (16 Oct item 24): one verb — Delivered, Added n t, Add to this week (were held / applied / spread) */}
                             {r.action === "held" && <RowStatus word="Delivered" tone="ok" />}
                             {r.action === "waiting" && <span className="text-[13px] text-slate-500">Waiting</span>}
@@ -14940,7 +14962,7 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
               const k = `stock|${s.location_id}`;
               const nx = s.next;
               return (
-                <tr key={s.location_id} className="border-t border-slate-100" style={s.over ? { background: "rgba(191,46,85,.05)" } : {}} data-stock-row={s.forecast ? "forecast" : "records"}>
+                <tr key={s.location_id} className="border-t border-slate-100" data-stock-over={s.over ? "1" : undefined} data-stock-row={s.forecast ? "forecast" : "records"}>
                   <td className="px-3 py-2">
                     <div className="font-semibold text-[color:var(--navy-deep)]">{s.name}</div>
                     {s.unconvertible_movements ? <div className="text-[13px] text-amber-700">{s.unconvertible_movements} movement(s) not convertible to {s.unit}</div> : null}
@@ -15239,6 +15261,9 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
 // that same read. Every figure on the card is the server's own for that day (derived.tonnes / trips / vehicles).
 const LONG_DAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const LONG_MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+// 30 Nov 2026 (L4 T35, T27 card 2): a Saturday or a Sunday, and its words ("Saturday 28 Nov")
+const phIsWeekend = (iso) => { if(!iso) return false; const d = new Date(iso + "T00:00:00").getDay(); return d === 0 || d === 6; };
+const phWeekendWords = (iso) => { const d = new Date(iso + "T00:00:00"); return `${LONG_DAY[d.getDay()]} ${d.getDate()} ${LP_MONTHS[d.getMonth()]}`; };
 const phDayWords = (iso) => { const d = new Date(iso + "T00:00:00"); return `${LONG_DAY[d.getDay()]} ${d.getDate()} ${LONG_MONTH[d.getMonth()]}`; };
 // 27 Oct 2026 (UI fix 10): the button's spoken name starts with what it shows ("Mon 26"), WCAG 2.5.3
 const phDayLabel = (iso) => { const d = new Date(iso + "T00:00:00"); return `${dayName(iso)} ${d.getDate()} ${LONG_MONTH[d.getMonth()]}`; };
@@ -15279,6 +15304,11 @@ function PhoneLookAhead({ meta, initialPage }){
   const [lp, setLp] = useState(null);           // 8 Nov 2026 (2.1-9): the Lorry plan, read-only on a phone
   const [lpAll, setLpAll] = useState(false);
   const [phTick, setPhTick] = useState(0);      // 30 Nov 2026 (G1 card A3): "Try again" after a failed read
+  // 30 Nov 2026 (L4 T35, T27 card 2, Q2): on a Saturday or a Sunday the page opens on next week (its Monday), and the line
+  // under the title says so; a press of either week's button is the person's own choice and ends it
+  const [picked, setPicked] = useState(false);
+  const [weekendOf, setWeekendOf] = useState(null);
+  const [sheetOf, setSheetOf] = useState(null);  // the lorry whose driver sheet is open in place
   useEffect(() => {
     if(initialPage) return;
     let live = true;
@@ -15295,7 +15325,11 @@ function PhoneLookAhead({ meta, initialPage }){
       .catch(e => { if(live) setErr(errSay("Couldn't load the Look-ahead.", e)); });
     return () => { live = false; };
   }, [bucket, phTick]);
-  useEffect(() => { setOpened({}); }, [day, bucket]);
+  useEffect(() => { setOpened({}); setSheetOf(null); }, [day, bucket]);
+  useEffect(() => {
+    if(initialPage || picked || bucket !== "commit" || !page || !phIsWeekend(page.today)) return;
+    setWeekendOf(page.today); setBucket("next"); setDay(null);
+  }, [page, picked, bucket]);
 
   const cw = (page && page.commit_week) || {};
   const lines = (page && page.commit && page.commit.lines) || [];
@@ -15326,7 +15360,11 @@ function PhoneLookAhead({ meta, initialPage }){
   // Its status is the desk's rule over the lines' flags OF THAT DAY (phFlagsByLine: a dated flag on its own day only).
   const byLk = {}; rows.forEach(r => { byLk[r.lk] = r; });
   const daySites = laSiteList(page && page.commit, lines).map(x => ({ ...x, rows: x.sl.map(l => byLk[lineKeyOf(l)]).filter(Boolean) })).filter(x => x.rows.length);
-  const siteFlagged = daySites.filter(x => x.rows.some(r => r.lf.some(f => f.code !== "SHORTAGE"))).length;
+  const siteIsFlagged = (x) => x.rows.some(r => r.lf.some(f => f.code !== "SHORTAGE"));
+  const siteFlagged = daySites.filter(siteIsFlagged).length;
+  // 30 Nov 2026 (L4 T35, T27 card 2, Q-F18): the flagged sites first, then the rest, each part in the week's route order
+  const flaggedSites = daySites.filter(siteIsFlagged), restSites = daySites.filter(x => !siteIsFlagged(x));
+  const carryBy = {}; (((page && page.account) || {}).rows || []).forEach(r => { carryBy[laCarryKey(r)] = r; });
   // 26 Nov 2026 (John, "As recommended" to the batch page's Q3): ONE note line as card c1 drew it, "18 of 22 lines confirmed ·
   // 4 sites flagged": the week's state first, then the sites flagged; the lines short last week and the chained lorries leave
   // the phone (the desk's flags line and Lorry plan carry them)
@@ -15353,10 +15391,12 @@ function PhoneLookAhead({ meta, initialPage }){
   return (
     <div className="ph-la" data-phone-page="lookahead">
       <PageHeader title="Look-ahead" kicker={bucket === "next" ? "Track · next week" : "Track · this week"}
-        subtitle={page ? spanLabel(cw.from, cw.to) : err ? null : "Loading the week…"} />
+        subtitle={page ? (weekendOf && bucket === "next" && !picked
+          ? <span data-ph-weekend={weekendOf}><b>{phWeekendWords(weekendOf)} · showing next week</b>, {spanLabel(cw.from, cw.to)}</span>
+          : spanLabel(cw.from, cw.to)) : err ? null : "Loading the week…"} />
       <div className="ph-seg" role="group" aria-label="Which week">
         {[["commit", "This week"], ["next", "Next week"]].map(([b, l]) => (
-          <button key={b} type="button" aria-pressed={bucket === b ? "true" : "false"} onClick={() => { setBucket(b); setDay(null); }}>{l}</button>
+          <button key={b} type="button" aria-pressed={bucket === b ? "true" : "false"} onClick={() => { setPicked(true); setBucket(b); setDay(null); }}>{l}</button>
         ))}
       </div>
       {/* 30 Nov 2026 (G1 card A3): the desk's failure line, with "Try again"; the one loading line is the subtitle's */}
@@ -15388,7 +15428,10 @@ function PhoneLookAhead({ meta, initialPage }){
               {rows.length > 0 && laMixWords(rows.map(r => r.line)) && <div className="ph-note" data-la-mix="ph">{laMixNote(rows.map(r => r.line))}</div>}
               {rows.length > 0 && <div className="ph-note" data-ph-note="1">{noteBits.length ? noteBits.join(" · ") : weekWords}</div>}
               {!rows.length && <div className="ph-note">Nothing planned on this day.</div>}
-              {daySites.map(x => {
+              {[[flaggedSites, flaggedSites.length && restSites.length ? "Flagged first" : null, "flagged"],
+                [restSites, flaggedSites.length && restSites.length ? "The rest, in route order" : null, "rest"]].map(([part, head, pk]) => part.length > 0 && <React.Fragment key={pk}>
+              {head && <div className="ph-grp" data-ph-grp={pk}>{head}</div>}
+              {part.map(x => {
                 const sid = x.id || "";
                 const skey = "s:" + sid;
                 const open = siteIsOpen(skey);
@@ -15411,7 +15454,7 @@ function PhoneLookAhead({ meta, initialPage }){
                         const out = !!(r.line.site && r.line.site.dir === "out");
                         const did = "ph-d-" + r.lk.replace(/[^A-Za-z0-9]/g, "-");
                         return (
-                          <div key={r.lk} className={"ph-line" + (out ? " la-out" : "")} data-ph-line={r.lk}>
+                          <div key={r.lk} className={"ph-line ph-lcard" + (out ? " la-out" : "")} data-ph-line={r.lk}>
                             <button type="button" aria-expanded={isOpen ? "true" : "false"} aria-controls={did}
                               onClick={() => setOpened(o => ({ ...o, [r.lk]: !o[r.lk] }))}>
                               <span className="ph-l">
@@ -15420,9 +15463,11 @@ function PhoneLookAhead({ meta, initialPage }){
                               </span>
                               <span className="ph-r">{r.f.tonnes != null ? `${grp(r.f.tonnes)} t` : `${grp(r.d.planned_qty, 1)} ${own}`}<small>{grp(r.f.trips)} load{r.f.trips === 1 ? "" : "s"}</small></span>
                             </button>
+                            {/* 30 Nov 2026 (L4 T35, T27 card 2): the line's status and its shortfall on the card itself, a shape and a word each */}
+                            <div className="ph-lst" data-ph-lst={r.lk}><RowStatus word={r.st.word} tone={r.st.tone} more={r.st.more} />
+                              {laCarryLine(carryBy[laCarryKey(r.line)], r.lf.some(f => f.code === "SHORTAGE"))}</div>
                             <dl className="rd-dl" id={did} hidden={!isOpen}>
                               <RdItem t="Route">{r.line.route_id}</RdItem>
-                              <RdItem t="Status"><RowStatus word={r.st.word} tone={r.st.tone} more={r.st.more} /></RdItem>
                               <RdItem t="Team">{teamWord}</RdItem>
                               <RdItem t="Vehicle">{r.c.vehicle_short || vehLabel(r.c.vehicle_type) || "—"}</RdItem>
                               <RdItem t="Plan">{`${grp(r.d.planned_qty, 1)} ${unitLbl(r.line.unit)}${r.d.status === "edited" ? ", typed by hand" : ""}`}</RdItem>
@@ -15438,6 +15483,7 @@ function PhoneLookAhead({ meta, initialPage }){
                   </div>
                 );
               })}
+              </React.Fragment>)}
               {lp && lp.chained && lp.chained.days && (lp.chained.days[shown] || []).length > 0 && (() => {
                 const flat = []; (lp.chained.days[shown] || []).forEach(y => y.lorries.forEach(L => flat.push({ y, L })));
                 const some = lpAll ? flat : flat.slice(0, 4);
@@ -15445,7 +15491,23 @@ function PhoneLookAhead({ meta, initialPage }){
                   <div data-ph-lorry-list="1">
                     {/* 30 Nov 2026 (G1 cards A7, A18): the heading says what both counts count; under its 1 px ink line */}
                     <div className="ph-card-h ph-lp-h" data-ph-lp-h="1"><b>Lorry plan</b><span>{`${grp(flat.length)} lorr${flat.length === 1 ? "y" : "ies"} if chained`}{lp.booked && lp.booked.by_day && lp.booked.by_day[shown] != null ? ` · ${grp(lp.booked.by_day[shown])} as booked` : ""}</span></div>
-                    {some.map(({ y, L }) => <div key={y.origin_id + y.vehicle + L.n} className="ph-lp"><b>{lpShort(y.name)} · lorry {L.n}</b><small>{vehLabel(y.vehicle)} · {L.trips} trip{L.trips === 1 ? "" : "s"}: {L.places.map(lpShort).join(", ")} · {L.free_words.toLowerCase()}</small></div>)}
+                    {/* 30 Nov 2026 (L4 T35, T27 card 2, Q2): a lorry's card opens its driver sheet in place, read only, with
+                        "Download this sheet" (the desk's on-screen sheet, LpSheet, in its phone form) */}
+                    {some.map(({ y, L }) => {
+                      const k = `${y.yard_id}|${y.vehicle}|${L.n}`;
+                      const isOpen = sheetOf === k;
+                      const sid = "ph-sheet-" + k.replace(/[^A-Za-z0-9_-]/g, "_");
+                      return (
+                        <div key={y.origin_id + y.vehicle + L.n} className={"ph-lp" + (isOpen ? " is-open" : "")} data-ph-lorry={k}>
+                          <button type="button" className="ph-lp-b" aria-expanded={isOpen ? "true" : "false"} aria-controls={isOpen ? sid : undefined}
+                            onClick={() => setSheetOf(o => o === k ? null : k)}>
+                            <span className="ph-lp-t"><b>{lpShort(y.name)} · lorry {L.n}</b><span className="ph-lp-go">Driver sheet<i className="ph-tw" aria-hidden="true"></i></span></span>
+                            <small>{vehLabel(y.vehicle)} · {L.trips} trip{L.trips === 1 ? "" : "s"}: {L.places.map(lpShort).join(", ")} · {L.free_words.toLowerCase()}</small>
+                          </button>
+                          {isOpen && <LpSheet phone id={sid} bucket={bucket} view="chained" day={shown} yard={y} n={L.n} rev={0} onClose={() => setSheetOf(null)} />}
+                        </div>
+                      );
+                    })}
                     {flat.length > 4 && <button type="button" className="ph-more" onClick={() => setLpAll(a => !a)}>{lpAll ? "Show fewer lorries" : `Show ${flat.length - 4} more lorr${flat.length - 4 === 1 ? "y" : "ies"}`}</button>}
                   </div>
                 );
@@ -15456,7 +15518,8 @@ function PhoneLookAhead({ meta, initialPage }){
             </div>
           )}
           {/* 30 Nov 2026 (G1 card A19): the phone says "desktop" nowhere; one line in the desk-only card's words */}
-          <p className="ph-note ph-desk-line" style={{ marginTop: 12 }}>Typing figures and driver sheets: open it on a computer or a tablet.</p>
+          {/* 30 Nov 2026 (L4 T35, T27 card 2, L25): the driver sheets are on the phone now, so the one line names what is not */}
+          <p className="ph-note ph-desk-line" style={{ marginTop: 12 }}>To type figures or confirm the week, open it on a computer or a tablet.</p>
         </>
       )}
     </div>
