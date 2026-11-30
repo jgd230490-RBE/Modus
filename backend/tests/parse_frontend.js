@@ -596,6 +596,13 @@ ok("🔴 the page never fetches the live provider — the refresh is a POST the 
   && _laBody.includes('fetch(`${API}/forecast-weeks/restrictions/refresh`, { method: "POST" })')
   && /fetch\(`\$\{API\}\/forecast-weeks\/restrictions\?bucket=\$\{bucket\}`\)/.test(_laBody)
   && _laBody.includes("setTimeout(tickPoll, 4000)") && !_laBody.includes("forecast-weeks/tark-tee"));
+// 30 Nov 2026 (the L4 critique, G1-a): "Check again" / "Check now" shows only to a planner or an admin (can_approve); a
+// team reads the line's words with no button (the server answers 403). Fails on the old page, where nothing read the role.
+ok("🔴 (G1-a) the closures check's button and its dot show only to a planner or an admin",
+  _laBody.includes("const canCheckClosures = !!(access && access.can_approve);")
+  && _laBody.includes("{!ttRunning && canCheckClosures && <span aria-hidden=\"true\">·</span>}")
+  && /\{!ttRunning && canCheckClosures && \(\s*<button onClick=\{refreshTarkTee\}/.test(_laBody)
+  && (_laBody.match(/onClick=\{refreshTarkTee\}/g) || []).length === 1);
 // NARROWED 25 Nov 2026 (the Look-ahead rethink, B1, Q18): the line names NO source (the label up to its bracket), no ISO date,
 // no "UTC", and counts the routes not checked, never their codes; still never a silent clean
 ok("...the status line says checked-when, how many not checked since a re-route, or not checked — never a silent clean — in the provider's own first words",

@@ -14224,6 +14224,9 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
   const [tt, setTt] = useState({ status: "unknown", refresh: null });
   const [ttPolling, setTtPolling] = useState(false);
   const [ttBusy, setTtBusy] = useState("");     // 23 Nov 2026: the one refusal while another long job runs, beside the button
+  // 30 Nov 2026 (the L4 critique, G1-a): only a planner or an admin may start the all-routes re-check (the server answers
+  // 403 to a team or a demo lead's login); a team still reads the line's words, with no button
+  const canCheckClosures = !!(access && access.can_approve);
   const refreshTarkTee = async () => {
     setTtBusy("");
     try {
@@ -14629,8 +14632,8 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
                  : ttSrc.restrictions === "partial" ? `${ttFirst}: ${ttUnchecked} ${ttUnchecked === 1 ? "route" : "routes"} not checked since ${ttUnchecked === 1 ? "it was" : "they were"} re-routed`
                  : `${ttFirst} not checked for these routes`}
               </span>
-              {!ttRunning && <span aria-hidden="true">·</span>}
-              {!ttRunning && (
+              {!ttRunning && canCheckClosures && <span aria-hidden="true">·</span>}
+              {!ttRunning && canCheckClosures && (
                 <button onClick={refreshTarkTee} className="font-semibold underline hover:no-underline" style={{ color: "var(--navy)" }}>
                   {ttSrc.restrictions === "ok" ? "Check again" : "Check now"}
                 </button>

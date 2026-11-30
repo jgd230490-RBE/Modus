@@ -232,7 +232,9 @@ try {
   m.done(); ROUTES = {};
 
   // ---------------------------------------------------------------- the road-closures line
-  const closures = async (s) => { w.localStorage.clear(); const mm = await mount({ meta: META, who: "t", initialPage: page({ sources: s }) });
+  // NARROWED 30 Nov 2026 (the L4 critique, G1-a): only a planner or an admin may start the all-routes re-check, so the
+  // button is read as a planner's login; a team's login reads the same words with no button (checked below)
+  const closures = async (s, acc) => { w.localStorage.clear(); const mm = await mount({ meta: META, who: "t", access: acc || { can_approve: true, role: "planner" }, initialPage: page({ sources: s }) });
     const span = mm.el.querySelector("[data-la-closures]"); const box = span ? span.parentElement : null;
     const r = { text: norm(span && span.textContent), all: norm(box && box.textContent), btn: box ? [...box.querySelectorAll("button")].map(b => norm(b.textContent)).join("|") : "" };
     mm.done(); return r; };
@@ -252,6 +254,11 @@ try {
   ok("CLOSURES: one route: \"1 route not checked since it was re-routed\"", c.text === "Road closures: 1 route not checked since it was re-routed", c.text);
   c = await closures({ restrictions: "unchecked", restrictions_checked_at: null });
   ok("⭐ CLOSURES: never checked: \"Road closures not checked for these routes · Check now\"", c.text === "Road closures not checked for these routes" && c.btn === "Check now" && clean(c.all), c.all);
+  c = await closures({}, { can_approve: false, role: "team" });
+  ok("🔴 CLOSURES (G1-a): a team's login reads the same line with NO button (the server answers it 403)",
+     c.text === "Road closures checked 24 Nov, 14:56" && c.btn === "" && clean(c.all), c.all);
+  c = await closures({ restrictions: "unchecked", restrictions_checked_at: null }, { can_approve: false, role: "team" });
+  ok("CLOSURES (G1-a): never checked, as a team: the words, no \"Check now\"", c.text === "Road closures not checked for these routes" && c.btn === "", c.all);
   c = await closures({ restrictions_refresh: { running: true } });
   ok("CLOSURES: while it runs: \"Road closures: checking…\", no button", c.text === "Road closures: checking…" && c.btn === "", c.all);
   c = await closures({ restrictions_refresh: { running: false, status: "unavailable" } });

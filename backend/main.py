@@ -2117,10 +2117,11 @@ def forecast_week_restrictions_refresh(sync: int = 0):
     """
     Re-check every baked route against the country's live provider and store the result.
     Runs in a background thread (30 s+ on a cold cache); returns at once with the refresh
-    state. `sync=1` waits. Any signed-in staff code may call it — it reads public road
-    data and writes only the stored check.
+    state. `sync=1` waits. 30 Nov 2026 (the L4 critique, G1-a; John: "Yes, as recommended"): only a planner or an
+    admin may start it. It re-checks every route's stored limits and closures and empties every kept read, so a team
+    or a demo lead's login (a team slot) is refused with 403, as the community and collision fetches are.
     """
-    _require_access()
+    _require_planner_or_admin("check the road closures again")
     # 23 Nov 2026 (the "Working" list): one long job at a time. A press while this check itself is running joins it,
     # as before (the state comes back and the page polls it)
     if not restrictions.refresh_state().get("running"):
