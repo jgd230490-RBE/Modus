@@ -5994,8 +5994,19 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      && html.includes(".ph-grp{font:600 14px/1.3 var(--f-head);color:var(--ink);border-top:2px solid var(--ink);"));
   ok("🔴 (T35 card 2) an opened site's lines are cards (6 px corner) carrying the status and last week's shortfall, a shape and a word each",
      PH.includes('className={"ph-line ph-lcard" + (out ? " la-out" : "")}') && PH.includes('<div className="ph-lst" data-ph-lst={r.lk}><RowStatus word={r.st.word} tone={r.st.tone} more={r.st.more} />')
-     && PH.includes('laCarryLine(carryBy[laCarryKey(r.line)], r.lf.some(f => f.code === "SHORTAGE"))')
+     && PH.includes('phCarry(carryBy[laCarryKey(r.line)], r.lf.some(f => f.code === "SHORTAGE"))')
      && html.includes(".ph-line.ph-lcard{border:1px solid var(--line);border-radius:6px;") && !PH.includes('<RdItem t="Status">'));
+  ok("🔴 (T35 card 2) a phone line short past the share reads 'Short n t last week' with the diamond (RowStatus warn), else the desk's grey line",
+     code.includes("function phCarry(row, flagged){") && code.includes("if(!flagged) return laCarryLine(row, false);")
+     && code.includes('<RowStatus word={`Short ${laQty(row.remaining_short)} ${unitLbl(row.unit || "t")} last week`} tone="warn" />'));
+  ok("🔴 (T35 card 2) the phone's driver sheet fits 390 px: fixed columns, the trip and the cells wrap",
+     html.includes(".ph-lp .lp-sh-tbl{table-layout:fixed}") && html.includes(".ph-lp .lp-sh-tbl th,.ph-lp .lp-sh-tbl td{padding:4px;height:auto;white-space:normal;overflow-wrap:anywhere}")
+     && html.includes(".ph-lp .lp-sh-tbl th:nth-child(1){width:48px}") && html.includes(".ph-lp .lp-sh-tbl th:nth-child(3){width:64px}"));
+  ok("🔴 (T35 card 3, option (a)) a site's only line is one row whose status says the week once: where it does, its details carry no 'This week' item",
+     _laBody.includes('<RdItem t="This week">{one && st.word === laStatus([], { status: w.status }).word ? null : laWeekWords(w.status)}</RdItem>') && !_laBody.includes('<RdItem t="This week">{laWeekWords(w.status)}</RdItem>')
+     && _laBody.includes('className: "la-site la-one"'));
+  ok("🔴 (T35 card 3) at 1,150 px on a weekday the Week column stays whole: the shortfall line under a status may wrap",
+     html.includes('[data-rd-table="lookahead"] td.rd-status .la-carry{white-space:normal;}'));
   ok("🔴 (T35 card 2) a lorry's card opens its driver sheet in place: the desk's LpSheet, read only, no Print, with 'Download this sheet'",
      PH.includes('data-ph-lorry={k}') && PH.includes('aria-expanded={isOpen ? "true" : "false"} aria-controls={isOpen ? sid : undefined}')
      && code.includes('{phone ? <span className="lp-sh-ro">read only</span> : <span className="lp-sh-acts">')

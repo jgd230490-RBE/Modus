@@ -928,7 +928,10 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .ph-lp-b[aria-expanded="true"] .ph-lp-go .ph-tw{transform:rotate(45deg);margin-top:-3px}
   .ph-lp small{display:block;color:var(--muted);font-size:13px}
   .ph-lp .lp-sheet{border-left:0;border-top:2px solid var(--ink);margin:0 10px 10px;padding:8px 0 0}
-  .ph-lp .lp-sh-tbl th,.ph-lp .lp-sh-tbl td{padding-left:4px;padding-right:4px}
+  .ph-lp .lp-sh-tbl{table-layout:fixed}
+  .ph-lp .lp-sh-tbl th,.ph-lp .lp-sh-tbl td{padding:4px;height:auto;white-space:normal;overflow-wrap:anywhere}
+  .ph-lp .lp-sh-tbl th:nth-child(1){width:48px}
+  .ph-lp .lp-sh-tbl th:nth-child(3){width:64px}
   .lp-sh-ro{font-size:12px;color:var(--muted)}
   .lp-sh-phdl{margin-top:10px}
   .ct-h{font-size:16px;font-weight:600;color:var(--ink);margin:0;}
@@ -1397,6 +1400,9 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   /* 28 Nov 2026 (two faults found walking the CLOCS routine on live at 1,150 px): the week table needed 939 px in an 886 px box, the Week column cut behind a sideways scroll: its status
      words (and "Short … last week" under them) wrap when the room is short; nothing changes where the table fits */
   [data-rd-table="lookahead"] td.rd-status,[data-rd-table="lookahead"] td.rd-status .row-st{white-space:normal;}
+  /* 30 Nov 2026 (L4 T35, T27 card 3): on a weekday the "today" heading widens its column and the table still ran 11 px over
+     at 1,150 px (897 in 886, the Week column cut): the shortfall line under a status may wrap too */
+  [data-rd-table="lookahead"] td.rd-status .la-carry{white-space:normal;}
   .rd-dl{position:sticky;left:0;max-width:min(100cqw, 1100px);display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 24px;margin:0;padding:10px 16px 12px 40px;}
   .rd-i{min-width:0;}
   .rd-i dt{font-size:12px;font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;}
@@ -1681,7 +1687,7 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   /* 30 Nov 2026 (L4 T35, T27 card 2): an opened site's lines are cards (6 px corner) under its ruled heading; the status
      and the shortfall sit on the card, a shape and a word each. The flagged sites come first under their own heading. */
   .ph-line.ph-lcard{border:1px solid var(--line);border-radius:6px;margin:0 0 8px 18px;padding:0 10px 8px;}
-  .ph-site .ph-line.ph-lcard>button{padding-left:0;}
+  .ph-site .ph-line.ph-lcard>button{padding-left:0;padding-bottom:4px;min-height:44px;}
   .ph-lst{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;}
   .ph-lst .row-st{margin-top:0;}
   .ph-grp{font:600 14px/1.3 var(--f-head);color:var(--ink);border-top:2px solid var(--ink);margin-top:14px;padding-top:6px;}
@@ -14533,7 +14539,9 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
         <RdItem t="Material">{c.material_type || "—"}</RdItem>
         <RdItem t="Lorry">{veh}</RdItem>
         <RdItem t="Vehicle, full name">{c.vehicle_type && vehLabel(c.vehicle_type) !== veh ? vehLabel(c.vehicle_type) : null}</RdItem>
-        <RdItem t="This week">{laWeekWords(w.status)}</RdItem>
+        {/* 30 Nov 2026 (L4 T35, T27 card 3, option (a)): a site with ONE line is one row; where its status already says the week's
+            state (no flag, no month change) its details do not say it again */}
+        <RdItem t="This week">{one && st.word === laStatus([], { status: w.status }).word ? null : laWeekWords(w.status)}</RdItem>
         <RdItem t="Diversion">{c.diversion && c.diversion.share > 0
           ? (c.diversion.share >= 0.999 ? "A way round a closed road, all week." : "A way round a closed road, some days.") : null}</RdItem>
         <RdItem t="Month changed" wide>{w.parent_changed ? "The parent month's quantity changed after this week was set. This week was deliberately not refreshed." : null}</RdItem>
@@ -15261,6 +15269,13 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
 // that same read. Every figure on the card is the server's own for that day (derived.tonnes / trips / vehicles).
 const LONG_DAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const LONG_MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+// 30 Nov 2026 (L4 T35, T27 card 2): a line's shortfall on its phone card: past the share the diamond and "Short 36 m³ last
+// week" (a shape and a word), else the desk's quiet grey "n t to carry"
+function phCarry(row, flagged){
+  if(!row || !(+row.remaining_short > 1e-6)) return null;
+  if(!flagged) return laCarryLine(row, false);
+  return <span data-la-carry="short"><RowStatus word={`Short ${laQty(row.remaining_short)} ${unitLbl(row.unit || "t")} last week`} tone="warn" /></span>;
+}
 // 30 Nov 2026 (L4 T35, T27 card 2): a Saturday or a Sunday, and its words ("Saturday 28 Nov")
 const phIsWeekend = (iso) => { if(!iso) return false; const d = new Date(iso + "T00:00:00").getDay(); return d === 0 || d === 6; };
 const phWeekendWords = (iso) => { const d = new Date(iso + "T00:00:00"); return `${LONG_DAY[d.getDay()]} ${d.getDate()} ${LP_MONTHS[d.getMonth()]}`; };
@@ -15465,7 +15480,7 @@ function PhoneLookAhead({ meta, initialPage }){
                             </button>
                             {/* 30 Nov 2026 (L4 T35, T27 card 2): the line's status and its shortfall on the card itself, a shape and a word each */}
                             <div className="ph-lst" data-ph-lst={r.lk}><RowStatus word={r.st.word} tone={r.st.tone} more={r.st.more} />
-                              {laCarryLine(carryBy[laCarryKey(r.line)], r.lf.some(f => f.code === "SHORTAGE"))}</div>
+                              {phCarry(carryBy[laCarryKey(r.line)], r.lf.some(f => f.code === "SHORTAGE"))}</div>
                             <dl className="rd-dl" id={did} hidden={!isOpen}>
                               <RdItem t="Route">{r.line.route_id}</RdItem>
                               <RdItem t="Team">{teamWord}</RdItem>
