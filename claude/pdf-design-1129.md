@@ -73,6 +73,27 @@ without John's say.
 - Route analysis: most text at 6.5 pt; up to 651 characters under 6.5 pt on a page.
 - The bulletin remains the strongest: answer first, four headline figures, then the map.
 
+## CLP document mockup, 30 Nov 2026 (NOT APPROVED YET)
+
+Shown to John as five proposed pages: https://claude.ai/artifact/JdmzHXGQZKnLn9swPP5qjb
+Built by hand from the 29 Nov render's own figures; never rendered or checked by the session that made it.
+Do not build from it until John has said which parts he accepts.
+
+| Part | Today | Mockup | What changes |
+|---|---|---|---|
+| Still to complete (page 2) | 587 words, 53 numbered items | 153 words | One row a section: parts to complete and what is needed. A key to the three kinds of text. |
+| 5 Strategies to reduce impacts | 736 words, about 2.5 pages | 206 words, 1 page | The checklist and 5.1.1 to 5.1.4 become ONE table (measure, evidence, Committed / Proposed / Considered). The placeholder is said once, under the table. |
+| 6 Estimated vehicle movements | 307 words, two hourly charts, two 10-row tables | 229 words, 2 pages | Three headline figures, the existing trips chart, the stage table. Hourly arrivals become two rows. The "Weight band" column (all "Over 7.5 t") becomes one sentence. |
+| Appendix L Gate arrivals | a row for every month at each gate, about 2.5 pages | 12 rows, 85 words | The six busiest months a gate, with "Every month is in the CLP pack". |
+
+Each of these departs from what the CLOCS template shows and needs John's say before it is built:
+
+1. Section 5 loses a written line under every measure (one "To complete" for the whole table).
+2. Section 6's stage table drops the three stages with no lorry loads into one sentence.
+3. Section 6 loses the hourly arrival CHARTS (the template asks for an hourly profile; the two-row table is the profile when arrivals are spread evenly).
+4. Appendix L stops printing every month. Check the CLP pack really prints gate arrivals for every month before saying so on the page.
+5. "Still to complete" stays on page 2 in the mockup; moving it to the back is still open.
+
 ## Not tested, not seen
 
 - **The CLP document as Word lays it out.** All pictures are LibreOffice's. Page breaks, table
