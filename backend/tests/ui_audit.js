@@ -1373,6 +1373,7 @@ async function walkLogin(browser, base) {
           await openedStates(page, store, am, id, w);
         } catch (e) { note(`admin pass on ${id}: ${String(e.message || e).split("\n")[0].slice(0, 160)}`); drain(store); }
       }
+      await gotoPage(page, "forecasts");   // the reload stop below resumes on the page the hash names: put it back where the walk left it
     }
     // a reload while signed in: "Signing you back in…" then the portal
     await page.reload({ waitUntil: "domcontentloaded" });
