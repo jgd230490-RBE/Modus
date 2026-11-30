@@ -1475,7 +1475,8 @@ ok("0915: 🔴 a hidden section is HIDDEN, not unmounted — the Mapbox instance
 ok("0915: ...and a section coming back into view is re-measured (13 Oct: each box watches its own size)",
    !/window\.dispatchEvent\(new Event\("resize"\)\)/.test(src)
    && /function ChartCanvas[\s\S]{0,2600}new ResizeObserver\(/.test(src)
-   && /function CommitMap[\s\S]{0,9000}new ResizeObserver\(\(\) => \{ try \{ if\(mapDiv\.current && mapDiv\.current\.clientWidth > 0\) m\.resize\(\);/.test(src));
+   // RE-PINNED 30 Nov 2026 (S3 review): 9,000 -> 11,000 characters: the week map's one hover handler and its notes come first
+   && /function CommitMap[\s\S]{0,11000}new ResizeObserver\(\(\) => \{ try \{ if\(mapDiv\.current && mapDiv\.current\.clientWidth > 0\) m\.resize\(\);/.test(src));
 ok("0915: the WORKING view always shows all four, whatever the big screen remembered",
    /const sectionShown = \(i\) => !wall \|\| wallLayout === "all" \|\| wallSection === i;/.test(src));
 // NARROWED 17 Oct 2026: a timeout per section instead of one interval, so each section has its own time on screen — the
@@ -5478,7 +5479,9 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      && code.includes("data-sim-tl-busy={u.band}") && code.includes("`${u.from} ${u.route} Alt ${u.alt}`") && code.includes("`${u.to} back`")
      && code.includes("`Busy-hours road (${simBusyUses(D).map(u => `${u.route} Alt ${u.alt}, weekdays ${u.from}–${u.to}`).join(\"; \")})`")
      // NARROWED 28 Nov 2026 (S3, Q9): the key's line is the table's grey, no shadow
-     && /\.sim-busy-note\{position:absolute;/.test(html) && html.includes(".sim-line-busy{border-top:3px solid var(--rl-simulation-map-peak-hours-road-color);}")
+     // NARROWED 30 Nov 2026 (S3 review): its width is the table's key_width (3 px), not typed
+     && /\.sim-busy-note\{position:absolute;/.test(html) && html.includes(".sim-line-busy{border-top:var(--rl-simulation-map-peak-hours-road-key-width) solid var(--rl-simulation-map-peak-hours-road-color);}")
+     && html.includes("--rl-simulation-map-peak-hours-road-key-width:3px;")
      && !/\.sim-line-busy\{[^}]*box-shadow/.test(html));
   ok("BUSY HOURS, Simulation: the frame carries its time (the map's tint reads it)", code.includes("return { t, feats, laden, empty, mixers, waiting, onSite, gates, stations, held, heldBy, heldLost };"));
 }
@@ -5638,9 +5641,11 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
   // REVERSED 28 Nov 2026 (S3): the swatches in the route blue, full and hollow, and the one grey for later this week
   ok("2.1-13 (REVERSED 26 Nov, again 28 Nov): the key's swatches are CSS (no images), the route blue full out and hollow back, the one grey for later this week",
      // NARROWED 27 Nov 2026 (claude/route-line-spec): the swatches read the table's custom properties, today's values pinned
-     html.includes(".cm-k-out{height:4px;background:var(--rl-commit-map-loaded-leg-color);}")
-     && html.includes(".cm-k-back{height:5px;box-sizing:border-box;background:var(--rl-commit-map-empty-leg-hollow);border:1.4px solid var(--rl-commit-map-empty-leg-color);}")
-     && html.includes(".cm-k-faded{height:2px;background:var(--rl-commit-map-later-this-week-color);}")
+     // NARROWED 30 Nov 2026 (S3 review): the samples' sizes are the table's too (4, 5 with a 1.4 edge, 2 px), read as custom properties
+     html.includes(".cm-k-out{height:var(--rl-commit-map-loaded-leg-key-height);background:var(--rl-commit-map-loaded-leg-color);}")
+     && html.includes(".cm-k-back{height:var(--rl-commit-map-empty-leg-key-height);box-sizing:border-box;background:var(--rl-commit-map-empty-leg-hollow);border:var(--rl-commit-map-empty-leg-key-edge) solid var(--rl-commit-map-empty-leg-color);}")
+     && html.includes(".cm-k-faded{height:var(--rl-commit-map-later-this-week-key-height);background:var(--rl-commit-map-later-this-week-color);}")
+     && ["--rl-commit-map-loaded-leg-key-height:4px;", "--rl-commit-map-empty-leg-key-height:5px;", "--rl-commit-map-empty-leg-key-edge:1.4px;", "--rl-commit-map-later-this-week-key-height:2px;"].every(w => html.includes(w))
      && ["--rl-commit-map-loaded-leg-color:#0051C4;", "--rl-commit-map-empty-leg-color:#0051C4;", "--rl-commit-map-later-this-week-color:#7B7E85;"].every(w => html.includes(w))
      && !html.includes(".cm-k-out{height:4px;background:#059669;}"));
 }

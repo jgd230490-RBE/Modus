@@ -82,7 +82,9 @@ ok("Q1 (S3): the legs' widths and their side of the road (out 4 px on a 6.5 px w
 // REVERSED 28 Nov 2026 (S3, claude/lines-language-small; John's "Yes, as recommended" to notes\lines-language-small-mockup-1128):
 // the key's swatches in the route blue (full, hollow), the one grey and the amber rails; on Dark the week map's own Dark values
 ok("⭐ Q1, Q2 (S3): the key's swatches: the route blue full out and hollow back, the one grey for later this week",
-   html.includes(".cm-k-out{height:4px;background:var(--rl-commit-map-loaded-leg-color);} .cm-k-back{height:5px;box-sizing:border-box;background:var(--rl-commit-map-empty-leg-hollow);border:1.4px solid var(--rl-commit-map-empty-leg-color);} .cm-k-faded{height:2px;background:var(--rl-commit-map-later-this-week-color);}")
+   // NARROWED 30 Nov 2026 (S3 review): the swatches' sizes are the table's custom properties (4, 5 with a 1.4 edge, 2 px)
+   html.includes(".cm-k-out{height:var(--rl-commit-map-loaded-leg-key-height);background:var(--rl-commit-map-loaded-leg-color);} .cm-k-back{height:var(--rl-commit-map-empty-leg-key-height);box-sizing:border-box;background:var(--rl-commit-map-empty-leg-hollow);border:var(--rl-commit-map-empty-leg-key-edge) solid var(--rl-commit-map-empty-leg-color);} .cm-k-faded{height:var(--rl-commit-map-later-this-week-key-height);background:var(--rl-commit-map-later-this-week-color);}")
+   && ["--rl-commit-map-loaded-leg-key-height:4px;", "--rl-commit-map-empty-leg-key-height:5px;", "--rl-commit-map-empty-leg-key-edge:1.4px;", "--rl-commit-map-later-this-week-key-height:2px;"].every(w => html.includes(w))
    && ["--rl-commit-map-loaded-leg-color:#0051C4;", "--rl-commit-map-empty-leg-color:#0051C4;", "--rl-commit-map-later-this-week-color:#7B7E85;"].every(w => html.includes(w)));
 ok("⭐ Q1 (S3 Q6): on a dark ground the key follows the map, which follows the look (data-cm-dark from the style drawn; the week map's own Dark values in the CSS)",
    cmSrc.includes('data-cm-dark={cmDark ? "1" : "0"}') && cmSrc.includes("setCmDark(dk);")
@@ -103,7 +105,9 @@ ok("⭐ Q3 (S3 Q14): the Simulation's route lines and the busy-hours road's main
 ok("Q3 (S3): the dashed route-end line is the one grey too (was the slate #94A3B8), its Dark its own",
    simSrc.includes('m.addLayer({ id: "sim-ends", type: "line", source: "sim-ends", paint: { "line-color": dk ? SR.end_dark : SR.end, "line-width": SR.end_width, "line-dasharray": SR.end_dash } }, under);')
    && RS.simulation_route.end === "#7B7E85" && RS.simulation_route.end_dark === "#8A8D93" && RS.simulation_route.end_width === 1 && JSON.stringify(RS.simulation_route.end_dash) === "[2,2]"
-   && html.includes(".sim-line-end{border-top:1.5px dashed var(--rl-simulation-map-simulation-route-end);}") && !html.includes("--rl-simulation-map-simulation-route-end:#94A3B8;"));
+   // NARROWED 30 Nov 2026 (S3 review): the sample's width is the table's end_key_width (1.5 px)
+   && html.includes(".sim-line-end{border-top:var(--rl-simulation-map-simulation-route-end-key-width) dashed var(--rl-simulation-map-simulation-route-end);}")
+   && html.includes("--rl-simulation-map-simulation-route-end-key-width:1.5px;") && !html.includes("--rl-simulation-map-simulation-route-end:#94A3B8;"));
 
 // ---- the user guide ----
 // REVERSED 28 Nov 2026 (S3, claude/lines-language-small; John's "Yes, as recommended" to notes\lines-language-small-mockup-1128):
