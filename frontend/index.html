@@ -1400,9 +1400,9 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   /* 28 Nov 2026 (two faults found walking the CLOCS routine on live at 1,150 px): the week table needed 939 px in an 886 px box, the Week column cut behind a sideways scroll: its status
      words (and "Short … last week" under them) wrap when the room is short; nothing changes where the table fits */
   [data-rd-table="lookahead"] td.rd-status,[data-rd-table="lookahead"] td.rd-status .row-st{white-space:normal;}
-  /* 30 Nov 2026 (L4 T35, T27 card 3): on a weekday the "today" heading widens its column and the table still ran 11 px over
-     at 1,150 px (897 in 886, the Week column cut): the shortfall line under a status may wrap too */
-  [data-rd-table="lookahead"] td.rd-status .la-carry{white-space:normal;}
+  /* 30 Nov 2026 (L4 T35, T27 card 3): on a weekday "Mon 30, today" made its column 109 px against 66 and the table ran 11 px
+     over at 1,150 px (897 in 886, the Week column cut): under 1,280 px "today" takes a second line in the heading, no row grows */
+  @media (max-width:1279.98px){ [data-rd-table="lookahead"] th .la-th-today{display:block;} [data-rd-table="lookahead"] th .la-th-c{display:none;} }
   .rd-dl{position:sticky;left:0;max-width:min(100cqw, 1100px);display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 24px;margin:0;padding:10px 16px 12px 40px;}
   .rd-i{min-width:0;}
   .rd-i dt{font-size:12px;font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;}
@@ -14707,7 +14707,7 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
                         const t = iso === today;
                         return (
                           <th key={iso} className="num" style={t ? { background: "var(--navy-soft-col)" } : {}}>
-                            <span style={t ? { color: "var(--navy)" } : {}}>{dayName(iso)} {dayNum(iso)}{t ? ", today" : ""}</span>
+                            <span style={t ? { color: "var(--navy)" } : {}}>{dayName(iso)} {dayNum(iso)}{t ? <span className="la-th-today"><span className="la-th-c">,</span> today</span> : ""}</span>
                           </th>
                         );
                       })}

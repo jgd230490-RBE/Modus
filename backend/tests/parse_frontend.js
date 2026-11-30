@@ -6005,8 +6005,10 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
   ok("🔴 (T35 card 3, option (a)) a site's only line is one row whose status says the week once: where it does, its details carry no 'This week' item",
      _laBody.includes('<RdItem t="This week">{one && st.word === laStatus([], { status: w.status }).word ? null : laWeekWords(w.status)}</RdItem>') && !_laBody.includes('<RdItem t="This week">{laWeekWords(w.status)}</RdItem>')
      && _laBody.includes('className: "la-site la-one"'));
-  ok("🔴 (T35 card 3) at 1,150 px on a weekday the Week column stays whole: the shortfall line under a status may wrap",
-     html.includes('[data-rd-table="lookahead"] td.rd-status .la-carry{white-space:normal;}'));
+  ok("🔴 (T35 card 3) at 1,150 px on a weekday the Week column stays whole: under 1,280 px 'today' takes a second line in its heading",
+     _laBody.includes('{t ? <span className="la-th-today"><span className="la-th-c">,</span> today</span> : ""}')
+     && html.includes('@media (max-width:1279.98px){ [data-rd-table="lookahead"] th .la-th-today{display:block;} [data-rd-table="lookahead"] th .la-th-c{display:none;} }')
+     && !html.includes('td.rd-status .la-carry{white-space:normal;}'));
   ok("🔴 (T35 card 2) a lorry's card opens its driver sheet in place: the desk's LpSheet, read only, no Print, with 'Download this sheet'",
      PH.includes('data-ph-lorry={k}') && PH.includes('aria-expanded={isOpen ? "true" : "false"} aria-controls={isOpen ? sid : undefined}')
      && code.includes('{phone ? <span className="lp-sh-ro">read only</span> : <span className="lp-sh-acts">')
