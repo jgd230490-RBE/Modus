@@ -403,11 +403,13 @@ ok("the Open filter and the kind filter", len(main.concern_list(status="open")["
    and all(c["kind"] == "driving" for c in main.concern_list(kind="driving")["concerns"])
    and len(main.concern_list(kind="driving")["concerns"]) == 1)
 ok("the route filter", all(c["route_id"] == "R002" for c in main.concern_list(route="R002")["concerns"]))
-# NARROWED 1 Dec 2026 (L4 T37, found in passing): the public send above is stamped with the real clock, so from 1 Dec 2026
-# one concern is received in a later month than the rest; the filter must list exactly the ones received in that month
-_nov = [c["id"] for c in main.concern_list()["concerns"] if c["received_at"].startswith("2026-11")]
-ok("the month filter", [c["id"] for c in main.concern_list(month="2026-11")["concerns"]] == _nov and len(_nov) >= mine - 1 and _nov
-   and main.concern_list(month="2026-10")["concerns"] == [])
+# Most concerns were sent at the fixed NOW (Nov 2026), the public form's one at the real clock: count each by its own
+# month (a fixed "2026-11" failed from 1 Dec 2026, once the form's concern fell in December).
+_all = main.concern_list()["concerns"]
+_months = sorted({c["received_at"][:7] for c in _all})
+ok("the month filter", sum(len(main.concern_list(month=m)["concerns"]) for m in _months) == mine
+   and all(all(c["received_at"].startswith(m) for c in main.concern_list(month=m)["concerns"]) for m in _months)
+   and "2026-11" in _months and main.concern_list(month="2026-10")["concerns"] == [], str(_months))
 
 # =========================================================================== #
 #  8. Staff steps                                                              #
