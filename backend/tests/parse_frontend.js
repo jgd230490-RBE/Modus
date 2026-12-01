@@ -242,8 +242,10 @@ ok("the save still posts the stored id", code.includes("vehicle_type: vehicle,")
 // 13 Oct 2026 (W6, narrowed): the Forecasts vehicle is in the row's details: the label, and the stored name beside it when they differ
 // REVERSED 14 Oct 2026 (civils materials): the stored id never reaches a screen; "full name" is the full NAME, shown when
 // the short form (the name without Artic/Rigid) differs from it
-ok("tables show the label, and the full NAME (never the stored id) beside a short one",
-  code.includes('<RdItem t="Vehicle">{vehLabel(g.vehicle)}</RdItem>') && code.includes('<RdItem t="Vehicle, full name">{g.vehicle && vehShort(g.vehicle) !== vehLabel(g.vehicle) ? vehLabel(g.vehicle) : null}</RdItem>')
+// REVERSED 1 Dec 2026 (L4 finding 5): on Forecasts the Vehicle row already IS the full name, so its "Vehicle, full name"
+// row could only repeat it: one Vehicle row there (the other pages, whose first row is the short form, keep theirs)
+ok("tables show the label (never the stored id); Forecasts names its vehicle once",
+  code.includes('<RdItem t="Vehicle">{vehLabel(g.vehicle)}</RdItem>') && !code.includes('<RdItem t="Vehicle, full name">{g.vehicle && vehShort(g.vehicle) !== vehLabel(g.vehicle) ? vehLabel(g.vehicle) : null}</RdItem>')
   && !code.includes('g.vehicle !== vehLabel(g.vehicle) ? g.vehicle : null'));
 // NARROWED (G2): the header still carries the control, but offers the local-language
 // option only to a tenant whose country it is local to.
@@ -1754,7 +1756,7 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
   const al = src.slice(a0, a1).split("\n").map(l => l.replace(/\/\/.*$/, "")).join("\n");
   ok("⭐ AL2 page: a Route column after Notify by (length and time in the tenant's unit, 'N to survey', 'drawn at 30 m' when HERE capped the length, 'N limits over'); Draw the route is a planner's, after Edit, one HERE call",
      al.includes('["", "Load", TEAM(), "From → to", "Window", "What it needs", "Notify by", "Route", "Status", ""]') && al.includes('data-al-route-cell={m.routed ? "drawn" : "none"}')
-     && al.includes('<div className="whitespace-nowrap">{fmtDist(m.distance_km)} {DU()} · {Math.round((m.duration_hr || 0) * 60)} min</div>') && !al.includes("{dist(m.distance_km)}") && !al.includes("${dist(j.distance_km)}") && al.includes('{(m.candidates || []).length} to survey')
+     && al.includes('<div className="whitespace-nowrap">{fmtDist(m.distance_km)} {DU()} · {Math.round((m.duration_hr || 0) * 60)} min</div>') && !al.includes("{dist(m.distance_km)}") && !al.includes("${dist(j.distance_km)}") && /* NARROWED 1 Dec 2026 (L4 finding 8): the row names its noun */ al.includes('{(m.candidates || []).length} pinch point{(m.candidates || []).length === 1 ? "" : "s"} to survey')
      && al.includes('/at most/.test(n)) ? " · drawn at 30 m" : ""') && al.includes("{canApprove && <button type=\"button\" disabled={busy} onClick={() => draw(m)}")   // NARROWED 27 Oct 2026: in the row's "⋯" menu
      && al.includes("await call(`/abnormal/${encodeURIComponent(m.id)}/route`, \"POST\")") && al.includes('{m.routed ? "Draw the route again" : "Draw the route"}'));
   ok("⭐ AL2 row: the route block first in the opened row — the facts (length, roads, HERE's notes in the warning colour, motorway yes / no, when drawn, via points), the candidates table " +

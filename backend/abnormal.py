@@ -574,6 +574,8 @@ def decorate(row, today=None, feed=None, bans=None, locs=None, gates=None, label
         d["has_motorway"] = bool(hn.get("has_motorway"))
         d["candidates"] = [_ar.plain_candidate(c) for c in (d.get("pinch") or []) if c.get("source") != "typed"]
         d["typed_points"] = [c for c in (d.get("pinch") or []) if c.get("source") == "typed"]
+        # 1 Dec 2026: each hit read by today's rule, with its gap in words (limits.load_gap: a copy)
+        d["limits_hits"] = [_ar.limits.load_gap(h) for h in (d.get("limits_hits") or [])]
         d["limit_exceeds"] = [h for h in (d.get("limits_hits") or []) if h.get("verdict") == "exceeds"]
         if d["limit_exceeds"]:
             d["flags"] = list(d["flags"]) + [{"code": "AIL_ROAD_LIMIT",

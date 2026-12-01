@@ -1658,8 +1658,11 @@ async function rowDetailsDom(){
     const fu = c.fair != null ? { eur: c.fair, per_t: c.t > 0 ? c.fair / c.t : null, per_trip: c.trips > 0 ? c.fair / c.trips : null, per_km: c.bkm > 0 ? c.fair / c.bkm : null } : null;
     const facts = [["route id", r.route_id], ["discipline", r.discipline], ["section", r.section_id], ["origin", rt.origin], ["destination", rt.dest],
       ["team", r.ipt ? F.teamText(r.ipt) : "No team"], ["material", r.material_type], ["description (old title)", r.material_description],
-      ["vehicle", F.vehLabel(r.vehicle_type)], ["vehicle (full name, old title)", r.vehicle_type], ["months", `${g.n}, ${years}`],
-      ["total as typed", `${F.fmt(g.q, r.unit)} ${r.unit === "m3" ? "m³" : r.unit}`],
+      ["vehicle", F.vehLabel(r.vehicle_type)], ["vehicle (full name, old title)", r.vehicle_type],
+      /* NARROWED 1 Dec 2026 (L4 finding 5): the months as a count and the month they start ("3 months · Mar 2026"), not "3, 2026";
+         a line typed in tonnes shows its figure once, on the Tonnes row, which must then be the typed figure */
+      ["months (count)", `${g.n} month${g.n === 1 ? "" : "s"} · `], ["months (first year)", String(yr(g.min))],
+      ["total as typed", r.unit === "t" && fc[k] && F.grp(c.t) === F.fmt(g.q, "t") ? F.grp(c.t) : `${F.fmt(g.q, r.unit)} ${r.unit === "m3" ? "m³" : r.unit}`],
       ["planned", c.planned == null ? "rate not set" : `${cur}${F.grp(c.planned)}`], ["target tag", c.source === "target" ? "target" : null],
       ["fair", c.fair == null ? (c.baked < c.n ? "Not routed yet for this vehicle, so no distance and no fair price" : "No diesel index") : `${cur}${F.grp(c.fair)}`],
       ["status", status], ["reject reason (old title, full)", r.reject_reason], ["submitted by (old row title)", "tester (you)"]];
@@ -1994,9 +1997,11 @@ async function abnormalDom(){
      && rowOf(p.el, "AL001").textContent.includes("3 Mar 2027") && rowOf(p.el, "AL001").querySelector(".al-flag .row-st.rs-bad").textContent === "Notice late" /* NARROWED 24 Nov 2026 (own look): no glyph */ /* NARROWED 10 Nov 2026 (wave 2, card 12): the one status chip, its words in sentence case */
      && rowOf(p.el, "AL002").querySelector(".al-chip.al-so").textContent === "Special Order" && rowOf(p.el, "AL002").textContent.includes("apply by 1 Feb 2027")
      && rowOf(p.el, "AL002").querySelector(".al-flag .row-st.rs-bad").textContent === "SO lead time" && !/IPT[12]/.test(p.el.textContent));
+  /* NARROWED 1 Dec 2026 (L4 finding 16): a figure and its unit are joined by a no-break space, read here as a space */
+  const nb = (el) => el.textContent.replace(/ /g, " ");
   ok("AL DOM: the window reads as one span (8–12 Mar 2027, day, 3 movements) and the size line as the figures typed",
      rowOf(p.el, "AL001").textContent.includes("8–12 Mar 2027") && rowOf(p.el, "AL001").textContent.includes("day · 3 movements")
-     && rowOf(p.el, "AL001").textContent.includes("Low-loader · 4.6 × 3.9 × 16.5 m · 40 t · 6 axles · 9 t axle"));
+     && nb(rowOf(p.el, "AL001")).includes("Low-loader · 4.6 × 3.9 × 16.5 m · 40 t · 6 axles · 9 t axle"));
   // NARROWED 27 Oct 2026 (the final UI pass, card 1): one filled button for the forward step, the rest in the row's "⋯"; REVERSED: no ESDAL sheet
   const menuOf = (row) => [...row.querySelectorAll(".row-menu-list button")].map(b => b.textContent).join("|");
   ok("⭐ AL DOM: a planner's actions follow the server's transitions — the filled button is the forward step (Approve on a pending movement, Mark notified on an approved one), the menu holds Edit, Draw, the other steps, then Withdraw… and Delete…",
@@ -2009,8 +2014,9 @@ async function abnormalDom(){
   ok("⭐ AL DOM: the chevron opens the row: the server's advice lines word for word, the category words, the typed figures, the references, the advice footer",
      !!det && rowOf(p.el, "AL002").querySelector("button.al-tri").getAttribute("aria-expanded") === "true"
      && det.textContent.includes("Special Order needed: length 36 m is over 30 m.") && det.textContent.includes("Special Order (outside the STGO categories)")
-     && det.textContent.includes("78 t") && det.textContent.includes("(spacings not typed)") && det.textContent.includes("(not applied for)")
-     && det.textContent.includes("Check with the haulier"));
+     && nb(det).includes("78 t") && det.textContent.includes("(spacings not typed)") && det.textContent.includes("(not applied for)")
+     /* NARROWED 1 Dec 2026 (L4 finding 11): the advice line once, under the table, not again in the open row */
+     && !det.textContent.includes("Check with the haulier") && p.el.querySelector("[data-al-words]").textContent.includes("Check with the haulier"));
   await act(async () => { byText(p.el, "button", "Approve").dispatchEvent(new w.MouseEvent("click", { bubbles: true })); });
   await settle(20);
   ok("AL DOM: Approve posts the status and reads the page again; the note says so",
