@@ -396,7 +396,8 @@ if (loaded) {
       dOut.includes(">" + sumTrips.toLocaleString("en-US") + "<") && dOut.includes("planned €") && dOut.includes("fair € (model)")
       && dOut.includes("€" + fairPerT.toFixed(2)));
     ok("...the diesel index is in the header, and IPT / discipline filters exist",
-      dOut.includes("€" + (+cl.costing.index_eur_per_l).toFixed(3) + " per litre") && dOut.includes("All Teams") && dOut.includes("All disciplines"));
+      // NARROWED 30 Nov 2026 (L4 T33, T26 card 9b): the Team filter has its word over it and reads "Any" when nothing is picked
+      dOut.includes("€" + (+cl.costing.index_eur_per_l).toFixed(3) + " per litre") && dOut.includes('<option value="All">Any</option>') && !dOut.includes("All Teams") && dOut.includes("All disciplines"));
     // 13 Oct 2026 (W3, narrowed): "not baked" reads "not routed"
     ok("...the route table prints planned € with a 'target' chip, fair € and fair €/t, and 'not routed' on the unbaked route",
       // 13 Oct 2026 (W6, narrowed): "not routed" is the unrouted line's status word, "Not routed"

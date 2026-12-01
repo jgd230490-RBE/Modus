@@ -97,9 +97,8 @@ async function configReadOnly(){
     }
     ok(`⭐ CONFIG RO: ${who} — on every section the fields sit in a DISABLED fieldset (data-cfg-fields="read"), and no control a person could change is left outside it`,
        sections.every(([k, n, all, lo, inside]) => n >= 1 && all && lo === 0 && (inside > 0 || k === "seasonal")), JSON.stringify(sections));
-    await tab(m, "Everything \\(JSON\\)");
-    const ta = m.el.querySelector(".cfg-main textarea");
-    ok(`CONFIG RO: ${who} — Everything (JSON) is read only`, !!ta && ta.readOnly === true);
+    // REVERSED 30 Nov 2026 (L4 T33, T26 card 2): a reader is never shown the raw settings: no Everything (JSON) tab (was: read only)
+    ok(`CONFIG RO: ${who} — no Everything (JSON) tab (admins only)`, !btnT(m.el, /^Everything \(JSON\)$/) && !m.el.querySelector(".cfg-main textarea"));
     ok(`CONFIG RO: ${who} — no Organisation file tab (admins only)`, !btnT(m.el, /^Organisation file$/));
     ok(`CONFIG RO (CSS): a reader's table values size to their words (field-sizing: content), not to a typing box`,
        /\.cfg-ro \.tbl input:not\(\[type=checkbox\]\):not\(\[type=radio\]\),\.cfg-ro \.tbl select\{field-sizing:content;width:auto;/.test(html));
@@ -250,7 +249,7 @@ async function clpList(){
      && f2.getAttribute("aria-expanded") === "true" && groups[1].querySelectorAll("[data-clp-child][hidden]").length === 0, f1.textContent + " | " + f2.textContent);
   ok("⭐ CLP LIST: the next step — 'Fill in the cover (3 of 11)' while the cover is short, 'Approve as Issue 1…' once it is whole; a team CLP under its site offers no main button but its cover count",
      prim(p.el, "auto-L001-all").textContent === "Fill in the cover (3 of 11)" && prim(p.el, "auto-L001-all").className === "btn-sec"
-     && prim(p.el, "auto-L019-all").textContent === "Approve as Issue 1…" && prim(p.el, "auto-L019-all").className === "btn-pri"
+     && prim(p.el, "auto-L019-all").textContent === "Approve as Issue 1…" && prim(p.el, "auto-L019-all").className === "btn-out"   /* NARROWED 30 Nov 2026 (L4 T33, T26 card 1): a row's next step is a sign-blue outline */
      && !prim(p.el, "auto-L001-IPT1") && p.el.querySelector('[data-clp-row="auto-L001-IPT1"] [data-clp-cover-left]').textContent === "Cover 0 of 11"
      && !prim(p.el, "auto-L001-IPT2") && !p.el.querySelector('[data-clp-row="auto-L001-IPT2"] [data-clp-cover-left]'));
   ok("CLP LIST: the main button is never Download; each row's ⋯ starts with Download draft",

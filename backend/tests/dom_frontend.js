@@ -2000,8 +2000,9 @@ async function abnormalDom(){
   // NARROWED 27 Oct 2026 (the final UI pass, card 1): one filled button for the forward step, the rest in the row's "⋯"; REVERSED: no ESDAL sheet
   const menuOf = (row) => [...row.querySelectorAll(".row-menu-list button")].map(b => b.textContent).join("|");
   ok("⭐ AL DOM: a planner's actions follow the server's transitions — the filled button is the forward step (Approve on a pending movement, Mark notified on an approved one), the menu holds Edit, Draw, the other steps, then Withdraw… and Delete…",
-     rowOf(p.el, "AL002").querySelector(".btn-pri").textContent === "Approve" && menuOf(rowOf(p.el, "AL002")) === "Edit|Draw the route|Withdraw…|Delete…"
-     && rowOf(p.el, "AL001").querySelector(".btn-pri").textContent === "Mark notified" && menuOf(rowOf(p.el, "AL001")) === "Edit|Draw the route again|Mark moved|Reopen|Withdraw…|Delete…"
+     // NARROWED 30 Nov 2026 (L4 T33, T26 card 1): a row's next step is a sign-blue OUTLINE (.btn-out), the one fill is the page's own
+     !rowOf(p.el, "AL002").querySelector(".btn-pri") && rowOf(p.el, "AL002").querySelector(".btn-out").textContent === "Approve" && menuOf(rowOf(p.el, "AL002")) === "Edit|Draw the route|Withdraw…|Delete…"
+     && rowOf(p.el, "AL001").querySelector(".btn-out").textContent === "Mark notified" && menuOf(rowOf(p.el, "AL001")) === "Edit|Draw the route again|Mark moved|Reopen|Withdraw…|Delete…"
      && !rowOf(p.el, "AL001").querySelector("button.link-btn") && rowOf(p.el, "AL001").querySelector(".row-menu summary").getAttribute("aria-label") === "More actions for Modular office units (4.6 m wide)"
      && !rowOf(p.el, "AL001").querySelector(".row-menu-note"), menuOf(rowOf(p.el, "AL001")));   // the fixture types no planner, so the menu has no note
   await act(async () => { rowOf(p.el, "AL002").querySelector("button.al-tri").dispatchEvent(new w.MouseEvent("click", { bubbles: true })); });
@@ -2099,7 +2100,7 @@ async function abnormalDom(){
   const t = await mount(TEAM_N);
   ok("⭐ AL DOM: a team login sees its own movement only, no Approve or Reopen (the planner's), Delete only while pending; its Settings card has no Fetch and no Add",
      !!rowOf(t.el, "AL002") && !rowOf(t.el, "AL001")
-     && !rowOf(t.el, "AL002").querySelector(".btn-pri") && menuOf(rowOf(t.el, "AL002")) === "Edit|Withdraw…|Delete…"   // NARROWED 27 Oct 2026: no forward step for a team login; the menu holds Edit, Withdraw…, Delete…
+     && !rowOf(t.el, "AL002").querySelector(".btn-pri") && !rowOf(t.el, "AL002").querySelector(".btn-out") && menuOf(rowOf(t.el, "AL002")) === "Edit|Withdraw…|Delete…"   // NARROWED 27 Oct 2026: no forward step for a team login; the menu holds Edit, Withdraw…, Delete…
      && !btns(t.el).includes("Update the bank holidays") && !btns(t.el).includes("Fetch now from gov.uk"));
   await act(async () => { byText(t.el, "button", "Plan an abnormal load").dispatchEvent(new w.MouseEvent("click", { bubbles: true })); });
   ok("AL DOM: a team login's form has the team locked to its own", t.el.querySelector('select[aria-label="Team"]').disabled && t.el.querySelector('select[aria-label="Team"]').value === "IPT1");

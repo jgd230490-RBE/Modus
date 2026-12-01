@@ -92,7 +92,8 @@ ok("⭐ 13: an inline accent fill keeps text-white and reads --action-fg (dark o
 ok("...Submit's Save & send, Locations / Zones / Routes' Save and Create, the layout card's actions take the accent",
    /style=\{\{background: "var\(--action\)"\}\}>\s*\{busy \? "Saving…" : "Save & send for approval"\}/.test(code)
    && /style=\{\{ background: "var\(--action\)" \}\}>\s*\{savingLoc \? "Working…"/.test(code.replace(/disabled:opacity-50" /g, 'disabled:opacity-50"\n '))
-   && (code.match(/background: ?"var\(--action\)"/g) || []).length >= 22);
+   // NARROWED 30 Nov 2026 (L4 T33, T26 card 1): >= 22 -> >= 18: a gate's and an area's Save, "+ Add location" and "+ Draw zone" are row-level steps, sign-blue outlines
+   && (code.match(/background: ?"var\(--action\)"/g) || []).length >= 18);
 const navyButtons = [...code.matchAll(/<button[^>]*?background: ?"var\(--navy\)"/g)].map(m => m[0]);
 // NARROWED 24 Nov 2026 (the own look, Group A, stage 3): a selection is a tint, never a fill, so the drawing palette's picked
 // tool is now the --navy-soft tint with --navy words and NO button is filled with --navy (was: exactly that one)

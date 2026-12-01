@@ -191,7 +191,8 @@ const veh = between(cfg, '{tab === "vehicles" && (', '{tab === "materials" && ('
 ok("⭐ 7: on a desk the vehicle's name column is held while the rest scrolls, and a fade says there is more (FadeScroll, data-more)",
    veh.includes('<FadeScroll className="cfg-veh-fade" data-cfg-veh-scroll="1">') && veh.includes('<table className="tbl cfg-veh" data-cfg-veh-table="1">')
    && veh.includes('<td className="cfg-veh-name"><div className="font-medium text-slate-800 leading-tight" data-cfg-vehname>{nm}</div>')
-   && css.includes(".tbl.cfg-veh th:first-child,.tbl.cfg-veh td.cfg-veh-name{position:sticky;left:0;z-index:2;background:var(--surface);")
+   // NARROWED 30 Nov 2026 (L4 T33, T26 card 3): the held column takes the page's ground, as every table head now does (no grey band)
+   && css.includes(".tbl.cfg-veh th:first-child,.tbl.cfg-veh td.cfg-veh-name{position:sticky;left:0;z-index:2;background:var(--bg);")
    && css.includes('.fade-scroll[data-more="1"]::after{opacity:1;}'));
 ok("...FadeScroll measures the scroller itself (on scroll, after a render, on a resize); no new ResizeObserver (the page counts them)",
    /function FadeScroll\(\{ className, children, \.\.\.rest \}\)\{/.test(code)
