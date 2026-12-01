@@ -280,12 +280,17 @@ try {
   ok("⭐ PHONE: the day's figures, the fourth the day's SITES", figs.length === 4 && figs[3] === "3sites"
      && norm(pel.querySelector('[data-ph-fig="sites"] b').textContent) === "3", figs.join("|"));
   const pss = [...pel.querySelectorAll("[data-ph-site]")];
+  // NARROWED 30 Nov 2026 (L4 T35, T27 card 2, Q-F18): the FLAGGED sites first (L001 days do not add up, L003 not routed), then
+  // the rest (L002), each part in the server's order, under "Flagged first" and "The rest, in route order"
   ok("⭐ PHONE: the day is its sites in the server's order, each folded to start (no line drawn)",
-     pss.map(x => x.getAttribute("data-ph-site")).join("|") === "L001|L002|L003" && !pel.querySelector(".ph-line")
+     pss.map(x => x.getAttribute("data-ph-site")).join("|") === "L001|L003|L002" && !pel.querySelector(".ph-line")
+     && [...pel.querySelectorAll("[data-ph-grp]")].map(x => norm(x.textContent)).join("|") === "Flagged first|The rest, in route order"
+     && pel.querySelector('[data-ph-grp="rest"]').compareDocumentPosition(pss[2]) === 4 && pss[1].compareDocumentPosition(pel.querySelector('[data-ph-grp="rest"]')) === 4
      && pss.every(x => x.querySelector(".ph-site-b").getAttribute("aria-expanded") === "false"));
   ok("PHONE: a site row: its name and the day's tonnes; its status; loads · lines · \"t out\"",
-     norm(pss[2].querySelector(".ph-sn").textContent) === "Tilton Viaduct site" && norm(pss[2].querySelector(".ph-sf").textContent) === "170 t"
-     && norm(pss[2].querySelector(".ph-sm").textContent) === "9 loads · 3 lines · 80 t out", norm(pss[2].querySelector(".ph-sm").textContent));
+     // NARROWED 30 Nov 2026 (L4 T35): Tilton Viaduct site is flagged (not routed), so it is second now
+     norm(pss[1].querySelector(".ph-sn").textContent) === "Tilton Viaduct site" && norm(pss[1].querySelector(".ph-sf").textContent) === "170 t"
+     && norm(pss[1].querySelector(".ph-sm").textContent) === "9 loads · 3 lines · 80 t out", norm(pss[1].querySelector(".ph-sm").textContent));
   ok("PHONE: \"1 load\", never \"1 loads\"", !/\b1 loads\b/.test(pel.textContent));
   // NARROWED 26 Nov 2026 (John, "As recommended" to the Look-ahead batch page, Q3): ONE line as card c1 drew it: the week's state, then the SITES flagged; no short-lines count
   ok("⭐ PHONE: the note is the week's state, then the SITES flagged that day (no lines-short count)",
@@ -298,6 +303,10 @@ try {
      pel.querySelectorAll(".ph-line").length === 2 && norm(pel.querySelector(".ph-line .ph-l > span").textContent) === "From Kilby Ridge Quarry"
      && !!pel.querySelector(".ph-line dl.rd-dl"));
   ok("PHONE: one load on a line reads \"1 load\"", [...pel.querySelectorAll(".ph-line .ph-r small")].some(s => s.textContent === "1 load"));
+  // 30 Nov 2026 (L4 T35, T27 card 2): each line is a card carrying its own status (a shape and a word) outside its details
+  ok("🔴 (T35 card 2) PHONE: an opened site's lines are cards, each with its status shown before its details are opened",
+     [...pel.querySelectorAll(".ph-line")].every(c => c.classList.contains("ph-lcard") && !!c.querySelector(".ph-lst .row-st i") && c.querySelector("dl.rd-dl").hidden)
+     && norm(pel.querySelector(".ph-line .ph-lst").textContent).length > 0 && ![...pel.querySelectorAll(".ph-line dl.rd-dl dt")].some(d => norm(d.textContent) === "Status"));
   ph.done();
   const ph2 = mount(w.PhoneLookAhead, { meta: META, initialPage: pageOf({ flags: () => [], teamOnly: "North Team" }) });
   ok("PHONE: a team's page says \"North Team's lines only\" in the note", norm(ph2.el.querySelector("[data-ph-note]").textContent).startsWith("North Team's lines only"));
