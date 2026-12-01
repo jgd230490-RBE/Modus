@@ -210,7 +210,7 @@ def costing_context():
     # (falling back to factors.json's seeded block key by key)
     p = fairprice.params(conversions.load_factors())
     out["fair_params"] = p
-    out["fair"] = fairprice.summary(p, out.get("index_eur_per_l"))
+    out["fair"] = fairprice.summary(p, fairprice.fair_index(out), ex_vat=out.get("fair_index_ex_vat"))
     return out
 
 
@@ -369,7 +369,9 @@ def line_context(line, factors, routes=None, cache=None, cost=None):
         fair = fairprice.trip_cost({"baked": True, "distance_km": dist, "return_km": ret,
                                     "cycle_min": cycle_min, "payload_t": payload,
                                     "vehicle_class": vclass},
-                                   cal_month, cost.get("index_eur_per_l"), cost.get("fair_params") or {})
+                                   cal_month, fairprice.fair_index(cost), cost.get("fair_params") or {})
+        if fair is not None:
+            fair["index_ex_vat"] = bool(cost.get("fair_index_ex_vat"))   # T38: a page says "ex. VAT" beside the price
     return {
         "origin_id": rt.get("origin_id"), "origin_name": rt.get("origin_name"),
         "dest_id": rt.get("dest_id"), "dest_name": rt.get("dest_name"),

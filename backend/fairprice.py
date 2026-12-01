@@ -208,11 +208,22 @@ def trip_cost(ctx, month, index_eur_per_l, p):
     }
 
 
-def summary(p, index_eur_per_l):
-    """What a page prints beside the figures: the coefficients in force and their status."""
+def fair_index(cost):
+    """The diesel price per litre the fair price is worked from, out of a costing summary (`costing.summary`):
+    the price WITHOUT VAT where its VAT % is known (1 Dec 2026, T38: John's yes to Q-F3), else the stored price.
+    A summary from before T38 (no `fair_index_per_l`) falls back to the stored price."""
+    cost = cost or {}
+    v = cost.get("fair_index_per_l")
+    return v if v is not None else cost.get("index_eur_per_l")
+
+
+def summary(p, index_eur_per_l, ex_vat=False):
+    """What a page prints beside the figures: the coefficients in force and their status. `ex_vat` says whether
+    the index given is the price without VAT (T38), so a page can say so beside it."""
     cons = p.get("consumption") or {}
     return {
         "index_eur_per_l": _num(index_eur_per_l),
+        "index_ex_vat": bool(ex_vat) and _num(index_eur_per_l) is not None,
         "driver_eur_per_h": _num(p.get("driver_eur_per_h")),
         "vehicle_standing_eur_per_h": _num(p.get("vehicle_standing_eur_per_h")),
         "running_eur_per_km": _num(p.get("running_eur_per_km")),

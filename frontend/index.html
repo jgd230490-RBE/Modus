@@ -428,6 +428,7 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .cfg-fs{border:0;margin:0;padding:0;min-width:0;}
   .cfg-ro-note{border:0;border-left:2px solid var(--line-2);background:none;color:var(--ink);border-radius:0;padding:2px 0 2px 10px;font-size:14px;margin:0 0 16px;}
   .cfg-ro input:not([type=checkbox]):not([type=radio]),.cfg-ro select,.cfg-ro textarea{border-color:transparent;background:transparent;box-shadow:none;color:var(--ink);-webkit-text-fill-color:var(--ink);opacity:1;cursor:default;-webkit-appearance:none;appearance:none;resize:none;}
+  html[data-theme="dark"] .cfg-ro input:not([type=checkbox]):not([type=radio]),html[data-theme="dark"] .cfg-ro select,html[data-theme="dark"] .cfg-ro textarea{border-color:transparent;background:transparent;}   /* 1 Dec 2026 (T38): the Dark input rule outweighed the reader's */
   .cfg-ro input::placeholder,.cfg-ro textarea::placeholder{color:var(--muted);-webkit-text-fill-color:var(--muted);}
   .cfg-ro input::-webkit-calendar-picker-indicator{display:none;}
   .cfg-ro input[type=checkbox]:not(.hidden){-webkit-appearance:none;appearance:none;display:inline-block;width:auto;height:auto;min-width:1em;margin:0;border:0;background:none;font:inherit;font-weight:700;color:var(--muted);text-align:center;vertical-align:baseline;}
@@ -2227,7 +2228,7 @@ const INFO = {
   // 8 Nov 2026 (v2.1): the return journey, on a route's planning figures and on Config → Planning
   "routes.return": { title: "Return journey", text: "How much of the lorry's empty way back this route's carbon charges: all of it, a share (43 % unless Config says otherwise) for a lorry that may find another job after unloading, or none.",
     how: "Until you choose, Wayscope guesses from the route's start: a quarry, plant, works or depot → May take other work; a site, compound or stockpile → Comes back empty. A concrete mixer always comes back empty. Cycle time, trips and lorries needed do not change: the lorry still drives back.", source: "RICS Whole life carbon assessment, 2023 (the 43 % and the 100 %); the National Highways Carbon Tool charges the whole return", guide: "7-2-routes", tech: "t1-return" },
-  "cfg.return": { title: "Return journeys", text: "The guess for a route that has no choice of its own on Data → Routes, and the share May take other work charges.",
+  "cfg.return": { title: "Return journeys", text: "The guess for a route that has no choice of its own on Data → Routes, and the share charged for \"May take other work\".",
     how: "A route from a supplier's end (quarry, plant, works, depot, railhead, port) takes the first choice; any other start, such as a haul from a site or muck-away, the second; a concrete mixer the third whatever its route.", source: "RICS Whole life carbon assessment, 2023: 43 % of the loaded distance as the UK default, 100 % where no return load is possible", tech: "t1-return" },
   "dash.coverage": { title: "Lines with a route", text: "A line's distance, carbon and fair cost need its route worked out for its vehicle, on Data → Routes. Until then those totals leave the line out; they never guess.", tech: "t2-routing" },
   "dash.diesel": { title: "Diesel price", text: "The diesel price the fair cost uses: the latest government weekly figure, or one typed on Config → Costing · fuel. With no price there is no fair cost.", guide: "9-5-money-settings", tech: "t1-fair" },
@@ -8831,6 +8832,7 @@ function UsersPage({ access }){
         </div>
       )}
       {err && <EmptyState kind="error" title="Couldn't open the list of logins" body={err} />}
+      {!data && !err && <SkeletonTable cols={["Name", "Email", "Role", "Status", ""]} rows={4} caption="Logins · loading" />}
       {note && (
         <div className="card p-4 mb-4 text-sm" role="status" style={{ borderColor: note.ok ? "var(--green)" : "var(--red)" }}>
           {note.text}{note.link && <div className="users-link mt-2"><code>{note.link}</code>{" "}
@@ -10740,7 +10742,7 @@ function Matrix({ meta, who, editTarget, vehLang, access, initialCost, initialTa
                : cost.fair_reason === "not baked" ? <span className="text-amber-700">no fair price — this route is not routed for {vehLabel(vehicle)}; route it on Data → Routes</span>
                : cost.fair_reason === "no diesel index" ? <span className="text-amber-700">no fair price — the diesel index is unavailable (Config → Costing · fuel)</span>
                : cost.fair_reason ? `no fair price — ${cost.fair_reason}`
-               : `the cost model on Config → Costing · fuel at diesel ${CUR()}${cost.index_eur_per_l != null ? (+cost.index_eur_per_l).toFixed(3) : "—"} per litre${(cost.totals.fair_flags || []).includes("WINTER") ? " · winter months +fuel" : ""} · a floor for negotiation, never a quote · fair ${CUR()} under each cell`}
+               : `the cost model on Config → Costing · fuel at diesel ${CUR()}${(cost.fair_index_per_l ?? cost.index_eur_per_l) != null ? (+(cost.fair_index_per_l ?? cost.index_eur_per_l)).toFixed(3) : "—"} per litre${cost.fair_index_ex_vat ? " ex. VAT" : ""}${(cost.totals.fair_flags || []).includes("WINTER") ? " · winter months +fuel" : ""} · a floor for negotiation, never a quote · fair ${CUR()} under each cell`}
             </span>
             {/* 11 Oct 2026: the carbon of the cells (the server's, with its parts) and the scheme's target */}
             {cost && cost.carbon && (() => {
@@ -11221,6 +11223,7 @@ function CostingTab({ who, access, token, setToken, doc, upd, fileDoc, ro }){
       {/* 9 Nov 2026 (card 10): the fuel settings are a planner's too (the server's approver check), so outside the read-only fields */}
       <div>
         <div className="text-[15px] font-semibold text-slate-800 mb-1">Diesel index and fuel surcharge (BAF)</div>
+        {ro && access && access.can_approve && <p className="text-[13px] text-slate-500 mb-1" data-fuel-planner-note="1">You can change these two. Each saves when you leave its box.</p>}
         <FuelWidget mode="config" who={who} access={access} initial={data && data.summary} onChanged={load} />
       </div>
       <CfgFields ro={ro}>
@@ -11271,6 +11274,8 @@ const FAIR_FIELDS_FOR = () => [["driver_eur_per_h", `Driver ${CUR()} / h`, "Publ
 const FAIR_COUNTRY_NAMES = { GB: "Great Britain", EE: "Estonia" };
 const fairCanon = (o) => JSON.stringify(o, (k, v) => (k.startsWith("_") ? undefined
   : (v && typeof v === "object" && !Array.isArray(v) ? Object.keys(v).sort().reduce((a, kk) => (a[kk] = v[kk], a), {}) : v)));
+// 1 Dec 2026 (T38, L4 07 finding C a): a reader reads months as words ("Jan, Feb, Mar"), never as chips
+const monthWords = (ms) => { const l = (ms || []).map(m => MONTHS[(+m) - 1]).filter(Boolean); return l.length ? l.join(", ") : "—"; };
 function FairPriceSection({ doc, upd, fileDoc, summary }){
   const cc = (((doc && doc.tenant) || {}).country || "").toUpperCase() || null;
   const countryFp = (cc && fileDoc && (fileDoc.fair_price_by_country || {})[cc]) || null;
@@ -11285,9 +11290,11 @@ function FairPriceSection({ doc, upd, fileDoc, summary }){
   const num = (v) => (v === "" || v == null ? null : (isNaN(+v) ? v : +v));
   // the first edit copies the whole seeded block into the document, sources included
   const set = (fn) => upd && upd(d => { if(!d.fair_price) d.fair_price = JSON.parse(JSON.stringify(fileFp)); fn(d.fair_price); });
+  const roMonths = React.useContext(CfgRO);
   const monthsBox = (k, label) => (
     <label className="block">
       <span className="block text-sm font-medium text-slate-700 mb-1">{label}</span>
+      {roMonths ? <span className="block text-sm mt-1" data-ro-months={k}>{monthWords(season[k])}</span> :
       <div className="flex flex-wrap gap-1 mt-1">
         {MONTHS.map((m, mi) => (
           <label key={m} className={"text-xs px-1.5 py-0.5 rounded border cursor-pointer " + ((season[k] || []).includes(mi + 1) ? "bg-slate-800 text-white border-slate-800" : "border-slate-200 text-slate-600")}>
@@ -11297,7 +11304,7 @@ function FairPriceSection({ doc, upd, fileDoc, summary }){
             })} />{m}
           </label>
         ))}
-      </div>
+      </div>}
     </label>
   );
   return (
@@ -11345,7 +11352,7 @@ function FairPriceSection({ doc, upd, fileDoc, summary }){
         {monthsBox("winter_months", "Winter months (uplift applies)")}
         {monthsBox("thaw_months", "Thaw months (flag: 8 t road limits may apply)")}
       </div>
-      {summary && <p className="text-[13px] text-slate-400 mt-2">In use now (saved): driver {CUR()}{summary.driver_eur_per_h}/h · standing {CUR()}{summary.vehicle_standing_eur_per_h}/h · running {CUR()}{summary.running_eur_per_km == null ? "—" : (+distRate(summary.running_eur_per_km)).toFixed(3)}/{DU()} · margin {summary.margin_pct} % · {summary.l_per_100km_per_tonne == null ? "—" : +(+distRate(summary.l_per_100km_per_tonne)).toFixed(3)} L/100 {DIST_WORD() === "miles" ? "miles" : "km"} per t · rigid {summary.rigid_l_per_100km_empty == null ? "—" : +(+fuelUse(summary.rigid_l_per_100km_empty)).toFixed(DU() === "mi" ? 1 : 2)} / artic {summary.artic_l_per_100km_empty == null ? "—" : +(+fuelUse(summary.artic_l_per_100km_empty)).toFixed(DU() === "mi" ? 1 : 2)} {FUEL_WORD()} empty · index {summary.index_eur_per_l == null ? "no diesel price yet, so no fair price" : `${CUR()}${summary.index_eur_per_l}/L`}.</p>}
+      {summary && <p className="text-[13px] text-slate-400 mt-2">In use now (saved): driver {CUR()}{summary.driver_eur_per_h}/h · standing {CUR()}{summary.vehicle_standing_eur_per_h}/h · running {CUR()}{summary.running_eur_per_km == null ? "—" : (+distRate(summary.running_eur_per_km)).toFixed(3)}/{DU()} · margin {summary.margin_pct} % · {summary.l_per_100km_per_tonne == null ? "—" : +(+distRate(summary.l_per_100km_per_tonne)).toFixed(3)} L/100 {DIST_WORD() === "miles" ? "miles" : "km"} per t · rigid {summary.rigid_l_per_100km_empty == null ? "—" : +(+fuelUse(summary.rigid_l_per_100km_empty)).toFixed(DU() === "mi" ? 1 : 2)} / artic {summary.artic_l_per_100km_empty == null ? "—" : +(+fuelUse(summary.artic_l_per_100km_empty)).toFixed(DU() === "mi" ? 1 : 2)} {FUEL_WORD()} empty · index {summary.index_eur_per_l == null ? "no diesel price yet, so no fair price" : `${CUR()}${summary.index_eur_per_l}/L${summary.index_ex_vat ? " ex. VAT" : ""}`}.</p>}
     </div>
   );
 }
@@ -11560,7 +11567,7 @@ function ConfigPage({ meta, who, access }){
                       </select></td>
                       {/* 11 Oct 2026: a tick keeps the planning list's ORDER (the first is the payload fallback) and adds a
                           newly ticked vehicle at the end; until then every tick rebuilt the list in file order */}
-                      <td className="text-center cfg-veh-tick" data-label="Planning"><input type="checkbox" checked={!!v.planning_vehicle} aria-label={`${nm} is a planning vehicle`} onChange={e => upd(d => { d.vehicles[k].planning_vehicle = e.target.checked; const kept = (d.planning_vehicles || []).filter(x => d.vehicles[x] && d.vehicles[x].planning_vehicle); d.planning_vehicles = [...kept, ...Object.keys(d.vehicles).filter(x => !x.startsWith("_") && d.vehicles[x].planning_vehicle && !kept.includes(x))]; })} /></td>
+                      <td className="text-center cfg-veh-tick" data-label="Planning"><input type="checkbox" style={{ accentColor: "var(--navy)" }} checked={!!v.planning_vehicle} aria-label={`${nm} is a planning vehicle`} onChange={e => upd(d => { d.vehicles[k].planning_vehicle = e.target.checked; const kept = (d.planning_vehicles || []).filter(x => d.vehicles[x] && d.vehicles[x].planning_vehicle); d.planning_vehicles = [...kept, ...Object.keys(d.vehicles).filter(x => !x.startsWith("_") && d.vehicles[x].planning_vehicle && !kept.includes(x))]; })} /></td>
                     </tr>
                   ); })}
                 </tbody>
@@ -11975,10 +11982,12 @@ function ConfigPage({ meta, who, access }){
           <CfgFields ro={ro}>
           {tab === "seasonal" && (
             <div className="px-6 pb-6 space-y-3">
+              {!(doc.seasonal_restrictions || []).length && <p className="text-[13px] text-slate-500" data-seasonal-none="1">{ro ? "None set. An admin adds them." : "None set."}</p>}
               {(doc.seasonal_restrictions || []).map((w, i) => (
                 <div key={i} className="rounded-lg border border-slate-200 p-4 grid md:grid-cols-[1fr_2fr] gap-4">
                   <div className="space-y-2">
                     <div className="field" style={{ marginBottom: 8 }}><label>Name</label><input className="ctl w-full" value={w.name || ""} placeholder="Name" onChange={e => upd(d => { d.seasonal_restrictions[i].name = e.target.value; })} /></div>
+                    {ro ? <div className="text-sm" data-ro-months="window">{monthWords(w.months)}</div> :
                     <div className="flex flex-wrap gap-1">
                       {MONTHS.map((m, mi) => (
                         <label key={m} className={"text-[13px] px-2 py-0.5 rounded border cursor-pointer " + ((w.months || []).includes(mi + 1) ? "bg-slate-800 text-white border-slate-800" : "border-slate-200 text-slate-600")}>
@@ -11988,7 +11997,7 @@ function ConfigPage({ meta, who, access }){
                           })} />{m}
                         </label>
                       ))}
-                    </div>
+                    </div>}
                     <button onClick={() => upd(d => { d.seasonal_restrictions.splice(i, 1); })} className="text-[13px] text-[color:var(--red)] hover:underline">Remove this window</button>
                   </div>
                   <div className="space-y-2">
@@ -12081,7 +12090,7 @@ function OrgFile(){
       <p className="text-sm text-slate-500 mb-3">Everything for this organisation in one file: sites, routes, forecasts, the look-ahead and the configuration. Logins are not in it.</p>
       <a className="btn-sec" href={`${API}/admin/tenant/export`} download>Download</a>
       <h4 className="text-[15px] font-semibold text-slate-800 mt-6 mb-1">Replace from a file</h4>
-      <p className="text-sm text-slate-500 mb-2">Replaces everything above. Download a copy first.</p>
+      <p className="text-sm text-slate-500 mb-2">Replaces all of this organisation's data, logins aside. Download a copy first.</p>
       <div className="flex flex-wrap items-center gap-2">
         <label className="btn-sec" style={{ cursor: "pointer" }}>Choose file
           <input type="file" accept=".json,application/json" className="sr-only" aria-label="Choose an organisation file" onChange={e => pick(e.target.files && e.target.files[0])} /></label>
@@ -13857,6 +13866,9 @@ function FuelWidget({ who, access, mode, initial, onChanged }){
     put("/fuel-index/settings", { [k]: v, updated_by: who || null });
   };
   const hasIndex = idx.eur_per_l != null;
+  // 1 Dec 2026 (T38, L4 10a finding 6): the stored error is the raw exception text: the log gets it, a hover gets one sentence
+  const fuelErrWords = idx.last_error ? errSay("The price was not updated.", 500) : "";
+  useEffect(() => { if(idx.last_error) errLog("fuel price", 0, String(idx.last_error)); }, [idx.last_error]);
   const price = hasIndex ? `${CUR()}${(+idx.eur_per_l).toFixed(3)} per litre` : null;
   const priceTight = hasIndex ? `${CUR()}${(+idx.eur_per_l).toFixed(3)}/L` : null;   // 10 Nov 2026 (finding 20): the compact card is tight
   // H1 (29 Sep 2026): no fallback to Estonia. The index country is the tenant's own
@@ -13898,7 +13910,7 @@ function FuelWidget({ who, access, mode, initial, onChanged }){
                     : (idx.source === "manual" ? `typed by an admin on Config (the automatic series is ${provTitle})` : provTitle)}>
     {!autoIdx ? "typed index · " + (noCountry ? "no country set" : "no automatic series for " + country)
               : (idx.source === "manual" ? "typed index" : (prov ? (FUEL_PROVIDER_WORDS[prov.key] || "weekly price") : "automatic index"))}
-    {exVat ? <span className="ml-1" title="the published pump price includes VAT; this is the same figure with VAT removed">· {exVat}</span> : null}</span>;
+    {exVat ? <span className="ml-1" title="The published pump price includes VAT. This is the same price without it, which the fair price uses.">· {exVat}</span> : null}</span>;
 
   // 10 Nov 2026 (UI critique, 16 Oct item 24, mockup card 2): the Account's fuel line is a titled card — the price with its
   // date, two labelled boxes and the surcharge in words ("Starts from the week you confirm"), not "BAF: … · no base locked"
@@ -13967,16 +13979,17 @@ function FuelWidget({ who, access, mode, initial, onChanged }){
     );
   }
   return (
-    <div className={"ruled " + (mode === "config" ? "py-4" : "py-2.5 mb-3")} data-fuel-widget={mode || "strip"}>
+    <div className={mode === "config" ? "pt-1" : "ruled py-2.5 mb-3"} data-fuel-widget={mode || "strip"}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
         <div className="flex items-baseline gap-2 min-w-0">
           <span className="text-xs uppercase tracking-wide text-slate-500">Diesel {country}</span>
           {hasIndex ? <span className="text-lg font-bold tabular-nums" style={{ color: "var(--navy-deep)" }}>{price}</span>
                     : <span className="text-sm font-semibold text-amber-700">Index unavailable — {canType ? "type a price" : "not set"}</span>}
+          {mode === "config" && hasIndex && idx.vat_pct != null && <span className="text-xs text-slate-500" data-fuel-vat="inc">inc. VAT</span>}
           {staleChip}
-          <span className="text-xs text-slate-500">{hasIndex ? `${autoIdx && idx.source !== "manual" ? "published" : "typed"} ${fuelDate(idx.bulletin_date)}` : (idx.last_error ? <span title={String(idx.last_error)}>not updated</span> : "")}</span>
+          <span className="text-xs text-slate-500">{hasIndex ? `${autoIdx && idx.source !== "manual" ? "published" : "typed"} ${fuelDate(idx.bulletin_date)}` : (idx.last_error ? <span title={fuelErrWords}>not updated</span> : "")}</span>
           {rf.running && <span className="text-xs text-slate-500">updating…</span>}
-          {!rf.running && idx.last_error && hasIndex && <span className="text-xs" style={{ color: "var(--red)" }} title={idx.last_error}>· update failed {fuelDate(String(idx.last_attempt_at || "").slice(0, 10))}; showing the last price</span>}
+          {!rf.running && idx.last_error && hasIndex && <span className="text-xs" style={{ color: "var(--red)" }} title={fuelErrWords}>· update failed {fuelDate(String(idx.last_attempt_at || "").slice(0, 10))}; showing the last price</span>}
         </div>
         {setting("yard_eur_per_l", `Yard ${CUR()}/L`, "—", "What the haulier pays at the yard. Optional. Never replaces the published price.")}
         {setting("share_pct", "Fuel share %", "—", `Fuel's share of the haulage price, 0–100. Empty = no ${mode === "config" ? "BAF line" : "fuel surcharge"}.`)}
@@ -14549,7 +14562,7 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
         <RdItem t="Plus the fuel surcharge">{wd.eur_adj != null ? `${CUR()}${grp(wd.eur_adj)}` : null}</RdItem>
         <RdItem t="Fair cost (model)">{wd.fair_eur != null && c.fair ? `${CUR()}${grp(wd.fair_eur)}${fairWords(c.fair.flags) ? ", " + fairWords(c.fair.flags) : ""}` : null}</RdItem>
         <RdItem t="Fair, per unit">{wd.fair_eur != null && wd.fair_units && wd.fair_units.per_t != null ? unitList(wd.fair_units) : null}</RdItem>
-        <RdItem t="Fuel" wide>{wd.fair_eur != null && c.fair ? `${grp(c.fair.litres_trip, 1)} L a trip at ${CUR()}${c.fair.index_eur_per_l} a litre, fuel ${grp(c.fair.fuel_share_pct)} % of the cost` : null}</RdItem>
+        <RdItem t="Fuel" wide>{wd.fair_eur != null && c.fair ? `${grp(c.fair.litres_trip, 1)} L a trip at ${CUR()}${c.fair.index_eur_per_l} a litre${c.fair.index_ex_vat ? " ex. VAT" : ""}, fuel ${grp(c.fair.fuel_share_pct)} % of the cost` : null}</RdItem>
       </RowDetails>
     );
   };

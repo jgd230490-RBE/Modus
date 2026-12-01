@@ -183,7 +183,7 @@ function sourceRules(){
      src.includes('{tab !== "orgfile" && canSave && (') && !src.includes("Only an admin can save the configuration."));
   ok("CONFIG RO (source): the planner's own actions stay outside the fieldset — the community and collision fetches and the fuel settings",
      /<\/CfgFields>\n[^\n]*\n?[\s\S]{0,400}<CommunityPanel access=\{access\} \/>/.test(src)
-     && /<\/div><\/CfgFields>\n\s*\{\/\* 9 Nov 2026 \(card 10\): the fuel settings[^\n]*\*\/\}\n\s*<div>\n[^\n]*\n\s*<FuelWidget mode="config"/.test(src));
+     && /<\/div><\/CfgFields>\n\s*\{\/\* 9 Nov 2026 \(card 10\): the fuel settings[^\n]*\*\/\}\n\s*<div>\n[^\n]*\n(?:\s*\{ro && access && access\.can_approve && <p[^\n]*\n)?\s*<FuelWidget mode="config"/.test(src));   // 1 Dec 2026 (T38): room for the planner's one line
   ok("⭐ CONFIG RO (CSS): the read-only look — fields as text, ticks as ✓ / –, the chosen radio only, buttons hidden, examples hidden",
      html.includes(".cfg-fs{border:0;margin:0;padding:0;min-width:0;}") && html.includes(".cfg-ro-note{")
      && /\.cfg-ro button,\s*\.cfg-ro \[data-ro-hide\]\{display:none;\}/.test(html)
