@@ -46,7 +46,8 @@ const compile = (src, names) => {
   const r = (route, canEdit) => RDS.renderToStaticMarkup(React.createElement(m.SheetWordsNote, { route, canEdit, onAdd: () => {} }));
   const none = r({ id: "R001", route_reason: "", permitted_deviations: null }, true);
   ok("⭐ B-F2: a route with neither typed: 'No reason or diversions typed · Add' (Add for an admin, named for the route)",
-     />No reason or diversions typed · <button/.test(none) && />Add<\/button>/.test(none)
+     // NARROWED 30 Nov 2026 (L4 T32): the words sit in the warning diamond's first span (.warn-line), then " · Add"
+     /><span>No reason or diversions typed<\/span> · <button/.test(none) && />Add<\/button>/.test(none)
      && none.includes('aria-label="Add the route sheet words for R001"') && none.includes('data-sheet-words-missing="R001"'), none);
   ok("...only the reason missing: 'No reason typed'; only the diversions: 'No diversions typed'",
      /No reason typed/.test(r({ id: "R2", route_reason: " ", permitted_deviations: "Signed diversion only." }, true))
@@ -54,7 +55,7 @@ const compile = (src, names) => {
   ok("...both typed (R030 on the demo): nothing at all", r({ id: "R030", route_reason: "Hot load.", permitted_deviations: "The signed diversion." }, true) === "");
   ok("...a reader (not an admin) is told, with no Add", /No reason or diversions typed/.test(r({ id: "R1" }, false)) && !/<button/.test(r({ id: "R1" }, false)));
   ok("...no route picked: nothing", r(undefined, true) === "" && r({}, true) === "");
-  ok("...amber words (the text-grade warn token), 12 px, on one line", fnSrc("SheetWordsNote").includes('className="text-xs"')
+  ok("...amber words (the text-grade warn token), 12 px, on one line", fnSrc("SheetWordsNote").includes('className="text-xs warn-line sheet-words"')   // NARROWED 30 Nov 2026 (L4 T32): + the warning diamond
      && fnSrc("SheetWordsNote").includes('color: "var(--warn-text)", whiteSpace: "nowrap"'));
   ok("⭐ B-F2: the note sits in the Routes bar right after the Route sheet button, for the route picked in the list",
      code.includes('<RouteSheetButton routeId={selected} />\n            <SheetWordsNote route={(status || []).find(x => x.id === selected)} canEdit={canEdit} onAdd={addSheetWords} />'));

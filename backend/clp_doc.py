@@ -1294,7 +1294,7 @@ def build(data, impact="higher", pictures=True, acc=None, appendices=True):
         "Lorry visits a day against each site's CLP cap.",
         "Trips by lorry type and by Euro class; carbon per tonne against the scheme's target; trips avoided by the agreed "
         "decisions.",
-        "Each confirmed week's planned quantities. What was delivered is recorded on Look-ahead → Account; this document "
+        "Each confirmed week's planned quantities. What was delivered is recorded on Look-ahead → Last week; this document "
         "does not print it.",
         "Each gate's planned arrivals against its capacity (\"Queue likely\" from 85 %, \"Over gate capacity\" over 100 %).",
     ])

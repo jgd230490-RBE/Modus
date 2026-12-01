@@ -29,6 +29,7 @@ ok("⭐ C-X2: the long-prose pin 'Planned arrivals spread evenly over the gate's
 const pinnedMax = +((auditRules.match(/const PINNED_MAX = (\d+);/) || [])[1] || 99);
 ok("⭐ C-X2: PINNED_MAX came down with it (25 or under), and the list fits", pinnedMax <= 25 && rules.LONG_PROSE_PINNED.length <= pinnedMax,
    String(rules.LONG_PROSE_PINNED.length));
-ok("C-X2: the gates heading keeps its 'i' box", gw.includes('<h3 className="ct-h">Gates this week<InfoTip id="la.gates" /></h3>'));
+// NARROWED 30 Nov 2026 (G1 card A14): a team's heading adds "· all <teams>' lorries" before the same 'i' box
+ok("C-X2: the gates heading keeps its 'i' box", gw.includes('<h3 className="ct-h">Gates this week{team ? <span className="ct-h-sub" data-gw-all-teams="1">{` · all ${TEAM().toLowerCase()}s\' lorries`}</span> : null}<InfoTip id="la.gates" /></h3>'));
 console.log(`\nui_fix_clocs_c_gates_words.js: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

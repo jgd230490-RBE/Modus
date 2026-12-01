@@ -379,6 +379,14 @@ _ct1 = as_(ADMIN, lambda: main.get_carbon_target())
 _ct2 = as_(ADMIN, lambda: main.get_carbon_target())
 ok("⭐ the Dashboard's carbon-target read is warmed too: after the warmer, two reads build nothing",
    stats()["builds"] == s8b["builds"] and stats()["hits"] == s8b["hits"] + 2 and _ct2 is _ct1, f"{s8b} {stats()}")
+# 30 Nov 2026 (the L4 critique, G1 card A10): the admin's Next week is warmed too, and its first read (which writes the
+# week's derived days) runs before the staff entry, so neither throws the other's kept reads away
+s8c = stats()
+as_(ADMIN, lambda: main.lookahead_page(bucket="next", route_id=None, restrictions_on=1, tark_tee=None))
+as_(ADMIN, lambda: main.lookahead_page(bucket="commit", route_id=None, restrictions_on=1, tark_tee=None))
+ok("🔴 (A10) after the warmer, the admin's Next week AND This week build nothing (the Next-week entry runs first)",
+   _res.get("lookahead_next") == "ok" and stats()["builds"] == s8c["builds"] and stats()["hits"] == s8c["hits"] + 2,
+   f"{_res.get('lookahead_next')} {s8c} {stats()}")
 s9 = stats()
 as_(TEAM1, lambda: main.costing_lines(from_=None, to=None, status="All"))
 ok("...a team login's first read is still built for that team (the warmer builds the admin's scope only)",

@@ -1307,6 +1307,17 @@ ok("horizon rows carry account / commit / make-ready / early-warning relative to
 ok("...and the horizon's role map names the account week even when it is off-grid",
    pm < 1 or (list(hz["roles"]["account"]) == [pm, pw]
               and ((pm < MI) == ((pm, pw) not in roles))))
+# 30 Nov 2026 (the L4 critique, G1 card A1): Weeks ahead marks a shortage by This week's own rule (the organisation's
+# share, clashes.short_is_flagged), never the running week; was every miss over 2 % in red, worked out in the page
+_pct_hz = clashes.short_flag_pct(conversions.load_factors())
+ok("🔴 (A1) every Weeks ahead row carries short_flag, by the share rule, and the running week is never marked",
+   all("short_flag" in r for r in hz["rows"])
+   and all(r["short_flag"] is False for r in hz["rows"] if r.get("role") == "commit")
+   and all(r["short_flag"] == bool(r.get("actual_qty") is not None and r.get("variance") is not None
+                                   and r.get("role") != "commit"
+                                   and clashes.short_is_flagged(float(r["variance"]), float(r.get("planned_qty") or 0), _pct_hz))
+           for r in hz["rows"]),
+   f"{sum(1 for r in hz['rows'] if r.get('short_flag'))} flagged of {len(hz['rows'])}")
 
 # ---- confirm, then reopen — days follow both ways
 main.confirm_forecast_week(main.WeekConfirm(route_id="R3", month_index=MI, discipline="substructure", section_id="WS3", week_index=WI))

@@ -688,7 +688,8 @@ ok("🔴 F4 the search distances are Wayscope's: one line, the plan's own distan
    and _cd.count("D.src(search_words(") == 1)
 ok("🔴 F11 §7: the delivered figures are on Look-ahead → Account, not in this document",
    "recorded as delivered" not in JOINED and
-   "Each confirmed week's planned quantities. What was delivered is recorded on Look-ahead → Account; this document does not print it." in JOINED)
+   # NARROWED 30 Nov 2026 (G1 card A20): the CLP words name the tab as Look-ahead → Last week (was "Account", a retired tab)
+   "Each confirmed week's planned quantities. What was delivered is recorded on Look-ahead → Last week; this document does not print it." in JOINED)
 ok("🔴 F5 a draft carries no 'approved' in its header and no issued line", "· approved" not in JOINED
    and clp_doc.ISSUED_WORDS not in JOINED and '"Approved by", "What changed"' not in _cd and '"Issued by", "What changed"' in _cd)
 print()

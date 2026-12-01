@@ -70,7 +70,7 @@ KINDS = {
     "collisions":   {"name": "The collision history fetch", "plural": False, "by": "server", "page": "config",
                      "may": "planner", "kept": ""},
     "closures":     {"name": "The road closures check", "plural": False, "by": "server", "page": "lookahead",
-                     "may": "staff", "kept": ""},
+                     "may": "planner", "kept": ""},   # 30 Nov 2026 (L4, G1-a): was "staff"; planner or admin only
 }
 PAGE_KINDS = tuple(k for k, v in KINDS.items() if v["by"] == "page")
 ORDER = {"running": 0, "stopped": 1, "done": 2}

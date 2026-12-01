@@ -1230,7 +1230,8 @@ with TestClient(main.app, base_url="https://testserver") as c:
        and all(m["recorded_t"] is None or m["lines_reported"] > 0 for m in _rt.get("months") or [])
        and ((_rt.get("state") == "set") == bool(cm.get("recorded_line")))
        # NARROWED 11 Nov 2026 (D-F3): the recorded line now says "weeks to <the Monday of the last week typed>"
-       and (not cm.get("recorded_line") or cm["recorded_line"].startswith("Recorded tonnes as typed on Account, weeks to ")),
+       # NARROWED 30 Nov 2026 (G1 card A20): the CLP words name the tab as Look-ahead → Last week (was "Account", a retired tab)
+       and (not cm.get("recorded_line") or cm["recorded_line"].startswith("Recorded tonnes as typed on Look-ahead → Last week, weeks to ")),
        str(_rt)[:300] + " | " + str(cm.get("recorded_line")))
     ok("the demo's vehicle chart is drawn (approved loads exist), its shares from the server",
        (ch.get("vehicle_types") or {}).get("state") == "set" and (ch.get("vehicle_types") or {}).get("series"), str(ch.get("vehicle_types"))[:200])

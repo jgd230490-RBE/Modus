@@ -495,8 +495,11 @@ except Exception as e:
     ok("7. a bad bbox is a 400", getattr(e, "status_code", None) == 400)
 msrc = read("backend/main.py")
 ok("7. the public read sits under /api/public/ (behind the map gate)", '@app.get("/api/public/limits")' in msrc)
+# NARROWED 30 Nov 2026 (the L4 critique, G1-a): the window is the function itself, to the next route (its docstring grew
+# by the planner-or-admin sentence and pushed the call past 900 characters)
+_fwr = msrc[msrc.index("def forecast_week_restrictions_refresh"):]
 ok("7. the Look-ahead's restriction refresh re-runs the limits check too",
-   "limits.store_checks()" in msrc[msrc.index("def forecast_week_restrictions_refresh"):msrc.index("def forecast_week_restrictions_refresh") + 900])
+   "limits.store_checks()" in _fwr[:_fwr.index("\n@app.")])
 ok("7. the route read needs a staff code", 'def route_limits(route_id: str):\n    """13 Oct 2026. The stored lorry-limits check for one route (every baked vehicle and leg)."""\n    _require_access()' in msrc)
 for fn, kw in (("limits_import", {"source": "osm"}), ("limits_status", {}), ("limits_recheck", {}),
                ("diagnostics_limits", {})):

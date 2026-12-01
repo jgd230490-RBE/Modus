@@ -3302,7 +3302,8 @@ async function lorryPlanDom(){
   // NARROWED 25 Nov 2026 (the Look-ahead rethink, C1, card 3): THREE cells, a label over each figure
   const kc = [...m.el.querySelectorAll(".lp-kpi")].map(e => ({ l: norm(e.querySelector(".lp-kl").firstChild.textContent), v: norm(e.querySelector("b").textContent), s: norm((e.querySelector(":scope > span") || {}).textContent) }));
   ok("⭐ 2.1-9 DOM: the three figures: Lorries, Wed 4 16 (27 as booked · 80 against 135 this week); Lorry-days saved 11 (55 this week); Saved this week £ — and the link to type a rate",
-     kc.length === 3 && kc[0].l === "Lorries, Wed 4" && kc[0].v === "16" && kc[0].s === "27 as booked · 80 against 135 this week"
+     // NARROWED 30 Nov 2026 (G1 card A7): the second line says what it counts ("80 lorry-days against 135 this week")
+     kc.length === 3 && kc[0].l === "Lorries, Wed 4" && kc[0].v === "16" && kc[0].s === "27 as booked · 80 lorry-days against 135 this week"
      && kc[1].l === "Lorry-days saved" && kc[1].v === "11" && kc[1].s === "55 this week"
      && kc[2].l === "Saved this week" && kc[2].v === "£ —" && kc[2].s === "Set a day rate" && !!m.el.querySelector('[data-lp-rate="1"]'), JSON.stringify(kc));
   const r1 = m.el.querySelector('[data-lp-lorry="1"]'), r2 = m.el.querySelector('[data-lp-lorry="2"]');
@@ -3402,9 +3403,16 @@ async function lorryPlanDom(){
   const a = mount({});
   await settle();
   // NARROWED 25 Nov 2026 (C1): no fold to open
+  // NARROWED 30 Nov 2026 (G1 card A17): the arranged words are in the note's 'i': open it, read it, close it
+  const lpIb = a.el.querySelector('[data-lp-note="1"] .ibtn');
+  if(lpIb) await act(async () => { lpIb.click(); await new Promise(r => setTimeout(r, 0)); });
+  const lpPop = w.document.querySelector("#info-la-lorryplan-rule"), lpPopT = lpPop ? norm(lpPop.textContent) : "";
+  if(lpIb) await act(async () => { lpIb.click(); await new Promise(r => setTimeout(r, 0)); });
   ok("⭐ 2.1-9b DOM (card 9): an arranged yard carries the badge 'your arrangement' and the panel's note says it is kept until the loads change; Reset is drawn",
      !!a.el.querySelector('[data-lp-arranged="1"] .lp-badge') && norm(a.el.querySelector('[data-lp-arranged="1"] .lp-badge').textContent) === "your arrangement"
-     && norm(a.el.querySelector(".ct-note").textContent).includes("kept for this week until its loads change") && !!a.el.querySelector("[data-lp-reset]"));
+     // NARROWED 30 Nov 2026 (G1 card A17): the note is one line; the arranged words are in its 'i' (read by opening it)
+     && !!a.el.querySelector("[data-lp-reset]") && lpPopT.includes("kept for this week until its loads change")
+     && !norm(a.el.querySelector('[data-lp-note="1"]').textContent).includes("kept for this week"), lpPopT.slice(0, 200));
   await act(async () => { a.el.querySelector("[data-lp-reset]").click(); await new Promise(r => setTimeout(r, 0)); });
   await settle();
   ok("⭐ 2.1-9b DOM (card 9): Reset asks first, then POSTs the reset for this view and re-reads the plan",

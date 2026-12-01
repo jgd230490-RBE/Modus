@@ -481,6 +481,12 @@ def page(bucket="commit", route_id=None, acc=None, with_restrictions=True, today
                  "payload_t": derived.payload_for(r.get("vehicle_type"), factors)[0]}
         r["planned_t"] = (round(derived.tonnes_of(r["planned_qty"], ctx_t, factors), 3)
                           if r.get("planned_qty") is not None else None)
+        # 30 Nov 2026 (the L4 critique, G1 card A1): a finished week with an actual is "short" by This week's own rule
+        # (past the organisation's share, clashes.short_is_flagged; was every miss over 2 %, in red); the running week
+        # is never marked ("so far")
+        var = r.get("variance")
+        r["short_flag"] = bool(r.get("actual_qty") is not None and var is not None and r.get("role") != "commit"
+                               and clashes.short_is_flagged(float(var), float(r.get("planned_qty") or 0), pct))
     hz["stock"] = horizon_stock(mi)
     out["horizon"] = hz
 

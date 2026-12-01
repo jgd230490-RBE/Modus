@@ -193,10 +193,41 @@ const panel = (gates, extra) => ({ ga: { ...GAF, gates }, err: false, month: GAF
        css(".ga-d-ok .ga-d-arc") === "stroke:var(--green);" && css(".ga-d-warn .ga-d-arc") === "stroke:var(--gold);" && css(".ga-d-bad .ga-d-arc") === "stroke:var(--red);"
        && /stroke:var\(--line-2\)/.test(css(".ga-d-track")) && /stroke:var\(--muted\)/.test(css(".ga-d-near")) && /stroke-dasharray/.test(css(".ga-d-near")) && /stroke:var\(--ink\)/.test(css(".ga-d-cap"))
        && gaCss.length > 200 && !/#[0-9A-Fa-f]{3,8}\b|rgba?\(/.test(gaCss), gaCss.slice(0, 200));
-    ok("CSS: six across on a desk, three on a tablet, two on a phone; type 12 px or more; the name cut with an ellipsis (whole in its title)",
+    ok("CSS: six across on a desk, three on a tablet, two on a phone; type 12 px or more; a name too long for its room ends in an ellipsis (whole in its title)",
        /grid-template-columns:repeat\(6,/.test(css(".ga-dials")) && /repeat\(3,/.test(html.match(/@media \(max-width:1024px\)[^@]*\.ga-dials\{[^}]*\}/) ? html.match(/@media \(max-width:1024px\)[^@]*\.ga-dials\{[^}]*\}/)[0] : "")
        && /repeat\(2,/.test(css(".ga-dials-phone")) && /font-size:12px/.test(css(".ga-d-name")) && /font-size:12px/.test(css(".ga-d-fig")) && /text-overflow:ellipsis/.test(css(".ga-d-name"))
        && !/font-size:(9|10|11)px/.test(gaCss));
+    // 28 Nov 2026: at 1,150 px a gate's name was cut on one line ("Wolds Link Asphalt Pl…"); it now takes a second line
+    // before it is cut, and the dial's parts sit on the list's rows so every figure stays level
+    ok("CSS: a dial's name takes two lines before it is cut (no one-line cut), and the dial's parts sit on the list's own rows",
+       /-webkit-line-clamp:2/.test(css(".ga-d-name")) && !/white-space:nowrap/.test(css(".ga-d-name")) && /display:-webkit-box/.test(css(".ga-d-name"))
+       && /grid-template-rows:subgrid/.test(css(".ga-dial")) && /grid-row:span 4/.test(css(".ga-dial")), css(".ga-d-name") + " | " + css(".ga-dial"));
+
+    // ---- 29 Nov 2026: a month picked whose read has not come back -------------------------------------------------------
+    // (found on live: "Month Jul 2028 · Every gate within its capacity" over Nov 2026's dials for 6.9 s)
+    const wt = mount(w.GateArrivalsPanel, panel(mixed, { month: 7 }));
+    const wl = wt.el.querySelector(".ga-wait-line");
+    ok("WAITING: one line names the month being read ('Loading Jul 2026…'), as a status, straight after the title row",
+       !!wl && wl.getAttribute("data-ga-wait") === "loading" && wl.getAttribute("role") === "status" && T(wl) === "Loading Jul 2026…"
+       && wl.parentElement === wt.el.querySelector(".ga-strip") && wl.previousElementSibling.classList.contains("ct-row"), wl ? T(wl) : "no line");
+    ok("WAITING: the month before keeps its room (its dials still in the page, so nothing below moves) and the Month box stays",
+       wt.el.querySelectorAll("[data-ga-li]").length === 5 && !!wt.el.querySelector("select.ga-sel") && wt.el.querySelector("select.ga-sel").value === "7");
+    wt.done();
+    const we = mount(w.GateArrivalsPanel, panel(mixed, { month: 7, err: true }));
+    ok("WAITING: a read that failed says so in the same place, never the month before on its own",
+       we.el.querySelector(".ga-wait-line").getAttribute("data-ga-wait") === "error" && T(we.el.querySelector(".ga-wait-line")) === "The gate arrivals did not load.");
+    we.done();
+    const wn = mount(w.GateArrivalsPanel, panel(mixed));
+    ok("WAITING: no line once the month on screen is the month picked", !wn.el.querySelector(".ga-wait-line")); wn.done();
+    ok("WAITING CSS: while the line is there everything under the title row, and Copy / Download, is hidden and unread; the line takes no room",
+       /\.ga-strip:has\(> \.ga-wait-line\) > :not\(\.ct-row\):not\(\.ga-wait-line\), \.ga-strip:has\(> \.ga-wait-line\) \.chart-tools\{visibility:hidden;\}/.test(html)
+       && /height:0/.test(css(".ga-wait-line")) && /overflow:visible/.test(css(".ga-wait-line")), css(".ga-wait-line"));
+    const sOld = mount(w.SimDashLine, { ga: { ...GAF, gates: mixed }, month: 7, months: { start_year: 2026, count: 60 } });
+    const sNow = mount(w.SimDashLine, { ga: { ...GAF, gates: mixed }, month: GAF.month, months: { start_year: 2026, count: 60 } });
+    ok("WAITING: the Simulation line never names the month before's busiest gate under the month picked",
+       T(sOld.el.querySelector(".ct-line")) === "Simulation · Jul 2026" && T(sNow.el.querySelector(".ct-line")).includes("the busiest gate Kilby Ridge Quarry"),
+       T(sOld.el) + " | " + T(sNow.el));
+    sOld.done(); sNow.done();
 
     // ---- what went ---------------------------------------------------------------------------------------------------
     ok("GONE: the bullet chart, its capacity-marks plugin, its tooltip and its config",

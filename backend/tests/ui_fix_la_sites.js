@@ -176,8 +176,9 @@ try {
   ok("DESK: under a site of two teams, each line names its team (never an id)",
      linesUnder(hA).map(x => norm(x.querySelector(".la-lm").textContent)).join(" | ") === "Small aggregate · WS1 · Harborough approach · Team 1 | Small aggregate · WS1 · Harborough approach · Team 2"
      && !/\bIPT ?\d\b/.test(el.textContent) && !/\bL00\d\b/.test(norm(el.querySelector('[data-rd-table="lookahead"]').textContent)));
+  // NARROWED 30 Nov 2026 (G1 card A15): the flag's words in full, "Days do not add up to the week"
   ok("⭐ DESK: ONE status a heading: the site's worst flag (laStatus over its lines' flags); a shortage never takes it, it is the second line",
-     norm(hA.querySelector("td.rd-status .row-st").textContent).startsWith("Days ≠ week") && norm(hA.querySelector("td.rd-status").textContent).includes("Short 100 t last week")
+     norm(hA.querySelector("td.rd-status .row-st").textContent).startsWith("Days do not add up to the week") && norm(hA.querySelector("td.rd-status").textContent).includes("Short 100 t last week")
      && norm(hC.querySelector("td.rd-status .row-st").textContent).startsWith("Not routed"), norm(hC.querySelector("td.rd-status").textContent));
   ok("DESK: \"n t out\" under a site's figures when it sends some out (a day and the week)",
      [...hC.querySelectorAll("td.la-site-n .la-sub")].map(x => norm(x.textContent)).join("|") === "80 t out|80 t out|80 t out|80 t out|80 t out|400 t out");
@@ -219,7 +220,8 @@ try {
   const kindTxt = (code) => norm(String((fl.querySelector(`[data-la-flag="${code}"]`) || {}).textContent || "").replace(/·/g, " · "));
   ok("FLAGS LINE: a dated flag says its day; an undated one does not",
      kindTxt("POUR_BAND").startsWith("Mixers in a no-delivery time, " + F.dayName(WD[3])) && kindTxt("POUR_BAND").includes("Tilton Viaduct site")
-     && kindTxt("DAYS_NE_WEEK") === "Days ≠ week · Harborough Compound", kindTxt("POUR_BAND") + " || " + kindTxt("DAYS_NE_WEEK"));
+     // NARROWED 30 Nov 2026 (G1 card A15): the flag's words in full
+     && kindTxt("DAYS_NE_WEEK") === "Days do not add up to the week · Harborough Compound", kindTxt("POUR_BAND") + " || " + kindTxt("DAYS_NE_WEEK"));
   ok("⭐ FLAGS LINE: the lines short last week come last and apart (\"Short last week · 1 line\"), never as a site's status",
      kindTxt("SHORTAGE") === "Short last week · 1 line" && [...fl.querySelectorAll("[data-la-flag]")].pop().getAttribute("data-la-flag") === "SHORTAGE", kindTxt("SHORTAGE"));
   w.__scrolled = [];
@@ -327,8 +329,9 @@ try {
      && dd.el.querySelectorAll("[data-la-daysum]").length === 1, norm([...dA.querySelectorAll("td.la-site-n")].pop().textContent));
   // the figure cells only: a line's details (the "By day" table, the "Days and week disagree" sentence) keep one decimal
   ok("⭐ CARD c1: a line's figures are WHOLE tonnes (170 … 160, 850 t; 5 … 25 t), never \"170.0\"",
-     [...dLines[0].querySelectorAll("td.num")].map(x => norm(x.childNodes[0] && x.textContent).replace(/days add to.*/, "").replace(/✎/g, "").trim()).join("|") === "170|170|170|170|160|850 t"
-     && [...dLines[1].querySelectorAll("td.num")].map(x => norm(x.textContent)).join("|") === "5|5|5|5|5|25 t"
+     // NARROWED 30 Nov 2026 (G1 card A16): every tonnes cell carries its unit (a day read "170" beside the week's "850 t")
+     [...dLines[0].querySelectorAll("td.num")].map(x => norm(x.childNodes[0] && x.textContent).replace(/days add to.*/, "").replace(/✎/g, "").trim()).join("|") === "170 t|170 t|170 t|170 t|160 t|850 t"
+     && [...dLines[1].querySelectorAll("td.num")].map(x => norm(x.textContent)).join("|") === "5 t|5 t|5 t|5 t|5 t|25 t"
      && !/\d\.0\b/.test([...dd.el.querySelectorAll('[data-rd-table="lookahead"] tbody td.num')].map(x => norm(x.textContent)).join(" | ").replace(/days add to [\d,.]+/g, "")),
      [...dLines[0].querySelectorAll("td.num")].map(x => norm(x.textContent)).join("|") );
   pressUnit(dd.el, "Loads");
@@ -373,6 +376,10 @@ ok("CSS: a status chip in any tablet card keeps its shape (inline-flex), found b
 ok("CSS: the total row's second line wraps (its one long line held the Site column at 339 px; 280 px again, as before the sites)",
    html.includes(".tbl tr.la-total td.la-stick .la-sub{white-space:normal;}"));
 
+// 28 Nov 2026 (two faults found walking the CLOCS routine on live at 1,150 px): the week table needed 939 px in an 886 px box and cut the Week column
+ok("🔴 1150: the week table's status words wrap when room is short, and its desk floor is 420 + 80 a day",
+   html.includes('[data-rd-table="lookahead"] td.rd-status,[data-rd-table="lookahead"] td.rd-status .row-st{white-space:normal;}')
+   && html.includes("{ minWidth: `${420 + dates.length * 80}px` }") && !html.includes("${440 + dates.length * 96}px"));
 console.log(`ui_fix_la_sites.js: ${pass} passed, ${fail.length} failed`);
 fail.forEach(f => console.log("  ✗ " + f));
 process.exit(fail.length ? 1 : 0);

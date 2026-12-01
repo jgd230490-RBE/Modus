@@ -879,7 +879,8 @@ ok("⭐ DAY SHEET: the gate flags read GATE OVER / GATE NEAR, the grid's and the
    and _lfl["ROUTE_CAP"] == "Route cap" and _export.DAY_FLAG_WORD["ROUTE_CAP"] == "CAP"
    and _lfl["IPT_SHARE"] == "… share" and _export.DAY_FLAG_WORD["IPT_SHARE"] == "SHARE"
    and all(len(_export.DAY_FLAG_WORD[c]) <= 15 for c in _lfl)
-   and _export.DAY_FLAG_WORD["DAYS_NE_WEEK"] == "DAYS NOT = WEEK" and _lfl["DAYS_NE_WEEK"] == "Days ≠ week",
+   # NARROWED 30 Nov 2026 (G1 card A15): the screens say the flag in full; the printed sheet keeps DAYS NOT = WEEK (15 characters)
+   and _export.DAY_FLAG_WORD["DAYS_NE_WEEK"] == "DAYS NOT = WEEK" and _lfl["DAYS_NE_WEEK"] == "Days do not add up to the week",
    str((_export.DAY_FLAG_WORD, _lfl)))
 ok("⭐ DAY SHEET: the flags rank as the grid's LA_FLAG_RANK — GATE OVER after CAP, before STOCKPILE OVER; GATE NEAR after "
    "MONTH CHANGED, before NOT ROUTED",

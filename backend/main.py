@@ -2117,10 +2117,11 @@ def forecast_week_restrictions_refresh(sync: int = 0):
     """
     Re-check every baked route against the country's live provider and store the result.
     Runs in a background thread (30 s+ on a cold cache); returns at once with the refresh
-    state. `sync=1` waits. Any signed-in staff code may call it — it reads public road
-    data and writes only the stored check.
+    state. `sync=1` waits. 30 Nov 2026 (the L4 critique, G1-a; John: "Yes, as recommended"): only a planner or an
+    admin may start it. It re-checks every route's stored limits and closures and empties every kept read, so a team
+    or a demo lead's login (a team slot) is refused with 403, as the community and collision fetches are.
     """
-    _require_access()
+    _require_planner_or_admin("check the road closures again")
     # 23 Nov 2026 (the "Working" list): one long job at a time. A press while this check itself is running joins it,
     # as before (the state comes back and the page polls it)
     if not restrictions.refresh_state().get("running"):
@@ -4719,6 +4720,24 @@ def _warm_staff():
         access._ACCESS.reset(tok)
 
 
+def _warm_lookahead_next():
+    """30 Nov 2026 (the L4 critique, G1 card A10; John's answer to Q-F28): the admin's Next week, as the Look-ahead asks
+    for it (`/api/lookahead?bucket=next`), so the first open after a merge or a write does not build it (about 20 s on live,
+    28 Nov). Its own entry: one more build on live after every write, so the rest wait for a measured figure.
+    It is registered FIRST: the week's first read writes its derived days (as a person's first open of Next week does),
+    which moves the data version; run after the staff entry, that write threw away every read the staff entry had just
+    kept."""
+    tok = access._ACCESS.set(STAFF_WARM_ACC)
+    try:
+        v = db.data_version()
+        lookahead_page(bucket="next", route_id=None, restrictions_on=1, tark_tee=None)
+        if db.data_version() != v:   # its own write moved the version: the reply was kept under the old one, read again
+            lookahead_page(bucket="next", route_id=None, restrictions_on=1, tark_tee=None)
+    finally:
+        access._ACCESS.reset(tok)
+
+
+read_cache.WARMERS["lookahead_next"] = _warm_lookahead_next
 read_cache.WARMERS["staff"] = _warm_staff
 read_cache.WARMERS[AREAS_MONTHS_CACHE] = lambda: read_cache.cached(AREAS_MONTHS_CACHE, _areas_months_key(),
                                                                    _areas_months_build)

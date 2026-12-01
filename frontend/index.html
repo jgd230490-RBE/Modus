@@ -87,7 +87,7 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
     --chart-1:#E8590C; --chart-1-soft:rgba(232,89,12,.18); --chart-2:#0B4EA2; --chart-3:#0D9488; --chart-4:#7C3AED; --chart-5:#A07D34; --chart-none:#A8A29E; --chart-grid:rgba(100,116,139,.18);
     --hdr-bg:#1F2024; --hdr-fg:#FFFFFF; --hdr-muted:rgba(255,255,255,.7); --hdr-rule:rgba(255,255,255,.28);
     --hdr-btn:rgba(255,255,255,.10); --hdr-btn-hover:rgba(255,255,255,.20); --hdr-on:rgba(255,255,255,.25); --hdr-border:rgba(255,255,255,.20);
-    --hdr-logo:url("/brand/logo-header-on-dark.svg"); --popover-bg:#1F2024; --popover-fg:#E6E7EA; --popover-muted:#9C9FA4; --popover-line:rgba(255,255,255,.12);
+    --hdr-logo:url("/brand/logo-header-on-dark.svg"); --popover-bg:#1F2024; --popover-fg:#E6E7EA; --popover-muted:#9C9FA4; --popover-line:rgba(255,255,255,.12); --popover-red:#F87171;
     /* 13 Oct 2026 (D45, Option A, chosen by the user): the demo bar is light grey with red caps, a 3 px red rule
        and a red DEMO tag, the same in every look (the dark look keeps the light bar, so it stands out). Red is
        reserved for statuses; this warning about the data is the one exception, and it is always in words.
@@ -324,8 +324,14 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .fchip{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--grey);border-radius:6px;padding:3px 8px 3px 12px;font-size:13px;color:var(--ink);}
   .fchip button{color:var(--muted);font-weight:600;background:none;border:0;cursor:pointer;font:inherit;padding:0 2px;line-height:1;}
   .link-btn{background:none;border:0;padding:0;font:inherit;font-size:14px;color:var(--ink);text-decoration:underline;cursor:pointer;}
+  /* 30 Nov 2026 (G1 card A14): Gates this week's foot (the fold and the averages' note) and a holding area's week in words */
+  .gw-foot{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-top:6px;font-size:13px;color:var(--muted);}
+  .gw-foot .ct-note{margin:0;} .gw-foot .link-btn{font-size:13px;min-height:24px;}
+  .gw-hold-days{font-size:14px;color:var(--ink);margin-top:4px;font-variant-numeric:tabular-nums;}
+  .ct-h-sub{font-family:var(--f-text);font-weight:400;font-size:14px;color:var(--ink);}
   .btn-pri{display:inline-block;padding:7px 14px;border-radius:6px;background:var(--action);color:var(--action-fg);font-size:14px;font-weight:600;line-height:1.3;border:0;cursor:pointer;white-space:nowrap;}
   .btn-pri:disabled{opacity:.5;}
+  .btn-sec:disabled{opacity:.5;} .btn-sec:disabled:hover{background:var(--surface);}   /* 30 Nov 2026 (L4 T32): a switched-off secondary button looks switched off, as the filled one does (it was drawn live) */
   .btn-sec{display:inline-block;padding:7px 12px;border-radius:6px;background:var(--surface);color:var(--ink);border:1px solid var(--grey);font-size:14px;font-weight:500;line-height:1.3;cursor:pointer;white-space:nowrap;}
   .btn-sec:hover{background:var(--surface-2);}
   .btn-sm{padding:4px 10px;font-size:13px;}
@@ -395,6 +401,7 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .row-menu-list{position:absolute;right:0;top:32px;z-index:20;min-width:220px;background:var(--popover-bg);color:var(--popover-fg);border:1px solid var(--popover-line);border-radius:6px;padding:6px;box-shadow:0 10px 28px rgba(0,0,0,.28);text-align:left;white-space:nowrap;}
   .row-menu-list button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--popover-fg);font:inherit;font-size:14px;padding:7px 10px;border-radius:6px;cursor:pointer;}
   .row-menu-list button:hover{background:rgba(255,255,255,.06);} .row-menu-list button:disabled{opacity:.5;}
+  .row-menu-list [style*="var(--red)"],.row-menu-list .text-\[color\:var\(--red\)\]{color:var(--popover-red) !important;}   /* 30 Nov 2026 (L4 T32, T26 card 9a): the ink panel's red items (Reject, Withdraw, Delete) in the panel's own red, 5.9 : 1 on the ink panel in every look; the page red was 3.37 : 1 there */
   /* 8 Nov 2026 (task 2.1-10): the Look-ahead's Supplier orders list — one row a supplier, PDF and XLSX at the right */
   .so-list{min-width:380px;max-width:440px;white-space:normal;}
   .so-head{font-weight:600;font-size:14px;padding:6px 10px 0;}
@@ -512,6 +519,9 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .la-fig-sub{font-size:12px;line-height:16px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .la-fig-sub.warn-line{color:var(--warn-text);font-weight:600;}
   .la-fig-sub.warn-line>span:first-child::before{width:8px;height:8px;margin:0 6px 1px 1px;}
+  /* 30 Nov 2026 (the L4 critique, G1 card A3): a failed read, the square and the words in ink, no tint */
+  .la-err{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;font-size:14px;}
+  .la-err .row-st.rs-bad{color:var(--ink);font-weight:500;}   /* outranks .row-st.rs-bad (the same weight, later): the words in ink, the square red */
   /* 10 Oct 2026 — the one-screen Dashboard (mockups 1 and 8): six cards, collapsed detail sections */
   /* 24 Nov 2026 (the Dashboard rethink, A1; John's round 2): the strip's columns follow ITS OWN width (.dash-cards-box is a
      size container): two below 560 px, three to 1,000 px, six from 1,000 px (his 1150 px window with the rail folded
@@ -660,9 +670,10 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   /* 8 Nov 2026 (2.1-13): the week maps' key row */
   .cm-key > span{display:inline-flex;align-items:center;gap:6px;}
   .cm-k{display:inline-block;flex:none;width:22px;border-radius:3px;}
-  .cm-k-out{height:4px;background:#3A3C41;} .cm-k-back{height:3px;background:#8E9197;} .cm-k-faded{height:2px;background:#C6C8CC;opacity:.9;}
+  /* 27 Nov 2026 (claude/route-line-spec): the samples' colours are the route-line table's (--rl-commit-map-…) */
+  .cm-k-out{height:4px;background:var(--rl-commit-map-loaded-leg-color);} .cm-k-back{height:3px;background:var(--rl-commit-map-empty-leg-color);} .cm-k-faded{height:2px;background:var(--rl-commit-map-later-this-week-color);opacity:.9;}
   /* 26 Nov 2026 (lines-prints Q1, Q2): the week maps' key follows the map's ground; on Dark the Routes page's pale pair */
-  .cm-key[data-cm-dark="1"] .cm-k-out{background:#D4D6DA;} .cm-key[data-cm-dark="1"] .cm-k-back{background:#9A9DA3;} .cm-key[data-cm-dark="1"] .cm-k-faded{background:#7D8087;}
+  .cm-key[data-cm-dark="1"] .cm-k-out{background:var(--rl-routes-map-loaded-leg-color-dark);} .cm-key[data-cm-dark="1"] .cm-k-back{background:var(--rl-routes-map-empty-leg-color-dark);} .cm-key[data-cm-dark="1"] .cm-k-faded{background:var(--rl-commit-map-later-this-week-color-dark);}
   .cm-k-site{width:10px;height:10px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--ink);}
   .cm-k-gate{width:8px;height:8px;border-radius:0;background:var(--ink);}
   .cm-k-load{font-style:normal;font-size:12px;font-weight:600;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:0 4px;}
@@ -793,6 +804,7 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .lp-days button:focus-visible{outline:2px solid var(--navy);outline-offset:-2px}
   .lp-acts{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
   .lp-sheets>summary{list-style:none;cursor:pointer}
+  .lp-sheets>summary.btn-sec{color:var(--ink);font-weight:500;}   /* 30 Nov 2026 (G1 card A5): .row-menu summary's caption grey and bold outranked the button's ink: 'Driver sheets' looked switched off */
   .lp-sheets>summary::-webkit-details-marker{display:none}
   .lp-sheets .row-menu-list{right:0;left:auto;min-width:260px}
   .lp-row.is-sel{background:var(--navy-soft);box-shadow:inset 2px 0 0 var(--navy);color:var(--ink)}
@@ -816,7 +828,9 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .lp-sh-h h5:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
   .lp-sh-acts{display:flex;flex-wrap:wrap;gap:8px}
   .lp-sh-body{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
-  @container (min-width:760px){ .lp-sh-body{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px} }
+  /* 28 Nov 2026 (two faults found walking the CLOCS routine on live at 1,150 px): at 760 px of the sheet the trips table (511 px, its cells never wrap) ran 47 px over the Take care block. Two
+     columns now only from 960 px, and the trips column is never narrower than its table (minmax(auto, …)) */
+  @container (min-width:960px){ .lp-sh-body{grid-template-columns:minmax(auto,1.1fr) minmax(0,1fr);gap:18px} }
   .lp-sh-tbl{width:100%}
   .lp-sh-tbl tr.is-break td{color:var(--muted)}
   .lp-sh-sub{display:block;font-size:12px;color:var(--muted)}
@@ -855,9 +869,10 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   @media (max-width:767px){.lp-row{grid-template-columns:1fr;gap:2px}.lp-row .lp-free{text-align:left}}
   .lp-nm{font-size:13px;font-weight:600}
   .lp-nm small{display:block;color:var(--muted);font-weight:500;font-size:12px}
-  .lp-track{position:relative;height:28px;background:var(--soft,#EDEEEF);border-radius:6px;overflow:hidden}
+  .lp-track{position:relative;height:28px;background:var(--surface-3);border-radius:6px;overflow:hidden}   /* 30 Nov 2026 (G1 card A12): the neutral grey token of each look (was a fixed #EDEEEF on the Dark page) */
   .lp-blk{position:absolute;top:2px;bottom:2px;border-radius:3px;font-size:12px;line-height:24px;color:#fff;overflow:hidden;white-space:nowrap;padding:0 4px;box-sizing:border-box;border-right:1px solid rgba(255,255,255,.6);background:var(--navy)}
-  .lp-blk.is-break{background:repeating-linear-gradient(135deg,#C6C8CC 0 4px,#E1E2E4 4px 8px);color:#34363A}
+  .lp-blk.is-break,.lp-key i.lp-key-brk{background:repeating-linear-gradient(135deg,var(--grey) 0 4px,var(--line) 4px 8px);color:var(--ink)}   /* 30 Nov 2026 (G1 card A12): the hatch from the look's greys (was fixed light) */
+  .lp-key i.lp-key-free{background:var(--surface-3);border:1px solid var(--grey);}
   /* 9 Nov 2026 (2.1-9b, card 9): a trip a planner can drag or move from its menu — a details whose summary is the block face */
   .lp-trip{position:absolute;top:2px;bottom:2px;min-width:24px;overflow:visible}
   .lp-trip summary.lp-blk{position:static;height:24px;display:block;list-style:none;cursor:grab;border:0;margin:0}
@@ -936,6 +951,10 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
      desk, three across on a tablet, two on a phone; the arc in the status's colour (the look's tokens), a word only on a gate that
      is not fine; one key line for the two marks. The table folds under it */
   .ga-chart{margin-top:8px;}
+  /* 29 Nov 2026: while a picked month loads, the month before keeps its room and is not shown or read out; the
+     line takes no room of its own */
+  .ga-wait-line{height:0;overflow:visible;position:relative;top:8px;white-space:nowrap;}
+  .ga-strip:has(> .ga-wait-line) > :not(.ct-row):not(.ga-wait-line), .ga-strip:has(> .ga-wait-line) .chart-tools{visibility:hidden;}
   .ga-tools{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;}
   .ga-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:4px;}
   .ga-head-v .row-st{font-family:var(--f-head);font-size:16px;font-weight:600;white-space:normal;}
@@ -944,7 +963,9 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   @media (max-width:1024px){ .ga-dials{grid-template-columns:repeat(3,minmax(0,1fr));} }
   @media (max-width:767px){ .ga-dials{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px;} }
   .ga-dials.ga-dials-phone{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px;}
-  .ga-dial{min-width:0;text-align:center;}
+  /* 28 Nov 2026: a dial's four parts (ring, name, figure, status word) sit on the list's own rows, so a name on two lines
+     keeps every gate's figure level with its neighbours' */
+  .ga-dial{min-width:0;text-align:center;display:grid;grid-template-rows:subgrid;grid-row:span 4;row-gap:0;align-content:start;}
   .ga-d-svg{display:block;width:100%;max-width:150px;height:auto;margin:0 auto;overflow:visible;}
   .ga-d-track{fill:none;stroke:var(--line-2);stroke-width:8;}
   .ga-d-arc{fill:none;stroke-width:8;stroke:var(--ink);}
@@ -952,7 +973,7 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .ga-d-near{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:2 2;}
   .ga-d-cap{stroke:var(--ink);stroke-width:2.5;}
   .ga-d-pct{font-family:var(--f-head);font-size:15px;font-weight:600;fill:var(--ink);}
-  .ga-d-name{margin-top:2px;font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .ga-d-name{margin-top:2px;font-size:12px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;text-wrap:balance;overflow-wrap:anywhere;}
   .ga-d-fig{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;}
   .ga-dial .row-st{margin-top:3px;font-size:12px;white-space:normal;justify-content:center;}
   .ga-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:10px;font-size:12px;color:var(--muted);}
@@ -1092,9 +1113,10 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .sim-onsite{border-top:1px solid var(--line);padding-top:6px;margin-top:4px;}
   .sim-dot-gate{background:radial-gradient(circle,#1F2024 0 2.5px,#FFFFFF 3px);border:2.5px solid #1F2024;width:15px;height:15px;}
   .sim-line{display:inline-block;width:18px;height:0;flex:0 0 auto;}
-  .sim-line-end{border-top:1.5px dashed #94A3B8;}
-  .sim-line-haul{border-top:3px dashed #7C3AED;}
-  .sim-line-busy{border-top:3px solid var(--navy);box-shadow:0 0 6px 2px rgba(29,78,216,.25);}   /* 5 Nov 2026 (task 0d-2) */
+  /* 27 Nov 2026 (claude/route-line-spec): the samples' colours are the route-line table's (--rl-simulation-map-…) */
+  .sim-line-end{border-top:1.5px dashed var(--rl-simulation-map-simulation-route-end);}
+  .sim-line-haul{border-top:3px dashed var(--rl-simulation-map-haul-stretch-color);}
+  .sim-line-busy{border-top:3px solid var(--navy);box-shadow:0 0 6px 2px var(--rl-simulation-map-peak-hours-road-key-shadow);}   /* 5 Nov 2026 (task 0d-2) */
   .sim-busy-note{position:absolute;top:10px;left:10px;z-index:3;max-width:calc(100% - 70px);background:#FFFFFF;color:#1F2024;border-left:4px solid var(--navy);border-radius:6px;box-shadow:0 4px 14px rgba(15,23,42,.18);padding:8px 12px;font-size:13px;font-weight:600;opacity:0;transform:translateY(-6px);transition:opacity .35s,transform .35s;pointer-events:none;}
   .sim-busy-note.on{opacity:1;transform:none;}
   .sim-wall .sim-busy-note{font-size:clamp(13px,1.6vh,26px);}
@@ -1295,6 +1317,7 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .la-xbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-bottom:8px;}
   .la-xbar>.unit-sw{margin-bottom:0;}
   .la-acct-short{color:var(--warn-text);font-weight:600;}
+  .la-note-cell{width:34%;min-width:220px;}   /* 30 Nov 2026 (G1 card A9): the Note column takes the room the row has */
   .la-flagline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);padding:9px 0;margin:4px 0 12px;font-size:13px;}
   .la-flagline>b{font-weight:600;color:var(--ink);}
   .la-fl{display:inline-flex;align-items:center;flex-wrap:wrap;gap:0 5px;min-width:0;}
@@ -1362,6 +1385,9 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .rd-table tr.rd-details td{height:auto;white-space:normal;background:var(--surface-2);padding:0;border-bottom:1px solid var(--line);}
   .rd-table tr.rd-details[hidden]{display:none;}
   .rd-scroll{container-type:inline-size;}
+  /* 28 Nov 2026 (two faults found walking the CLOCS routine on live at 1,150 px): the week table needed 939 px in an 886 px box, the Week column cut behind a sideways scroll: its status
+     words (and "Short … last week" under them) wrap when the room is short; nothing changes where the table fits */
+  [data-rd-table="lookahead"] td.rd-status,[data-rd-table="lookahead"] td.rd-status .row-st{white-space:normal;}
   .rd-dl{position:sticky;left:0;max-width:min(100cqw, 1100px);display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 24px;margin:0;padding:10px 16px 12px 40px;}
   .rd-i{min-width:0;}
   .rd-i dt{font-size:12px;font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;}
@@ -1386,6 +1412,8 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .row-st.rs-bad{color:var(--bad-text);} .row-st.rs-bad i{background:var(--red);border:0;border-radius:0;}
   .row-st.rs-draft i{background:transparent;border:2px solid var(--st-none);}
   [data-route-notes] .row-st, [data-busy-in-use] .row-st{white-space:normal;}   /* 26 Nov 2026 (B1): a long status word wraps in a narrow cell, its shape kept on the first line */
+  .st-sent .row-st{font-size:14px;white-space:normal;}   /* 30 Nov 2026 (L4 T32): a status sentence that was coloured words alone (Stockpiles, the Carbon planner's result) takes the status form at its old 14 px */
+  .sheet-words.warn-line>span:first-child::before{width:8px;height:8px;margin:0 6px 1px 1px;}
   .st-line.st-warn{color:var(--warn-text);} .st-line.st-warn>i:first-child{display:inline-block;width:9px;height:9px;margin:0 8px 1px 1px;background:var(--gold);transform:rotate(45deg);}   /* 26 Nov 2026 (B1): a status sentence, its shape first, no box */
   /* 16 Nov 2026 (step 1b): the best option card on Data -> Routes. A collision row never takes a status tint (R5, 16 Oct;
      John 16 Nov "Yes, plain words"): since 25 Nov a collision row is two counts with grey bars and plain words. Under 600 px of card the
@@ -1629,17 +1657,18 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .ph-seg button[aria-pressed="true"]{background:var(--navy-soft);color:var(--navy);}   /* 24 Nov 2026 (own look, stage 3): a tint, not a fill */
   .ph-days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:14px 0 12px;}
   .ph-day{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--muted);font:500 13px/1.2 var(--f-text);cursor:pointer;}
-  .ph-day b{font-size:18px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
+  .ph-day b{font-size:18px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;font-family:var(--f-head);}   /* 30 Nov 2026 (G1 card A18): figures and headings in Sora */
   .ph-day[aria-pressed="true"]{box-shadow:inset 0 -3px 0 var(--navy);color:var(--navy);}   /* 24 Nov 2026 (own look, B1 item 8): a chosen day is an underline only (3 px), no outline */
   .ph-day[aria-pressed="true"] b{color:var(--navy);}
   .ph-day.is-today:not([aria-pressed="true"]){border-style:dashed;border-color:var(--muted);}
   .ph-card{padding:16px;}
   .ph-card-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;}
-  .ph-card-h b{font-size:17px;color:var(--ink);}
+  .ph-card-h b{font-size:17px;color:var(--ink);font-family:var(--f-head);}
+  .ph-card-h.ph-lp-h{border-top:1px solid var(--ink);padding-top:10px;margin-top:12px;}   /* 30 Nov 2026 (G1 card A18): 'Lorry plan' under its 1 px ink line, as a site is */
   .ph-card-h span{font-size:14px;color:var(--muted);}
   .ph-figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:10px 0 8px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);}
   .ph-figs>span{display:block;padding:7px 8px 8px;border-left:1px solid var(--line);min-width:0;} .ph-figs>span:first-child{border-left:0;padding-left:0;}
-  .ph-figs b{display:block;font-size:20px;font-weight:700;color:var(--ink);}
+  .ph-figs b{display:block;font-size:20px;font-weight:700;color:var(--ink);font-family:var(--f-head);}
   .ph-note{font-size:14px;color:var(--muted);margin:2px 0 6px;}
   .ph-line{border-top:1px solid var(--line);}
   .ph-line>button{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;width:100%;min-height:48px;padding:10px 0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer;}
@@ -1658,7 +1687,7 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .ph-tw{flex:none;display:inline-block;width:7px;height:7px;margin:0 4px 0 2px;border-right:2px solid var(--ink-2,var(--ink));border-bottom:2px solid var(--ink-2,var(--ink));transform:rotate(-45deg);transition:transform .15s;}
   .ph-site-b[aria-expanded="true"] .ph-tw{transform:rotate(45deg);margin-top:-3px;}
   .ph-sn{flex:1;min-width:0;font:600 15px/1.3 var(--f-head);}
-  .ph-sf{flex:none;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .ph-sf{flex:none;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;font-family:var(--f-head);}
   .ph-s2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:3px;padding-left:19px;font-size:13px;color:var(--muted);}
   .ph-s2 .row-st{margin-top:0;}
   .ph-sm{margin-left:auto;font-variant-numeric:tabular-nums;}
@@ -1766,11 +1795,21 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .al-strip{display:flex;flex-wrap:wrap;gap:14px;align-items:center;border:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);border-radius:0;padding:8px 0;font-size:13px;background:none;margin-top:12px;}
   .al-strip b{font-size:16px;font-variant-numeric:tabular-nums;} .al-strip-btn{padding:4px 9px;font-size:13px;} .al-strip-words{flex-basis:100%;color:var(--muted);font-size:12px;}
 </style>
+<!-- route-line-styles:css:begin (GENERATED by backend/tools/route_line_styles_build.py from backend/route_line_styles.py; do not edit) -->
+<style id="route-line-styles">html:root{--rl-routes-map-loaded-leg-color:#3A3C41;--rl-routes-map-loaded-leg-color-dark:#D4D6DA;--rl-routes-map-loaded-leg-casing:#ffffff;--rl-routes-map-loaded-leg-casing-dark:#1F2024;--rl-routes-map-empty-leg-color:#8E9197;--rl-routes-map-empty-leg-color-dark:#9A9DA3;--rl-routes-map-empty-leg-casing:#ffffff;--rl-routes-map-empty-leg-casing-dark:#1F2024;--rl-routes-map-alternative-color:#8E9197;--rl-routes-map-alternative-color-dark:#7D8087;--rl-routes-map-alternative-casing:#ffffff;--rl-routes-map-alternative-casing-dark:#1F2024;--rl-routes-map-pick-color:#0B4EA2;--rl-routes-map-pick-color-dark:#8AB4F8;--rl-routes-map-pick-casing:#ffffff;--rl-routes-map-pick-casing-dark:#1F2024;--rl-routes-map-pick-halo:#0B4EA2;--rl-routes-map-in-use-casing:#ffffff;--rl-routes-map-ruled-out-stretch-color:#1F2024;--rl-routes-map-ruled-out-stretch-color-dark:#E6E7EA;--rl-routes-map-leg-arrow-fill:#ffffff;--rl-routes-map-leg-arrow-fill-dark:#1F2024;--rl-routes-map-not-routed-color:#DC2626;--rl-routes-map-usual-road-color:#B4B6BA;--rl-routes-map-usual-road-color-dark:#6E7177;--rl-routes-map-usual-road-casing:#FFFFFF;--rl-routes-map-usual-road-casing-dark:#26282C;--rl-routes-map-usual-road-x:#6B6E74;--rl-routes-map-usual-road-x-dark:#C9CBCF;--rl-routes-map-way-round-color:#F59E0B;--rl-commit-map-loaded-leg-color:#3A3C41;--rl-commit-map-loaded-leg-casing:#ffffff;--rl-commit-map-empty-leg-color:#8E9197;--rl-commit-map-empty-leg-casing:#ffffff;--rl-commit-map-later-this-week-color:#C6C8CC;--rl-commit-map-later-this-week-color-dark:#7D8087;--rl-simulation-map-haul-stretch-color:#7C3AED;--rl-simulation-map-peak-hours-road-color:#1D4ED8;--rl-simulation-map-peak-hours-road-key-shadow:rgba(29,78,216,.25);--rl-simulation-map-holding-chevrons-color:#1F2024;--rl-simulation-map-holding-chevrons-halo:#FFFFFF;--rl-simulation-map-simulation-route-color:#A9ABB0;--rl-simulation-map-simulation-route-end:#94A3B8;}</style>
+<!-- route-line-styles:css:end -->
 </head>
 <body>
 <div id="root"></div>
 
 <script type="text/babel" data-presets="react">
+// route-line-styles:begin (GENERATED by backend/tools/route_line_styles_build.py from backend/route_line_styles.py; do not edit)
+var ROUTE_LINE_STYLES = {"routes_map":{"loaded_leg":{"color":"#3A3C41","color_dark":"#D4D6DA","width":3,"offset":["interpolate",["linear"],["zoom"],9,-2.2,14,-4.5],"casing":"#ffffff","casing_dark":"#1F2024","casing_width":5,"casing_opacity":0.85,"emphasis":{"locations":{"width":2,"opacity":0.45,"casing_opacity":0.3},"routes":{"width":3,"opacity":1.0,"casing_opacity":0.85},"zones":{"width":2,"opacity":0.55,"casing_opacity":0.35}},"dim_factor":0.3,"key":"Out"},"empty_leg":{"color":"#8E9197","color_dark":"#9A9DA3","width":3,"offset":["interpolate",["linear"],["zoom"],9,-2.2,14,-4.5],"casing":"#ffffff","casing_dark":"#1F2024","casing_width":5,"casing_opacity":0.85,"key":"Back"},"alternative":{"color":"#8E9197","color_dark":"#7D8087","width":2.4,"opacity":1,"casing":"#ffffff","casing_dark":"#1F2024","casing_width":5.4,"key":"Alternative"},"pick":{"color":"#0B4EA2","color_dark":"#8AB4F8","width":3.4,"casing":"#ffffff","casing_dark":"#1F2024","casing_width":6.4,"halo":"#0B4EA2","halo_opacity":0.3,"halo_width":["interpolate",["linear"],["zoom"],9,11,14,16],"key":"Picked"},"in_use":{"width":3.2,"casing":"#ffffff","casing_width":6,"casing_opacity":1},"ruled_out_stretch":{"color":"#1F2024","color_dark":"#E6E7EA","width":7,"cap":"butt"},"leg_arrow":{"fill":"#ffffff","fill_dark":"#1F2024","halo_width":2,"spacing":110,"size":["interpolate",["linear"],["zoom"],9,0.8,14,1.1],"offset":["interpolate",["linear"],["zoom"],9,["literal",[0,-5]],14,["literal",[0,-8]]]},"not_routed":{"color":"#DC2626","width":2,"opacity":0.9,"dash":[2,2],"key":"No route found"},"usual_road":{"color":"#B4B6BA","color_dark":"#6E7177","casing":"#FFFFFF","casing_dark":"#26282C","x":"#6B6E74","x_dark":"#C9CBCF","width":2.6,"casing_width":5,"x_every":66,"x_size":15},"way_round":{"color":"#F59E0B","width":10.5,"near_m":30,"min_run_m":150}},"commit_map":{"loaded_leg":{"color":"#3A3C41","width":4,"offset":["interpolate",["linear"],["zoom"],8,-1.5,12,-4],"casing":"#ffffff","casing_width":6.5,"casing_opacity":0.9,"key":"Out (loaded)","key_today":"Today, out (loaded)"},"empty_leg":{"color":"#8E9197","width":2.5,"offset":["interpolate",["linear"],["zoom"],8,-1.5,12,-4],"casing":"#ffffff","casing_width":5,"casing_opacity":0.9,"key_height":3,"key_today":"Today, back (empty)"},"later_this_week":{"color":"#C6C8CC","color_dark":"#7D8087","width":2,"opacity":0.9,"key":"Later this week"}},"simulation_map":{"haul_stretch":{"color":"#7C3AED","app_var":"--chart-4","width":4,"dash":[1.5,1],"key_width":3,"key":"Haul road (assigned speed)"},"peak_hours_road":{"color":"#1D4ED8","app_var":"--navy","width":2.6,"glow_width":12,"glow_blur":6,"glow_opacity":0,"on_opacity":0.95,"glow_on_opacity":0.16,"main_faded_opacity":0.25,"main_width":1.6,"key_width":3,"key_shadow":"rgba(29,78,216,.25)"},"holding_chevrons":{"glyph":"›","size":18,"spacing":34,"color":"#1F2024","app_var":"--ink","halo":"#FFFFFF","halo_width":1.2},"simulation_route":{"color":"#A9ABB0","width":1.6,"opacity":0.75,"end":"#94A3B8","end_width":1,"end_dash":[2,2],"end_key_width":1.5,"end_key":"Route end to its gate"}}};
+// route-line-styles:end
+// 27 Nov 2026 (claude/route-line-spec): every route line's colour, width, casing, side step and mark on the app's maps is
+// the route-line table's (backend/route_line_styles.py), written just above by backend/tools/route_line_styles_build.py.
+// RLS_R is Data → Routes' map, RLS_C the Dashboard's and the Look-ahead's map of the week, RLS_S the Simulation's.
+var RLS_R = ROUTE_LINE_STYLES.routes_map, RLS_C = ROUTE_LINE_STYLES.commit_map, RLS_S = ROUTE_LINE_STYLES.simulation_map;
 // ---- G2, 16 Sep 2026: the tenant's own words and units ---------------------------
 // TENANT mirrors /api/meta's `tenant` block into a module-level object so plain helpers
 // can read it, exactly as VEH does for vehicle labels. CUR() is the currency SYMBOL every
@@ -2180,9 +2219,9 @@ const INFO = {
   "dash.fig.vehicles": { title: "Vehicles needed", text: "The most vehicles any one month needs, adding up every line in view. A line with no route worked out yet is left out.", guide: "3-1-filters-and-the-six-cards", tech: "t1-vehicles" },
   "dash.fig.delivered": { title: "Delivered against plan", text: "Tonnes reported against tonnes planned, both to the last whole week reported. Within the shortfall share on Config → Planning it is on plan; further under, it is flagged.", guide: "6-4-account-view-what-actually-happened-last-week", tech: "t1-delivered" },
   "dash.fig.target": { title: "Carbon target", text: "How far the approved plan is under or over the carbon target with the agreed Carbon planner decisions, then as forecast. All-in: making the material, transport and waste disposal.", guide: "6-5-reading-the-carbon-target", tech: "t1-carbon" },
-  "dash.week": { title: "Planned this week", text: "The tonnes and loads planned for the Look-ahead's commit week. The status counts last week's lines short by more than the share set on Config → Planning.", guide: "6-3-commit-view-this-week-by-day" },
+  "dash.week": { title: "Planned this week", text: "The tonnes and loads planned for the Look-ahead's This week. The status counts last week's lines short by more than the share set on Config → Planning.", guide: "6-3-commit-view-this-week-by-day" },
   "dash.delivered": { title: "Delivered against plan", text: "Tonnes reported delivered, as a share of the tonnes planned, both to the last whole week reported. The second line gives the share of the whole plan in view. A line nobody has reported counts as undelivered.",
-    how: "Actuals are typed each week on Look-ahead → Account. A day's actual rolls into its week.", guide: "6-4-account-view-what-actually-happened-last-week", tech: "t1-delivered" },
+    how: "Actuals are typed each week on Look-ahead → Last week. A day's actual rolls into its week.", guide: "6-4-account-view-what-actually-happened-last-week", tech: "t1-delivered" },
   "dash.carbon": { title: "Transport carbon", text: "The lorry carbon of the routed lines in view, in tonnes of CO₂e: the loaded leg there, and as much of the empty way back as each route charges (Data → Routes). Lines with no route yet are left out.",
     how: "Trips × (loaded distance × the vehicle's laden factor + return distance × the route's return share × its empty factor). The factors are the government's per vehicle-km, 100 % and 0 % laden, on Config → Vehicles.", source: "DESNZ greenhouse gas conversion factors, 2026", guide: "3-1-filters-and-the-six-cards", tech: "t1-return" },
   // 8 Nov 2026 (v2.1): the return journey, on a route's planning figures and on Config → Planning
@@ -2192,8 +2231,8 @@ const INFO = {
     how: "A route from a supplier's end (quarry, plant, works, depot, railhead, port) takes the first choice; any other start, such as a haul from a site or muck-away, the second; a concrete mixer the third whatever its route.", source: "RICS Whole life carbon assessment, 2023: 43 % of the loaded distance as the UK default, 100 % where no return load is possible", tech: "t1-return" },
   "dash.coverage": { title: "Lines with a route", text: "A line's distance, carbon and fair cost need its route worked out for its vehicle, on Data → Routes. Until then those totals leave the line out; they never guess.", tech: "t2-routing" },
   "dash.diesel": { title: "Diesel price", text: "The diesel price the fair cost uses: the latest government weekly figure, or one typed on Config → Costing · fuel. With no price there is no fair cost.", guide: "9-5-money-settings", tech: "t1-fair" },
-  "dash.moved": { title: "Tonnes moved", text: "The tonnes reported delivered on the lines in view, from the week actuals typed on Look-ahead → Account. Nothing is assumed delivered.", guide: "6-4-account-view-what-actually-happened-last-week", tech: "t1-delivered" },
-  "dash.actual_cost": { title: "Actual cost typed", text: "The actual cost typed with the week actuals on Look-ahead → Account, for the weeks in view. It is typed, never worked out.", guide: "6-4-account-view-what-actually-happened-last-week" },
+  "dash.moved": { title: "Tonnes moved", text: "The tonnes reported delivered on the lines in view, from the week actuals typed on Look-ahead → Last week. Nothing is assumed delivered.", guide: "6-4-account-view-what-actually-happened-last-week", tech: "t1-delivered" },
+  "dash.actual_cost": { title: "Actual cost typed", text: "The actual cost typed with the week actuals on Look-ahead → Last week, for the weeks in view. It is typed, never worked out.", guide: "6-4-account-view-what-actually-happened-last-week" },
   "dash.reported": { title: "On reported months", text: "Delivered ÷ planned, counting only the months that have an actual. It shows how close to plan the reported months ran.", tech: "t1-delivered" },
   "dash.trips": { title: "Trips", text: "Loaded runs: tonnes ÷ the vehicle's payload, rounded up for each month of each line. The Look-ahead uses the same figure.", tech: "t1-trips" },
   "dash.distance": { title: "Lorry distance", text: "Trips × the route distance for the line's vehicle, both legs. A line whose route is not worked out yet adds nothing.", tech: "t1-distance" },
@@ -2242,25 +2281,28 @@ const INFO = {
   "clp.trips_avoided": { title: "Lorry trips avoided", text: "Loads each month as planned and with the decisions agreed with the carbon target, and the difference.",
     how: "Only a decision that changes the lorry, the supplier or the route changes trips; one that changes only the material does not.", guide: "3-5-clp-monitoring", tech: "t1-clp" },
   // 11 Nov 2026 (card 4, John's yes): the planned and recorded tonnes, first in CLP monitoring
-  "clp.recorded_tonnes": { title: "Planned and recorded tonnes", text: "Planned: the approved plan. Recorded: tonnes typed on Account (a week's actual), the Dashboard's Delivered against plan. A month with nothing typed is not recorded, not zero.",
+  "clp.recorded_tonnes": { title: "Planned and recorded tonnes", text: "Planned: the approved plan. Recorded: tonnes typed on Look-ahead → Last week (a week's actual), the Dashboard's Delivered against plan. A month with nothing typed is not recorded, not zero.",
     guide: "3-5-clp-monitoring", tech: "t1-clp" },
   // 14 Oct 2026 (bundle G, W17)
   "la.lorryplan": { title: "Lorry plan", text: "Each lorry's day used to the full: a day's loads from one load point in one kind of lorry, chained into as few lorry-days as the UK drivers' hours rule allows, trips in the driver's order.",
     how: "As booked is each line's own whole lorries, as the grid counts them. Chained by load point keeps the same loads on the same days with fewer lorries. Week compressed pools the week's loads so a part-used last lorry becomes one full lorry on fewer days: a suggestion until Apply. Planners and admins can drag a trip to another lorry of its load point (or, compressed, to another day); a drop that would pass the driver's day is refused, and the arrangement is kept for the week until its loads change. A planning figure, never a check of anyone's hours.", guide: "ug-lorry-plan", tech: "t1-lorry-plan" },
+  // 30 Nov 2026 (the L4 critique, G1 card A17): the Lorry plan's note, its one line on screen and the rest here (the plan's
+  // own sentences, shown as the box's values)
+  "la.lorryplan_rule": { title: "How each lorry's day is planned", text: "A planning figure. The rule each lorry's day is planned by:", guide: "6-3-commit-view-this-week-by-day" },
   "la.gates": { title: "Gates this week", text: "Each gate's planned lorries a day this week, every team together, against what it can check in. Gold, Queue likely, from 85 %; red, Over gate capacity, past it or on a closed day.",
     how: "What a gate can check in = its open minutes (its hours, or the default gate hours where none are typed, less its shut times and the no-delivery peak bands) ÷ its check-in minutes a lorry. Planned arrivals spread evenly; no hourly peak is known. The days are this page's own: the month spread over its calendar weeks, rounded up a day, so a day can be busier than the Dashboard's month average.", guide: "6-3-commit-view-this-week-by-day", tech: "t1-gates" },
   // 8 Nov 2026 (2.1-13): the week maps' "i" boxes (the hover hint left the key row)
-  "map.commit.today": { title: "Today on the map", text: "Bold: today's lines, green out and amber back. Faded grey: later this week. A line's tag is today's load. Zoom in for the gates; point at a line for its figures and team.", guide: "3-3-charts-and-the-folded-sections" },
-  "map.commit.week": { title: "This week's movements", text: "Each line of the week, out (loaded) in green. The tag on a line is its load this week. Zoom in for the gates; point at a line for its figures and team.", guide: "6-3-commit-view-this-week-by-day" },
+  "map.commit.today": { title: "Today on the map", text: "Bold: today's lines, ink out and grey back. Faded grey: later this week. A line's tag is today's load. Zoom in for the gates; point at a line for its figures and team.", guide: "3-3-charts-and-the-folded-sections" },
+  "map.commit.week": { title: "This week's movements", text: "Each line is a route out, loaded. Its tag gives the week's load and trips. Zoom in for the gates; point at a line for its figures and team.", guide: "6-3-commit-view-this-week-by-day" },
   "dash.today": { title: "Today", text: "What the Look-ahead plans for today. Each line says reported (an actual is typed), confirmed, edited (not yet confirmed) or planned (follows the week, not yet confirmed).", guide: "6-3-commit-view-this-week-by-day" },
-  "dash.today_t": { title: "Tonnes today", text: "Each line's planned quantity for today, in tonnes, from the Look-ahead's commit week.", guide: "6-3-commit-view-this-week-by-day" },
+  "dash.today_t": { title: "Tonnes today", text: "Each line's planned quantity for today, in tonnes, from the Look-ahead's This week.", guide: "6-3-commit-view-this-week-by-day" },
   "dash.today_trips": { title: "Trips today", text: "Loaded trips today: tonnes ÷ payload, rounded up for each line, and the lorry distance on lines with a route.", tech: "t1-trips" },
   "dash.today_veh": { title: "Vehicles today", text: "For each line, today's trips ÷ what one vehicle does in a driver's day on that route (the shift less the required break, at most 9 hours driving), added up. A line with no route yet needs an unknown number.", tech: "t1-vehicles" },
   "dash.today_reported": { title: "Reported today", text: "Lines with a day actual typed for today on the Look-ahead.", guide: "6-3-commit-view-this-week-by-day" },
   "dash.week_to_date": { title: "This week to date", text: "The week's planned tonnes up to today. The bar fills as day actuals are typed.", guide: "6-3-commit-view-this-week-by-day" },
   "dash.last_week": { title: "Last week", text: "Last week's account: tonnes reported against tonnes planned on the reported lines, and how many lines held their plan.", guide: "6-4-account-view-what-actually-happened-last-week" },
   "dash.stock": { title: "Stockpile capacity", text: "Each stockpile's stock at the end of each week, as a share of its capacity. Solid = recorded; dashed = the plan. A week nobody recorded uses the plan. Red dots: over capacity.",
-    how: "Balance = the opening balance + what came in − what went out. In: the week actuals delivered there, or the approved plan where nothing was recorded. Out: the figure typed on Look-ahead → Account, or the planned use (Plan → Stockpiles).", guide: "6-4-account-view-what-actually-happened-last-week", tech: "t1-stock" },
+    how: "Balance = the opening balance + what came in − what went out. In: the week actuals delivered there, or the approved plan where nothing was recorded. Out: the figure typed on Look-ahead → Last week, or the planned use (Plan → Stockpiles).", guide: "6-4-account-view-what-actually-happened-last-week", tech: "t1-stock" },
   "dash.chart.demand": { title: "Material demand over time", text: "The planned quantity in each month, stacked by material, for the lines in view." },
   "dash.rc.planned": { title: "Planned, not measured", text: "Planned from the approved loads, so far from recorded loads. A trip's figures are those saved on the day of the choice.", guide: "route-choices-record", tech: "t1-route-choices-record" },
   "ro.figures": { title: "How these are worked out", text: "A trip is out, back and the time at each end. Trips a day are those that fit the shift with the legal break and 9 h driving.", guide: "ug-route-figures" },
@@ -2279,7 +2321,7 @@ const INFO = {
   "la.commit": { title: "Planned quantity by day", text: "Each line's plan for each weekday of the week, in the unit chosen above. In Tonnes, click a day to type its plan while the week is not confirmed. ✎ marks a day typed by hand.",
     how: "A day follows the week ÷ 5 until it is typed. Monday to Friday only: Saturday and Sunday are held at 0 and not shown. Confirm locks the whole week as the haulier sheet. Figures are planning figures, not plated weights.", guide: "6-3-commit-view-this-week-by-day", tech: "t1-trips" },
   "la.variance": { title: "Difference", text: "Planned against actual, in words: short or over. Amber: short by more than the share set on Config → Planning. An empty actual is not zero: it is not reported.",
-    how: "Nothing is added when you save an actual: only Add to this week writes into the commit week, and only if that week is not already confirmed.", guide: "6-4-account-view-what-actually-happened-last-week", tech: "t1-delivered" },
+    how: "Nothing is added when you save an actual: only Add to this week writes into This week, and only if that week is not already confirmed.", guide: "6-4-account-view-what-actually-happened-last-week", tech: "t1-delivered" },
   "la.spread": { title: "Add to this week", text: "Divides the shortfall not yet added across the remaining weekdays of the following week (all of Monday to Friday when it has not started). A second press adds only what the first did not.",
     how: "Saturday and Sunday stay 0 unless you type them. It is refused if that week is confirmed.", guide: "6-4-account-view-what-actually-happened-last-week" },
   "la.cost_quote": { title: "Planned cost", text: "The route's own rates, or the target rate from Config where the route has none (marked target). + fuel surcharge is the same quote with the surcharge; the quote is never replaced.",
@@ -3130,6 +3172,8 @@ function GateArrivalsPanel({ ga, err, month, months, onMonth, sited, phone, onOp
     ? <div className="ct-strip ga-strip" data-gate-arrivals="error" data-guide="dash-gates"><span className="ct-line">The gate arrivals did not load.</span></div>
     : null;
   const gates = ga.gates || [];
+  // 29 Nov 2026: the gates held are another month's until the picked month's read returns (the reply names its month)
+  const waiting = ga.month != null && month != null && ga.month !== month;
   const state = gates.length === 0 ? "none" : "set";
   const count = (months && months.count) || 60, startYear = (months && months.start_year) || 2026;
   // the dials: one a gate, the fullest first (by share of capacity; gates with none after, busiest first)
@@ -3161,6 +3205,9 @@ function GateArrivalsPanel({ ga, err, month, months, onMonth, sited, phone, onOp
           {dialsOn && <ChartTools inline title={picTitle} scope={[ga.label, sited || null]} getPlot={async () => gaDialsPicture(shown, dialName)} />}
         </div>
       </div>
+      {/* 29 Nov 2026: a month picked whose read has not come back. The month before stays in place, unseen (so nothing
+          below moves), and this line stands where its headline was: never one month's name over another month's gates */}
+      {waiting && <div className="ga-wait-line" data-ga-wait={err ? "error" : "loading"} role="status"><span className="ct-line">{err ? "The gate arrivals did not load." : `Loading ${monthLabelAbs(month, startYear)}…`}</span></div>}
       {state === "none" && <EmptyState kind="none" title={sited ? `No gates at these sites in ${ga.label}` : `No approved lines in ${ga.label}`} body={sited ? "Pick another month or more sites." : "Pick another month, or approve a line."}
         action={!sited && onOpen ? <button type="button" className="btn-sec" data-ga-empty-go="forecasts" onClick={() => onOpen("forecasts")}>Open Forecasts</button> : null} />}
       {state === "none" && nextLine && <div className="ga-head">{nextLine}</div>}
@@ -4113,7 +4160,7 @@ function Dashboard({ meta, initialData, initialWeek, initialTarget, initialGates
         <Group title="Delivered to date" tone="var(--ok-text)">
           <Fig value={K.actualT == null ? "—" : bigNum(K.actualT)} label="tonnes moved" sub={K.actualT == null ? "nothing reported yet" : `reported on ${K.reportedN} of ${D.lines} plan lines`} tone="var(--ok-text)"
                info={{ id: "dash.moved", value: K.actualT == null ? "No week actual typed yet against any line in view." : `${grp(K.actualT)} t reported on ${K.reportedN} plan line${K.reportedN === 1 ? "" : "s"}` }} />
-          <Fig value={K.deliveredPct == null ? "—" : K.deliveredPct.toFixed(1) + " %"} label="of plan" sub={K.actualT == null ? "type actuals on Look-ahead → Account" : K.deliveredPct == null ? "no whole week reported yet" : `${bigNum(K.plannedToDate)} t planned to ${K.cutWords}`} tone="var(--ok-text)"
+          <Fig value={K.deliveredPct == null ? "—" : K.deliveredPct.toFixed(1) + " %"} label="of plan" sub={K.actualT == null ? "type actuals on Look-ahead → Last week" : K.deliveredPct == null ? "no whole week reported yet" : `${bigNum(K.plannedToDate)} t planned to ${K.cutWords}`} tone="var(--ok-text)"
                info={{ id: "dash.delivered", value: K.deliveredPct == null ? "Nothing reported yet." : `To ${K.cutWords}: ${grp(K.actualToCut)} t delivered ÷ ${grp(K.plannedToDate)} t planned. Whole plan: ${grp(K.actualT)} t ÷ ${grp(K.totT)} t planned in view.` }} />
           <Fig value={K.actualEur == null ? "—" : `${CUR()}` + eurK(K.actualEur)} label={`actual ${CUR()} typed`} sub={K.actualEur == null ? "no actual cost typed" : (K.planned ? `planned ${CUR()}${eurK(K.planned.eur)}` : `no planned ${CUR()}`)}
                info={{ id: "dash.actual_cost", value: K.actualEur == null ? "None typed yet." : `${CUR()}${grp(K.actualEur)} typed` }} />
@@ -4260,7 +4307,7 @@ function Dashboard({ meta, initialData, initialWeek, initialTarget, initialGates
         <Group title="Delivered to date" tone="var(--ok-text)">
           <Fig value={K.actualT == null ? "—" : bigNum(K.actualT)} label="tonnes moved" sub={K.actualT == null ? "nothing reported yet" : `reported on ${K.reportedN} of ${D.lines} plan lines`} tone="var(--ok-text)"
                info={{ id: "dash.moved", value: K.actualT == null ? "No week actual typed yet against any line in view." : `${grp(K.actualT)} t reported on ${K.reportedN} plan line${K.reportedN === 1 ? "" : "s"}` }} />
-          <Fig value={K.deliveredPct == null ? "—" : K.deliveredPct.toFixed(1) + " %"} label="of plan" sub={K.actualT == null ? "type actuals on Look-ahead → Account" : K.deliveredPct == null ? "no whole week reported yet" : `${bigNum(K.plannedToDate)} t planned to ${K.cutWords}`} tone="var(--ok-text)"
+          <Fig value={K.deliveredPct == null ? "—" : K.deliveredPct.toFixed(1) + " %"} label="of plan" sub={K.actualT == null ? "type actuals on Look-ahead → Last week" : K.deliveredPct == null ? "no whole week reported yet" : `${bigNum(K.plannedToDate)} t planned to ${K.cutWords}`} tone="var(--ok-text)"
                info={{ id: "dash.delivered", value: K.deliveredPct == null ? "Nothing reported yet." : `To ${K.cutWords}: ${grp(K.actualToCut)} t delivered ÷ ${grp(K.plannedToDate)} t planned. Whole plan: ${grp(K.actualT)} t ÷ ${grp(K.totT)} t planned in view.` }} />
           <Fig value={K.actualEur == null ? "—" : `${CUR()}` + eurK(K.actualEur)} label={`actual ${CUR()} typed`} sub={K.actualEur == null ? "no actual cost typed" : (K.planned ? `planned ${CUR()}${eurK(K.planned.eur)}` : `no planned ${CUR()}`)}
                info={{ id: "dash.actual_cost", value: K.actualEur == null ? "None typed yet." : `${CUR()}${grp(K.actualEur)} typed` }} />
@@ -4510,7 +4557,7 @@ function DashboardToday({ meta, week, err, wall, fill }){
         {week && <>
           <div className={"grid grid-cols-2 gap-x-4 gap-y-3 mt-3" + (fill ? " today-figs" : " xl:grid-cols-4")}>
             <Big value={T.lines ? bigNum(T.t) : "—"} label="tonnes" sub={T.lines ? `today · ${T.lines} line${T.lines === 1 ? "" : "s"} · ${T.confirmed} confirmed` : (lines.length ? "nothing planned today" : "no lines this week")}
-                 info={{ id: "dash.today_t", value: T.lines ? `${grp(T.t)} t planned for today across ${T.lines} line${T.lines === 1 ? "" : "s"}` : "No line has a planned quantity on today's date in the commit week." }} />
+                 info={{ id: "dash.today_t", value: T.lines ? `${grp(T.t)} t planned for today across ${T.lines} line${T.lines === 1 ? "" : "s"}` : "No line has a planned quantity on today's date in This week." }} />
             <Big value={T.lines ? grp(T.trips) : "—"} label="trips" sub={T.lines ? `today · ${grp(dist(T.km))} ${DU()}` : "—"} info={{ id: "dash.today_trips", value: T.lines ? `${grp(T.trips)} loaded trips, ${grp(dist(T.km))} lorry-${DU()}` : "" }} />
             <Big value={T.lines ? grp(T.veh) : "—"} label="vehicles" sub={T.lines ? "on the road today" : "—"} tone="var(--navy-deep)" info={{ id: "dash.today_veh", value: T.lines ? `${grp(T.veh)} vehicles needed today` : "" }} />
             <Big value={T.lines ? `${T.reported} / ${T.lines}` : "—"} label="reported" sub="day actuals typed today" info={{ id: "dash.today_reported" }} />
@@ -4522,7 +4569,7 @@ function DashboardToday({ meta, week, err, wall, fill }){
               <div className="text-xs text-slate-500 mt-1">{bigNum(T.wkPlanT)} t · {grp(T.wkTrips)} trips planned this week{T.wkToDateReported ? ` · ${T.wkToDateReported} of ${T.wkToDateDays} line-days reported` : " · no day actuals yet"}</div>
             </div>
             <div>
-              <div className="flex justify-between"><span className="font-semibold text-slate-700">Last week{acct && acct.week ? ` · W${acct.week.week_index}` : ""}<InfoTip id="dash.last_week" value={acct && acct.week ? (acct.reported ? [`${grp(acct.actual_t)} t reported against ${grp(acctReportedPlanT)} t planned on the ${acct.reported} reported lines`, `${acct.delivered} of ${acct.lines} held (≥ ${Math.round((acct.hold_band || 0.98) * 100)} %)`] : "Nothing reported for last week yet: type actuals on Look-ahead → Account.") : "No account week yet."} /></span><span className="tabular-nums">{acctPct != null ? `${acctPct.toFixed(0)} % of plan` : (acct && acct.week ? "not reported" : "—")}</span></div>
+              <div className="flex justify-between"><span className="font-semibold text-slate-700">Last week{acct && acct.week ? ` · W${acct.week.week_index}` : ""}<InfoTip id="dash.last_week" value={acct && acct.week ? (acct.reported ? [`${grp(acct.actual_t)} t reported against ${grp(acctReportedPlanT)} t planned on the ${acct.reported} reported lines`, `${acct.delivered} of ${acct.lines} held (≥ ${Math.round((acct.hold_band || 0.98) * 100)} %)`] : "Nothing reported for last week yet: type actuals on Look-ahead → Last week.") : "No account week yet."} /></span><span className="tabular-nums">{acctPct != null ? `${acctPct.toFixed(0)} % of plan` : (acct && acct.week ? "not reported" : "—")}</span></div>
               <Bar pct={acctPct != null ? acctPct : 0} />
               <div className="text-xs text-slate-500 mt-1">{acct && acct.week ? `${acct.reported} of ${acct.lines} lines reported · ${acct.delivered} held to plan${acct.shortfall ? ` · ${grp(acct.shortfall)} short` : ""}` : "—"}</div>
             </div>
@@ -5260,9 +5307,10 @@ const GUIDE_STEPS = {
   lookahead: [
     // 11 Oct 2026 (guide update): Commit opens on this week; a seasonal window is not a Look-ahead flag; actuals are
     // typed per week on Account, and the old step 3 named a figure that was never on screen
-    { anchor: "lookahead-tabs", title: "This week, by day.", body: "Commit shows this week's plan by route and by day. Use the next week switch to plan ahead, and Confirm week to lock it as the haulier sheet." },
+    // 30 Nov 2026 (the L4 critique, G1 card A20): the tabs' own names (Last week · This week · Next week · Weeks ahead; By site)
+    { anchor: "lookahead-tabs", title: "This week, by day.", body: "This week shows the week's plan by site and by day. Next week is the tab beside it; Confirm week locks it as the haulier sheet." },
     { anchor: "lookahead-flags", title: "Flags.", body: "Road closures or restrictions, route caps, routes shared with another team, shortages and over-full stockpiles show here. Flags never block anything." },
-    { anchor: "lookahead-tabs", title: "Actuals.", body: "On Account, type what really moved last week. A line that reaches 98% of its plan counts as delivered." },
+    { anchor: "lookahead-tabs", title: "Actuals.", body: "On Last week, type what really moved. A line that reaches 98% of its plan counts as delivered." },
   ],
   carbon: [
     { anchor: "carbon-compare", title: "1. Your approved plan.", body: "Its carbon in tCO2e and its lorry loads: where you start." },
@@ -7542,8 +7590,8 @@ function StockpilesPage({ meta, access, who }){
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h2 className="text-[17px] font-bold text-[color:var(--navy-deep)]">{sp.name}</h2>
-              {status && <div className="text-sm font-semibold" data-stock-status={status.tone || "none"}
-                style={{ color: status.tone === "bad" ? "var(--bad-text)" : status.tone === "warn" ? "var(--warn-text)" : status.tone === "ok" ? "var(--ok-text)" : "var(--muted)" }}>{status.text}</div>}
+              {status && (status.tone ? <div className="st-sent" data-stock-status={status.tone}><RowStatus tone={status.tone} word={status.text} /></div>
+                : <div className="text-sm font-semibold" data-stock-status="none" style={{ color: "var(--muted)" }}>{status.text}</div>)}
               {sp.forecast && !sp.use_planned && <div className="text-[13px] text-slate-500">No use planned yet.</div>}
               {(() => { const pr = stockProblem(sp), w = pr && sp.weeks.find(x => x.from === pr.from);
                 if(!w || !sp.capacity_qty) return null;
@@ -7621,7 +7669,7 @@ function StockpilesPage({ meta, access, who }){
 
           <h3 className="text-sm font-semibold text-slate-700 mt-4 mb-1">Forecast <span className="font-normal text-slate-500">% full, solid recorded, dashed planned</span></h3>
           {chartCfg ? <ChartCanvas config={chartCfg} title={`Stockpile forecast, % full: ${sp.name}`} /> : <p className="text-sm text-slate-500">Give it a capacity to see how full it gets.</p>}
-          {!canPlan && <p className="text-[13px] text-slate-500 mt-2">Planners set the plan. Type what came out each week on Look-ahead → Account.</p>}
+          {!canPlan && <p className="text-[13px] text-slate-500 mt-2">Planners set the plan. Type what came out each week on Look-ahead → Last week.</p>}
         </div>
       </>)}
     </div>
@@ -12571,7 +12619,9 @@ function CarbonPage({ meta, access, who, initialData, initialTarget }){
           ) : (
             <>
               <div className={big} style={{ fontSize: "clamp(1.4rem, 2vw, 2rem)" }}>{t1(A.totals.total_t)} <span className="text-sm font-semibold text-slate-500">tCO2e</span>{busy && <span className={hint + " font-normal"}> updating…</span>}</div>
-              <p className="text-sm font-semibold mt-1 tabular-nums" style={{ color: tone(A.delta_t) }}>{resultWords}</p>
+              {Math.abs(A.delta_t || 0) > 0.0005
+                ? <div className="st-sent mt-1 tabular-nums" data-carbon-result={A.delta_t < 0 ? "ok" : "bad"}><RowStatus tone={A.delta_t < 0 ? "ok" : "bad"} word={resultWords} /></div>
+                : <p className="text-sm font-semibold mt-1 tabular-nums" style={{ color: tone(A.delta_t) }} data-carbon-result="none">{resultWords}</p>}
               <p className="text-sm text-slate-700 tabular-nums">{loadsChange}</p>
               <h3 className={h3 + " mt-4"}>Which decisions change carbon most</h3>
               {!(A.drivers || []).length ? (
@@ -12888,6 +12938,48 @@ function LaKpi({ label, value, unit, sub, warn, edge, info, tone }){
       {sub ? <div className={"la-fig-sub" + (warn ? " warn-line" : "")} data-la-fig-sub={warn ? "warn" : "plain"}><span>{sub}</span></div> : null}
     </div>
   );
+}
+// 30 Nov 2026 (the L4 critique, G1 card A3): the Look-ahead's failed read, desk and phone: the status square and the
+// helper's one sentence in ink (errSay), no tinted box; "Try again" re-reads while nothing is loaded
+// 30 Nov 2026 (G1 card A6): the Confirm box's four optional notes, the stored field and its label ("Ground conditions" for
+// the stored "wetness", a proposal on the card)
+const LA_CONFIRM_NOTES = [["weather", "Weather"], ["wetness", "Ground conditions"], ["traffic", "Traffic"], ["other", "Anything else"]];
+function LaLoadErr({ err, onRetry }){
+  return (
+    <div className="la-err" role="alert" data-la-err="1">
+      <span className="row-st rs-bad"><i aria-hidden="true"></i><span className="la-err-w">{err}</span></span>
+      {onRetry && <button type="button" className="btn-sec" onClick={onRetry}>Try again</button>}
+    </div>
+  );
+}
+// 30 Nov 2026 (G1 card A11): a cold first load draws the week's strip at once, its labels with a dash for each figure,
+// so the page does not jump when the read arrives (the one loading line is the subtitle's). Weeks ahead has no strip.
+function LaColdFrame({ view, bucket }){
+  const dash = "—";
+  if(view === "commit") return (
+    <div className="la-figs-box mb-3" data-la-cold="commit">
+      <div className="fig-strip la-figs" aria-hidden="true">
+        <LaKpi label="Planned" value={dash} />
+        <LaKpi label="Loads" value={dash} />
+        <LaKpi label="Lorries, busiest day" value={dash} />
+        <LaKpi label={DU() === "mi" ? "Tonne-miles" : "Tonne-km"} value={dash} />
+        <LaKpi label="Diesel, per litre" value={dash} />
+        <LaKpi label="Planned cost" value={dash} />
+        <LaKpi label={bucket === "next" ? "Delivered this week" : "Delivered last week"} value={dash} />
+      </div>
+    </div>
+  );
+  if(view === "account") return (
+    <div className="la-figs-box mb-3" data-la-cold="account">
+      <div className="fig-strip la-figs la-figs-4" aria-hidden="true">
+        <LaKpi label="Delivered" value={dash} />
+        <LaKpi label="Moved" value={dash} />
+        <LaKpi label="Short" value={dash} />
+        <LaKpi label="Can be added" value={dash} />
+      </div>
+    </div>
+  );
+  return <div data-la-cold="horizon"></div>;
 }
 // 25 Nov 2026 (B1): a day in this year without its year ("23 Nov"), another year's with it; the closures line's time in UK
 // time as Config's cfgWhen reads it (the page holds no time zone of the organisation's own: Europe/London, as cfgWhen)
@@ -13387,7 +13479,7 @@ function LorryPlan({ bucket, tick, access, onData, weekConfirmed, today, show, v
           {/* 25 Nov 2026 (card 3): the Lorry plan's own three figures, a label over each, as cells of the ruled strip */}
           <div className="lp-kpis" data-lp-kpis={view}>
             {lpKpi(`Lorries, ${lpDayWords(shown)}`, grp(dayN),
-              view === "booked" ? `${grp(booked.week)} this week` : `${grp(dayBooked)} as booked · ${grp(v && v.week != null ? v.week : 0)} against ${grp(booked.week)} this week`,
+              view === "booked" ? `${grp(booked.week)} this week` : `${grp(dayBooked)} as booked · ${grp(v && v.week != null ? v.week : 0)} lorry-days against ${grp(booked.week)} this week`,
               <InfoTip id="la.lorryplan" />)}
             {lpKpi("Lorry-days saved", view === "booked" ? "—" : grp(Math.max(0, savedDay)),
               view === "booked" ? "no saving in this view" : `${grp(Math.max(0, savedWeek))} this week`)}
@@ -13416,7 +13508,7 @@ function LorryPlan({ bucket, tick, access, onData, weekConfirmed, today, show, v
               ))}
               {canMove && moving && blocks.length > 0 && <div className="clp-note" data-lp-drag-hint="1">Drag a trip to another lorry of its load point{view === "compressed" ? ", or to a day above" : ""}; a drop that would pass the driver's day is refused. Each trip's menu does the same from the keyboard.</div>}
               <div className="lp-axis" aria-hidden="true"><span></span><div className="lp-ticks">{Array.from({ length: (LP_DAY_TO - LP_DAY_FROM) / 60 + 1 }, (_, i) => <span key={i} style={{ left: `${i * 60 / (LP_DAY_TO - LP_DAY_FROM) * 100}%` }}>{String(LP_DAY_FROM / 60 + i).padStart(2, "0")}:00</span>)}</div><span></span></div>
-              <div className="lp-key" data-lp-key="1">{Object.entries(dests).map(([d, c]) => <span key={d}><i style={{ background: c }}></i>{lpShort(d)}</span>)}<span><i style={{ background: "repeating-linear-gradient(135deg,#C6C8CC 0 4px,#E1E2E4 4px 8px)" }}></i>required break</span><span><i style={{ background: "var(--soft,#EDEEEF)", border: "1px solid #C6C8CC" }}></i>free</span></div>
+              <div className="lp-key" data-lp-key="1">{Object.entries(dests).map(([d, c]) => <span key={d}><i style={{ background: c }}></i>{lpShort(d)}</span>)}<span><i className="lp-key-brk"></i>required break</span><span><i className="lp-key-free"></i>free</span></div>
               {view === "compressed" && (
                 <div className="lp-moves" data-lp-moves={mv.length}>
                   <button type="button" className="font-semibold" aria-expanded={moves ? "true" : "false"} onClick={() => setMoves(m => !m)}>
@@ -13432,7 +13524,10 @@ function LorryPlan({ bucket, tick, access, onData, weekConfirmed, today, show, v
               )}
             </>
           )}
-          <div className="ct-note">{data.words.rule} {view === "compressed" ? data.words.compress : data.words.planning}{arrangedHere ? ` ${data.words.arranged}` : ""}{data.team_only ? ` ${data.team_only}'s lines only.` : ""}</div>
+          {/* 30 Nov 2026 (the L4 critique, G1 card A17): ONE line under the plan (was two sentences, 57 words); the rule, the
+              view's own sentence and an arrangement's sentence are in its "i" (the plan's own words, unchanged) and the guide */}
+          <div className="ct-note" data-lp-note="1">{LP_NOTE_LINE}{data.team_only ? ` ${data.team_only}'s lines only.` : ""}
+            <InfoTip id="la.lorryplan_rule" value={[data.words.rule, view === "compressed" ? data.words.compress : lpOnceWords(data.words.planning), arrangedHere ? data.words.arranged : null]} /></div>
         </>
       )}
     </section>
@@ -13455,10 +13550,42 @@ function gwStatus(g){
   if(g.capacity_per_day == null) return { word: "Not compared", tone: "none" };
   return { word: "Within", tone: "ok" };
 }
-function GatesWeek({ gw, initialOpen }){
+// 30 Nov 2026 (the L4 critique, G1 card A14; John's answer G1-b): the six busiest gates (each one's busiest day), the rest
+// folded behind "Show N more gates"; a gate with a status (near or over) is always shown
+const GW_SHOW = 6;
+function gwShown(gs){
+  if(gs.length <= GW_SHOW) return gs;
+  const rank = gs.map((g, i) => ({ g, i, n: +((gwBusiest(g) || {}).arrivals) || 0 })).sort((a, b) => b.n - a.n || a.i - b.i);
+  const keep = new Set(rank.slice(0, GW_SHOW).map(x => x.g.gate_id));
+  gs.forEach(g => { if(g.flag) keep.add(g.gate_id); });
+  return gs.filter(g => keep.has(g.gate_id));
+}
+// 30 Nov 2026 (G1 card A14): a holding area's week in plain words, "7 lorries a day, Mon to Fri" (were five status rings with
+// no noun); days that differ are listed, "Mon 7, Tue 5 lorries"
+function gwHoldWords(days){
+  const ds = (days || []).filter(d => (+d.arrivals || 0) > 0);
+  if(!ds.length) return "No lorries this week";
+  const wd = d => String(d.day || "").split(" ")[0];
+  const n = +ds[0].arrivals;
+  if(ds.every(d => +d.arrivals === n)){
+    const noun = `${grp(n)} lorr${n === 1 ? "y" : "ies"} a day`;
+    return ds.length === 1 ? `${noun}, ${wd(ds[0])} only` : `${noun}, ${wd(ds[0])} to ${wd(ds[ds.length - 1])}`;
+  }
+  return ds.map(d => `${wd(d)} ${grp(+d.arrivals)}`).join(", ") + " lorries";
+}
+// 30 Nov 2026 (G1 card A17): the Lorry plan's one line, from its rule's first sentence (a planning figure, as the drivers' hours rule says)
+const LP_NOTE_LINE = "A planning figure: each lorry's day within the drivers' hours rules and the shift.";
+// 30 Nov 2026 (John, G1 card A17: "A planning figure" once, at the top of the "i"): the plan's planning sentence
+// starts with it too, so the "i" shows that sentence without its first words
+const lpOnceWords = s => (typeof s === "string" && s.startsWith("A planning figure: ")) ? s.charAt(19).toUpperCase() + s.slice(20) : s;
+function GatesWeek({ gw, initialOpen, team }){
   const [open, setOpen] = useState(() => (initialOpen === true && gw && gw.gates ? Object.fromEntries(gw.gates.map(g => [g.gate_id, true])) : {}));
+  const [allGates, setAllGates] = useState(false);
   if(!gw || !(gw.gates || []).length) return null;
-  const gs = gw.gates;
+  const gsAll = gw.gates;
+  const gsTop = gwShown(gsAll);
+  const gs = allGates ? gsAll : gsTop;
+  const moreN = gsAll.length - gsTop.length;
   const nRed = gs.filter(g => g.flag === "red").length, nAmber = gs.filter(g => g.flag === "amber").length;
   const capWords = (g) => g.no_open_time ? "No open time: the no-delivery bands and this gate's shut times cover all its hours."
     : g.capacity_per_day == null ? "No check-in time typed: nothing is compared."
@@ -13466,7 +13593,8 @@ function GatesWeek({ gw, initialOpen }){
   return (
     <section className="card p-4 mb-3" data-gates-week="1" data-guide="lookahead-gates" aria-label="Gates this week">
       <div className="ct-row">
-        <h3 className="ct-h">Gates this week<InfoTip id="la.gates" /></h3>
+        {/* 30 Nov 2026 (G1 card A14): signed in as a team, the heading says the gates count every team's lorries */}
+        <h3 className="ct-h">Gates this week{team ? <span className="ct-h-sub" data-gw-all-teams="1">{` · all ${TEAM().toLowerCase()}s' lorries`}</span> : null}<InfoTip id="la.gates" /></h3>
         <span className="clp-head" style={nRed ? { color: "var(--red)" } : undefined} data-gw-head="1">
           {nRed ? `${nRed} gate${nRed === 1 ? "" : "s"} over capacity on a day this week` : nAmber ? `${nAmber} gate${nAmber === 1 ? "" : "s"} near capacity: queue likely` : "Every gate within its capacity this week"}
         </span>
@@ -13523,25 +13651,35 @@ function GatesWeek({ gw, initialOpen }){
           </tbody>
         </table>
       </div>
-      {/* 29 Oct 2026 (task 3c): the holding areas — lorries a day through each this week (spaces are not a rate: no capacity line) */}
+      {/* 30 Nov 2026 (G1 card A14): under the gates, the fold to the six busiest and the averages' note (the note was under
+          the holding areas) */}
+      <div className="gw-foot" data-gw-foot={moreN > 0 ? (allGates ? "all" : "six") : "none"}>
+        {moreN > 0 && !allGates && <><span>Six busiest shown</span><span aria-hidden="true">·</span>
+          <button type="button" className="link-btn" onClick={() => setAllGates(true)}>{`Show ${moreN} more gate${moreN === 1 ? "" : "s"}`}</button><span aria-hidden="true">·</span></>}
+        {moreN > 0 && allGates && <><button type="button" className="link-btn" onClick={() => setAllGates(false)}>Show the six busiest only</button><span aria-hidden="true">·</span></>}
+        {/* 11 Nov 2026 (CLOCS card C-X2, rule R1): five words; the 50-word sentence moved into the "i" box's how */}
+        <div className="ct-note" data-gw-note="1">Averages only: no hourly peak.</div>
+      </div>
+      {/* 29 Oct 2026 (task 3c): the holding areas — lorries a day through each this week (spaces are not a rate: no capacity line).
+          30 Nov 2026 (G1 card A14): the name and its spaces ("Billesdon Lane · 15 spaces"; "holding area" was said twice) and
+          the week in plain words, no status ring: nothing here has a status */}
       {(gw.holding || []).length > 0 && (
         <div className="gw-grid">
           {(gw.holding || []).map(h => (
             <div key={"h" + h.id} className="gw-gate" data-gw-holding={h.id}>
-              <div className="text-sm font-semibold text-slate-700"><span className="hbadge" aria-hidden="true">H</span>{h.name}<span className="text-slate-400 font-normal"> · holding area{h.spaces ? ` · ${h.spaces} spaces` : ""}</span></div>
+              <div className="text-sm font-semibold text-slate-700"><span className="hbadge" aria-hidden="true">H</span><span className="sr-only">Holding area: </span>{String(h.name || "").replace(/\s+holding area$/i, "")}{h.spaces ? <span className="text-slate-500 font-normal">{` · ${h.spaces} spaces`}</span> : null}</div>
               <div className="clp-note">Calls off to {h.served_names}.</div>
-              <div className="gw-days">{(h.days || []).map(d => <span key={d.date} className="gw-day" data-gw-hday={d.date}><RowStatus word={`${d.day}: ${d.arrivals}`} tone="none" /></span>)}</div>
+              <div className="gw-hold-days" data-gw-hdays={h.id}>{gwHoldWords(h.days)}</div>
             </div>))}
         </div>
       )}
-      {/* 11 Nov 2026 (CLOCS card C-X2, rule R1): five words; the 50-word sentence moved into the "i" box's how */}
-      <div className="ct-note" data-gw-note="1">Averages only: no hourly peak.</div>
     </section>
   );
 }
 // the status pill column between the line and the days — sparse by design
 // the clash rail's names for each code — the same words as the user guide's §10.1
-const RAIL_LABEL = { SHORTAGE: "Shortage", DAYS_NE_WEEK: "Days ≠ week", STOCKPILE_OVER: "Stockpile over",
+// 30 Nov 2026 (the L4 critique, G1 card A15): "Days do not add up to the week" in full (was a not-equal sign), rail and line
+const RAIL_LABEL = { SHORTAGE: "Shortage", DAYS_NE_WEEK: "Days do not add up to the week", STOCKPILE_OVER: "Stockpile over",
                      // 27 Oct 2026 (stockpile forecast, D7): goes over or runs out within 8 weeks; runs out this week
                      STOCKPILE_SOON: "Stockpile soon", STOCKPILE_EMPTY: "Stockpile empty",
                      // 25 Nov 2026 (the Look-ahead rethink, B1, Q18): "<team word> share", spelt out, through TEAM() as it reads
@@ -13563,7 +13701,7 @@ const capsWord = (w) => (/^[A-ZÄÖÜÕŠŽ0-9 ≠-]{4,}$/.test(String(w || ""))
 const flagWord = (f, table) => (f && f.code === "RESTRICTION" && f.label) ? capsWord(f.label) : ((table || RAIL_LABEL)[f.code] || f.code);
 // the grid's short words for each flag (the rail spells some out longer: RAIL_LABEL)
 // 25 Nov 2026 (the Look-ahead rethink, B1, Q18): "Route cap" for "Cap", "<team word> share" for "Share" (spelt out, as the rail)
-const LINE_FLAG_LABEL = { UNBAKED: "Not routed", get IPT_SHARE(){ return TEAM() + " share"; }, ROUTE_CAP: "Route cap", DAYS_NE_WEEK: "Days ≠ week",
+const LINE_FLAG_LABEL = { UNBAKED: "Not routed", get IPT_SHARE(){ return TEAM() + " share"; }, ROUTE_CAP: "Route cap", DAYS_NE_WEEK: "Days do not add up to the week",
                   STOCKPILE_OVER: "Stockpile over", RESTRICTION: "Restriction", LIMIT: "Road limit", SHORTAGE: "Short", PARENT_CHANGED: "Month changed",
                   GATE_OVER: "Gate over", GATE_NEAR: "Gate near", STOCKPILE_SOON: "Stockpile soon", STOCKPILE_EMPTY: "Stockpile empty",
                   NO_WAY_ROUND: "No way round",
@@ -13588,7 +13726,10 @@ const laTone = (code) => (code === "UNBAKED" || code === "RESTRICTION" || code =
                           // 9 Nov 2026 (2.1-1): a traffic limit near (90 %) is amber; over stays red
                           || code === "TRAFFIC_NEAR"
                           // 10 Nov 2026 (UI critique finding 5): a line short last week is a warning, not an alarm
-                          || code === "SHORTAGE") ? "warn" : "bad";
+                          || code === "SHORTAGE"
+                          // 30 Nov 2026 (the L4 critique, G1 card A15; John's answer G1-c): the two bookkeeping flags are amber;
+                          // red stays for what stops a lorry (a road limit and its kind)
+                          || code === "DAYS_NE_WEEK" || code === "PARENT_CHANGED") ? "warn" : "bad";
 // the details' flag lines: one per kind of flag, most serious first, each distinct sentence once, team ids in
 // the team's words (teamText, as the rail does)
 function laFlagGroups(flags){
@@ -13609,7 +13750,7 @@ function laStatus(flags, w){
     const f = (flags || []).find(x => x.code === codes[0]);
     return { word: flagWord(f, LINE_FLAG_LABEL), tone: laTone(codes[0]), more: codes.length - 1 };
   }
-  if(w && w.parent_changed) return { word: "MONTH CHANGED", tone: "bad", more: 0 };
+  if(w && w.parent_changed) return { word: "Month changed", tone: "warn", more: 0 };   // 30 Nov 2026 (G1 card A15): one case everywhere, amber
   const s = w && w.status;
   return s === "confirmed" ? { word: "Confirmed", tone: "ok", more: 0 } : s === "edited" ? { word: "Edited", tone: "warn", more: 0 }
     : { word: s === "derived" ? "Derived" : (s || "—"), tone: "none", more: 0 };
@@ -13633,13 +13774,22 @@ function laCarryLine(row, flagged){
 // 10 Nov 2026 (finding 6, card 6): what the Tonnes total includes when some lines are typed in m³ — "Tonnes incl.
 // concrete at 2.4 t/m³". The density is the server's (a day's tonnes ÷ its m³), never a figure typed here.
 function laMixNote(lines){
+  const w = laMixWords(lines);
+  return w ? "Tonnes " + w : "";
+}
+// 30 Nov 2026 (the L4 critique, G1 card A4): the same words wherever tonnes are added up, "incl. concrete at 2.4 t/m³":
+// a line's density from its days (This week) or from its week's planned_t over planned_qty (Last week, Weeks ahead)
+function laMixWords(lines){
   const m3 = (lines || []).filter(l => l.unit && l.unit !== "t");
   if(!m3.length) return "";
   const dens = new Set();
-  m3.forEach(l => (l.days || []).forEach(d => { const q = +d.planned_qty, t = d.derived && d.derived.tonnes; if(q > 0 && t != null) dens.add((t / q).toFixed(2)); }));
+  m3.forEach(l => {
+    (l.days || []).forEach(d => { const q = +d.planned_qty, t = d.derived && d.derived.tonnes; if(q > 0 && t != null) dens.add((t / q).toFixed(2)); });
+    if(!l.days && +l.planned_qty > 0 && l.planned_t != null) dens.add((+l.planned_t / +l.planned_qty).toFixed(2));
+  });
   const conc = m3.every(l => /concrete/i.test(l.material_type || (l.context || {}).material_type || ""));
   const what = conc ? "concrete" : `${m3.length} line${m3.length === 1 ? "" : "s"} in m³`;
-  return dens.size === 1 ? `Tonnes incl. ${what} at ${+[...dens][0]} t/m³` : `Tonnes incl. ${what} at each material's density`;
+  return dens.size === 1 ? `incl. ${what} at ${+[...dens][0]} t/m³` : `incl. ${what} at each material's density`;
 }
 const laWeekWords = (s) => s === "confirmed" ? "Confirmed: reopen it to change the plan"
   : s === "edited" ? "Edited, not confirmed yet" : s === "derived" ? "Derived from the month, not confirmed yet" : (s || "—");
@@ -13935,9 +14085,9 @@ function LaFlagLine({ rail, siteOfLine, onSite }){
             <React.Fragment key={String(e.id)}>
               <span className={"la-fl-sep" + (i ? " la-fl-comma" : "")} aria-hidden="true">{i ? "," : "·"}</span>
               {e.name != null
-                ? <button type="button" className="la-fl-site" onClick={() => onSite(e.id)}>{e.name}</button>
+                ? <button type="button" className="la-fl-site" onClick={() => onSite(e.id)}>{e.name}{e.n > 1 ? <span className="la-fl-n">{` · ${e.n} lines`}</span> : null}</button>
                 : <span className="la-fl-none">{e.n} line{e.n === 1 ? "" : "s"}</span>}
-              {e.name != null && e.n > 1 && <em className="la-fl-n">{e.n}</em>}
+              {/* 30 Nov 2026 (G1 card A15): a site's count says what it counts, " · 2 lines" (was a bare italic "2") */}
             </React.Fragment>
           ))}
         </span>
@@ -14031,7 +14181,8 @@ function LaAcctSiteWords({ g }){
   const shortT = g.rows.reduce((x, r) => x + (+r.remaining_short_t || 0), 0);
   const flagged = g.rows.some(r => r.short_flag);
   return <span className="la-sm" data-la-acct-site={flagged ? "short" : shortT > 0 ? "quiet" : "ok"}>{done} of {g.rows.length} delivered
-    {shortT > 0.5 && <> · <span className={flagged ? "la-acct-short" : ""}>{grp(Math.round(shortT))} t short</span></>}</span>;
+    {/* 30 Nov 2026 (G1 card A8): past the share, the diamond and its word (was amber by colour alone) */}
+    {shortT > 0.5 && <> · {flagged ? <RowStatus word={`${grp(Math.round(shortT))} t short`} tone="warn" /> : <span>{grp(Math.round(shortT))} t short</span>}</>}</span>;
 }
 // the weeks ahead fold to start with on every width past this many lines (a value the C2 brief set: 40)
 const LA_HZ_FOLD_OVER = 40;
@@ -14082,6 +14233,9 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
   const [tt, setTt] = useState({ status: "unknown", refresh: null });
   const [ttPolling, setTtPolling] = useState(false);
   const [ttBusy, setTtBusy] = useState("");     // 23 Nov 2026: the one refusal while another long job runs, beside the button
+  // 30 Nov 2026 (the L4 critique, G1-a): only a planner or an admin may start the all-routes re-check (the server answers
+  // 403 to a team or a demo lead's login); a team still reads the line's words, with no button
+  const canCheckClosures = !!(access && access.can_approve);
   const refreshTarkTee = async () => {
     setTtBusy("");
     try {
@@ -14090,13 +14244,17 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
       setTtPolling(true); workRead();
     } catch(e){ const b = workBusy(e); if(b) setTtBusy(b); else setErr(errSay("Couldn't start the road-restriction check.", e)); }
   };
+  // 30 Nov 2026 (the L4 critique, G1 card A2): a tab that changes the WEEK empties the page until the new week arrives (the
+  // old week's boxes and "Add to next week" stayed live under the new week's name); a re-read of the same week (tick) keeps it
+  const laBucketSeen = useRef(bucket);
   useEffect(() => {
     let live = true;
     setErr("");
+    if(laBucketSeen.current !== bucket){ laBucketSeen.current = bucket; setPage(null); setDraft({}); }
     fetch(`${API}/lookahead?bucket=${bucket}`)
       .then(okJSON)
       .then(j => { if(live){ setPage(j); setDraft({}); } })
-      .catch(e => { if(live) setErr(errSay("Couldn't load the look-ahead.", e)); });
+      .catch(e => { if(live) setErr(errSay("Couldn't load the Look-ahead.", e)); });
     return () => { live = false; };
   }, [bucket, tick]);
   useEffect(() => {
@@ -14321,14 +14479,19 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
                     onBlur={() => { saveDay(line, d); setEditing(null); }} />
                 ) : !locked ? (
                   <button type="button" className="la-cell" onClick={() => setEditing(k)}
-                    aria-label={`${dayName(d.day_date)}'s plan, ${grp(draft[k] ?? d.planned_qty, 1)} ${unitLbl(line.unit)}: click to type`}>{own && f.tonnes != null && draft[k] == null
-                      ? <>{grp(f.tonnes)} t<span className="la-sub">{grp(d.planned_qty)}{own}</span></> : <>{grp(draft[k] ?? d.planned_qty)}{own}</>}</button>
+                    // 30 Nov 2026 (G1, the mended audit's axe label-content-name-mismatch): the name holds the cell's own
+                    // visible words (a concrete day showed "22 t 9 m³" and was named "9.2 m³" only); nothing seen changes
+                    aria-label={own && f.tonnes != null && draft[k] == null
+                      ? `${dayName(d.day_date)}'s plan: ${grp(f.tonnes)} t ${grp(d.planned_qty)}${own}, click to type`
+                      : `${dayName(d.day_date)}'s plan: ${grp(draft[k] ?? d.planned_qty)}${own || " t"}, click to type`}>{own && f.tonnes != null && draft[k] == null
+                      ? <>{grp(f.tonnes)} t{" "}<span className="la-sub">{grp(d.planned_qty)}{own}</span></> : <>{grp(draft[k] ?? d.planned_qty)}{own || " t"}</>}</button>
                 ) : own && f.tonnes != null ? (
                   // 10 Nov 2026 (UI critique finding 6, card 6): under Tonnes a concrete row reads tonnes too (its m³ at
                   // the material's density, the server's figure), its own m³ under it, so the total never mixes units unseen
                   <span className="tabular-nums font-semibold text-slate-700" data-la-tonnes="1">{grp(f.tonnes)} t<span className="la-sub">{grp(d.planned_qty)}{own}</span></span>
                 ) : (
-                  <span className="tabular-nums font-semibold text-slate-700">{grp(d.planned_qty)}{own}</span>
+                  // 30 Nov 2026 (the L4 critique, G1 card A16): a tonnes line's day carries " t" too, as the Week column does
+                  <span className="tabular-nums font-semibold text-slate-700" data-la-day-unit="1">{grp(d.planned_qty)}{own || " t"}</span>
                 )}
                 {typed}
                 {poursAt[`${lk}|${d.day_date}`] && <span className="pour-mark la-pour" data-pour-mark={d.day_date}
@@ -14358,8 +14521,8 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
         <RdItem t="This week">{laWeekWords(w.status)}</RdItem>
         <RdItem t="Diversion">{c.diversion && c.diversion.share > 0
           ? (c.diversion.share >= 0.999 ? "A way round a closed road, all week." : "A way round a closed road, some days.") : null}</RdItem>
-        <RdItem t="Parent month changed" wide bad>{w.parent_changed ? "The parent month's quantity changed after this week was set. This week was deliberately not refreshed." : null}</RdItem>
-        <RdItem t="Days and week disagree" wide bad>{line.days_ne_week ? `The days add up to ${grp(line.days_sum, 1)} ${unitLbl(line.unit)}, not the week's ${grp(w.planned_qty, 1)}.` : null}</RdItem>
+        <RdItem t="Month changed" wide>{w.parent_changed ? "The parent month's quantity changed after this week was set. This week was deliberately not refreshed." : null}</RdItem>
+        <RdItem t="Days do not add up to the week" wide>{line.days_ne_week ? `The days add up to ${grp(line.days_sum, 1)} ${unitLbl(line.unit)}, not the week's ${grp(w.planned_qty, 1)}.` : null}</RdItem>
         {laFlagGroups(lf).map(g => <RdItem key={g.code} t={g.word} wide bad={g.tone === "bad"}>{g.texts.map((x, i) => <div key={i}>{x}</div>)}</RdItem>)}
         <RdItem t="By day" wide>
           <table className="rd-days">
@@ -14393,7 +14556,7 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
 
   return (
     <div className="max-w-[1500px] mx-auto p-5">
-      <PageHeader title="Look-ahead" kicker={"Track · " + LA_TAB_WORD[tab]} subtitle={page ? subtitle : "Loading the week…"} />
+      <PageHeader title="Look-ahead" kicker={"Track · " + LA_TAB_WORD[tab]} subtitle={page ? subtitle : err ? null : "Loading the week…"} />
 
       <div className="flex flex-wrap items-center gap-2 mb-4" data-guide="lookahead-tabs">
         {pill("account", "Last week")}
@@ -14404,10 +14567,10 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
           <span className="ml-auto flex items-center gap-2">
             <button onClick={() => download("xlsx")} disabled={!!busy || !lines.length}
               className="btn-sec disabled:opacity-40">Export XLSX</button>
+            {/* 30 Nov 2026 (G1 card A5): the secondary button in ink, as Export XLSX (was caption grey: it looked switched off) */}
             <button onClick={() => download("pdf")} disabled={!!busy || !lines.length}
-              className="px-3 py-2 rounded-lg text-sm font-semibold border disabled:opacity-40"
-              title="The one-page commitment sheet, grouped by origin"
-              style={{ borderColor: "var(--line)", color: "var(--muted)", background: "var(--surface)" }}>PDF</button>
+              className="btn-sec disabled:opacity-40" data-la-pdf="1"
+              title="The one-page commitment sheet, grouped by origin">PDF</button>
             <DaySheetMenu bucket={bucket} dates={dates} today={today} disabled={!!busy || !lines.length} />
             <SupplierOrdersMenu bucket={bucket} disabled={!anyConfirmed} />
             {allConfirmed ? (
@@ -14424,10 +14587,13 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
         )}
       </div>
 
-      {err && <div className="rounded-lg border p-3 text-sm mb-3"
-        style={{ borderColor: "var(--red)", color: "var(--bad-text)", background: "rgba(191,46,85,.06)" }}>{err}</div>}
+      {/* 30 Nov 2026 (G1 card A3): a failure is one sentence by the status square, in ink, no tinted box; with nothing
+          loaded it offers "Try again" and no "Loading…" beside it */}
+      {err && <LaLoadErr err={err} onRetry={!page ? () => setTick(t => t + 1) : null} />}
 
-      {!page ? <div className="p-8 text-center text-slate-400">Loading…</div>
+      {/* 30 Nov 2026 (G1 card A11): a cold first load draws the week's frame at once (the strip's labels, no figures);
+          the one loading line is the subtitle's. Weeks ahead has no strip, so nothing is drawn for it */}
+      {!page ? (err ? null : <LaColdFrame view={view} bucket={bucket} />)
       : view === "commit" ? (
         <>
           {/* 25 Nov 2026 (the Look-ahead rethink, task B1, card 2; Q8, Q9): SEVEN figures, a label over each and at most one
@@ -14475,8 +14641,8 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
                  : ttSrc.restrictions === "partial" ? `${ttFirst}: ${ttUnchecked} ${ttUnchecked === 1 ? "route" : "routes"} not checked since ${ttUnchecked === 1 ? "it was" : "they were"} re-routed`
                  : `${ttFirst} not checked for these routes`}
               </span>
-              {!ttRunning && <span aria-hidden="true">·</span>}
-              {!ttRunning && (
+              {!ttRunning && canCheckClosures && <span aria-hidden="true">·</span>}
+              {!ttRunning && canCheckClosures && (
                 <button onClick={refreshTarkTee} className="font-semibold underline hover:no-underline" style={{ color: "var(--navy)" }}>
                   {ttSrc.restrictions === "ok" ? "Check again" : "Check now"}
                 </button>
@@ -14508,7 +14674,7 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
                 </span>}
               </div>
               <div className={laTab ? "rd-scroll" : "overflow-auto rd-scroll"} data-la-cards={laTab ? "1" : undefined}>
-                <table className={"tbl compact rd-table" + (laTab ? " tab-cards la-cards" : "")} data-rd-table="lookahead" style={laTab ? { "--tc-n": dates.length + 1 } : { minWidth: `${440 + dates.length * 96}px` }}>
+                <table className={"tbl compact rd-table" + (laTab ? " tab-cards la-cards" : "")} data-rd-table="lookahead" style={laTab ? { "--tc-n": dates.length + 1 } : { minWidth: `${420 + dates.length * 80}px` }}>
                   <caption><b>{unitSel === "loads" ? "Loads by day" : unitSel === "lorries" ? "Lorries needed by day" : "Planned quantity by day"}</b><InfoTip id="la.commit" /></caption>
                   <thead>
                     <tr>
@@ -14595,7 +14761,7 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
               view, in the list's place; read in both views, drawn only in "By lorry" */}
           {lines.length > 0 && !initialPage && <LorryPlan bucket={bucket} tick={tick} access={access} onData={setLorryPlan} weekConfirmed={allConfirmed} today={today} show={laBy === "lorry"} viewSwitch={<LaViewSwitch value={laBy} onChange={setLaBy} />} />}
           {/* 14 Oct 2026 (bundle G, W17): the committed week at each gate, against what it can check in */}
-          {lines.length > 0 && <GatesWeek gw={page && page.gates_week} />}
+          {lines.length > 0 && <GatesWeek gw={page && page.gates_week} team={!!(page && page.commit && page.commit.team_only)} />}
           {page && page.abnormal && page.abnormal.count > 0 && <AbnormalWeek ab={page.abnormal} />}
           {/* 10 Sep: this week's movements on a map, in place of the stock card (now on
               the Dashboard). Drawn from the baked geometry of the lines on this page;
@@ -14612,8 +14778,13 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
           <div className="la-figs-box mb-3">
           <div className="fig-strip la-figs la-figs-4" data-fig-strip="lookahead-last">
             <LaKpi label="Delivered" value={account.lines ? `${account.delivered} of ${account.lines}` : "—"} unit={account.lines ? "lines" : null} sub="within 2 % of plan" />
-            <LaKpi label="Moved" value={grp(account.actual_t)} unit="t" sub={`${account.reported || 0} of ${account.lines || 0} reported`} />
-            <LaKpi label="Short" value={grp(laShortT(account))} unit="t" tone={laShortT(account) > 0 ? "warn" : undefined} sub={laShortT(account) > 0 ? "not yet added" : null} />
+            {/* 30 Nov 2026 (G1 card A4): Moved adds concrete in tonnes and says so, as This week's total does */}
+            <LaKpi label="Moved" value={grp(account.actual_t)} unit="t"
+              sub={laMixWords((account.rows || []).filter(r => r.actual_qty != null)) || `${account.reported || 0} of ${account.lines || 0} reported`} />
+            {/* 30 Nov 2026 (G1 card A8): the figure in ink, its status a diamond and a word beside it (was amber by colour alone) */}
+            <LaKpi label="Short" value={grp(laShortT(account))} unit="t"
+              sub={(account.short_flagged || 0) > 0 ? `${account.short_flagged} line${account.short_flagged === 1 ? "" : "s"} short` : laShortT(account) > 0 ? "not yet added" : null}
+              warn={(account.short_flagged || 0) > 0} />
             <LaKpi label="Can be added" value={String(account.open_to_calibrate || 0)} unit={account.open_to_calibrate === 1 ? "line" : "lines"} />
           </div>
           </div>
@@ -14681,8 +14852,11 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
                           {/* 10 Nov 2026 (UI critique finding 5): the difference in words ("45.0 t short", "40.0 t over"); amber only
                               past the organisation's share (short_flag), grey otherwise; over is never green */}
                           {!acctCost && <td className="px-2 py-2 text-right tabular-nums font-medium whitespace-nowrap" data-la-var={r.variance == null ? "none" : r.short_flag ? "short" : "quiet"}
-                            style={{ color: r.short_flag ? "var(--warn-text)" : "var(--muted)" }}>
-                            {r.variance == null ? "—" : Math.abs(r.variance) < 1e-9 ? "on plan" : `${grp(Math.abs(r.variance), 1)} ${unitLbl(r.unit)} ${r.variance > 0 ? "short" : "over"}`}
+                            style={{ color: "var(--muted)" }}>
+                            {/* 30 Nov 2026 (G1 cards A8, A9): past the share, the diamond and its word (was amber by colour alone) */}
+                            {r.variance == null ? "—" : Math.abs(r.variance) < 1e-9 ? "on plan"
+                              : r.short_flag ? <RowStatus word={`${grp(Math.abs(r.variance), 1)} ${unitLbl(r.unit)} short`} tone="warn" />
+                              : `${grp(Math.abs(r.variance), 1)} ${unitLbl(r.unit)} ${r.variance > 0 ? "short" : "over"}`}
                           </td>}
                           {acctCost && <><td className="px-2 py-2 text-right tabular-nums text-slate-600">
                             {r.planned_eur == null ? <span className="text-slate-500">rate not set</span> : <>
@@ -14707,8 +14881,10 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
                             style={{ color: r.eur_variance == null ? "var(--muted)" : r.eur_variance < 0 ? "var(--bad-text)" : "var(--ok-text)" }}>
                             {r.eur_variance == null ? "—" : (r.eur_variance > 0 ? "+" : "") + grp(r.eur_variance)}
                           </td></>}
-                          <td className="px-2 py-2">
-                            <input className={fld + " text-left"} placeholder="not typed"
+                          {/* 30 Nov 2026 (G1 card A9): the Note box fills its column (it was 96 px: "Rain: formati"); the whole note is its title */}
+                          <td className="px-2 py-2 la-note-cell" data-la-note="1">
+                            <input className={fld.replace("w-24 ", "w-full ") + " text-left"} placeholder="not typed"
+                              aria-label="Note" title={draft[k + "|n"] ?? (r.actual_note ?? "")}
                               value={draft[k + "|n"] ?? (r.actual_note ?? "")}
                               onChange={e => setDraft(d => ({ ...d, [k + "|n"]: e.target.value }))}
                               onBlur={() => saveActual(r)} />
@@ -14788,19 +14964,21 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
                       onChange={e => setDraft(d => ({ ...d, [k]: e.target.value }))}
                       onBlur={() => saveConsumed(s)} />
                   </td>
-                  <td className="px-2 py-2 text-right tabular-nums font-semibold" style={{ color: s.over ? "var(--bad-text)" : "var(--navy-deep)" }}>
+                  <td className="px-2 py-2 text-right tabular-nums font-semibold" style={{ color: "var(--navy-deep)" }}>
                     {grp(s.closing, 1)}{s.forecast && s.basis && s.basis !== "recorded" ? <div className="text-[12px] font-normal text-slate-500">plan used</div> : null}
                   </td>
                   <td className="px-2 py-2 text-right tabular-nums text-slate-600">{s.capacity_qty == null ? <span className="text-slate-500">not recorded</span> : grp(s.capacity_qty)}</td>
-                  <td className="px-2 py-2 text-right tabular-nums font-medium" style={{ color: s.over ? "var(--bad-text)" : "var(--ok-text)" }}>
-                    {s.remaining == null ? "—" : s.over ? `OVER by ${grp(-s.remaining, 1)}` : grp(s.remaining, 1)}
+                  {/* 30 Nov 2026 (G1 card A8): the figure in ink; over is the diamond and "Over by …" with its unit (was red
+                      capitals "OVER by", the remainder green) */}
+                  <td className="px-2 py-2 text-right tabular-nums font-medium" style={{ color: "var(--navy-deep)" }} data-stock-left={s.over ? "over" : "ok"}>
+                    {s.remaining == null ? "—" : s.over ? <RowStatus word={`Over by ${grp(-s.remaining, 1)} ${unitLbl(s.unit)}`} tone="warn" /> : grp(s.remaining, 1)}
                   </td>
                   {withNext && <td className="px-2 py-2 text-left" data-stock-next={nx ? nx.kind : "none"}>
                     {!s.use_planned ? <span className="text-[13px] text-slate-500">No use planned yet</span>
                       : !nx ? "—"
-                      : nx.kind === "over" ? <span className="font-semibold" style={{ color: "var(--bad-text)" }}>over from {stockWeekWord(nx.week_from)}</span>
-                      : nx.kind === "empty" ? <span className="font-semibold" style={{ color: "var(--warn-text)" }}>runs out {stockWeekWord(nx.week_from)}</span>
-                      : <><span style={{ color: "var(--ok-text)" }}>fine</span>{nx.peak_pct != null && <div className="text-[12px] text-slate-500">{Math.round(nx.peak_pct)} % at most</div>}</>}
+                      : nx.kind === "over" ? <RowStatus word={`Over from ${stockWeekWord(nx.week_from)}`} tone="warn" />
+                      : nx.kind === "empty" ? <RowStatus word={`Runs out ${stockWeekWord(nx.week_from)}`} tone="warn" />
+                      : <><RowStatus word="Fine" tone="ok" />{nx.peak_pct != null && <div className="text-[12px] text-slate-500">{Math.round(nx.peak_pct)} % at most</div>}</>}
                   </td>}
                 </tr>
               );
@@ -14918,12 +15096,15 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
                             const r = line.weeks[`${m}|${w}`];
                             const role = roleOf(m, w);
                             if(!r) return <td key={`${m}|${w}`} className="px-2 py-2 text-slate-500 border-r border-slate-100" style={role === "commit" ? { background: "var(--navy-soft-col)" } : {}}>—</td>;
-                            const short = r.actual_qty != null && r.variance > 0 && !(r.actual_qty >= 0.98 * (r.planned_qty || 0));
-                            // 22 Oct 2026 (finding #40, the user's yes): on the commit column's shade the red and amber words fell under
-                            // 4.5:1 (#DC2626 4.27-4.33, #B45309 4.44-4.50); there they take --bad-text #B91C1C (5.73-5.82) and amber-800
-                            // #92400E (6.28-6.37). The other columns are on white and keep their colours. Dark already passed.
+                            // 30 Nov 2026 (the L4 critique, G1 card A1): a shortage is marked by This week's own rule (the server's
+                            // short_flag: past the organisation's share; was every miss over 2 %, in red by colour alone), amber with
+                            // the diamond and a unit, no "+"; "delivered" for "held"; the running week reads "so far" and is not marked
+                            const u = unitLbl(line.unit);
                             const status = r.actual_qty != null
-                              ? <span style={{ color: short ? (role === "commit" ? "var(--bad-text)" : "var(--red)") : "var(--ok-text)" }}>actual {grp(r.actual_qty, 1)} · {short ? `+${grp(r.variance, 1)} short${r.calibrated_at ? " · carried" : ""}` : "held"}</span>
+                              ? (role === "commit"
+                                ? <span className="text-slate-500" data-hz-actual="so-far">{grp(r.actual_qty)} {u} so far</span>
+                                : <>{r.short_flag && <span className="block" data-hz-actual="short"><RowStatus word={`${grp(r.variance)} ${u} short`} tone="warn" /></span>}
+                                    <span className="text-slate-500" data-hz-actual={r.short_flag ? "delivered-short" : "delivered"}>{grp(r.actual_qty)} {u} delivered{r.short_flag && r.calibrated_at ? " · carried" : ""}</span></>)
                               : r.status === "confirmed" ? <span style={{ color: "var(--ok-text)" }}>confirmed</span>
                               : r.status === "edited" ? <span className={role === "commit" ? "text-amber-800" : "text-amber-700"}>edited{role === "commit" ? " · open days" : ""}</span>
                               : null;
@@ -14931,7 +15112,8 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
                             return (
                               <td key={`${m}|${w}`} className="px-2 py-2 border-r border-slate-100 whitespace-nowrap" style={role === "commit" ? { background: "var(--navy-soft-col)" } : {}}>
                                 <div className={"tabular-nums " + (grey ? "text-slate-500" : "font-semibold text-slate-800")} data-hz-cell={grey ? "derived" : "set"}>{grp(r.planned_qty, 1)} {unitLbl(line.unit)}</div>
-                                <div className="text-xs tabular-nums">{status}{r.parent_changed && <span style={{ color: role === "commit" ? "var(--bad-text)" : "var(--red)" }}> · month changed</span>}</div>
+                                {/* 30 Nov 2026 (G1 card A15): "Month changed" is a bookkeeping flag, amber with its diamond, one case everywhere (was red words) */}
+                                <div className="text-xs tabular-nums">{status}{r.parent_changed && <span className="block" data-hz-month-changed="1"><RowStatus word="Month changed" tone="warn" /></span>}</div>
                               </td>
                             );
                           })}
@@ -14941,12 +15123,17 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
                         if(g.rows.length === 1) return hzRow(g.rows[0], g, "one");
                         const open = hzFolds.open(g);
                         const outs = g.rows.some(l => l.site && l.site.dir === "out");
+                        // 30 Nov 2026 (G1 card A4): a line's density from one of its weeks (planned_t over planned_qty)
+                        const mixW = laMixWords(g.rows.map(l => { const wk = Object.values(l.weeks).find(x => +x.planned_qty > 0);
+                          return wk ? { unit: l.unit, material_type: l.material_type, planned_qty: wk.planned_qty, planned_t: wk.planned_t } : { unit: l.unit, material_type: l.material_type }; }));
                         return (
                           <React.Fragment key={"site-" + String(g.id ?? "")}>
                             <tr className="la-xsite align-top" data-la-site={String(g.id ?? "")}>
                               <td className="px-3 py-2 border-r border-slate-100 sticky left-0 bg-white z-10">
                                 <div className="la-site-p"><LaFoldBtn group={g} folds={hzFolds} />
                                   <span className="la-site-h"><span className="la-sn">{g.name}</span><span className="la-sm">{laSiteMeta(g, true)}</span></span></div>
+                                {/* 30 Nov 2026 (G1 card A4): the site's week totals add concrete in tonnes: said once, under its name */}
+                                {mixW && <span className="la-sub" data-la-mix="hz">{"Weeks in t, " + mixW}</span>}
                               </td>
                               {cols.map(({ m, w }) => {
                                 const k = `${m}|${w}`;
@@ -15014,23 +15201,25 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
       {confirming && (
         <div className="fixed inset-0 bg-black/30 flex items-center justify-center p-4 z-50" onClick={() => setConfirming(false)}>
           <div className="bg-white rounded-xl p-5 w-full max-w-md space-y-3" onClick={e => e.stopPropagation()}>
-            <div className="font-semibold text-[color:var(--navy-deep)]">
-              Confirm the week of {spanLabel(cw.from, cw.to)} — {lines.filter(l => !(l.week && l.week.status === "confirmed")).length} line(s)
+            {/* 30 Nov 2026 (the L4 critique, G1 card A6): "4 lines" by count (was "line(s)"), a 13 px sentence with no
+                "Calibrate" (what locking does to it is in the guide), plain labels for the stored notes, and the button in the
+                opener's own words */}
+            <div className="font-semibold text-[color:var(--navy-deep)]" data-la-confirm-h="1">
+              Confirm the week of {spanLabel(cw.from, cw.to)} · {(n => `${n} line${n === 1 ? "" : "s"}`)(lines.filter(l => !(l.week && l.week.status === "confirmed")).length)}
             </div>
-            <p className="text-xs text-slate-500">
-              Locks every line's week as the haulier sheet; Calibrate is off until it is re-opened. Actuals can still be
-              typed. The notes are optional.
+            <p className="text-[13px] text-slate-500">
+              Locks these lines' week as the haulier sheet. Actuals can still be typed. The notes are optional.
             </p>
-            {["weather", "wetness", "traffic", "other"].map(f => (
+            {LA_CONFIRM_NOTES.map(([f, lbl]) => (
               <label key={f} className="block">
-                <span className="block text-sm font-medium text-slate-700 mb-1">{f}</span>
+                <span className="block text-sm font-medium text-slate-700 mb-1">{lbl}</span>
                 <input className={selCls} value={flags[f]}
                   onChange={e => setFlags(s => ({ ...s, [f]: e.target.value }))} />
               </label>
             ))}
             <div className="flex gap-2 justify-end pt-1">
               <button onClick={() => setConfirming(false)} className="px-3 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
-              <button onClick={doConfirm} className="px-4 py-2 text-sm font-semibold rounded-lg" style={{ background: "var(--ok-btn)", color: "var(--ok-btn-fg)" }}>Confirm week</button>
+              <button onClick={doConfirm} className="px-4 py-2 text-sm font-semibold rounded-lg" style={{ background: "var(--ok-btn)", color: "var(--ok-btn-fg)" }}>{anyConfirmed ? "Confirm remaining lines" : "Confirm week"}</button>
             </div>
           </div>
         </div>
@@ -15095,6 +15284,7 @@ function PhoneLookAhead({ meta, initialPage }){
   const [busy, setBusy] = useState(false);
   const [lp, setLp] = useState(null);           // 8 Nov 2026 (2.1-9): the Lorry plan, read-only on a phone
   const [lpAll, setLpAll] = useState(false);
+  const [phTick, setPhTick] = useState(0);      // 30 Nov 2026 (G1 card A3): "Try again" after a failed read
   useEffect(() => {
     if(initialPage) return;
     let live = true;
@@ -15108,9 +15298,9 @@ function PhoneLookAhead({ meta, initialPage }){
     fetch(`${API}/lookahead?bucket=${bucket}`)
       .then(okJSON)
       .then(j => { if(live) setPage(j); })
-      .catch(e => { if(live) setErr(errSay("Couldn't load the look-ahead.", e)); });
+      .catch(e => { if(live) setErr(errSay("Couldn't load the Look-ahead.", e)); });
     return () => { live = false; };
-  }, [bucket]);
+  }, [bucket, phTick]);
   useEffect(() => { setOpened({}); }, [day, bucket]);
 
   const cw = (page && page.commit_week) || {};
@@ -15169,15 +15359,15 @@ function PhoneLookAhead({ meta, initialPage }){
   return (
     <div className="ph-la" data-phone-page="lookahead">
       <PageHeader title="Look-ahead" kicker={bucket === "next" ? "Track · next week" : "Track · this week"}
-        subtitle={page ? `${spanLabel(cw.from, cw.to)} · read on a phone, typed on a desktop` : "Loading the week…"} />
+        subtitle={page ? spanLabel(cw.from, cw.to) : err ? null : "Loading the week…"} />
       <div className="ph-seg" role="group" aria-label="Which week">
         {[["commit", "This week"], ["next", "Next week"]].map(([b, l]) => (
           <button key={b} type="button" aria-pressed={bucket === b ? "true" : "false"} onClick={() => { setBucket(b); setDay(null); }}>{l}</button>
         ))}
       </div>
-      {err && <div className="rounded-lg border p-3 text-sm mt-3" role="alert"
-        style={{ borderColor: "var(--red)", color: "var(--bad-text)", background: "rgba(191,46,85,.06)" }}>{err}</div>}
-      {!page ? (!err && <div className="p-8 text-center text-slate-500" role="status">Loading…</div>) : (
+      {/* 30 Nov 2026 (G1 card A3): the desk's failure line, with "Try again"; the one loading line is the subtitle's */}
+      {err && <div className="mt-3"><LaLoadErr err={err} onRetry={!page ? () => setPhTick(t => t + 1) : null} /></div>}
+      {!page ? null : (
         <>
           <div className="ph-days" role="group" aria-label="Day" data-guide="ph-days">
             {dates.map(iso => (
@@ -15200,6 +15390,8 @@ function PhoneLookAhead({ meta, initialPage }){
                 <span><b>{routed.length ? grp(lorries) : "—"}</b>{routed.length < rows.length && routed.length ? "lorries, routed lines" : "lorries"}</span>
                 <span data-ph-fig="sites"><b>{daySites.length}</b>site{daySites.length === 1 ? "" : "s"}</span>
               </div>
+              {/* 30 Nov 2026 (G1 card A4): the day's tonnes add concrete in and say so, as the desk's totals do */}
+              {rows.length > 0 && laMixWords(rows.map(r => r.line)) && <div className="ph-note" data-la-mix="ph">{laMixNote(rows.map(r => r.line))}</div>}
               {rows.length > 0 && <div className="ph-note" data-ph-note="1">{noteBits.length ? noteBits.join(" · ") : weekWords}</div>}
               {!rows.length && <div className="ph-note">Nothing planned on this day.</div>}
               {daySites.map(x => {
@@ -15257,10 +15449,10 @@ function PhoneLookAhead({ meta, initialPage }){
                 const some = lpAll ? flat : flat.slice(0, 4);
                 return (
                   <div data-ph-lorry-list="1">
-                    <div className="ph-card-h mt-2"><b>Lorry plan</b><span>{flat.length} lorr{flat.length === 1 ? "y" : "ies"} chained by load point</span></div>
+                    {/* 30 Nov 2026 (G1 cards A7, A18): the heading says what both counts count; under its 1 px ink line */}
+                    <div className="ph-card-h ph-lp-h" data-ph-lp-h="1"><b>Lorry plan</b><span>{`${grp(flat.length)} lorr${flat.length === 1 ? "y" : "ies"} if chained`}{lp.booked && lp.booked.by_day && lp.booked.by_day[shown] != null ? ` · ${grp(lp.booked.by_day[shown])} as booked` : ""}</span></div>
                     {some.map(({ y, L }) => <div key={y.origin_id + y.vehicle + L.n} className="ph-lp"><b>{lpShort(y.name)} · lorry {L.n}</b><small>{vehLabel(y.vehicle)} · {L.trips} trip{L.trips === 1 ? "" : "s"}: {L.places.map(lpShort).join(", ")} · {L.free_words.toLowerCase()}</small></div>)}
                     {flat.length > 4 && <button type="button" className="ph-more" onClick={() => setLpAll(a => !a)}>{lpAll ? "Show fewer lorries" : `Show ${flat.length - 4} more lorr${flat.length - 4 === 1 ? "y" : "ies"}`}</button>}
-                    <div className="ph-note">The driver sheets are printed from a desktop.</div>
                   </div>
                 );
               })()}
@@ -15269,7 +15461,8 @@ function PhoneLookAhead({ meta, initialPage }){
               </div>
             </div>
           )}
-          <p className="ph-note" style={{ marginTop: 12 }}>To type a day's plan, confirm the week or record what moved, open the Look-ahead on a desktop.</p>
+          {/* 30 Nov 2026 (G1 card A19): the phone says "desktop" nowhere; one line in the desk-only card's words */}
+          <p className="ph-note ph-desk-line" style={{ marginTop: 12 }}>Typing figures and driver sheets: open it on a computer or a tablet.</p>
         </>
       )}
     </div>
@@ -15488,7 +15681,7 @@ const simMapStyle = () => (typeof document !== "undefined" && document.documentE
 const lookMapStyle = () => { try { return simMapStyle(); } catch (e) { return "mapbox://styles/mapbox/light-v11"; } };   // a page with no look yet (drawn before the app starts) opens on Light
 // 11 Nov 2026 (card B-X1): a dark ground under the data pages' map (the public map's labelsDark test), and the zone
 // names' paint on it: the public map's name rule (labelPaint), near-white on a near-black halo, else ink on white
-const SIM_ROUTE_LINE = "#A9ABB0";   // 26 Nov 2026 (lines-prints Q3): the Simulation's route lines, the public map's quiet grey
+const SIM_ROUTE_LINE = RLS_S.simulation_route.color;   // 26 Nov 2026 (lines-prints Q3): the Simulation's route lines, the public map's quiet grey
 const mapGroundDark = (style) => /dark|night|satellite|maaamet/.test(String(style || ""));
 const zoneLabelPaint = (dark) => ({ "text-color": dark ? "#F5F5F4" : "#1F2024",
   "text-halo-color": dark ? "rgba(18,19,22,0.92)" : "#FFFFFF", "text-halo-width": 1.75, "text-halo-blur": 0.5 });
@@ -15525,14 +15718,15 @@ function SimMap({ meta, D, store, frame, site, wall, full }){
       ["sim-routes", "sim-ends", "sim-haul", "sim-gates", "sim-lorries", "sim-areas", "sim-area-pts", "sim-wash", "sim-called", "sim-busy", "sim-busy-main"].forEach(s => m.addSource(s, { type: "geojson", data: empty }));
       // 26 Nov 2026 (lines-prints Q3; John: "Yes, as recommended"; card 2): the public map's quiet grey for a route line (was
       // the slate #94A3B8); the lorry marks keep their own colours
-      m.addLayer({ id: "sim-routes", type: "line", source: "sim-routes", paint: { "line-color": SIM_ROUTE_LINE, "line-width": 1.6, "line-opacity": 0.75 } });
+      const SR = RLS_S.simulation_route, SB = RLS_S.peak_hours_road, SH = RLS_S.haul_stretch, SC = RLS_S.holding_chevrons;
+      m.addLayer({ id: "sim-routes", type: "line", source: "sim-routes", paint: { "line-color": SIM_ROUTE_LINE, "line-width": SR.width, "line-opacity": SR.opacity } });
       // 5 Nov 2026 (task 0d-2, Q14 = C): a busy-hours road shows only in its hours, in the navy with a soft glow, and
       // the stretch of the main road it replaces fades (the frame sets both); its main road is drawn here, not in sim-routes
-      m.addLayer({ id: "sim-busy-main", type: "line", source: "sim-busy-main", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": SIM_ROUTE_LINE, "line-width": 1.6, "line-opacity": 0.75 } });
-      m.addLayer({ id: "sim-busy-glow", type: "line", source: "sim-busy", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": tok("--navy", "#1D4ED8"), "line-width": 12, "line-blur": 6, "line-opacity": 0 } });
-      m.addLayer({ id: "sim-busy", type: "line", source: "sim-busy", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": tok("--navy", "#1D4ED8"), "line-width": 2.6, "line-opacity": 0 } });
-      m.addLayer({ id: "sim-ends", type: "line", source: "sim-ends", paint: { "line-color": "#94A3B8", "line-width": 1, "line-dasharray": [2, 2] } });
-      m.addLayer({ id: "sim-haul", type: "line", source: "sim-haul", paint: { "line-color": tok("--chart-4", "#7C3AED"), "line-width": 4, "line-dasharray": [1.5, 1] } });
+      m.addLayer({ id: "sim-busy-main", type: "line", source: "sim-busy-main", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": SIM_ROUTE_LINE, "line-width": SB.main_width, "line-opacity": SR.opacity } });
+      m.addLayer({ id: "sim-busy-glow", type: "line", source: "sim-busy", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": tok(SB.app_var, SB.color), "line-width": SB.glow_width, "line-blur": SB.glow_blur, "line-opacity": SB.glow_opacity } });
+      m.addLayer({ id: "sim-busy", type: "line", source: "sim-busy", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": tok(SB.app_var, SB.color), "line-width": SB.width, "line-opacity": 0 } });
+      m.addLayer({ id: "sim-ends", type: "line", source: "sim-ends", paint: { "line-color": SR.end, "line-width": SR.end_width, "line-dasharray": SR.end_dash } });
+      m.addLayer({ id: "sim-haul", type: "line", source: "sim-haul", paint: { "line-color": tok(SH.app_var, SH.color), "line-width": SH.width, "line-dasharray": SH.dash } });
       m.addLayer({ id: "sim-haul-label", type: "symbol", source: "sim-haul", layout: { "symbol-placement": "line", "text-field": ["get", "label"], "text-size": 12, "text-offset": [0, -1] },
                    paint: simLabelPaint(dk, "#5B21B6", "#C4B5FD") });
       // 28 Oct 2026 (v2): a site's areas (a shape or a point, named with its level) and its wheel wash
@@ -15561,9 +15755,9 @@ function SimMap({ meta, D, store, frame, site, wall, full }){
       m.addLayer({ id: "sim-serving", type: "circle", source: "sim-lorries", filter: ["==", ["get", "k"], "serve"],
         paint: { "circle-radius": 5.5, "circle-color": tok("--ok-text", "#047857"), "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 1 } });
       // 29 Oct 2026 (task 3c): chevrons along the run from a holding area to the gate — "called forward" (the route map's mark)
-      m.addLayer({ id: "sim-called", type: "symbol", source: "sim-called", layout: { "symbol-placement": "line", "symbol-spacing": 34, "text-field": "›", "text-size": 18,
+      m.addLayer({ id: "sim-called", type: "symbol", source: "sim-called", layout: { "symbol-placement": "line", "symbol-spacing": SC.spacing, "text-field": SC.glyph, "text-size": SC.size,
         "text-keep-upright": false, "text-allow-overlap": true, "text-ignore-placement": true, "text-font": ["DIN Pro Bold", "Arial Unicode MS Bold"] },
-        paint: { "text-color": tok("--ink", "#1F2024"), "text-halo-color": "#FFFFFF", "text-halo-width": 1.2 } }, "sim-lorries");
+        paint: { "text-color": tok(SC.app_var, SC.color), "text-halo-color": SC.halo, "text-halo-width": SC.halo_width } }, "sim-lorries");
       setReady(true);
       setStyleN(n => n + 1);     // a new style: the still parts and the frame are set again
     });
@@ -15726,9 +15920,10 @@ function SimMap({ meta, D, store, frame, site, wall, full }){
       if(sig !== busyOn.current){
         const act = ["in", ["get", "band"], ["literal", now.map(u => u.band)]];
         try {
-          m.setPaintProperty("sim-busy", "line-opacity", ["case", act, 0.95, 0]);
-          m.setPaintProperty("sim-busy-glow", "line-opacity", ["case", act, 0.16, 0]);
-          m.setPaintProperty("sim-busy-main", "line-opacity", ["case", ["all", act, ["==", ["get", "own"], 1]], 0.25, 0.75]);
+          const SB = RLS_S.peak_hours_road;
+          m.setPaintProperty("sim-busy", "line-opacity", ["case", act, SB.on_opacity, 0]);
+          m.setPaintProperty("sim-busy-glow", "line-opacity", ["case", act, SB.glow_on_opacity, 0]);
+          m.setPaintProperty("sim-busy-main", "line-opacity", ["case", ["all", act, ["==", ["get", "own"], 1]], SB.main_faded_opacity, RLS_S.simulation_route.opacity]);
         } catch(e){}
         busyOn.current = sig;
       }
@@ -16473,7 +16668,8 @@ function PhoneSimulation({ meta, months }){
 }
 // the Dashboard's one line (card 1): the busiest gate from the Gate arrivals reply it already holds, and the way to the page
 function SimDashLine({ ga, month, months, onOpen }){
-  const gates = (ga && ga.gates) || [];
+  // 29 Nov 2026: never another month's busiest gate under the month picked (the gates' read has not come back yet)
+  const gates = (ga && !(ga.month != null && month != null && ga.month !== month) && ga.gates) || [];
   const top = gates.filter(g => g.arrivals_per_day > 0).sort((a, b) => b.arrivals_per_day - a.arrivals_per_day)[0];
   const startYear = (months && months.start_year) || 2026;
   return (
@@ -16628,17 +16824,18 @@ function CommitMap({ meta, bucket, tick, lines, title, height, flush, fill, toda
       const st = m.getStyle ? m.getStyle() : null;
       const under = ((st && st.layers) || []).find(l => l.type === "symbol");
       const before = under ? under.id : undefined;
-      const OFF = ["interpolate", ["linear"], ["zoom"], 8, -1.5, 12, -4];    // each leg left of its own travel (UK)
+      const OFF = RLS_C.loaded_leg.offset;    // each leg left of its own travel (UK)
+      const CO = RLS_C.loaded_leg, CB = RLS_C.empty_leg;
       const round = { "line-cap": "round", "line-join": "round" };
       const L = cmLegs(cmDark);   // the same ground the key reads (both taken when the one map is made)
       m.addLayer({ id: "la-faded", type: "line", source: "la-routes", filter: ["==", ["get", "kind"], "faded"], layout: round,
-                   paint: { "line-color": L.faded, "line-width": 2, "line-opacity": CM_FADED_OPACITY } }, before);
+                   paint: { "line-color": L.faded, "line-width": RLS_C.later_this_week.width, "line-opacity": CM_FADED_OPACITY } }, before);
       m.addLayer({ id: "la-routes-casing", type: "line", source: "la-routes", filter: ["!=", ["get", "kind"], "faded"], layout: round,
-                   paint: { "line-color": L.edge, "line-width": ["match", ["get", "kind"], "out", 6.5, 5], "line-opacity": 0.9, "line-offset": OFF } }, before);
+                   paint: { "line-color": L.edge, "line-width": ["match", ["get", "kind"], "out", CO.casing_width, CB.casing_width], "line-opacity": CO.casing_opacity, "line-offset": OFF } }, before);
       m.addLayer({ id: "la-back", type: "line", source: "la-routes", filter: ["==", ["get", "kind"], "back"], layout: round,
-                   paint: { "line-color": L.back, "line-width": 2.5, "line-offset": OFF } }, before);
+                   paint: { "line-color": L.back, "line-width": CB.width, "line-offset": OFF } }, before);
       m.addLayer({ id: "la-routes", type: "line", source: "la-routes", filter: ["==", ["get", "kind"], "out"], layout: round,
-                   paint: { "line-color": L.out, "line-width": 4, "line-offset": OFF } }, before);
+                   paint: { "line-color": L.out, "line-width": CO.width, "line-offset": OFF } }, before);
       m.addLayer({ id: "la-ends", type: "circle", source: "la-ends",
                    paint: { "circle-radius": 5.5, "circle-color": "#1F2024", "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 } });
       m.addLayer({ id: "la-gates", type: "symbol", source: "la-gates", minzoom: CM_GATE_ZOOM,
@@ -16731,7 +16928,9 @@ function CommitMap({ meta, bucket, tick, lines, title, height, flush, fill, toda
           {today && <span data-key="faded"><i className="cm-k cm-k-faded" aria-hidden="true" />Later this week</span>}
           <span data-key="site"><i className="cm-k cm-k-site" aria-hidden="true" />Site</span>
           <span data-key="gate"><i className="cm-k cm-k-gate" aria-hidden="true" />Gate (zoom in)</span>
-          <span data-key="load"><i className="cm-k-load" aria-hidden="true">t · trips</i>{today ? "Today's load" : "This week's load"}</span>
+          {/* 30 Nov 2026 (the L4 critique, G1 card A13, its words only): the key in the tags' own unit ("t or m³ · trips"
+              when a route's tag reads m³; was always "t · trips") */}
+          <span data-key="load"><i className="cm-k-load" aria-hidden="true">{cmKeyUnit(lines)} · trips</i>{today ? "Today's load" : "This week's load"}</span>
           {unbaked.length > 0 && <span className="text-amber-700">Not drawn (no route worked out): {unbaked.join(", ")}</span>}
           {err && <span style={{ color: "var(--red)" }}>{err}</span>}
         </div>
@@ -16752,15 +16951,26 @@ function CommitMap({ meta, bucket, tick, lines, title, height, flush, fill, toda
 // out (loaded) ink, back (empty) grey, "later this week" the line grey #C6C8CC at 0.9 so it parts from the empty leg. On a
 // dark ground the Routes page's Dark pair on its dark casing (LEG_OUT_DARK / LEG_BACK_DARK / LEG_CASE_DARK); "later this week"
 // there is the Routes page's dark quiet grey #7D8087 (darker than the back leg, as the light one is paler).
-const CM_OUT = "#3A3C41", CM_BACK = "#8E9197", CM_FADED = "#C6C8CC", CM_FADED_OPACITY = 0.9;
-const CM_FADED_DARK = "#7D8087";
+// 27 Nov 2026 (claude/route-line-spec): the values are the route-line table's commit_map surface (RLS_C)
+const CM_OUT = RLS_C.loaded_leg.color, CM_BACK = RLS_C.empty_leg.color, CM_FADED = RLS_C.later_this_week.color, CM_FADED_OPACITY = RLS_C.later_this_week.opacity;
+const CM_FADED_DARK = RLS_C.later_this_week.color_dark;
 function cmLegs(dark){
   return dark ? { out: LEG_OUT_DARK, back: LEG_BACK_DARK, faded: CM_FADED_DARK, edge: LEG_CASE_DARK }
-              : { out: CM_OUT, back: CM_BACK, faded: CM_FADED, edge: "#ffffff" };
+              : { out: CM_OUT, back: CM_BACK, faded: CM_FADED, edge: RLS_C.loaded_leg.casing };
 }
 const CM_GATE_ZOOM = 11.5;
 // Per route: is it on today's plan, and the words of its tag (today's on the Dashboard, the week's on the Look-ahead).
 // Pure, so dom_frontend tests it. Quantities in the lines' own unit when they share one (m³ for concrete), else tonnes.
+// 30 Nov 2026 (G1 card A13): the unit(s) the map's tags are written in, as commitMapFigs writes them: a route whose lines
+// share one unit in that unit, a route that mixes in tonnes
+function cmKeyUnit(lines){
+  const by = {};
+  (lines || []).forEach(l => { (by[l.route_id] = by[l.route_id] || new Set()).add(l.unit || "t"); });
+  const us = new Set(Object.values(by).map(set => set.size === 1 ? unitLbl([...set][0]) : "t"));
+  if(!us.size) return "t";
+  const order = [...us].sort((a, b) => (a === "t" ? -1 : b === "t" ? 1 : a.localeCompare(b)));
+  return order.join(" or ");
+}
 function commitMapFigs(lines, today){
   const by = {};
   (lines || []).forEach(l => {
@@ -16927,8 +17137,8 @@ function SheetWordsNote({ route, canEdit, onAdd }){
   const words = sheetWordsMissing(route);
   if(!words) return null;
   return (
-    <span className="text-xs" data-sheet-words-missing={route.id} style={{ color: "var(--warn-text)", whiteSpace: "nowrap" }}>
-      {words}{canEdit && <> · <button type="button" className="underline" data-sheet-words-add={route.id}
+    <span className="text-xs warn-line sheet-words" data-sheet-words-missing={route.id} style={{ color: "var(--warn-text)", whiteSpace: "nowrap" }}>
+      <span>{words}</span>{canEdit && <> · <button type="button" className="underline" data-sheet-words-add={route.id}
         style={{ color: "inherit", background: "none", border: 0, padding: 0, font: "inherit", cursor: "pointer" }}
         aria-label={`Add the route sheet words for ${route.id}`} onClick={() => onAdd(route)}>Add</button></>}
     </span>
@@ -17126,29 +17336,28 @@ function RouteSheetText({ route, token, onSaved }){
 // (one box per stockpile), and the read-only balances live on the Dashboard.
 
 // ================================================================= Data Management (Phase 1)
-// This is the structural view of the network: every route is drawn the same neutral
-// navy and the selected one is the only thing highlighted. Material colouring belongs
-// on the Dashboard and the public map, not here.
-const ROUTE_COLOR = "#2563EB";
+// This is the structural view of the network: every route is drawn in the legs' own pair and the selected one is the
+// only thing highlighted. Material colouring belongs on the Dashboard and the public map, not here. (27 Nov 2026,
+// claude/route-line-spec: the unused ROUTE_COLOR, a stock blue, is gone; every value below is the route-line table's RLS_R.)
 // pairs HERE could not route — drawn dashed straight so 'impossible' reads differently
 // from 'not baked yet', which used to look identical (both simply absent)
-const FAILED_COLOR = "#DC2626";
+const FAILED_COLOR = RLS_R.not_routed.color;
 // 8 Nov 2026 (v2.1 task 2.1-7, notes routes-page-layout-mockup-1108): the two legs, each drawn LEFT of its own travel (UK).
 // 24 Nov 2026 (Routes page rethink, Q3; John: "Yes, as recommended"; notes routes-rethink-mockup-1124 card 1): the public
 // map's own pair in place of green and amber (BENDS 8 Nov "out green, back amber"): out (loaded) ink, back (empty) grey, on
 // white; on a dark ground (mapGroundDark) the public map's pale pair on a dark casing. SEL_HALO is the sign blue: a route
 // picked but not open sits in a soft halo of it; a picked option of an open route is a solid line of it (Q4)
-const LEG_OUT = "#3A3C41", LEG_BACK = "#8E9197", SEL_HALO = "#0B4EA2";
-const LEG_OUT_DARK = "#D4D6DA", LEG_BACK_DARK = "#9A9DA3", LEG_CASE = "#ffffff", LEG_CASE_DARK = "#1F2024";
-const SEL_SIGN_DARK = "#8AB4F8";
+const LEG_OUT = RLS_R.loaded_leg.color, LEG_BACK = RLS_R.empty_leg.color, SEL_HALO = RLS_R.pick.color;
+const LEG_OUT_DARK = RLS_R.loaded_leg.color_dark, LEG_BACK_DARK = RLS_R.empty_leg.color_dark, LEG_CASE = RLS_R.loaded_leg.casing, LEG_CASE_DARK = RLS_R.loaded_leg.casing_dark;
+const SEL_SIGN_DARK = RLS_R.pick.color_dark;
 const LEG_COLOR_EXPR = ["match", ["get", "leg"], "return", LEG_BACK, LEG_OUT];
 const LEG_COLOR_DARK = ["match", ["get", "leg"], "return", LEG_BACK_DARK, LEG_OUT_DARK];
 // the keys' swatches follow the map's ground (Out, Back, an alternative, the picked option and the casing round each)
 function legKeys(dark){
-  return dark ? { out: LEG_OUT_DARK, back: LEG_BACK_DARK, alt: "#7D8087", pick: SEL_SIGN_DARK, edge: LEG_CASE_DARK }
-              : { out: LEG_OUT, back: LEG_BACK, alt: "#8E9197", pick: SEL_HALO, edge: "#ffffff" };
+  return dark ? { out: LEG_OUT_DARK, back: LEG_BACK_DARK, alt: RLS_R.alternative.color_dark, pick: SEL_SIGN_DARK, edge: LEG_CASE_DARK }
+              : { out: LEG_OUT, back: LEG_BACK, alt: RLS_R.alternative.color, pick: SEL_HALO, edge: LEG_CASE };
 }
-const LEG_OFFSET = ["interpolate", ["linear"], ["zoom"], 9, -2.2, 14, -4.5];
+const LEG_OFFSET = RLS_R.loaded_leg.offset;
 // a chevron pointing the way the line is drawn (an SDF: the map tints it white with the leg's colour round it)
 function legArrowImage(){
   const s = 32, cv = document.createElement("canvas"); cv.width = cv.height = s;
@@ -17462,18 +17671,18 @@ function olZoneText(closures){
   return pairs.length ? ["match", ["get", "id"], ...pairs, OL_NAME_CUT] : OL_NAME_CUT;
 }
 // 24 Nov 2026 (Routes rethink): the ruled-out stretch a neutral near-black (was the slate #334155 / #E2E8F0)
-const OL_MARK = "#1F2024", OL_MARK_DARK = "#E6E7EA";
+const OL_MARK = RLS_R.ruled_out_stretch.color, OL_MARK_DARK = RLS_R.ruled_out_stretch.color_dark;
 // the selected route's other options, drawn UNDER the line in use: one thin neutral grey on white (24 Nov 2026, Routes
 // rethink, card 2; was the slate #94A3B8 at 0.8); on a dark ground the public map's dark alternative grey on a dark casing
-const ALT_COLOR = "#8E9197", ALT_COLOR_DARK = "#7D8087";
+const ALT_COLOR = RLS_R.alternative.color, ALT_COLOR_DARK = RLS_R.alternative.color_dark;
 // 25 Nov 2026 (the Routes page rethink, card 3, Q5; drawn as the public map's Q8, claude/map-lines-diversions): while a
 // dated diversion is in use on an open route, the stretches of the line in use that leave its usual road carry an amber
 // edge under the line's casing (the ONLY amber on the Routes map), and the stretches of the usual road (option 0) it leaves
 // are a thin grey on a casing with "×" marks along them, upright and evenly spaced. The public map's own values
 // (DIV_USUAL in map/index.html): keep the two in step. The crosses are marks, not names: they stay under any label rule
-const OL_DIV = { edge: "#F59E0B", edgeW: 10.5, core: "#B4B6BA", casing: "#FFFFFF", x: "#6B6E74", coreDark: "#6E7177",
-                 casingDark: "#26282C", xDark: "#C9CBCF", coreW: 2.6, casingW: 5, xEvery: 66, xSize: 15,
-                 near: 30, minRun: 150 };
+const OL_DIV = ((W, U) => ({ edge: W.color, edgeW: W.width, core: U.color, casing: U.casing, x: U.x, coreDark: U.color_dark,
+                 casingDark: U.casing_dark, xDark: U.x_dark, coreW: U.width, casingW: U.casing_width, xEvery: U.x_every, xSize: U.x_size,
+                 near: W.near_m, minRun: W.min_run_m }))(RLS_R.way_round, RLS_R.usual_road);
 // the parts of line A (one coordinate list) that run more than OL_DIV.near from every line in B (a list of coordinate
 // lists), as runs of at least OL_DIV.minRun metres; a run starts at the last point still on B, so it meets the junction
 function olOffPieces(A, B){
@@ -17549,9 +17758,10 @@ const HAUL_MODES = [
 // Zones borrow the Locations weighting: routes stay legible but recede, so the shape
 // being drawn over them is what reads.
 const EMPHASIS = {
-  locations: { route: 2, routeOp: 0.45, casingOp: 0.30, node: 7, nodeStroke: 2 },
-  routes:    { route: 3, routeOp: 1.00, casingOp: 0.85, node: 5, nodeStroke: 1.5 },
-  zones:     { route: 2, routeOp: 0.55, casingOp: 0.35, node: 5, nodeStroke: 1.5 },
+  // the legs' weights are the route-line table's (RLS_R.loaded_leg.emphasis); the locations' dots are this page's
+  locations: { route: RLS_R.loaded_leg.emphasis.locations.width, routeOp: RLS_R.loaded_leg.emphasis.locations.opacity, casingOp: RLS_R.loaded_leg.emphasis.locations.casing_opacity, node: 7, nodeStroke: 2 },
+  routes:    { route: RLS_R.loaded_leg.emphasis.routes.width, routeOp: RLS_R.loaded_leg.emphasis.routes.opacity, casingOp: RLS_R.loaded_leg.emphasis.routes.casing_opacity, node: 5, nodeStroke: 1.5 },
+  zones:     { route: RLS_R.loaded_leg.emphasis.zones.width, routeOp: RLS_R.loaded_leg.emphasis.zones.opacity, casingOp: RLS_R.loaded_leg.emphasis.zones.casing_opacity, node: 5, nodeStroke: 1.5 },
 };
 
 function nodeExpr(){
@@ -19339,7 +19549,7 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
     // 24 Nov 2026 (Routes rethink, Q2): only while the route is picked and NOT open; with it open the others are off the
     // map, and "Other routes" brings them back at full strength, never faded
     const sel = olOpenRef.current ? null : selectedRef.current;
-    const dim = (base) => sel ? ["case", ["==", ["get", "route_id"], sel], base, base * 0.3] : base;
+    const dim = (base) => sel ? ["case", ["==", ["get", "route_id"], sel], base, base * RLS_R.loaded_leg.dim_factor] : base;
     try {
       m.setPaintProperty("route-line", "line-width", E.route);
       m.setPaintProperty("route-line", "line-opacity", dim(E.routeOp));
@@ -19372,14 +19582,15 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
     const leg = dark ? LEG_COLOR_DARK : LEG_COLOR_EXPR, cas = dark ? LEG_CASE_DARK : LEG_CASE, sign = dark ? SEL_SIGN_DARK : SEL_HALO;
     const set = (l, k, v) => { try { if(m.getLayer(l)) m.setPaintProperty(l, k, v); } catch(e){} };
     ["route-line", "ol-use-line"].forEach(l => set(l, "line-color", leg));
-    ["route-arrows", "ol-use-arrows"].forEach(l => { set(l, "icon-halo-color", leg); set(l, "icon-color", dark ? LEG_CASE_DARK : "#ffffff"); });
+    const AR = RLS_R.leg_arrow;
+    ["route-arrows", "ol-use-arrows"].forEach(l => { set(l, "icon-halo-color", leg); set(l, "icon-color", dark ? AR.fill_dark : AR.fill); });
     ["route-casing", "ol-use-casing", "alt-casing", "sel-casing"].forEach(l => set(l, "line-color", cas));
     set("alt-line", "line-color", dark ? ALT_COLOR_DARK : ALT_COLOR);
     set("ol-usual-casing", "line-color", dark ? OL_DIV.casingDark : OL_DIV.casing);
     set("ol-usual-line", "line-color", dark ? OL_DIV.coreDark : OL_DIV.core);
     set("ol-usual-x", "text-color", dark ? OL_DIV.xDark : OL_DIV.x); set("ol-usual-x", "text-halo-color", dark ? OL_DIV.casingDark : OL_DIV.casing);
     set("sel-line", "line-color", sign); set("sel-halo", "line-color", sign);
-    set("sel-arrows", "icon-halo-color", sign); set("sel-arrows", "icon-color", dark ? LEG_CASE_DARK : "#ffffff");
+    set("sel-arrows", "icon-halo-color", sign); set("sel-arrows", "icon-color", dark ? AR.fill_dark : AR.fill);
   };
   // 24 Nov 2026 (Routes rethink, Q2 A): with a route open, only its two ends among the locations and only the zones its
   // drawn lines run through (an area it crosses; a haul road or a road's limit it runs along: OL_ALONG_M, at least
@@ -19425,23 +19636,24 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
     // grey; the dark ground's pair is set by legLook below (a creation paint is the light ground's)
     if(!m.getLayer("route-casing")) m.addLayer({ id: "route-casing", type: "line", source: "routes",
       filter: ["!=", ["get", "failed"], true], layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": "#ffffff", "line-width": 5, "line-opacity": 0.85, "line-offset": LEG_OFFSET } });
+      paint: { "line-color": LEG_CASE, "line-width": RLS_R.loaded_leg.casing_width, "line-opacity": RLS_R.loaded_leg.casing_opacity, "line-offset": LEG_OFFSET } });
     if(!m.getLayer("route-line")) m.addLayer({ id: "route-line", type: "line", source: "routes",
       filter: ["!=", ["get", "failed"], true], layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": LEG_COLOR_EXPR, "line-width": 3, "line-offset": LEG_OFFSET } });
+      paint: { "line-color": LEG_COLOR_EXPR, "line-width": RLS_R.loaded_leg.width, "line-offset": LEG_OFFSET } });
+    const AR = RLS_R.leg_arrow;
+    const arrowLayout = { "symbol-placement": "line", "symbol-spacing": AR.spacing, "icon-image": "leg-arrow", "icon-allow-overlap": true,
+                          "icon-rotation-alignment": "map", "icon-size": AR.size, "icon-offset": AR.offset };
     try { if(!m.hasImage("leg-arrow")) m.addImage("leg-arrow", legArrowImage(), { pixelRatio: 2, sdf: true }); } catch(e){}
     if(!m.getLayer("route-arrows")) m.addLayer({ id: "route-arrows", type: "symbol", source: "routes",
       filter: ["!=", ["get", "failed"], true],
-      layout: { "symbol-placement": "line", "symbol-spacing": 110, "icon-image": "leg-arrow", "icon-allow-overlap": true,
-                "icon-rotation-alignment": "map", "icon-size": ["interpolate", ["linear"], ["zoom"], 9, 0.8, 14, 1.1],
-                "icon-offset": ["interpolate", ["linear"], ["zoom"], 9, ["literal", [0, -5]], 14, ["literal", [0, -8]]] },
-      paint: { "icon-color": "#ffffff", "icon-halo-color": LEG_COLOR_EXPR, "icon-halo-width": 2 } });
+      layout: arrowLayout,
+      paint: { "icon-color": AR.fill, "icon-halo-color": LEG_COLOR_EXPR, "icon-halo-width": AR.halo_width } });
     // alternatives sit *under* the line in use, so it always reads on top. 24 Nov 2026 (Routes rethink, card 2): one thin
     // neutral grey on a white casing, no offset (was the slate grey at 0.8, 4 px, no casing)
     if(!m.getLayer("alt-casing")) m.addLayer({ id: "alt-casing", type: "line", source: "alts",
-      layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": LEG_CASE, "line-width": 5.4 } });
+      layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": RLS_R.alternative.casing, "line-width": RLS_R.alternative.casing_width } });
     if(!m.getLayer("alt-line")) m.addLayer({ id: "alt-line", type: "line", source: "alts",
-      layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": ALT_COLOR, "line-width": 2.4, "line-opacity": 1 } });
+      layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": ALT_COLOR, "line-width": RLS_R.alternative.width, "line-opacity": RLS_R.alternative.opacity } });
     // 25 Nov 2026 (card 3, Q5): the usual road a diversion in use leaves, over the alternatives' grey (it is one of them),
     // and the way round's amber edge, UNDER the line in use's casing (OL_DIV)
     if(!m.getLayer("ol-usual-casing")) m.addLayer({ id: "ol-usual-casing", type: "line", source: "olusual",
@@ -19455,34 +19667,30 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
     // 24 Nov 2026 (Routes rethink, card 1): 3.2 px on a 6 px white casing, no halo (nothing else is on the map with it)
     if(!m.getLayer("ol-use-casing")) m.addLayer({ id: "ol-use-casing", type: "line", source: "oluse",
       layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": "#ffffff", "line-width": 6, "line-opacity": 1, "line-offset": LEG_OFFSET } });
+      paint: { "line-color": RLS_R.in_use.casing, "line-width": RLS_R.in_use.casing_width, "line-opacity": RLS_R.in_use.casing_opacity, "line-offset": LEG_OFFSET } });
     if(!m.getLayer("ol-use-line")) m.addLayer({ id: "ol-use-line", type: "line", source: "oluse",
       layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": LEG_COLOR_EXPR, "line-width": 3.2, "line-offset": LEG_OFFSET } });
+      paint: { "line-color": LEG_COLOR_EXPR, "line-width": RLS_R.in_use.width, "line-offset": LEG_OFFSET } });
     if(!m.getLayer("ol-use-arrows")) m.addLayer({ id: "ol-use-arrows", type: "symbol", source: "oluse",
-      layout: { "symbol-placement": "line", "symbol-spacing": 110, "icon-image": "leg-arrow", "icon-allow-overlap": true,
-                "icon-rotation-alignment": "map", "icon-size": ["interpolate", ["linear"], ["zoom"], 9, 0.8, 14, 1.1],
-                "icon-offset": ["interpolate", ["linear"], ["zoom"], 9, ["literal", [0, -5]], 14, ["literal", [0, -8]]] },
-      paint: { "icon-color": "#ffffff", "icon-halo-color": LEG_COLOR_EXPR, "icon-halo-width": 2 } });
+      layout: arrowLayout,
+      paint: { "icon-color": AR.fill, "icon-halo-color": LEG_COLOR_EXPR, "icon-halo-width": AR.halo_width } });
     if(!m.getLayer("route-failed")) m.addLayer({ id: "route-failed", type: "line", source: "routes",
       filter: ["==", ["get", "failed"], true],
-      paint: { "line-color": FAILED_COLOR, "line-width": 2, "line-opacity": 0.9,
-               "line-dasharray": [2, 2] } });
+      paint: { "line-color": FAILED_COLOR, "line-width": RLS_R.not_routed.width, "line-opacity": RLS_R.not_routed.opacity,
+               "line-dasharray": RLS_R.not_routed.dash } });
     // 24 Nov 2026 (Routes rethink, Q4, card 2): the picked option of an open route, when it is NOT the line in use: both its
     // legs SOLID in the sign blue, 3.4 px on a 6.4 px white casing, each left of its travel, with the leg arrows (white, a
     // sign-blue edge), ABOVE the line in use and the other options. Replaces the see-through band (sel-line was the band).
     // The `sel` source holds nothing when the pick is the line in use: the label's blue edge says it, no halo (Q4)
     if(!m.getLayer("sel-casing")) m.addLayer({ id: "sel-casing", type: "line", source: "sel",
       layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": LEG_CASE, "line-width": 6.4, "line-offset": LEG_OFFSET } });
+      paint: { "line-color": RLS_R.pick.casing, "line-width": RLS_R.pick.casing_width, "line-offset": LEG_OFFSET } });
     if(!m.getLayer("sel-line")) m.addLayer({ id: "sel-line", type: "line", source: "sel",
       layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": SEL_HALO, "line-opacity": 1, "line-width": 3.4, "line-offset": LEG_OFFSET } });
+      paint: { "line-color": SEL_HALO, "line-opacity": 1, "line-width": RLS_R.pick.width, "line-offset": LEG_OFFSET } });
     if(!m.getLayer("sel-arrows")) m.addLayer({ id: "sel-arrows", type: "symbol", source: "sel",
-      layout: { "symbol-placement": "line", "symbol-spacing": 110, "icon-image": "leg-arrow", "icon-allow-overlap": true,
-                "icon-rotation-alignment": "map", "icon-size": ["interpolate", ["linear"], ["zoom"], 9, 0.8, 14, 1.1],
-                "icon-offset": ["interpolate", ["linear"], ["zoom"], 9, ["literal", [0, -5]], 14, ["literal", [0, -8]]] },
-      paint: { "icon-color": "#ffffff", "icon-halo-color": SEL_HALO, "icon-halo-width": 2 } });
+      layout: arrowLayout,
+      paint: { "icon-color": AR.fill, "icon-halo-color": SEL_HALO, "icon-halo-width": AR.halo_width } });
     // 25 Nov 2026 (card 3, Q5): the usual road's "×" marks, upright (viewport) and evenly spaced, over every line, under
     // the limit marks and signs
     if(!m.getLayer("ol-usual-x")) m.addLayer({ id: "ol-usual-x", type: "symbol", source: "olusual",
@@ -19494,14 +19702,14 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
     // option's line (never the red dashes of the Lorry limits layer: a route's line is never red and never dotted)
     const olMarkInk = mapGroundDark(basemapShown.current || basemap) ? OL_MARK_DARK : OL_MARK;
     if(!m.getLayer("ol-mark")) m.addLayer({ id: "ol-mark", type: "line", source: "olmarks",
-      layout: { "line-cap": "butt", "line-join": "round" }, paint: { "line-color": olMarkInk, "line-width": 7 } });
+      layout: { "line-cap": RLS_R.ruled_out_stretch.cap, "line-join": "round" }, paint: { "line-color": olMarkInk, "line-width": RLS_R.ruled_out_stretch.width } });
     try { m.setPaintProperty("ol-mark", "line-color", olMarkInk); } catch(e){}
     // 24 Nov 2026 (Routes rethink; the mother session's reading, for John): a route picked but NOT open sits in the public
     // map's soft sign-blue halo UNDER its own legs (was the 8 Nov blue band #1D4ED8 at 0.32, also drawn under an open
     // route's picked option); the rest of the network dims as before
     if(!m.getLayer("sel-halo")) m.addLayer({ id: "sel-halo", type: "line", source: "selhalo",
       layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-color": SEL_HALO, "line-opacity": 0.3, "line-width": ["interpolate", ["linear"], ["zoom"], 9, 11, 14, 16],
+      paint: { "line-color": RLS_R.pick.halo, "line-opacity": RLS_R.pick.halo_opacity, "line-width": RLS_R.pick.halo_width,
                "line-offset": LEG_OFFSET } }, "route-casing");
     legLook(m);
     if(!m.getLayer("selnode-ring")) m.addLayer({ id: "selnode-ring", type: "circle", source: "selnode",
