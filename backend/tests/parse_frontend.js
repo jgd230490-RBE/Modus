@@ -3977,7 +3977,9 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
        _pl.includes("const lf = flagsByLine[lk] || [];") && _pl.includes("st: laStatus(lf, line.week || {})")
        // NARROWED 25 Nov 2026 (task A): "N lines flagged" became "N sites flagged · N lines short last week", from the same day's flags
        && _pl.includes("laFlagGroups(r.lf).map(g =>") && !_pl.includes("const flagged = rows.filter(r => r.lf.length).length;")
-       && _pl.includes('const siteFlagged = daySites.filter(x => x.rows.some(r => r.lf.some(f => f.code !== "SHORTAGE"))).length;')
+       // NARROWED 30 Nov 2026 (L4 T35, T27 card 2): the same test named once (siteIsFlagged); it also puts the flagged sites first
+       && _pl.includes('const siteIsFlagged = (x) => x.rows.some(r => r.lf.some(f => f.code !== "SHORTAGE"));')
+       && _pl.includes('const siteFlagged = daySites.filter(siteIsFlagged).length;')
        // NARROWED 26 Nov 2026 (John, "As recommended" to the Look-ahead batch page, Q3): ONE note line as card c1 drew it, the week's state then the sites flagged; no short-lines count
        && !_pl.includes("const shortLines") && _pl.includes("weekWords,\n    siteFlagged ? `${siteFlagged} site"));
     ok("DESK GRID (17 Oct, unchanged): the desk Look-ahead's row is the whole week, so it keeps joining by line alone, every flag of the week",
@@ -3986,7 +3988,8 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
   }
   // NARROWED 30 Nov 2026 (G1 card A19): the line is the desk-only card's words, with no "desktop"
   ok("PHONE LOOK-AHEAD: the Day sheet downloads as day-sheet-<day>.pdf, and the page says where typing happens",
-     _pl.includes("a.download = `day-sheet-${shown}.pdf`;") && _pl.includes("Typing figures and driver sheets: open it on a computer or a tablet."));
+     // NARROWED 30 Nov 2026 (L4 T35, T27 card 2, L25): the driver sheets open on the phone, so the line names typing and confirming
+     _pl.includes("a.download = `day-sheet-${shown}.pdf`;") && _pl.includes("To type figures or confirm the week, open it on a computer or a tablet.") && !_pl.includes("Typing figures and driver sheets: open it on a computer or a tablet."));
   ok("PHONE GUIDE: the Look-ahead has its own phone steps, the Dashboard's big-screen step is marked desk-only, and the welcome names the tabs",
      /\n  lookahead_phone: \[\n    \{ anchor: "ph-days", title: "One day at a time\."/.test(src) && src.includes('{ anchor: "dash-wall", title: "Big screen.", body: "Opens a version made for a site-office TV.", desk: true },')
      && src.includes("setRailRight(rr.height > rr.width ? Math.round(rr.right) : 0);"));
@@ -4418,16 +4421,26 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      /\n  \.la-pin\{position:sticky;right:0;z-index:2;background:var\(--surface\);box-shadow:-1px 0 0 var\(--line\),-8px 0 10px -8px rgba\(15,23,42,\.28\);\}\n/.test(html)
      && /\n  \.la-acct-head th\.la-pin\{background:var\(--surface-2\);z-index:3;\}\n/.test(html)
      && _acct.includes('<th className="px-2 py-2 text-right font-semibold la-pin">Action<InfoTip id="la.spread" /></th>')
-     && _acct.includes('<td className={"px-2 py-2 text-right whitespace-nowrap la-pin" + (short ? " la-pin-short" : "")}>')
+     // REVERSED in part 30 Nov 2026 (L4 T35, T27 card 1, Q-A6): a short row's pinned cell is the plain surface, no la-pin-short
+     && _acct.includes('<td className="px-2 py-2 text-right whitespace-nowrap la-pin">') && !html.includes("la-pin-short")
      // NARROWED 25 Nov 2026 (task C2): + a Last week site heading's own pinned (empty) Action cell, so the pin stays opaque
-     && (_laBody.match(/la-pin/g) || []).length === 4 && _acct.includes('<td className="la-pin"></td>'));
+     // NARROWED 30 Nov 2026 (L4 T35, T27 card 1): la-pin-short gone, so three: the heading, a row's cell, a site heading's cell
+     && (_laBody.match(/la-pin/g) || []).length === 3 && _acct.includes('<td className="la-pin"></td>'));
   ok("⭐ UI FIX 6 card 1: a short row's pinned cell paints the row's 5 % rose over the surface (no white stripe), and the row's own inline wash is unchanged (the captions rule matches it by [style*=])",
      // NARROWED 10 Nov 2026 (wave 3, finding 5): the wash is amber (6 %), and only on a line short past the organisation's share
-     /\n  \.la-pin\.la-pin-short\{background:linear-gradient\(rgba\(217,119,6,\.06\),rgba\(217,119,6,\.06\)\),var\(--surface\);\}\n/.test(html)
+     // REVERSED 30 Nov 2026 (L4 T35, T27 card 1, Q-A6 and Q1): NO row wash: the short row carries a data mark only, its pinned
+     // cell is the plain surface, its Actual box keeps its plain edge (no var(--gold)); the status is the diamond and the word
+     !/la-pin-short\{/.test(html) && !_acct.includes("rgba(217,119,6,.06)") && !_acct.includes('borderColor: "var(--gold)"')
      // NARROWED 25 Nov 2026 (task C2): the row's class takes the site's la-xsite / la-xln; its inline wash is unchanged
      && _acct.includes('<tr key={k} className={"border-t border-slate-100 align-middle" + (mode === "one" ? " la-xsite" : mode === "line" ? " la-xln" : "")}')
-     && _acct.includes('data-la-site={mode === "one" ? String(g.id ?? "") : undefined} style={short ? { background: "rgba(217,119,6,.06)" } : {}}>')
+     && _acct.includes('data-la-site={mode === "one" ? String(g.id ?? "") : undefined} data-la-short={short ? "1" : undefined}>')
      && _acct.includes('const short = r.action === "spread" && !!r.short_flag;'));
+  // 30 Nov 2026 (L4 T35, T27 card 1, Q-A6 / Q1): no row wash on the Look-ahead: neither the short line's amber nor the
+  // over stockpile's 5 % rose; the stockpile row carries a data mark, its status is Remaining's shape and word
+  ok("🔴 (T35 card 1) the Look-ahead washes no row: no amber on a short line, no rose on an over stockpile, no amber edge on the Actual box",
+     !_laBody.includes("rgba(217,119,6,.06)") && !_laBody.includes("rgba(191,46,85,.05)") && !_laBody.includes('style={s.over ?')
+     && _laBody.includes('<tr key={s.location_id} className="border-t border-slate-100" data-stock-over={s.over ? "1" : undefined} data-stock-row')
+     && !_laBody.includes('borderColor: "var(--gold)"'));
   // card 2 (finding #11): the headings and the button in the app's standard styles
   ok("UI FIX 6 card 2: the Account headings take the .tbl th look — 13 px, ordinary capitals, muted on the second surface, one line, 40 px — and the 10 px capitals are gone from the Account — and, since UI fix 7 (22 Oct), from the Stockpiles table too",
      _acct.includes('<thead className="la-acct-head">') && !_acct.includes("text-[10px] uppercase tracking-wide")
@@ -4860,7 +4873,8 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      && !/\(D\d{2,3}[,)]/.test(_nc27) && !_nc27.includes("Movements = loads per working day")   // comments may cite a decision; no screen text does
      && src.includes("Not routed yet for <strong>{vehLabel(vehicle)}</strong>: no vehicles figure until a planner routes it.")
      // NARROWED 30 Nov 2026 (G1 card A19): the phone's one line in the desk-only card's words
-     && src.includes("<p className=\"ph-note ph-desk-line\" style={{ marginTop: 12 }}>Typing figures and driver sheets: open it on a computer or a tablet.</p>"));
+     // NARROWED 30 Nov 2026 (L4 T35, L25): the one line's words
+     && src.includes("<p className=\"ph-note ph-desk-line\" style={{ marginTop: 12 }}>To type figures or confirm the week, open it on a computer or a tablet.</p>"));
   ok("27 Oct: what left the screens is in the guides — §4.1 the formula, §9 the map hints, the rectangle, the haul road and the fetch rules, §10 the sign-in set-up, chapter 14 the caveats; T1 the advice words and the rules' date; T2 lists the pass",
      _ug27.includes("Movements are loads per working day (22 a month unless Config says otherwise).") && _ug27.includes("Locations: click the map to place a site and drag its marker to move it")
      // NARROWED 27 Oct 2026 (pilot readiness F3 c): the first admin comes from FIRST_ADMIN_EMAIL; §10 says who adds the rest
@@ -5706,7 +5720,8 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      // REVERSED 26 Nov 2026 (John, "As recommended" to the Look-ahead batch page, Q3): the chained-lorries line leaves the phone (the desk's Lorry plan carries it)
      // NARROWED 30 Nov 2026 (G1 cards A7, A19): the sheets' line is the page's one desk-only line, no "desktop"
      !code.includes("data-ph-lorry-plan={shown}") && code.includes('data-ph-lorry-list="1"') && !code.includes("The driver sheets are printed from a desktop.")
-     && code.includes("Typing figures and driver sheets: open it on a computer or a tablet."));
+     // NARROWED 30 Nov 2026 (L4 T35, T27 card 2, Q2): the lorries are no longer read-only words: each opens its driver sheet in place
+     && code.includes("To type figures or confirm the week, open it on a computer or a tablet.") && code.includes('{isOpen && <LpSheet phone id={sid} bucket={bucket} view="chained" day={shown} yard={y} n={L.n} rev={0} onClose={() => setSheetOf(null)} />}'));
   ok("⭐ 2.1-9 (card 4): Config → Costing · fuel has a Day hire row per vehicle, blank by default, under the fair-price model",
      code.includes("function DayHireSection({ doc, upd })") && code.includes("<DayHireSection doc={doc} upd={upd} />")
      && code.includes('d.day_hire = d.day_hire || {}; if(v === "" || v == null) delete d.day_hire[k];') && code.includes("Not used in the cost lines or the fair price."));
@@ -5971,7 +5986,39 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      && html.includes(".ph-card-h b{font-size:17px;color:var(--ink);font-family:var(--f-head);}")
      && html.includes(".ph-card-h.ph-lp-h{border-top:1px solid var(--ink);") && PH.includes('className="ph-card-h ph-lp-h"'));
   ok("🔴 (A19) the phone Look-ahead says 'desktop' nowhere; one line in the desk-only card's words",
-     !/desktop/i.test(PH) && PH.includes("Typing figures and driver sheets: open it on a computer or a tablet."));
+     // NARROWED 30 Nov 2026 (L4 T35, L25): the line's words now that the sheets are on the phone
+     !/desktop/i.test(PH) && PH.includes("To type figures or confirm the week, open it on a computer or a tablet."));
+  // 30 Nov 2026 (L4 T35, T27 card 2, Q-F18 and Q2): the phone's flagged sites first, a line a card with its status on it, a lorry's
+  // driver sheet in place (read only, "Download this sheet"), a weekend opening on next week's Monday with a line saying so
+  ok("🔴 (T35 card 2) the phone lists the flagged sites first, then the rest, each part in route order, under a heading only when both show",
+     PH.includes("const flaggedSites = daySites.filter(siteIsFlagged), restSites = daySites.filter(x => !siteIsFlagged(x));")
+     && PH.includes('flaggedSites.length && restSites.length ? "Flagged first" : null') && PH.includes('"The rest, in route order"')
+     && html.includes(".ph-grp{font:600 14px/1.3 var(--f-head);color:var(--ink);border-top:2px solid var(--ink);"));
+  ok("🔴 (T35 card 2) an opened site's lines are cards (6 px corner) carrying the status and last week's shortfall, a shape and a word each",
+     PH.includes('className={"ph-line ph-lcard" + (out ? " la-out" : "")}') && PH.includes('<div className="ph-lst" data-ph-lst={r.lk}><RowStatus word={r.st.word} tone={r.st.tone} more={r.st.more} />')
+     && PH.includes('phCarry(carryBy[laCarryKey(r.line)], r.lf.some(f => f.code === "SHORTAGE"))')
+     && html.includes(".ph-line.ph-lcard{border:1px solid var(--line);border-radius:6px;") && !PH.includes('<RdItem t="Status">'));
+  ok("🔴 (T35 card 2) a phone line short past the share reads 'Short n t last week' with the diamond (RowStatus warn), else the desk's grey line",
+     code.includes("function phCarry(row, flagged){") && code.includes("if(!flagged) return laCarryLine(row, false);")
+     && code.includes('<RowStatus word={`Short ${laQty(row.remaining_short)} ${unitLbl(row.unit || "t")} last week`} tone="warn" />'));
+  ok("🔴 (T35 card 2) the phone's driver sheet fits 390 px: fixed columns, the trip and the cells wrap",
+     html.includes(".ph-lp .lp-sh-tbl{table-layout:fixed}") && html.includes(".ph-lp .lp-sh-tbl th,.ph-lp .lp-sh-tbl td{padding:4px;height:auto;white-space:normal;overflow-wrap:anywhere}")
+     && html.includes(".ph-lp .lp-sh-tbl th:nth-child(1){width:48px}") && html.includes(".ph-lp .lp-sh-tbl th:nth-child(3){width:64px}"));
+  ok("🔴 (T35 card 3, option (a)) a site's only line is one row whose status says the week once: where it does, its details carry no 'This week' item",
+     _laBody.includes('<RdItem t="This week">{one && st.word === laStatus([], { status: w.status }).word ? null : laWeekWords(w.status)}</RdItem>') && !_laBody.includes('<RdItem t="This week">{laWeekWords(w.status)}</RdItem>')
+     && _laBody.includes('className: "la-site la-one"'));
+  ok("🔴 (T35 card 3) at 1,150 px on a weekday the Week column stays whole: under 1,280 px 'today' takes a second line in its heading",
+     _laBody.includes('{t ? <span className="la-th-today"><span className="la-th-c">,</span> today</span> : ""}')
+     && html.includes('@media (max-width:1279.98px){ [data-rd-table="lookahead"] th .la-th-today{display:block;} [data-rd-table="lookahead"] th .la-th-c{display:none;} }')
+     && !html.includes('td.rd-status .la-carry{white-space:normal;}'));
+  ok("🔴 (T35 card 2) a lorry's card opens its driver sheet in place: the desk's LpSheet, read only, no Print, with 'Download this sheet'",
+     PH.includes('data-ph-lorry={k}') && PH.includes('aria-expanded={isOpen ? "true" : "false"} aria-controls={isOpen ? sid : undefined}')
+     && code.includes('{phone ? <span className="lp-sh-ro">read only</span> : <span className="lp-sh-acts">')
+     && code.includes('{phone && <div className="lp-sh-phdl"><button type="button" className="btn-sec" onClick={download} disabled={dl || !pg} data-lp-sheet-pdf="1">'));
+  ok("🔴 (T35 card 2) on a Saturday or a Sunday the phone opens next week, and the line under the title says so until a week is pressed",
+     code.includes("const phIsWeekend = (iso) =>") && PH.includes("if(initialPage || picked || bucket !== \"commit\" || !page || !phIsWeekend(page.today)) return;")
+     && PH.includes("setWeekendOf(page.today); setBucket(\"next\"); setDay(null);") && PH.includes("{phWeekendWords(weekendOf)} · showing next week</b>")
+     && PH.includes("onClick={() => { setPicked(true); setBucket(b); setDay(null); }}"));
   // A20: no screen names a retired tab (Account, Commit, Horizon; "the commit week"). Read in the page's string literals,
   // comments stripped; the XLSX sheet "Commit week" is the file's own name and is not on a screen.
   const lits = (code.match(/"(?:[^"\\\n]|\\.)*"|`[^`]*`/g) || []);
