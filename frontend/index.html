@@ -1757,8 +1757,8 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .al-fld{display:block;font-size:13px;color:var(--ink);margin:0 0 8px;}
   .al-fld .ctl{display:block;width:100%;margin-top:2px;}
   .al-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;} .al-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
-  /* 1 Dec 2026 (L4 finding 16): the dates' own width squeezed Band to its arrow; where three whole fields do not fit, Band takes the next line */
-  .al-row3.al-when{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));} .al-when .ctl{min-width:0;width:100%;}
+  /* 1 Dec 2026 (L4 finding 16): the dates' own width squeezed Band to its arrow; the two dates side by side and Band under them, as the two-field rows below */
+  .al-row3.al-when{grid-template-columns:minmax(0,1fr) minmax(0,1fr);} .al-when .ctl{min-width:0;width:100%;}
   .al-tick{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--ink);margin:6px 0;}
   .al-tick input{margin-top:3px;flex:none;}
   .al-advice{background:none;border:0;border-left:2px solid var(--line-2);border-radius:0;padding:2px 0 2px 10px;font-size:13px;}

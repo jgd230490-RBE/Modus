@@ -66,8 +66,8 @@ ok("🔴 the open row's foot no longer repeats the advice: only 'Planned by …'
    /\{m\.created_by && <p className="al-foot"[^>]*>\{`Planned by \$\{m\.created_by\}/.test(AL) && !/al-foot[^\n]*words\.advice/.test(AL));
 
 // 5. fit
-ok("🔴 the plan form's dates row gives Band its word (whole fields only: Band takes the next line where three do not fit)",
-   /\.al-row3\.al-when\{grid-template-columns:repeat\(auto-fill,minmax\(150px,1fr\)\);\}/.test(html)
+ok("🔴 the plan form's dates row gives Band its word (the dates side by side, Band whole under them)",
+   /\.al-row3\.al-when\{grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\);\}/.test(html)
    && /\.al-when \.ctl\{min-width:0;width:100%;\}/.test(html)
    && /<div className="al-row3 al-when">\n\s*\{field\("Earliest \*", "date_from"/.test(html));
 ok("...only the dates row: the other three-field rows keep their even columns",
