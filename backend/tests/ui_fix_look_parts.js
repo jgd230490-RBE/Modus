@@ -191,5 +191,24 @@ ok("🔴 33f: 'Months left blank are cleared' is gone; a warning says how many s
 ok("🔴 33f: the Carbon planner starts at Forecasts' left edge, still one column",
    (code.match(/<div className="max-w-7xl mx-auto p-6 carbon-col">/g) || []).length === 2 && css.includes(".carbon-col>*{max-width:56rem;}") && !code.includes('"max-w-4xl mx-auto p-6"'));
 
+// ---------------------------------------------------------------- 1 Dec 2026: the independent reviewer's findings, fixed
+ok("🔴 review 1: Submit's caution is a warning margin line whose FIRST child is a span, so the diamond draws",
+   sub.includes('<span className="font-semibold block">{caution.message}</span>') && !sub.includes('<div className="font-semibold"><span>{caution.message}</span></div>'));
+ok("🔴 review 2: a ring inside a clipping parent stays inset (the unit switch, the phone tabs, the phone's More sheet); elsewhere the 2 px offset",
+   css.includes(".unit-sw-seg button:focus-visible{outline:2px solid var(--navy);outline-offset:-2px;}")
+   && css.includes(".phone-tab:focus-visible{outline:2px solid var(--navy);outline-offset:-3px;}")
+   && css.includes(".phone-more-item:focus-visible{outline:2px solid var(--navy);outline-offset:-2px;}"));
+ok("🔴 review 3: on the Simulation's big screen a status in the tables scales with them",
+   css.includes(".sim-wall .row-st{font-size:inherit;}"));
+ok("🔴 review 4 (33a): Users' tabs sit on the tab row's line (.ws-tabs)",
+   code.includes('<nav className="ws-tabs mb-4" aria-label="Users sections">') && !code.includes('<nav className="flex flex-wrap gap-2 mb-4" aria-label="Users sections">'));
+ok("🔴 review 5 (33d): the scenario's tag in the card's words, a middle dot",
+   code.includes('<span className="sim-tag">On screen only · not saved</span>') && !code.includes("on screen only, not saved"));
+ok("🔴 review 8 (33c): a sign-in link stays sign blue on hover (the underline goes, never the colour)",
+   css.includes(".auth-back:hover{text-decoration:none;}") && css.includes(".auth-links button:hover{text-decoration:none;}") && !/\.auth-(back|links button):hover\{color/.test(css));
+ok("🔴 T26 card 2 (Q-F10): an editor types a vehicle's name in the first column; no separate English column for anyone",
+   cf.includes('<td className="cfg-veh-name" data-label="Vehicle">{ro ? <div') && cf.includes('<input className={inp + " font-medium"} data-cfg-vehname value=')
+   && cf.includes('&& h !== "English")') && !cf.includes('data-label="English name"') && css.includes(".tbl.cfg-veh td.cfg-veh-name input{min-width:170px;}"));
+
 console.log(`ui_fix_look_parts.js: ${pass} passed, ${fail.length} failed`);
 if (fail.length) { fail.forEach(f => console.log("  FAIL: " + f)); process.exit(1); }

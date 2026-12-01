@@ -281,7 +281,8 @@ ok("11 Oct 2026 (review): ⭐ the Config Estonian column is gated on the COUNTRY
   code.includes('const vehLangEditable = (k) => k === "en" || (k === "ee" && String(TENANT.country || "").toUpperCase() === "EE");')
   && !/const vehLangEditable = [^\n]*VEH\.langs/.test(code)
   // NARROWED 9 Nov 2026 (UI critique card 10): + a planner's read-only page leaves the English (typing) column out
-  && code.includes('.filter(h => (h !== "Estonian" || vehLangEditable("ee")) && !(ro && h === "English"))')
+  // NARROWED 1 Dec 2026 (L4 T33, T26 card 2, Q-F10): no English column for anyone: an editor types the name in the first column
+  && code.includes('.filter(h => (h !== "Estonian" || vehLangEditable("ee")) && h !== "English")')
   // NARROWED 10 Nov 2026 (wave 4, card 7): + the tablet card's class and label on the Estonian box's cell
   && code.includes('{vehLangEditable("ee") && <td className="min-w-[190px] cfg-veh-wide" data-label="Estonian name"><input className={inp} value={lab.ee || ""}')
   && !code.includes('vehLangShown("ee")'));

@@ -145,7 +145,9 @@ async function configReadOnly(){
        !m.el.querySelector("[data-cfg-readonly]") && fs_(m).every(x => !x.disabled && x.dataset.cfgFields === "edit") && !!m.el.querySelector("[data-cfg-savebar]")
        && !!m.el.querySelector("[data-cfg-more]") && /Changes apply on save/.test(m.el.textContent));
     const th = [...m.el.querySelectorAll(".cfg-main table.tbl thead th")].map(x => x.textContent.trim().replace(/(English|min|class)i$/, "$1"));  // NARROWED 10 Nov 2026 (U5): a header i button adds an i
-    ok("CONFIG EDIT: Vehicles keep the English column for an admin", th.includes("English"));
+    // NARROWED 1 Dec 2026 (L4 T33, T26 card 2, Q-F10): an admin types a vehicle's name in its first column (a box), so there is no separate English column
+    ok("CONFIG EDIT: an admin types a vehicle's name in its first column (no separate English column)",
+       th[0] === "Vehicle" && !th.includes("English") && !!m.el.querySelector('.cfg-main td.cfg-veh-name input[data-cfg-vehname]'), th.join("|"));
     ok("CONFIG EDIT: an admin has no reader's scroll box (no extra Tab stop: its fields are the stops)",
        !m.el.querySelector(".cfg-main .cfg-ro-box") && !m.el.querySelector(".cfg-main [tabindex='0'][role=region]"));
     await tab(m, "Materials");

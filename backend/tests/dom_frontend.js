@@ -1314,8 +1314,9 @@ async function configEstonianColumn(){
      // NARROWED 14 Oct 2026: the first column is "Vehicle" (the name), no longer "Vehicle (id)"
      ee.th.includes("Vehicle") && !ee.th.includes("Vehicle (id)") && ee.th.includes("Estonian") && ee.inputs === 2, JSON.stringify(ee));
   const gb = await mount("GB");
-  ok("CONFIG (11 Oct 2026 review): ...a GB tenant does not (the country rule stands), English column only",
-     gb.th.includes("English") && !gb.th.includes("Estonian") && gb.inputs === 1, JSON.stringify(gb));
+  // NARROWED 1 Dec 2026 (L4 T33, T26 card 2, Q-F10): the English name is typed in the first column ("Vehicle"), so no "English" header; still one name box
+  ok("CONFIG (11 Oct 2026 review): ...a GB tenant does not (the country rule stands), the name typed in the first column only",
+     gb.th[0] === "Vehicle" && !gb.th.includes("English") && !gb.th.includes("Estonian") && gb.inputs === 1, JSON.stringify(gb));
   const gbRead = await mount("GB", plannerAcc);
   ok("CONFIG (9 Nov 2026, card 10): ...a planner reads the table — the English column (a typing column) is left out",
      gbRead.th.includes("Vehicle") && !gbRead.th.includes("English") && gbRead.inputs === 0, JSON.stringify(gbRead));

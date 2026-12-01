@@ -488,13 +488,13 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .auth-go{display:block;width:100%;margin-top:6px;padding:11px 14px;font-size:15px;text-align:center;}
   .auth-go:disabled{opacity:.5;cursor:default;}
   .auth-back{display:block;width:100%;margin-top:8px;padding:8px;font:inherit;font-size:14px;color:var(--navy);text-decoration:underline;background:none;border:0;cursor:pointer;}   /* 1 Dec 2026 (L4 T33, G5 card 33c): a link, sign blue */
-  .auth-back:hover{color:var(--navy-deep);}
+  .auth-back:hover{text-decoration:none;}
   .auth-note{margin-top:20px;font-size:12px;line-height:1.55;color:var(--muted);}
   /* G3 (14 Oct 2026): per-person sign-in — the keep-me-signed-in tick, the small links under the button, a message */
   .auth-check{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);margin:2px 0 10px;cursor:pointer;}
   .auth-links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;margin-top:10px;font-size:13px;}
   .auth-links button{background:none;border:0;padding:0;font:inherit;color:var(--navy);text-decoration:underline;cursor:pointer;white-space:nowrap;}   /* 1 Dec 2026 (L4 T33, G5 card 33c) */
-  .auth-links button:hover{color:var(--navy-deep);}
+  .auth-links button:hover{text-decoration:none;}
   /* 27 Oct 2026 (F3 b): two-step sign-in */
   .auth-who{font-size:13px;color:var(--muted);background:var(--surface-2, #F5F5F6);border-radius:6px;padding:6px 10px;margin:0 0 6px;overflow-wrap:anywhere;}
   .auth-steps{margin:0 0 6px;padding-left:20px;font-size:14px;color:var(--ink);list-style:decimal;}
@@ -1055,6 +1055,7 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
      timeline under the map; in Rotate / One section it fills the TV (.dash-fill) */
   .sim-wall{display:grid;gap:clamp(10px,1.4vh,24px);grid-template-columns:minmax(0,1fr) clamp(280px,24vw,640px);grid-template-areas:"map side" "tl side";}
   .sim-wall-main{grid-area:map;min-width:0;min-height:0;}
+  .sim-wall .row-st{font-size:inherit;}   /* 1 Dec 2026 (L4 T33, 33d): a status in the big screen's tables scales with them */
   .sim-wall-side{grid-area:side;min-width:0;min-height:0;display:flex;flex-direction:column;gap:clamp(8px,1.2vh,20px);overflow:hidden;}
   .sim-wall-tl{grid-area:tl;min-width:0;}
   .sim-wall .sim-map{height:60vh;}
@@ -1539,7 +1540,7 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .unit-sw-seg button{font:inherit;font-size:13px;font-weight:600;padding:4px 12px;min-height:30px;border:0;background:var(--surface);color:var(--muted);cursor:pointer;}
   .unit-sw-seg button+button{border-left:1px solid var(--line);}
   .unit-sw-seg button[aria-pressed="true"]{background:var(--navy-soft);color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy);}
-  .unit-sw-seg button:focus-visible{outline:2px solid var(--navy);outline-offset:2px;}
+  .unit-sw-seg button:focus-visible{outline:2px solid var(--navy);outline-offset:-2px;}   /* the segment clips (overflow:hidden): the ring stays inside */
   .rd-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px 16px;border-bottom:1px solid var(--line);}
   .rd-sort{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;}
   .rd-sort select{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);}
@@ -1640,6 +1641,7 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .tbl.cfg-veh th:first-child,.tbl.cfg-veh td.cfg-veh-name{position:sticky;left:0;z-index:2;background:var(--bg);box-shadow:1px 0 0 var(--line);}
   .tbl.cfg-veh th:first-child{z-index:3;background:var(--bg);}
   .tbl.cfg-veh tbody tr:hover td.cfg-veh-name{background:var(--surface-2);}
+  .tbl.cfg-veh td.cfg-veh-name input{min-width:170px;}   /* 1 Dec 2026 (L4 T33, Q-F10): the name is typed in the first column */
   @media (min-width:768px) and (max-width:1024px){
     .fade-scroll.cfg-veh-fade::after{display:none;}
     .tbl.cfg-veh{display:block;min-width:0;}
@@ -1664,7 +1666,7 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .phone-tab .nav-ic{width:22px;height:22px;}
   .phone-tab.is-on{color:var(--navy);font-weight:600;}
   .phone-tab.is-on::before{content:"";position:absolute;top:0;left:24%;right:24%;height:3px;border-radius:0 0 3px 3px;background:var(--navy);}
-  .phone-tab:focus-visible{outline:2px solid var(--navy);outline-offset:2px;}
+  .phone-tab:focus-visible{outline:2px solid var(--navy);outline-offset:-3px;}   /* side by side tabs: inside, not over the next one */
   .phone-tab .rail-count{position:absolute;top:5px;left:calc(50% + 9px);min-width:18px;padding:0 5px;border-radius:9px;background:var(--action);color:var(--action-fg);line-height:18px;}
   /* the sheet and its shade stop at the tab bar (57 px: a 56 px tab and its rule), so More still shuts it */
   .phone-more-back{position:absolute;top:0;left:0;right:0;bottom:calc(57px + env(safe-area-inset-bottom,0px));z-index:44;background:rgba(16,24,40,.35);border:0;}
@@ -1675,7 +1677,7 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .phone-more-item .nav-ic{width:20px;height:20px;color:var(--muted);}
   .phone-more-item.pm-desk{font-weight:400;color:var(--muted);}   /* 10 Nov 2026 (UI fix phone 2): the pages a phone does not open in the plainer weight, the Simulation in the ink weight */
   .phone-more-item.is-on{color:var(--navy);font-weight:600;}
-  .phone-more-item:focus-visible{outline:2px solid var(--navy);outline-offset:2px;}
+  .phone-more-item:focus-visible{outline:2px solid var(--navy);outline-offset:-2px;}   /* the sheet scrolls (clips): the ring stays inside */
   .phone-more-item .pm-note{margin-left:auto;font-size:13px;font-weight:500;color:var(--muted);}
   .phone-more-who{padding:10px 20px 4px;font-size:14px;color:var(--muted);border-top:1px solid var(--line);margin-top:6px;}
   .desk-only{width:calc(100% - 32px);max-width:520px;margin:24px auto;padding:24px 20px;text-align:left;}
@@ -8873,7 +8875,7 @@ function UsersPage({ access }){
       )}
       {data && (
         <>
-          <nav className="flex flex-wrap gap-2 mb-4" aria-label="Users sections">
+          <nav className="ws-tabs mb-4" aria-label="Users sections">
             {tabs.map(([k, l]) => <button key={k} type="button" onClick={() => setTab(k)} className="ws-tab" aria-current={tab === k ? "page" : undefined}>{l}</button>)}
           </nav>
           {tab === "people" && (
@@ -10816,7 +10818,7 @@ function Matrix({ meta, who, editTarget, vehLang, access, initialCost, initialTa
 
         {caution && (
           <div className="note-line warn-line" data-submit-note="caution">
-            <div className="font-semibold"><span>{caution.message}</span></div>
+            <span className="font-semibold block">{caution.message}</span>
             <ul className="mt-1 space-y-0.5 text-xs">
               {(caution.lines || []).map((l, i) => (
                 <li key={i}>
@@ -11601,7 +11603,7 @@ function ConfigPage({ meta, who, access }){
               <table className="tbl cfg-veh" data-cfg-veh-table="1">
                 <thead>
                   <tr>
-                    {["Vehicle", "English", "Estonian", "Payload t", "GVW t", `kg CO₂e / ${PER_DIST()}`, "Load min", "Unload min", "Euro class", "Planning"].filter(h => (h !== "Estonian" || vehLangEditable("ee")) && !(ro && h === "English")).map(h => <th key={h} scope="col" className={/t$|km$|min$/.test(h) ? "num" : ""}>{h}{h === "English" && <InfoTip id="cfg.veh.english" />}{(h === "Load min" || h === "Unload min") && <InfoTip id="cfg.veh.minutes" />}{h === "Euro class" && <InfoTip id="cfg.veh.euro" />}</th>)}
+                    {["Vehicle", "English", "Estonian", "Payload t", "GVW t", `kg CO₂e / ${PER_DIST()}`, "Load min", "Unload min", "Euro class", "Planning"].filter(h => (h !== "Estonian" || vehLangEditable("ee")) && h !== "English").map(h => <th key={h} scope="col" className={/t$|km$|min$/.test(h) ? "num" : ""}>{h}{h === "English" && <InfoTip id="cfg.veh.english" />}{(h === "Load min" || h === "Unload min") && <InfoTip id="cfg.veh.minutes" />}{h === "Euro class" && <InfoTip id="cfg.veh.euro" />}</th>)}
                   </tr>
                 </thead>
                 <tbody>
@@ -11611,9 +11613,9 @@ function ConfigPage({ meta, who, access }){
                     const nm = ((lab.en || "").trim() && lab.en.trim() !== k) ? lab.en.trim() : vehWord(k);
                     return (
                     <tr key={k}>
-                      <td className="cfg-veh-name"><div className="font-medium text-slate-800 leading-tight" data-cfg-vehname>{nm}</div>{v.code && <div className="text-[13px] text-slate-500 leading-tight">{v.code}</div>}</td>
-                      {/* 9 Nov 2026 (card 10): a reader reads the name once, in the first column */}
-                      {!ro && <td className="min-w-[190px] cfg-veh-wide" data-label="English name"><input className={inp} value={(lab.en && lab.en !== k) ? lab.en : ""} placeholder={vehWord(k)} aria-label={`${nm} English name`} onChange={e => upd(d => { d.vehicles[k].labels = { ...(d.vehicles[k].labels || {}), en: e.target.value }; })} /></td>}
+                      <td className="cfg-veh-name" data-label="Vehicle">{ro ? <div className="font-medium text-slate-800 leading-tight" data-cfg-vehname>{nm}</div>
+                        : <input className={inp + " font-medium"} data-cfg-vehname value={(lab.en && lab.en !== k) ? lab.en : ""} placeholder={vehWord(k)} aria-label={`${nm} name`} onChange={e => upd(d => { d.vehicles[k].labels = { ...(d.vehicles[k].labels || {}), en: e.target.value }; })} />}{v.code && <div className="text-[13px] text-slate-500 leading-tight">{v.code}</div>}</td>
+                      {/* 1 Dec 2026 (L4 T33, T26 card 2, Q-F10): an editor types the name in the first column; a reader reads it there */}
                       {vehLangEditable("ee") && <td className="min-w-[190px] cfg-veh-wide" data-label="Estonian name"><input className={inp} value={lab.ee || ""} placeholder={vehWord(k)} onChange={e => upd(d => { d.vehicles[k].labels = { ...(d.vehicles[k].labels || {}), ee: e.target.value }; })} /></td>}
                       <td className="num w-24" data-label="Payload t"><input className={inp + " text-right"} value={v.payload_t ?? ""} aria-label={`${nm} payload t`} onChange={e => upd(d => { d.vehicles[k].payload_t = num(e.target.value); })} /></td>
                       <td className="num w-24" data-label="GVW t"><input className={inp + " text-right"} value={v.gvw_t ?? ""} aria-label={`${nm} GVW t`} onChange={e => upd(d => { d.vehicles[k].gvw_t = num(e.target.value); })} /></td>
@@ -16292,7 +16294,7 @@ const SimScenario = React.memo(function SimScenario({ D, sc, onChange, onReset, 
   const setPour = (k, v) => onChange({ ...sc, pour: { ...p, [k]: v } });
   return (
     <div className="sim-card" data-sim-scenario="1">
-      <div className="sim-card-h">Scenario <span className="sim-tag">on screen only, not saved</span></div>
+      <div className="sim-card-h">Scenario <span className="sim-tag">On screen only · not saved</span></div>
       <div className="sim-scn-cols">
         <div className="sim-ctl">
           <div className="sim-scn-h">Hours and check-in</div>
