@@ -87,7 +87,7 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
     --chart-1:#E8590C; --chart-1-soft:rgba(232,89,12,.18); --chart-2:#0B4EA2; --chart-3:#0D9488; --chart-4:#7C3AED; --chart-5:#A07D34; --chart-none:#A8A29E; --chart-grid:rgba(100,116,139,.18);
     --hdr-bg:#1F2024; --hdr-fg:#FFFFFF; --hdr-muted:rgba(255,255,255,.7); --hdr-rule:rgba(255,255,255,.28);
     --hdr-btn:rgba(255,255,255,.10); --hdr-btn-hover:rgba(255,255,255,.20); --hdr-on:rgba(255,255,255,.25); --hdr-border:rgba(255,255,255,.20);
-    --hdr-logo:url("/brand/logo-header-on-dark.svg"); --popover-bg:#1F2024; --popover-fg:#E6E7EA; --popover-muted:#9C9FA4; --popover-line:rgba(255,255,255,.12);
+    --hdr-logo:url("/brand/logo-header-on-dark.svg"); --popover-bg:#1F2024; --popover-fg:#E6E7EA; --popover-muted:#9C9FA4; --popover-line:rgba(255,255,255,.12); --popover-red:#F87171;
     /* 13 Oct 2026 (D45, Option A, chosen by the user): the demo bar is light grey with red caps, a 3 px red rule
        and a red DEMO tag, the same in every look (the dark look keeps the light bar, so it stands out). Red is
        reserved for statuses; this warning about the data is the one exception, and it is always in words.
@@ -331,6 +331,7 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .ct-h-sub{font-family:var(--f-text);font-weight:400;font-size:14px;color:var(--ink);}
   .btn-pri{display:inline-block;padding:7px 14px;border-radius:6px;background:var(--action);color:var(--action-fg);font-size:14px;font-weight:600;line-height:1.3;border:0;cursor:pointer;white-space:nowrap;}
   .btn-pri:disabled{opacity:.5;}
+  .btn-sec:disabled{opacity:.5;} .btn-sec:disabled:hover{background:var(--surface);}   /* 30 Nov 2026 (L4 T32): a switched-off secondary button looks switched off, as the filled one does (it was drawn live) */
   .btn-sec{display:inline-block;padding:7px 12px;border-radius:6px;background:var(--surface);color:var(--ink);border:1px solid var(--grey);font-size:14px;font-weight:500;line-height:1.3;cursor:pointer;white-space:nowrap;}
   .btn-sec:hover{background:var(--surface-2);}
   .btn-sm{padding:4px 10px;font-size:13px;}
@@ -400,6 +401,7 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .row-menu-list{position:absolute;right:0;top:32px;z-index:20;min-width:220px;background:var(--popover-bg);color:var(--popover-fg);border:1px solid var(--popover-line);border-radius:6px;padding:6px;box-shadow:0 10px 28px rgba(0,0,0,.28);text-align:left;white-space:nowrap;}
   .row-menu-list button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--popover-fg);font:inherit;font-size:14px;padding:7px 10px;border-radius:6px;cursor:pointer;}
   .row-menu-list button:hover{background:rgba(255,255,255,.06);} .row-menu-list button:disabled{opacity:.5;}
+  .row-menu-list [style*="var(--red)"],.row-menu-list .text-\[color\:var\(--red\)\]{color:var(--popover-red) !important;}   /* 30 Nov 2026 (L4 T32, T26 card 9a): the ink panel's red items (Reject, Withdraw, Delete) in the panel's own red, 5.9 : 1 on the ink panel in every look; the page red was 3.37 : 1 there */
   /* 8 Nov 2026 (task 2.1-10): the Look-ahead's Supplier orders list — one row a supplier, PDF and XLSX at the right */
   .so-list{min-width:380px;max-width:440px;white-space:normal;}
   .so-head{font-weight:600;font-size:14px;padding:6px 10px 0;}
@@ -1427,6 +1429,8 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .row-st.rs-bad{color:var(--bad-text);} .row-st.rs-bad i{background:var(--red);border:0;border-radius:0;}
   .row-st.rs-draft i{background:transparent;border:2px solid var(--st-none);}
   [data-route-notes] .row-st, [data-busy-in-use] .row-st{white-space:normal;}   /* 26 Nov 2026 (B1): a long status word wraps in a narrow cell, its shape kept on the first line */
+  .st-sent .row-st{font-size:14px;white-space:normal;}   /* 30 Nov 2026 (L4 T32): a status sentence that was coloured words alone (Stockpiles, the Carbon planner's result) takes the status form at its old 14 px */
+  .sheet-words.warn-line>span:first-child::before{width:8px;height:8px;margin:0 6px 1px 1px;}
   .st-line.st-warn{color:var(--warn-text);} .st-line.st-warn>i:first-child{display:inline-block;width:9px;height:9px;margin:0 8px 1px 1px;background:var(--gold);transform:rotate(45deg);}   /* 26 Nov 2026 (B1): a status sentence, its shape first, no box */
   /* 16 Nov 2026 (step 1b): the best option card on Data -> Routes. A collision row never takes a status tint (R5, 16 Oct;
      John 16 Nov "Yes, plain words"): since 25 Nov a collision row is two counts with grey bars and plain words. Under 600 px of card the
@@ -7610,8 +7614,8 @@ function StockpilesPage({ meta, access, who }){
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h2 className="text-[17px] font-bold text-[color:var(--navy-deep)]">{sp.name}</h2>
-              {status && <div className="text-sm font-semibold" data-stock-status={status.tone || "none"}
-                style={{ color: status.tone === "bad" ? "var(--bad-text)" : status.tone === "warn" ? "var(--warn-text)" : status.tone === "ok" ? "var(--ok-text)" : "var(--muted)" }}>{status.text}</div>}
+              {status && (status.tone ? <div className="st-sent" data-stock-status={status.tone}><RowStatus tone={status.tone} word={status.text} /></div>
+                : <div className="text-sm font-semibold" data-stock-status="none" style={{ color: "var(--muted)" }}>{status.text}</div>)}
               {sp.forecast && !sp.use_planned && <div className="text-[13px] text-slate-500">No use planned yet.</div>}
               {(() => { const pr = stockProblem(sp), w = pr && sp.weeks.find(x => x.from === pr.from);
                 if(!w || !sp.capacity_qty) return null;
@@ -12639,7 +12643,9 @@ function CarbonPage({ meta, access, who, initialData, initialTarget }){
           ) : (
             <>
               <div className={big} style={{ fontSize: "clamp(1.4rem, 2vw, 2rem)" }}>{t1(A.totals.total_t)} <span className="text-sm font-semibold text-slate-500">tCO2e</span>{busy && <span className={hint + " font-normal"}> updating…</span>}</div>
-              <p className="text-sm font-semibold mt-1 tabular-nums" style={{ color: tone(A.delta_t) }}>{resultWords}</p>
+              {Math.abs(A.delta_t || 0) > 0.0005
+                ? <div className="st-sent mt-1 tabular-nums" data-carbon-result={A.delta_t < 0 ? "ok" : "bad"}><RowStatus tone={A.delta_t < 0 ? "ok" : "bad"} word={resultWords} /></div>
+                : <p className="text-sm font-semibold mt-1 tabular-nums" style={{ color: tone(A.delta_t) }} data-carbon-result="none">{resultWords}</p>}
               <p className="text-sm text-slate-700 tabular-nums">{loadsChange}</p>
               <h3 className={h3 + " mt-4"}>Which decisions change carbon most</h3>
               {!(A.drivers || []).length ? (
@@ -17209,8 +17215,8 @@ function SheetWordsNote({ route, canEdit, onAdd }){
   const words = sheetWordsMissing(route);
   if(!words) return null;
   return (
-    <span className="text-xs" data-sheet-words-missing={route.id} style={{ color: "var(--warn-text)", whiteSpace: "nowrap" }}>
-      {words}{canEdit && <> · <button type="button" className="underline" data-sheet-words-add={route.id}
+    <span className="text-xs warn-line sheet-words" data-sheet-words-missing={route.id} style={{ color: "var(--warn-text)", whiteSpace: "nowrap" }}>
+      <span>{words}</span>{canEdit && <> · <button type="button" className="underline" data-sheet-words-add={route.id}
         style={{ color: "inherit", background: "none", border: 0, padding: 0, font: "inherit", cursor: "pointer" }}
         aria-label={`Add the route sheet words for ${route.id}`} onClick={() => onAdd(route)}>Add</button></>}
     </span>
