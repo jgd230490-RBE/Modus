@@ -1,6 +1,8 @@
 /*
  * ui_fix_look_parts.js — 30 Nov 2026, L4 T33 (branch claude/l4-app-look-parts): the app's shared parts in Wayscope's own look.
  *
+ *   Stage 2 is G5's cards 33a to 33f (tabs, months, sign-in links, the Simulation's tags and statuses, Abnormal loads'
+ *   categories, Submit and the Carbon planner), checked at the end.
  *   Stage 1 is T26's nine cards (John: "Yes, as recommended" to Q1 to Q9, 30 Nov):
  *     1 one filled button a screen: a row's next step and a page action while its own form is open are sign-blue OUTLINES (.btn-out)
  *     2 Configuration: the form runs the full width; "changed from the defaults" plain words; the raw settings for an admin only,
@@ -147,6 +149,47 @@ ok("🔴 9b: Concerns — Status, Kind, Route and Month under their words, 'Any'
 ok("🔴 9b: the Dashboard — From, To, Team and Status under their words, Team and Status 'Any'",
    code.includes('<label className="fl-f"><span className="fl-w">From</span>') && code.includes('<label className="fl-f"><span className="fl-w">To</span>')
    && code.includes('<option value="All">Any</option>') && code.includes('{s === "All" ? "Any" : s}'));
+
+// ================================================================ stage 2: G5's cards 33a to 33f (John: "Yes, as recommended", 30 Nov 20:39 UTC)
+ok("🔴 33a: a tab is its words and a 2 px sign blue line when chosen: no box, no corner, no ground; the row sits on a 1 px line",
+   /\.ws-tab\{[^}]*border-radius:0;border:0;[^}]*background:none;color:var\(--muted\);/.test(css) && /\.ws-tabs\{[^}]*border-bottom:1px solid var\(--line\);/.test(css)
+   && css.includes('.ws-tab[aria-selected="true"],.ws-tab[aria-current="page"],.ws-tab[aria-pressed="true"],.ws-on{background:none;color:var(--navy);box-shadow:inset 0 -2px 0 var(--navy);}'));
+ok("🔴 33a: a stockpile tab's flag is the status shape and a sentence-case word ('Runs out …' diamond, 'Over …' square); no dots",
+   code.includes('`${bad ? "Over" : "Runs out"} ${stockWeekWord(pr.from)} ${pr.from.slice(0, 4)}`') && code.includes('<RowStatus tone={bad ? "bad" : "warn"} word={word} />')
+   && !css.includes(".sp-dot") && !code.includes("sp-dot"));
+ok("33a: the stockpile's year tabs are the same part, in a tab row", code.includes('<div className="ws-tabs mb-2" role="group" aria-label="Year">'));
+ok("🔴 33b: a chosen month is the 10 % sign blue tint, a sign blue line and words; no black block left",
+   css.includes(".mo-pick.mo-on{background:var(--navy-soft);border-color:var(--navy);color:var(--navy);font-weight:600;}")
+   && !code.includes("bg-slate-800 text-white border-slate-800") && (code.match(/<MonthPick /g) || []).length === 2);
+ok("🔴 33b: the month's box is a real checkbox a keyboard reaches (sr-only, a ring on its label), not display:none",
+   /function MonthPick\(/.test(code) && between(code, "function MonthPick(", "\n}\n").includes('<input type="checkbox" className="sr-only"')
+   && css.includes(".mo-pick:focus-within{outline:2px solid var(--navy);outline-offset:2px;}"));
+ok("🔴 33b: a reader reads the chosen months as words", between(code, "function MonthPick(", "\n}\n").includes('if(ro) return <div className="text-sm text-slate-800 mt-1" data-month-words="1">{on.length ? on.map(n => MONTHS[n - 1]).join(", ") : "None"}</div>;'));
+ok("🔴 33c: the sign-in pages' links are sign blue and underlined",
+   /\.auth-links button\{[^}]*color:var\(--navy\);text-decoration:underline;/.test(css) && /\.auth-back\{[^}]*color:var\(--navy\);text-decoration:underline;/.test(css));
+ok("🔴 33d: the Simulation's tag is caption words with no fill, 'Planning view · not a record'; the three 'a what-if' tags are gone",
+   /\.sim-tag\{display:inline-block;font-size:13px;font-weight:400;color:var\(--muted\);/.test(css) && !/\.sim-tag\{[^}]*background/.test(css)
+   && code.includes('<span className="sim-tag" data-sim-tag="1">Planning view · not a record</span>') && !code.includes('<span className="sim-tag">a what-if</span>'));
+ok("🔴 33d: a traffic limit's state is a shape and a sentence-case word, never OVER / NEAR capitals",
+   code.includes('<RowStatus tone={t.state === "over" ? "bad" : "warn"} word={t.state === "over" ? "Over the limit" : "Near the limit"} />') && !code.includes('"OVER" : "NEAR"'));
+ok("🔴 33d: a row with a queue is ink; its Waiting cell carries the square and the count",
+   css.includes(".sim-now tr.sim-q td{color:var(--ink);}") && !/\.sim-now tr\.sim-q td\{[^}]*var\(--red\)/.test(css)
+   && (code.match(/<RowStatus tone="bad" word=\{`\$\{n\.w\} waiting`\} \/>/g) || []).length === 2);
+ok("🔴 33d: 'checked in after the last open minute' takes the diamond and amber words on its line",
+   code.includes('<div className="sim-sub sim-warn warn-line" data-sim-late={g.late}><span>{g.late} checked in after the last open minute</span></div>'));
+ok("🔴 33e: Abnormal loads' category words are the text colour, bold kept; no purple, cyan or sign blue",
+   css.includes(".al-so,.al-vr1,.al-stgo,.al-cu{color:var(--ink);}") && !/\.al-(so|vr1|stgo|cu)\{color:#/.test(css) && !css.includes('html[data-theme="dark"] .al-so') && /\.al-chip\{[^}]*font-weight:600;/.test(css));
+const sub = between(code, "\nfunction Matrix(", "\nfunction ");
+ok("🔴 33f: Submit has the 'Plan' place line, the route reference as plain text and the other lines' note as a 13 px margin line",
+   sub.includes('<PageHeader title="Submit forecast" kicker="Plan"') && sub.includes('data-route-ref="1"') && sub.includes('data-team-locked="1"') && !sub.includes("bg-slate-50 border border-slate-200 text-sm font-medium")
+   && sub.includes('<div className="note-line" style={{ fontSize: 13 }} data-submit-siblings="1">'));
+ok("🔴 33f: 'Months left blank are cleared' is gone; a warning says how many stored months a save would clear, only when it would",
+   !sub.includes("Months left blank are cleared") && sub.includes("const [stored, setStored] = useState([]);")
+   && sub.includes("const n = stored.filter(mi => mi >= mLo && mi <= mHi && !(+vals[mi] > 0)).length;")
+   && sub.includes('<div className="note-line warn-line" data-submit-clears={n}><span>Saving clears {n} month{n === 1 ? "" : "s"} already stored.</span></div>')
+   && sub.includes("setStored(cells.filter(c => c.quantity > 0).map(c => c.month_index));"));
+ok("🔴 33f: the Carbon planner starts at Forecasts' left edge, still one column",
+   (code.match(/<div className="max-w-7xl mx-auto p-6 carbon-col">/g) || []).length === 2 && css.includes(".carbon-col>*{max-width:56rem;}") && !code.includes('"max-w-4xl mx-auto p-6"'));
 
 console.log(`ui_fix_look_parts.js: ${pass} passed, ${fail.length} failed`);
 if (fail.length) { fail.forEach(f => console.log("  FAIL: " + f)); process.exit(1); }

@@ -100,7 +100,7 @@ const navyButtons = [...code.matchAll(/<button[^>]*?background: ?"var\(--navy\)"
 ok("...no ACTION button is filled blue any more, and no selection either: the drawing palette's picked tool is a --navy-soft tint (aria-pressed)",
    navyButtons.length === 0 && /<button \{\.\.\.r\} aria-pressed=\{on\}[^\n]*style=\{on \? \{ background: "var\(--navy-soft\)", color: "var\(--navy\)" \}/.test(code), navyButtons.length + " navy buttons");
 ok("⭐ 13: ONE tab — .ws-tab, the selected one a --navy-soft tint with --navy text and edge, never filled like a button",
-   css.includes('.ws-tab[aria-selected="true"],.ws-tab[aria-current="page"],.ws-tab[aria-pressed="true"],.ws-on{background:var(--surface);color:var(--navy);border-color:var(--line-2);box-shadow:inset 0 -2px 0 var(--navy);}'));   /* NARROWED 24 Nov 2026 (own look, B1 stage 8): the chosen tab is an underline only, no tint, no outline */
+   css.includes('.ws-tab[aria-selected="true"],.ws-tab[aria-current="page"],.ws-tab[aria-pressed="true"],.ws-on{background:none;color:var(--navy);box-shadow:inset 0 -2px 0 var(--navy);}'));   /* NARROWED 1 Dec 2026 (L4 T33, G5 card 33a): no box behind the chosen tab */   /* NARROWED 24 Nov 2026 (own look, B1 stage 8): the chosen tab is an underline only, no tint, no outline */
 ok("...Users' tabs, the Look-ahead's Account / Commit / Horizon, Stockpiles' piles and years and the CLP notes' tabs all use it",
    code.includes('className="ws-tab" aria-current={tab === k ? "page" : undefined}>{l}</button>)}')
    // NARROWED 25 Nov 2026 (the Look-ahead rethink, B1, Q17): the Look-ahead's tabs are Last week · This week · Next week · Weeks ahead

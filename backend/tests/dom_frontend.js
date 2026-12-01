@@ -648,7 +648,7 @@ async function simDom(){
      simCalls().length === 1 && simCalls()[0].url === `/api/sim/day?month=${thisMonth}&legs=1` && simCalls()[0].method === "GET"
      && !m.el.querySelector("details[data-sim]") && !!m.el.querySelector('[data-page="simulation"][data-sim="1"]'), JSON.stringify(calls));
   ok("SIM DOM: the page's header, the one tag and the i box (no chips)",
-     (m.el.querySelector('[data-guide="page-header"] h2') || {}).textContent === "Simulation" && (m.el.querySelector('[data-sim-tag]') || {}).textContent === "Planning view, not a record"
+     (m.el.querySelector('[data-guide="page-header"] h2') || {}).textContent === "Simulation" && (m.el.querySelector('[data-sim-tag]') || {}).textContent === "Planning view · not a record"   /* NARROWED 1 Dec 2026 (L4 T33, G5 card 33d) */
      && !!m.el.querySelector('button[aria-label="About: Simulation"]') && !m.el.querySelector(".sim-chip"));
   const lead = (m.el.querySelector("[data-sim-lead]") || {}).textContent || "";
   ok("⭐ SIM DOM: the day is drawn from the reply: the figures line, eleven gate rows, the three checks all ticked on one line",

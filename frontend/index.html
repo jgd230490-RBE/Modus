@@ -153,14 +153,12 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   html[data-theme="dark"] .bg-slate-100{background-color:var(--surface-3)}
   html[data-theme="dark"] .bg-slate-50{background-color:var(--surface-2)}
   html[data-theme="dark"] .bg-slate-50\/60{background-color:rgba(27,29,33,.6)}
-  html[data-theme="dark"] .bg-slate-800{background-color:#3A3B3F}
   html[data-theme="dark"] .bg-white{background-color:var(--surface)}
   html[data-theme="dark"] .border-blue-300{border-color:rgba(138,180,248,.45)}
   html[data-theme="dark"] .border-slate-100{border-color:#2A2B2F}
   html[data-theme="dark"] .border-slate-200{border-color:#333539}
   html[data-theme="dark"] .border-slate-200\/70{border-color:rgba(51,54,61,.7)}
   html[data-theme="dark"] .border-slate-300{border-color:#4B4D52}
-  html[data-theme="dark"] .border-slate-800{border-color:#3A3B3F}
   html[data-theme="dark"] .disabled\:bg-slate-50:disabled{background-color:var(--surface-2)}
   html[data-theme="dark"] .disabled\:text-slate-500:disabled{color:#ABADB2}
   html[data-theme="dark"] .divide-slate-100{--tw-divide-opacity:1;border-color:#2A2B2F}
@@ -358,13 +356,15 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
      --navy-soft tint with --navy text and a --navy edge, never filled like a button. An inline fill on the accent keeps its
      text-white class (the fill test classifies it) and reads --action-fg (dark text on the Dark look's orange). */
   .text-white[style*="var(--action)"]{color:var(--action-fg);}
-  .ws-tabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
-  .ws-tab{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 12px;border-radius:6px;border:1px solid var(--line);
-    background:var(--surface);color:var(--muted);font:inherit;font-size:14px;font-weight:600;line-height:1.3;cursor:pointer;white-space:nowrap;}
+  /* 1 Dec 2026 (L4 T33, G5 card 33a): a tab is its words and, when chosen, a 2 px sign blue line under them: no box, no corner, no ground.
+     The row of tabs sits on a 1 px line; the chosen tab's line lies over it. */
+  .ws-tabs{display:flex;flex-wrap:wrap;gap:0 18px;align-items:flex-end;border-bottom:1px solid var(--line);}
+  .ws-tab{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 0 6px;margin-bottom:-1px;border-radius:0;border:0;
+    background:none;color:var(--muted);font:inherit;font-size:14px;font-weight:600;line-height:1.3;cursor:pointer;white-space:nowrap;}
   .ws-tab:hover{color:var(--ink);}
   p.text-amber-700::before,.warn-line>span:first-child::before{content:"";display:inline-block;width:9px;height:9px;margin:0 8px 1px 1px;background:var(--gold);transform:rotate(45deg);vertical-align:middle;}   /* 24 Nov 2026 (own look, B1 item 8): a warning sentence carries the diamond */
   /* 24 Nov 2026 (own look, B1 item 8): a chosen tab is an underline only: sign blue words and a 2 px sign blue line under, no tint, no outline */
-  .ws-tab[aria-selected="true"],.ws-tab[aria-current="page"],.ws-tab[aria-pressed="true"],.ws-on{background:var(--surface);color:var(--navy);border-color:var(--line-2);box-shadow:inset 0 -2px 0 var(--navy);}
+  .ws-tab[aria-selected="true"],.ws-tab[aria-current="page"],.ws-tab[aria-pressed="true"],.ws-on{background:none;color:var(--navy);box-shadow:inset 0 -2px 0 var(--navy);}
   /* 24 Nov 2026 (own look, B1 item 3; John's yes to the second mockup): a TAG (team, material, workstream, a vehicle, a
      source word such as 'target') is a plain word, never a tinted pill: no background, border, padding or corner (!important
      beats the old inline tints). Tags side by side are joined by a middle dot. A tag in the warning or bad words carries the
@@ -448,6 +448,14 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
      the same line with the diamond and its amber words (.note-line.warn-line), never an amber ground. */
   .note-line{border-left:2px solid var(--line-2);padding:2px 0 2px 10px;font-size:14px;color:var(--ink);margin:0 0 12px;}
   .note-line.warn-line{color:var(--warn-text);}
+  /* 1 Dec 2026 (L4 T33, G5 card 33b): a month picker: chosen = the 10 % sign blue tint, a sign blue line and sign blue words */
+  /* 1 Dec 2026 (L4 T33, G5 card 33f): the Carbon planner starts at the same left edge as Forecasts (the 7xl column), still one 56rem column */
+  .carbon-col>*{max-width:56rem;}
+  .mo-pick-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;}
+  .mo-pick{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:28px;padding:2px 8px;border-radius:6px;border:1px solid var(--line);font-size:13px;color:var(--muted);cursor:pointer;position:relative;}
+  .mo-pick:hover{color:var(--ink);}
+  .mo-pick.mo-on{background:var(--navy-soft);border-color:var(--navy);color:var(--navy);font-weight:600;}
+  .mo-pick:focus-within{outline:2px solid var(--navy);outline-offset:2px;}
   .cfg-ro-note{border:0;border-left:2px solid var(--line-2);background:none;color:var(--ink);border-radius:0;padding:2px 0 2px 10px;font-size:14px;margin:0 0 16px;}
   .cfg-ro input:not([type=checkbox]):not([type=radio]),.cfg-ro select,.cfg-ro textarea{border-color:transparent;background:transparent;box-shadow:none;color:var(--ink);-webkit-text-fill-color:var(--ink);opacity:1;cursor:default;-webkit-appearance:none;appearance:none;resize:none;}
   .cfg-ro input::placeholder,.cfg-ro textarea::placeholder{color:var(--muted);-webkit-text-fill-color:var(--muted);}
@@ -479,14 +487,14 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .pw-eye::after{content:"";position:absolute;inset:-3px;}   /* 18 Oct 2026 (UI audit, the 44 px rule): the 38 px eye taps at 44 */
   .auth-go{display:block;width:100%;margin-top:6px;padding:11px 14px;font-size:15px;text-align:center;}
   .auth-go:disabled{opacity:.5;cursor:default;}
-  .auth-back{display:block;width:100%;margin-top:8px;padding:8px;font:inherit;font-size:14px;color:var(--muted);background:none;border:0;cursor:pointer;}
-  .auth-back:hover{color:var(--ink);}
+  .auth-back{display:block;width:100%;margin-top:8px;padding:8px;font:inherit;font-size:14px;color:var(--navy);text-decoration:underline;background:none;border:0;cursor:pointer;}   /* 1 Dec 2026 (L4 T33, G5 card 33c): a link, sign blue */
+  .auth-back:hover{color:var(--navy-deep);}
   .auth-note{margin-top:20px;font-size:12px;line-height:1.55;color:var(--muted);}
   /* G3 (14 Oct 2026): per-person sign-in — the keep-me-signed-in tick, the small links under the button, a message */
   .auth-check{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);margin:2px 0 10px;cursor:pointer;}
   .auth-links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;margin-top:10px;font-size:13px;}
-  .auth-links button{background:none;border:0;padding:0;font:inherit;color:var(--muted);text-decoration:underline;cursor:pointer;white-space:nowrap;}
-  .auth-links button:hover{color:var(--ink);}
+  .auth-links button{background:none;border:0;padding:0;font:inherit;color:var(--navy);text-decoration:underline;cursor:pointer;white-space:nowrap;}   /* 1 Dec 2026 (L4 T33, G5 card 33c) */
+  .auth-links button:hover{color:var(--navy-deep);}
   /* 27 Oct 2026 (F3 b): two-step sign-in */
   .auth-who{font-size:13px;color:var(--muted);background:var(--surface-2, #F5F5F6);border-radius:6px;padding:6px 10px;margin:0 0 6px;overflow-wrap:anywhere;}
   .auth-steps{margin:0 0 6px;padding-left:20px;font-size:14px;color:var(--ink);list-style:decimal;}
@@ -1166,8 +1174,8 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .sim-now th{font-size:13px;font-weight:600;color:var(--muted);text-align:left;padding:3px 2px;}
   .sim-now td{padding:3px 2px;border-top:1px solid var(--line);}
   .sim-now .num,.sim-table .num{text-align:right;}
-  .sim-now tr.sim-q td{color:var(--red);font-weight:600;}
-  .sim-tag{display:inline-block;font-size:12px;font-weight:600;border-radius:3px;padding:0 6px;background:var(--surface-3);color:var(--ink);margin-left:4px;}
+  .sim-now tr.sim-q td{color:var(--ink);}   /* 1 Dec 2026 (L4 T33, G5 card 33d): a row with a queue stays ink; its Waiting cell carries the square */
+  .sim-tag{display:inline-block;font-size:13px;font-weight:400;color:var(--muted);margin-left:4px;}   /* 1 Dec 2026 (L4 T33, G5 card 33d): caption words, no fill */
   .sim-ctl{display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--ink);}
   .sim-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;}
   .sim-check{display:flex;align-items:flex-start;gap:8px;cursor:pointer;min-height:24px;}   /* 10 Nov 2026 (wave 4): a one-line tick is 24 px tall (with the rail folded at 1024 "Wheel wash on the way out" fit one line at 21 px; the audit's targets-24px) */
@@ -1192,9 +1200,9 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .sim-ctl input:not([type=checkbox]),.sim-table input{font:inherit;font-size:14px;border:1px solid var(--grey);border-radius:6px;padding:2px 6px;color:var(--ink);background:var(--surface);min-height:28px;}
   .sim-ctl input[type=time],.sim-table input[type=time]{width:108px;}
   .sim-num{width:76px;}
-  .sp-tab-flag{margin-left:8px;font-weight:600;font-size:12px;display:inline-flex;align-items:center;gap:5px;}
-  .sp-dot{display:inline-block;width:8px;height:8px;border-radius:50%;}
-  .sp-dot-bad{background:var(--red,#DC2626);box-shadow:0 0 0 1.5px #fff;}.sp-dot-warn{background:#F59E0B;box-shadow:0 0 0 1.5px #fff;}
+  /* 1 Dec 2026 (L4 T33, G5 card 33a): a stockpile tab's flag is the one status shape and word (RowStatus), smaller beside the tab's name */
+  .sp-tab-flag{margin-left:8px;display:inline-flex;align-items:center;}
+  .sp-tab-flag .row-st{font-size:12px;font-weight:500;}
   .sim-head{font-size:16px;color:var(--ink);line-height:1.4;margin:2px 0 4px;}   /* 9 Nov 2026 (finding 9): the headline first */
   .sim-head-none{font-size:14px;color:var(--muted);}
   .sim-link{background:none;border:0;padding:0;color:var(--navy);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;}
@@ -1791,12 +1799,9 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .al-foot{color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:8px;margin:10px 0 0;}
   .al-flag{display:inline-block;margin:2px 4px 2px 0;}
   .al-chip{display:inline-block;font-size:12px;font-weight:600;white-space:nowrap;margin-right:8px;}
-  .al-so{color:#5B21B6;} .al-vr1{color:#0E7490;}
-  .al-stgo{color:var(--navy);} .al-cu{color:var(--st-none);}
+  .al-so,.al-vr1,.al-stgo,.al-cu{color:var(--ink);}   /* 1 Dec 2026 (L4 T33, G5 card 33e, Q-G5a): a category is a word in the text colour, bold kept; no purple, cyan or sign blue */
   .al-warn{color:var(--warn-text);} .al-bad{color:var(--bad-text);}
   .al-warn::before,.al-bad::before{content:"";display:inline-block;width:9px;height:9px;margin:0 6px 1px 1px;background:currentColor;vertical-align:middle;} .al-warn::before{transform:rotate(45deg);}
-  html[data-theme="dark"] .al-so{color:#DDD6FE;} html[data-theme="dark"] .al-vr1{color:#A5F3FC;}
-  html[data-theme="dark"] .al-stgo{color:var(--navy);}
   html[data-theme="dark"] .al-warn{color:#FCD34D;} html[data-theme="dark"] .al-bad{color:#FCA5A5;}
   .al-tri{background:none;border:0;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:2px 6px;min-width:24px;min-height:24px;transition:transform .12s;}
   .al-tri.is-open{transform:rotate(90deg);}
@@ -7612,8 +7617,8 @@ function StockpilesPage({ meta, access, who }){
         <div className="ws-tabs mb-3" role="tablist" aria-label="Stockpile">
           {stockList.map(x => <button key={x.location_id} type="button" role="tab" aria-selected={x === sp}
             className="ws-tab" onClick={() => { setPick(x.location_id); setSavedPlan(""); setSavedCount(""); }}>{x.name}{(() => { const pr = stockProblem(x); if(!pr) return null;
-              const bad = pr.kind === "over", word = `${bad ? "over" : "runs out"} ${stockWeekWord(pr.from)} ${pr.from.slice(0, 4)}`;
-              return <span className="sp-tab-flag" data-stock-tab-flag={pr.kind}><i aria-hidden="true" className={"sp-dot " + (bad ? "sp-dot-bad" : "sp-dot-warn")} />{word}</span>; })()}</button>)}
+              const bad = pr.kind === "over", word = `${bad ? "Over" : "Runs out"} ${stockWeekWord(pr.from)} ${pr.from.slice(0, 4)}`;
+              return <span className="sp-tab-flag" data-stock-tab-flag={pr.kind}><RowStatus tone={bad ? "bad" : "warn"} word={word} /></span>; })()}</button>)}
         </div>
         <div className="card p-4" data-stockpile-card="1">
           <div className="flex flex-wrap items-start justify-between gap-4">
@@ -7643,7 +7648,7 @@ function StockpilesPage({ meta, access, who }){
               {canPlan && <span className="text-[13px] font-semibold" role="status" data-stock-plan-state={dirty ? "dirty" : savedPlan ? "saved" : "none"}
                 style={{ color: dirty ? "var(--warn-text)" : "var(--ok-text)" }}>{dirty ? "Not saved yet: leave the box to save" : savedPlan ? `✓ ${savedPlan}` : ""}</span>}
             </div>; })()}
-          <div className="flex flex-wrap gap-1 mb-2">
+          <div className="ws-tabs mb-2" role="group" aria-label="Year">
             {years.map(y => <button key={y} type="button" onClick={() => setPlanYear(y)} aria-pressed={y === yr}
               className="ws-tab">{y}</button>)}
           </div>
@@ -10204,6 +10209,8 @@ function Matrix({ meta, who, editTarget, vehLang, access, initialCost, initialTa
   // vals is keyed by ABSOLUTE month_index now, not 1..12. With more than one year on
   // screen a relative key collides across years — Jan 2026 and Jan 2027 are both "1".
   const [vals, setVals] = useState({});
+  // 1 Dec 2026 (L4 T33, G5 card 33f, Q-G5b): the months this line already holds, so the page warns only when a save would clear some
+  const [stored, setStored] = useState([]);
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
   // 11 Sep pm: the price while you type. POST /api/costing/preview with the cells in
@@ -10278,7 +10285,7 @@ function Matrix({ meta, who, editTarget, vehLang, access, initialCost, initialTa
   // load saved cells for route+year
   useEffect(() => {
     let live = true;
-    if(!routeId){ setVals({}); return; }
+    if(!routeId){ setVals({}); setStored([]); return; }
     // scoped to this route — this reloads on every route, year, discipline AND section
     // change, and it used to pull the whole forecasts table each time
     fetch(`${API}/forecasts?route_id=${encodeURIComponent(routeId)}`).then(r => r.json()).then(rows => {
@@ -10294,7 +10301,7 @@ function Matrix({ meta, who, editTarget, vehLang, access, initialCost, initialTa
       // 3b-2: a line typed as m³ of concrete reopens in m³ of concrete, with its ratio and structure type
       const cm = mine.length > 0 && mine[0].concrete_m3 != null;
       mine.forEach(x => { next[x.month_index] = String(cm && x.concrete_m3 != null ? x.concrete_m3 : x.quantity); });
-      setVals(next);
+      setVals(next); setStored(Object.keys(next).map(Number).filter(k => +next[k] > 0));
       const first = mine[0];
       if(first){
         if(first.ipt && !iptLocked) setIpt(first.ipt);
@@ -10467,6 +10474,7 @@ function Matrix({ meta, who, editTarget, vehLang, access, initialCost, initialTa
       .then(okJSON)
       .then(j => {
         setMsg({ ok: true, text: `Saved ${rangeLabel} forecast for ${routeId}${discipline ? ` · ${discipline}` : ""}. Sent for approval.` });
+        setStored(cells.filter(c => c.quantity > 0).map(c => c.month_index));
         // not an error — two disciplines on one route is the case the taxonomy exists
         // for — but two people filling this in separately can double-count the same
         // lorries without ever seeing each other's line
@@ -10486,7 +10494,7 @@ function Matrix({ meta, who, editTarget, vehLang, access, initialCost, initialTa
 
   return (
     <div className="max-w-7xl mx-auto p-5">
-      <PageHeader title="Submit forecast"
+      <PageHeader title="Submit forecast" kicker="Plan"
         subtitle="One vehicle per line; a split across two vehicles is two lines." />
 
       <div className="ruled py-5 space-y-4">
@@ -10507,7 +10515,7 @@ function Matrix({ meta, who, editTarget, vehLang, access, initialCost, initialTa
                 {matchingRoutes.map(r => <option key={r.route_id} value={r.route_id}>{r.route_id}{r.ipt ? ` · ${teamText(r.ipt)}` : ""}</option>)}
               </select>
             ) : (
-              <div className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-sm font-medium text-slate-700 truncate">
+              <div className="py-2 text-sm font-medium text-slate-800 truncate" data-route-ref="1">   {/* 1 Dec 2026 (L4 T33, G5 card 33f): a read-only value is plain text, not a box that reads as a field */}
                 {routeId || <span className="text-slate-400">No route for this pair</span>}
               </div>
             )}
@@ -10528,7 +10536,7 @@ function Matrix({ meta, who, editTarget, vehLang, access, initialCost, initialTa
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <Field label={iptRequired ? `${TEAM()} (required)` : TEAM()}>
             {iptLocked ? (
-              <div className="px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-sm font-medium text-slate-700"
+              <div className="py-2 text-sm font-medium text-slate-800" data-team-locked="1"
                 title={`Your access code is for this ${TEAM().toLowerCase()}. Every line you save belongs to it.`}>
                 {teamName(access.ipt)} <span className="text-slate-400 font-normal">· your {TEAM().toLowerCase()}</span>
               </div>
@@ -10577,7 +10585,7 @@ function Matrix({ meta, who, editTarget, vehLang, access, initialCost, initialTa
         )}
 
         {siblings.length > 0 && (
-          <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-600">
+          <div className="note-line" style={{ fontSize: 13 }} data-submit-siblings="1">   {/* 1 Dec 2026 (L4 T33, G5 card 33f): a 13 px margin line, no grey box */}
             <span className="font-semibold">This route already carries {siblings.length} other forecast line{siblings.length > 1 ? "s" : ""}:</span>{" "}
             {siblings.map(s => `${s.discipline || "unassigned"}${s.section_id ? " / " + s.section_id : ""}${s.submitted_by ? " (" + teamText(s.submitted_by) + ")" : ""}`).join(" · ")}.
             <InfoTip id="submit.siblings" />
@@ -10663,9 +10671,11 @@ function Matrix({ meta, who, editTarget, vehLang, access, initialCost, initialTa
           </Field>
           <div className="col-span-2 md:col-span-3 self-end text-[13px] text-slate-400 pb-2">
             {yearsInRange.length} year{yearsInRange.length === 1 ? "" : "s"} ·{" "}
-            {mHi - mLo + 1} months in one save. Months left blank are cleared.
+            {mHi - mLo + 1} months in one save.
           </div>
         </div>
+        {(() => { const n = stored.filter(mi => mi >= mLo && mi <= mHi && !(+vals[mi] > 0)).length;
+          return n > 0 ? <div className="note-line warn-line" data-submit-clears={n}><span>Saving clears {n} month{n === 1 ? "" : "s"} already stored.</span></div> : null; })()}
 
         {/* One labelled twelve-cell row per year in the range. The cells are keyed by
             ABSOLUTE month_index — Jan 2026 is 1 and Jan 2027 is 13 — because a
@@ -11322,19 +11332,13 @@ function FairPriceSection({ doc, upd, fileDoc, summary }){
   // the first edit copies the whole seeded block into the document, sources included
   const set = (fn) => upd && upd(d => { if(!d.fair_price) d.fair_price = JSON.parse(JSON.stringify(fileFp)); fn(d.fair_price); });
   const monthsBox = (k, label) => (
-    <label className="block">
+    <div className="block" data-months-box={k}>
       <span className="block text-sm font-medium text-slate-700 mb-1">{label}</span>
-      <div className="flex flex-wrap gap-1 mt-1">
-        {MONTHS.map((m, mi) => (
-          <label key={m} className={"text-xs px-1.5 py-0.5 rounded border cursor-pointer " + ((season[k] || []).includes(mi + 1) ? "bg-slate-800 text-white border-slate-800" : "border-slate-200 text-slate-600")}>
-            <input type="checkbox" className="hidden" checked={(season[k] || []).includes(mi + 1)} onChange={e => set(f => {
-              f.season = f.season || {}; const cur = f.season[k] || [];
-              f.season[k] = e.target.checked ? [...cur, mi + 1].sort((a, b) => a - b) : cur.filter(x => x !== mi + 1);
-            })} />{m}
-          </label>
-        ))}
-      </div>
-    </label>
+      <MonthPick months={season[k]} label={label} onToggle={(n, on) => set(f => {
+        f.season = f.season || {}; const cur = f.season[k] || [];
+        f.season[k] = on ? [...cur, n].sort((a, b) => a - b) : cur.filter(x => x !== n);
+      })} />
+    </div>
   );
   return (
     <div data-fair-price-section="1">
@@ -11416,6 +11420,18 @@ const isTonnesOnly = (c) => !!(c && Array.isArray(c.units) && c.units.length ===
 // Fetch now) is rendered outside it.
 // 9 Nov 2026 (card 10): a field with a made-up example placeholder ("name@scheme.example") reads "—" when empty for a reader
 const CfgRO = React.createContext(false);
+// 1 Dec 2026 (L4 T33, G5 card 33b): ONE month picker for Configuration (Costing · fuel's winter and thaw months, a seasonal window): a chosen
+// month is the 10 % sign blue tint with a sign blue line and words, never a black block; the box itself is a real checkbox a
+// keyboard reaches (it was display:none, so no key could pick a month). A reader (no admin login) reads the months as words.
+function MonthPick({ months, onToggle, label }){
+  const ro = React.useContext(CfgRO);
+  const on = months || [];
+  if(ro) return <div className="text-sm text-slate-800 mt-1" data-month-words="1">{on.length ? on.map(n => MONTHS[n - 1]).join(", ") : "None"}</div>;
+  return <div className="mo-pick-row" role="group" aria-label={label}>
+    {MONTHS.map((m, mi) => { const c = on.includes(mi + 1);
+      return <label key={m} className={"mo-pick" + (c ? " mo-on" : "")}><input type="checkbox" className="sr-only" checked={c} onChange={e => onToggle(mi + 1, e.target.checked)} />{m}</label>; })}
+  </div>;
+}
 // 10 Nov 2026 (card 10, UI audit): a reader's wide table has no control to Tab to (the fields are disabled), and axe counts
 // anything inside a disabled fieldset as disabled, a tabindex box too. So for a reader the scroll box sits OUTSIDE the
 // fieldset: one named box round the tab's fields (.cfg-ro-box), and the tables' own wrappers stop scrolling inside it.
@@ -12031,16 +12047,10 @@ function ConfigPage({ meta, who, access }){
                 <div key={i} className="rounded-lg border border-slate-200 p-4 grid md:grid-cols-[1fr_2fr] gap-4">
                   <div className="space-y-2">
                     <div className="field" style={{ marginBottom: 8 }}><label>Name</label><input className="ctl w-full" value={w.name || ""} placeholder="Name" onChange={e => upd(d => { d.seasonal_restrictions[i].name = e.target.value; })} /></div>
-                    <div className="flex flex-wrap gap-1">
-                      {MONTHS.map((m, mi) => (
-                        <label key={m} className={"text-[13px] px-2 py-0.5 rounded border cursor-pointer " + ((w.months || []).includes(mi + 1) ? "bg-slate-800 text-white border-slate-800" : "border-slate-200 text-slate-600")}>
-                          <input type="checkbox" className="hidden" checked={(w.months || []).includes(mi + 1)} onChange={e => upd(d => {
-                            const cur = d.seasonal_restrictions[i].months || [];
-                            d.seasonal_restrictions[i].months = e.target.checked ? [...cur, mi + 1].sort((a, b) => a - b) : cur.filter(x => x !== mi + 1);
-                          })} />{m}
-                        </label>
-                      ))}
-                    </div>
+                    <MonthPick months={w.months} label={`Months of ${w.name || "this window"}`} onToggle={(n, on) => upd(d => {
+                      const cur = d.seasonal_restrictions[i].months || [];
+                      d.seasonal_restrictions[i].months = on ? [...cur, n].sort((a, b) => a - b) : cur.filter(x => x !== n);
+                    })} />
                     <button onClick={() => upd(d => { d.seasonal_restrictions.splice(i, 1); })} className="text-[13px] text-[color:var(--red)] hover:underline">Remove this window</button>
                   </div>
                   <div className="space-y-2">
@@ -12315,7 +12325,7 @@ function CarbonPage({ meta, access, who, initialData, initialTarget }){
   }, [JSON.stringify(levers), spend]);
 
   if(!data && err) return (
-    <div className="max-w-4xl mx-auto p-6">
+    <div className="max-w-7xl mx-auto p-6 carbon-col">
       <PageHeader title="Carbon planner" kicker="Plan" subtitle="Planning estimates, not a National Highways Carbon Tool return." />
       <EmptyState kind="error" title="Couldn't compute the carbon scenario" body={err} />
     </div>
@@ -12452,7 +12462,7 @@ function CarbonPage({ meta, access, who, initialData, initialTarget }){
   const toResult = () => { const el = document.getElementById("carbon-step-5"); if(el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" }); };
 
   return (
-    <div className="max-w-4xl mx-auto p-6">
+    <div className="max-w-7xl mx-auto p-6 carbon-col">
       <PageHeader title="Carbon planner" kicker="Plan"
         subtitle="From the approved plan to a carbon target, in six steps."
         actions={<button onClick={() => { setSt(CARBON_EMPTY); setSpend(""); setTMsg(null); }} className="btn-sec">Start again</button>} />
@@ -16180,7 +16190,7 @@ function SimPlayer({ meta, D, store, scenario, controls, site, open, startAt, fu
       {full && <div className="sim-full-bar" data-sim-full-bar="1">
         {TENANT.demo_notice && <span className="sl-demo-pill" role="note" data-sim-full-demo="1"><b>DEMO</b>{TENANT.demo_notice}</span>}
         <div className="sim-full-words"><div className="sim-full-head" data-sim-full-head="1">{bar && bar.head}</div><div className="sim-full-sub" data-sim-full-sub="1">{bar && bar.sub}</div></div>
-        <span className="sim-tag">Planning view, not a record</span>
+        <span className="sim-tag">Planning view · not a record</span>
         <button type="button" className="btn-sec" onClick={() => onLeave && onLeave()} data-sim-full-leave="1">Leave full screen</button>
       </div>}
       <div className="sim-ctl-row" data-sim-controls="1">
@@ -16236,7 +16246,7 @@ function SimPlayer({ meta, D, store, scenario, controls, site, open, startAt, fu
               <table className="sim-now"><thead><tr><th scope="col">Station</th><th scope="col" className="num">Waiting</th><th scope="col" className="num">Busy</th><th scope="col" className="num">Min lost</th></tr></thead>
                 <tbody>{(D.holding || []).filter(h => h.on && (h.served || []).some(s => s.id === site.d.location_id)).map(h => <tr key={"h" + h.id} className={((f.heldBy || {})[h.id] || 0) > 0 ? "sim-q" : ""} data-sim-now-holding={h.id}><td><span className="hbadge" aria-hidden="true">H</span>{h.name}<div className="sim-sub">{h.spaces ? `${h.spaces} spaces · ` : ""}{h.call} called forward at a time</div></td><td className="num">{((f.heldBy || {})[h.id] || 0) || ""}{((f.heldBy || {})[h.id] || 0) > 0 ? " held" : ""}</td><td className="num nw">—</td><td className="num">{grp((f.heldLost || {})[h.id] || 0)}</td></tr>)}
                 {stOrder.map(r => { const n = r.gate ? { w: (f.gates[r.gate.gate_id] || {}).w || 0, lost: (f.gates[r.gate.gate_id] || {}).lost || 0, busy: null } : (f.stations[r.key] || { w: 0, busy: 0, lost: 0 });
-                  return <tr key={r.key} className={n.w > 0 ? "sim-q" : ""} data-sim-now-station={r.key}><td>{r.name}{r.sub ? <div className="sim-sub">{r.gate ? roadPlates(r.sub) : r.sub}</div> : null}</td><td className="num">{n.w || ""}</td><td className="num nw">{r.st && r.st.kind !== "gate" ? `${n.busy} / ${r.st.bays}` : (r.gate ? "one lane" : "—")}</td><td className="num">{grp(n.lost)}</td></tr>; })}</tbody></table>
+                  return <tr key={r.key} className={n.w > 0 ? "sim-q" : ""} data-sim-now-station={r.key}><td>{r.name}{r.sub ? <div className="sim-sub">{r.gate ? roadPlates(r.sub) : r.sub}</div> : null}</td><td className="num">{n.w > 0 ? <RowStatus tone="bad" word={String(n.w)} /> : ""}</td><td className="num nw">{r.st && r.st.kind !== "gate" ? `${n.busy} / ${r.st.bays}` : (r.gate ? "one lane" : "—")}</td><td className="num">{grp(n.lost)}</td></tr>; })}</tbody></table>
               <div className="ct-note">On site now {f.onSite}{site.d.avg_on_site == null ? "" : ` · gate in → gate out ${Math.round(site.d.avg_on_site)} min on average, ${Math.round(site.d.longest_on_site)} the longest`}</div>
             </div>
             : <div className="sim-card">
@@ -16244,7 +16254,7 @@ function SimPlayer({ meta, D, store, scenario, controls, site, open, startAt, fu
             <table className="sim-now"><thead><tr><th scope="col">Gate</th><th scope="col" className="num">Waiting</th><th scope="col" className="num">Min lost</th></tr></thead>
               <tbody>{(D.holding || []).filter(h => h.on).map(h => <tr key={"h" + h.id} className={((f.heldBy || {})[h.id] || 0) > 0 ? "sim-q" : ""} data-sim-now-holding={h.id}><td><span className="hbadge" aria-hidden="true">H</span>{h.name}</td><td className="num">{(f.heldBy || {})[h.id] || 0}{((f.heldBy || {})[h.id] || 0) > 0 ? " held" : ""}</td><td className="num">{grp((f.heldLost || {})[h.id] || 0)}</td></tr>)}
                 {order.map(g => { const n = f.gates[g.gate_id] || { w: 0, lost: 0 };
-                return <tr key={g.gate_id} className={n.w > 0 ? "sim-q" : ""} data-sim-now-gate={g.gate_id}><td>{simGateName(g)}</td><td className="num">{n.w}{n.w > 0 ? " waiting" : ""}</td><td className="num">{grp(n.lost)}</td></tr>; })}</tbody></table>
+                return <tr key={g.gate_id} className={n.w > 0 ? "sim-q" : ""} data-sim-now-gate={g.gate_id}><td>{simGateName(g)}</td><td className="num">{n.w > 0 ? <RowStatus tone="bad" word={`${n.w} waiting`} /> : n.w}</td><td className="num">{grp(n.lost)}</td></tr>; })}</tbody></table>
           </div>}
         </div>
       </div>
@@ -16285,7 +16295,7 @@ const SimScenario = React.memo(function SimScenario({ D, sc, onChange, onReset, 
       <div className="sim-card-h">Scenario <span className="sim-tag">on screen only, not saved</span></div>
       <div className="sim-scn-cols">
         <div className="sim-ctl">
-          <div className="sim-scn-h">Hours and check-in <span className="sim-tag">a what-if</span></div>
+          <div className="sim-scn-h">Hours and check-in</div>
           <div className="sim-hc" data-sim-hours-card="1">
             <label className="sim-lbl">Gate <select className="ga-sel" value={hg} onChange={e => pickGate(e.target.value)} aria-label="Gate to change">
               <option value="">Every gate</option>{gates.map(g => <option key={g.gate_id} value={g.gate_id}>{simGateName(g)}, {g.gate_name}</option>)}</select></label>
@@ -16310,7 +16320,7 @@ const SimScenario = React.memo(function SimScenario({ D, sc, onChange, onReset, 
           <div className="sim-arrivals" role="radiogroup" aria-label="Arrivals" data-sim-arrivals={sc.arrivals}>
             <div className="sim-scn-h">Arrivals</div>
             <label className="sim-check"><input type="radio" name="sim-arrivals" checked={sc.arrivals !== "rush"} onChange={() => onChange({ ...sc, arrivals: "even" })} /><span>Spread evenly through the day</span></label>
-            <label className="sim-check"><input type="radio" name="sim-arrivals" checked={sc.arrivals === "rush"} onChange={() => onChange({ ...sc, arrivals: "rush" })} /><span>Morning rush <span className="sim-tag">a what-if</span></span></label>
+            <label className="sim-check"><input type="radio" name="sim-arrivals" checked={sc.arrivals === "rush"} onChange={() => onChange({ ...sc, arrivals: "rush" })} /><span>Morning rush</span></label>
             <div className={"sim-rush" + (sc.arrivals === "rush" ? "" : " sim-off")}>
               <input type="number" min={1} max={100} step={1} className="sim-num" value={sc.rush_share} disabled={sc.arrivals !== "rush"} aria-label="Share of each gate's lorries in the morning rush, per cent"
                 onChange={e => { const v = +e.target.value; if(v >= 1 && v <= 100) onChange({ ...sc, rush_share: v }); }} /> % of each gate's lorries in the first
@@ -16325,7 +16335,7 @@ const SimScenario = React.memo(function SimScenario({ D, sc, onChange, onReset, 
             <div className="sim-scn-h">Traffic limits on this day</div>
             {(D.traffic_limits || []).map(t => <div key={t.id} className="ct-note" data-sim-traffic-row={t.id}>
               {roadPlates(t.name)}: {tlNum(t.value)} {t.counts === "movements" ? "movements" : "visits"}, limit {tlNum(t.limit)}
-              {t.state !== "ok" && <span className="ml-1 font-semibold" style={{ color: t.state === "over" ? "var(--bad-text)" : "var(--warn-text)" }}>{t.state === "over" ? "OVER" : "NEAR"}</span>}
+              {t.state !== "ok" && <span className="ml-2" data-sim-traffic-state={t.state}><RowStatus tone={t.state === "over" ? "bad" : "warn"} word={t.state === "over" ? "Over the limit" : "Near the limit"} /></span>}
             </div>)}
           </div>}
           {/* 29 Oct 2026 (task 3a, card 5): on a Day, the day's planned pours (Plan → Pours), ticked; the what-if below */}
@@ -16341,7 +16351,7 @@ const SimScenario = React.memo(function SimScenario({ D, sc, onChange, onReset, 
           </div>}
           <label className={"sim-check" + (sites.length ? "" : " sim-off")}><input type="checkbox" checked={p.on} disabled={!sites.length}
               onChange={e => onChange({ ...sc, pour: { ...p, on: e.target.checked, gate: p.gate || D.pour_default || "" } })} />
-            <span>{D.scale === "day" ? "Another pour" : "Concrete pour"} <span className="sim-tag">a what-if</span></span></label>
+            <span>{D.scale === "day" ? "Another pour" : "Concrete pour"}</span></label>
           {!sites.length && <div className="ct-note" data-sim-no-pour-site="1">No site to pour at: a pour goes to a location of type Compound or Site (Data → Locations).</div>}
           <div className={"sim-pour" + (p.on ? "" : " sim-off")}>
             <label>Gate <select className="ga-sel" value={p.gate} onChange={e => setPour("gate", e.target.value)} disabled={!p.on} aria-label="Pour gate">
@@ -16446,7 +16456,7 @@ function SimPhoneList({ D }){
       <li key={g.gate_id} className="sim-pcard" data-sim-gate={g.gate_id} data-sim-flag={g.flag || "none"}>
         <div className="sim-pc-h"><b>{g.location_name}</b>{g.flag === "red" || g.flag === "amber" ? <RowStatus word={simWord(g)} tone={simTone(g)} /> : null}</div>
         <div className="sim-pline">{roadPlates(g.gate_name)} · {g.arrivals} lorr{g.arrivals === 1 ? "y" : "ies"}{g.pour ? ` (${g.pour} mixers)` : ""} · busiest <span data-sim-busy={g.busiest}>{g.busiest ? `${g.busiest} at ${g.busiest_hour}` : "—"}</span> · {simPhoneQueue(g)}{g.minutes_lost > 0.5 ? ` · ${Math.round(g.minutes_lost)} min lost` : ""}</div>
-        {g.late > 0 && <div className="sim-sub sim-warn">{g.late} checked in after the last open minute</div>}
+        {g.late > 0 && <div className="sim-sub sim-warn warn-line" data-sim-late={g.late}><span>{g.late} checked in after the last open minute</span></div>}
         {site && <ul className="sim-pstations" aria-label={`${site.name}: stations`}>{(site.stations || []).filter(st => st.kind !== "gate").map(st => (
           <li key={st.key} data-sim-station={st.key} data-sim-flag={st.flag || "none"}>
             <div className="sim-pc-h"><b>{st.name}</b>{st.flag === "red" || st.flag === "amber" ? <RowStatus word={st.status_word} tone={st.flag === "red" ? "bad" : "warn"} /> : null}</div>
@@ -16646,7 +16656,7 @@ function SimulationPage({ meta, months, phone, initial }){
   return (
     <div className="max-w-7xl mx-auto p-6 pb-2" data-page="simulation" data-sim="1">
       <PageHeader title="Simulation" subtitle="An average working day, lorry by lorry, at every gate and on site. Staff only."
-        actions={<>{fullOk && <button type="button" ref={fullBtn} className="btn-sec" onClick={enterFull} data-sim-full-btn="1">Full screen</button>}<span className="sim-tag" data-sim-tag="1">Planning view, not a record</span><InfoTip id="dash.sim" /></>} />
+        actions={<>{fullOk && <button type="button" ref={fullBtn} className="btn-sec" onClick={enterFull} data-sim-full-btn="1">Full screen</button>}<span className="sim-tag" data-sim-tag="1">Planning view · not a record</span><InfoTip id="dash.sim" /></>} />
       <div data-sim-state={!D ? (loadErr ? "error" : "loading") : (D.loads > 0 ? "set" : "none")}>
         {loadErr && <div className="ct-line" style={{ color: "var(--red)" }}>The simulation did not load.</div>}
         {!D && !loadErr && <div className="ct-note">Working out the day…</div>}
@@ -16819,7 +16829,7 @@ function SimWall({ meta, month, show, pass, loop, fill, tick }){
         <div className="sim-wall-now" data-sim-now="1">On the road: {f.laden} laden · {f.empty} empty · {f.waiting} waiting at gates</div>
         <table className="sim-now sim-wall-gates"><thead><tr><th scope="col">Gate</th><th scope="col" className="num">Waiting now</th><th scope="col" className="num">Minutes lost</th></tr></thead>
           <tbody>{order.map(g => { const n = f.gates[g.gate_id] || { w: 0, lost: 0 };
-            return <tr key={g.gate_id} className={n.w > 0 ? "sim-q" : ""} data-sim-now-gate={g.gate_id}><td>{simGateName(g)}</td><td className="num">{n.w}{n.w > 0 ? " waiting" : ""}</td><td className="num">{grp(n.lost)}</td></tr>; })}</tbody></table>
+            return <tr key={g.gate_id} className={n.w > 0 ? "sim-q" : ""} data-sim-now-gate={g.gate_id}><td>{simGateName(g)}</td><td className="num">{n.w > 0 ? <RowStatus tone="bad" word={`${n.w} waiting`} /> : n.w}</td><td className="num">{grp(n.lost)}</td></tr>; })}</tbody></table>
         <div className="sim-chips"><span className="sim-chip sim-chip-staff">Staff only · never on the public map</span><span className="sim-chip">Planning view, not a record of what happened</span></div>
       </div>
       <div className="sim-wall-tl"><SimTimeline D={D} t={t} onSeek={(m) => { tRef.current = m; setT(m); }} /></div>

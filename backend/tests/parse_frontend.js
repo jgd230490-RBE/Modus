@@ -670,7 +670,7 @@ ok("...the road-closures line is 13 px in slate-500 (checked) or amber-700 (not 
 ok("UI fix 2 (#1): the pressed view pill (Commit / Account / Horizon) reads var(--control-fg), not an inline white",
   // NARROWED 25 Nov 2026 (B1): the chosen TAB (Last week stays chosen on "This week so far")
   _laBody.includes('<button key={id} type="button" onClick={() => pick(id)} className="ws-tab" data-la-tab-id={id} aria-current={tab === id || (id === "account" && tab === "sofar") ? "page" : undefined}>{label}</button>') && !/color: "white"/.test(_laBody)
-  && html.includes('.ws-tab[aria-selected="true"],.ws-tab[aria-current="page"],.ws-tab[aria-pressed="true"],.ws-on{background:var(--surface);color:var(--navy);border-color:var(--line-2);box-shadow:inset 0 -2px 0 var(--navy);}'));   /* NARROWED 24 Nov 2026 (own look, B1 stage 8): the chosen tab is an underline only, no tint, no outline */   // NARROWED 10 Nov 2026 (wave 2, card 13): ONE tab (.ws-tab); what is selected is the --navy-soft tint with --navy text, never a filled button
+  && html.includes('.ws-tab[aria-selected="true"],.ws-tab[aria-current="page"],.ws-tab[aria-pressed="true"],.ws-on{background:none;color:var(--navy);box-shadow:inset 0 -2px 0 var(--navy);}'));   /* NARROWED 1 Dec 2026 (L4 T33, G5 card 33a): a tab is the underline alone, no box behind the chosen one */   /* NARROWED 24 Nov 2026 (own look, B1 stage 8): the chosen tab is an underline only, no tint, no outline */   // NARROWED 10 Nov 2026 (wave 2, card 13): ONE tab (.ws-tab); what is selected is the --navy-soft tint with --navy text, never a filled button
 ok("UI fix 2 (#6): both Confirm week buttons read the --ok-btn pair (5.48:1 ink, 8.47:1 dark) and carry no text-white; nothing else in the app uses the pair; no text-white sits on var(--green) anywhere",
   (_laBody.match(/style=\{\{ background: "var\(--ok-btn\)", color: "var\(--ok-btn-fg\)" \}\}/g) || []).length === 2
   && (code.match(/var\(--ok-btn\)/g) || []).length === 2 && (code.match(/var\(--ok-btn-fg\)/g) || []).length === 2
@@ -1650,7 +1650,9 @@ ok("...and it collapses with the rail like every other item (label behind railSh
      && /\{ anchor: "al-plan", title: "Plan one\."/.test(code) && /\{ anchor: "al-list", title: "The list\."/.test(code)
      && al.includes('data-guide="al-plan"') && al.includes('data-guide="al-list"'));
   ok("AL: the styles are in the page's own block (chips with a dark-look pair, the three-column form, the details grid, the 24 px chevron)",
-     html.includes(".al-chip{display:inline-block;font-size:12px;font-weight:600;") && html.includes('html[data-theme="dark"] .al-so{')
+     html.includes(".al-chip{display:inline-block;font-size:12px;font-weight:600;")
+     // REVERSED 1 Dec 2026 (L4 T33, G5 card 33e): a category is ink words (a kind, not a status), so its dark-look pair went
+     && html.includes(".al-so,.al-vr1,.al-stgo,.al-cu{color:var(--ink);}") && !html.includes('html[data-theme="dark"] .al-so{')
      && html.includes(".al-form{display:grid;grid-template-columns:1fr 1fr 1.2fr;") && html.includes("@media (max-width:1100px){.al-form,.al-set,.al-det{grid-template-columns:1fr;}}")
      && html.includes("min-width:24px;min-height:24px;") && !al.includes('{isOpen ? "▼" : "▶"}'));
   ok("AL: the team's NAME on every row and in the form (teamName / the meta's labels), never a slot id as text",
@@ -2851,7 +2853,7 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
   // RE-PINNED 29 Oct 2026 (the page, cards 3 and 15): one tag + the i box instead of three chips; "Staff only." in the subtitle;
   // 29 Oct 2026 (task 3c): the holding area switch is LIVE (no "coming", no version code on screen)
   ok("⭐ S7: the words — staff only, a planning view (one tag + the i box), congestion not modelled in the i box; the holding area switch live; no hourly HERE switch (D92)",
-    simSrc.includes('subtitle="An average working day, lorry by lorry, at every gate and on site. Staff only."') && simSrc.includes('<span className="sim-tag" data-sim-tag="1">Planning view, not a record</span><InfoTip id="dash.sim" />')
+    simSrc.includes('subtitle="An average working day, lorry by lorry, at every gate and on site. Staff only."') && simSrc.includes('<span className="sim-tag" data-sim-tag="1">Planning view · not a record</span><InfoTip id="dash.sim" />')   /* NARROWED 1 Dec 2026 (L4 T33, G5 card 33d): caption words joined by a dot */
     && !panelSrc.includes("sim-chip") && /"dash\.sim": \{[^\n]*Staff only\. Nothing is saved\./.test(src) && /"dash\.sim": \{[\s\S]{0,1400}Congestion on the public road is not modelled/.test(src)
     && simSrc.includes('<span>Holding area: lorries wait off the highway</span>') && !simSrc.includes('className="sim-tag">coming')
     && !/\(V1\)|\bV1\b/.test(simc) && !/\bHERE\b/.test(simc) && !/hour of day|hourly drive/i.test(simc));
@@ -3007,7 +3009,7 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
     && !/arrivals=even/.test(simSrc));
   ok("⭐ SIM RUSH: the card's Arrivals block is a named radio group (Spread evenly / Morning rush, a what-if) with two named numbers that are off until the rush is picked, and the plan's first-trip note is the server's figure at the busiest gate that has one",
     scnSrc.includes('<div className="sim-arrivals" role="radiogroup" aria-label="Arrivals" data-sim-arrivals={sc.arrivals}>')
-    && scnSrc.includes('<span>Spread evenly through the day</span>') && scnSrc.includes('<span>Morning rush <span className="sim-tag">a what-if</span></span>')
+    && scnSrc.includes('<span>Spread evenly through the day</span>') && scnSrc.includes('<span>Morning rush</span>') && !scnSrc.includes("a what-if")   /* NARROWED 1 Dec 2026 (L4 T33, G5 card 33d): the tag "a what-if" went; the page's own tag says it once */
     && scnSrc.includes('aria-label="Share of each gate\'s lorries in the morning rush, per cent"') && scnSrc.includes('aria-label="Minutes the morning rush lasts"')
     && (scnSrc.match(/disabled=\{sc\.arrivals !== "rush"\}/g) || []).length === 2
     && scnSrc.includes("x.first_trip_pct != null && x.arrivals > 0).sort((a, b) => b.arrivals - a.arrivals)[0]")
@@ -5888,7 +5890,9 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      && td.includes('label: "limit", data: ms.map(() => L.limit.value)'));
   ok("SIM: 'Traffic limits on this day' lists the reply's limits with OVER / NEAR in words",
      code.includes("Traffic limits on this day") && code.includes("(D.traffic_limits || []).map(t =>")
-     && code.includes('t.state === "over" ? "OVER" : "NEAR"'));
+     // NARROWED 1 Dec 2026 (L4 T33, G5 card 33d): the state is the one status chip, a shape and a word (was OVER / NEAR in red / amber capitals)
+     && code.includes('<RowStatus tone={t.state === "over" ? "bad" : "warn"} word={t.state === "over" ? "Over the limit" : "Near the limit"} />')
+     && !code.includes('t.state === "over" ? "OVER" : "NEAR"'));
   // NARROWED 30 Nov 2026 (G1 card A15): laTone goes on after SHORTAGE with the two bookkeeping flags (amber); its tail is pinned by (A15)
   ok("RAIL: TRAFFIC LIMIT red and TRAFFIC NEAR amber, words in both tables, ranked",
      code.includes('TRAFFIC_LIMIT: "Traffic limit"') && code.includes('TRAFFIC_NEAR: "Traffic near"')   // NARROWED 10 Nov 2026 (wave 2, card 12): the one status chip, its words in sentence case

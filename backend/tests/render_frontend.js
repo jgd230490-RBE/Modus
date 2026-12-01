@@ -859,7 +859,7 @@ if (loaded) {
       ok("⭐ SIM: its own page (data-page=simulation) with the header, the subtitle, ONE tag and the i box; the Dashboard holds one line with a button and no section",
         sP.startsWith('<div class="max-w-7xl mx-auto p-6 pb-2" data-page="simulation" data-sim="1">')
         && sP.includes(">Simulation</h2>") && sP.includes("An average working day, lorry by lorry, at every gate and on site. Staff only.")
-        && sP.includes('data-sim-tag="1">Planning view, not a record<') && !sP.includes("sim-chip") && sP.includes('aria-label="About: Simulation"')
+        && sP.includes('data-sim-tag="1">Planning view · not a record<')   /* NARROWED 1 Dec 2026 (L4 T33, G5 card 33d) */ && !sP.includes("sim-chip") && sP.includes('aria-label="About: Simulation"')
         && dOut.includes("data-sim-dash=") && dOut.includes(">Open the Simulation</button>") && !dOut.includes('data-sim="1"')
         && dOut.indexOf("data-sim-dash=") > dOut.indexOf("data-gate-arrivals") && dOut.indexOf("data-sim-dash=") < dOut.indexOf("<summary>This week and today"));
       ok("⭐ SIM: the figures line, the controls row (scale, month, Play, Restart, speed, the clock), the Now card's jump slider, the scenario band and the map's key as a row",

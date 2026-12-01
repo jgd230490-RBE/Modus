@@ -729,7 +729,8 @@ _uncovered = sorted({u for u in set(_PAL.findall(_fe_wo)) if not _SKIP.match(u) 
 ok("🔴 APPEARANCE: every Tailwind colour utility the app uses has a dark remap (generated block, html[data-theme=\"dark\"])",
    # NARROWED 30 Nov 2026 (L4 T33, T26 cards 6 and 7): >= 40 -> >= 39: the amber / rose boxes became margin lines and the haul fills outlines,
    # so their remaps went with their last use (the stale-remap check below)
-   not _uncovered and _dark.count('html[data-theme="dark"]') >= 39, str(_uncovered)[:300])
+   # NARROWED 1 Dec 2026 (L4 T33, G5 card 33b): >= 39 -> >= 37, the two slate-800 remaps went with the season months' fill
+   not _uncovered and _dark.count('html[data-theme="dark"]') >= 37, str(_uncovered)[:300])
 # NARROWED 24 Nov 2026 (own look, stage 3): Dark's selection and link colour is the light sign blue #8AB4F8 (was orange)
 ok("APPEARANCE: three looks as tokens — ink on :root, light = header tokens only, dark = a full palette with the light sign blue for selections and links and color-scheme dark",
    '--hdr-logo:url("/brand/logo-header-on-dark.svg")' in fe and 'html[data-theme="light"]{' in fe and '--hdr-logo:url("/brand/logo-header-on-light.svg")' in fe
@@ -1124,7 +1125,8 @@ ok("UI fix 2 (#1): every text-white in the markup sits on a known fill — 13 on
    # NARROWED 24 Nov 2026 (own look, stage 3): navy 2 -> 1 and blue 3 -> 0: the drawing palette's picked tool and the three
    # "Place on map" toggles are selections, now a --navy-soft tint with --navy words; the Submit strip stays (Group B's strip)
    # NARROWED 24 Nov 2026 (own look, B1 stage 4): navy 1 -> 0, the Submit strip is a ruled strip with ink figures
-   and not _sites.get("navy") and not _sites.get("blue") and len(_sites.get("slate-800", [])) == 2
+   # NARROWED 1 Dec 2026 (L4 T33, G5 card 33b): slate-800 2 -> 0, the season months' fill is the month picker's tint (.mo-pick.mo-on), no text-white
+   and not _sites.get("navy") and not _sites.get("blue") and not _sites.get("slate-800")
    # NARROWED 24 Nov 2026 (own look, B1 stage 3): the team pill is a plain word now, so no text-white on the team palette
    # NARROWED 30 Nov 2026 (L4 T33, T26 card 6): the four haul buttons are outlines with a dashed haul sample (haul text 4 -> 0); the one
    # text-white left on a fixed zone colour is a ROUTING zone's "Stop placing" on ZONE_ROUTING #DC2626 (white on it 4.83:1, every look)
@@ -1311,7 +1313,8 @@ ok("UI fix 4 (decision 2): the status WORDS read the text-grade colours — In f
    # month-changed words (the amber chip); warn-text 36 -> 34, the Difference's amber words and "runs out" (both the chip)
    # NARROWED 30 Nov 2026 (L4 T33, T26 card 7): bad-text 55 -> 56, warn-text 33 -> 35: the route restrictions box's head reads the status's
    # words colour (no tinted ground), and a warning margin line (.note-line.warn-line) is amber words
-   and _fe_wo.count("var(--ok-text)") >= 25 and _fe_wo.count("var(--bad-text)") == 56 and  # NARROWED 30 Nov 2026 (L4 T32): 56 -> 55, the Stockpiles status sentence is RowStatus (its CSS reads the colour); NARROWED 26 Nov 2026 (own look B1, the five amber words): 64 -> 63, Routes' "Not diverted" is RowStatus; NARROWED 24 Nov 2026 (own look, B1 item 5): 65 -> 64, the Routes vehicle chips are RowStatus (its CSS reads the colour); NARROWED 24 Nov 2026 (own look, B1 stage 3): 62 -> 63, "Avoided" is the plain word in --bad-text (was #B91C1C on pink); NARROWED 24 Nov 2026 (own look, B1 stage 2): 63 -> 62, the status square is --red (a shape, not a word), the chip lost its glyph; NARROWED 17 Nov 2026 (best option step 3): 62 -> 63, the route choices record's .rc-more (what a choice adds, red); NARROWED 10 Nov 2026 (wave 3, item 33): 60 -> 61, the gates list's "n % of N" on a gate over capacity
+   # NARROWED 1 Dec 2026 (L4 T33, G5 card 33d): bad-text 56 -> 55, warn-text 35 -> 34: the Simulation's traffic limit state is RowStatus (its CSS reads the colour)
+   and _fe_wo.count("var(--ok-text)") >= 25 and _fe_wo.count("var(--bad-text)") == 55 and  # NARROWED 30 Nov 2026 (L4 T32): 56 -> 55, the Stockpiles status sentence is RowStatus (its CSS reads the colour); NARROWED 26 Nov 2026 (own look B1, the five amber words): 64 -> 63, Routes' "Not diverted" is RowStatus; NARROWED 24 Nov 2026 (own look, B1 item 5): 65 -> 64, the Routes vehicle chips are RowStatus (its CSS reads the colour); NARROWED 24 Nov 2026 (own look, B1 stage 3): 62 -> 63, "Avoided" is the plain word in --bad-text (was #B91C1C on pink); NARROWED 24 Nov 2026 (own look, B1 stage 2): 63 -> 62, the status square is --red (a shape, not a word), the chip lost its glyph; NARROWED 17 Nov 2026 (best option step 3): 62 -> 63, the route choices record's .rc-more (what a choice adds, red); NARROWED 10 Nov 2026 (wave 3, item 33): 60 -> 61, the gates list's "n % of N" on a gate over capacity
      # NARROWED 10 Nov 2026 (wave 3, finding 5): 59 -> 58, the Account's red variance figure is words now (amber when flagged)
     # NARROWED 10 Nov 2026 (wave 3, item 24): 58 -> 60, the Account's Fuel card: "Update failed: showing the last price" and a failed save
       # NARROWED 10 Nov 2026 (wave 2, card 12): 57 -> 59, the status chip's bad word and icon
@@ -1332,7 +1335,7 @@ ok("UI fix 4 (decision 2): the status WORDS read the text-grade colours — In f
    # NARROWED 26 Nov 2026 (John, "As recommended" to the Look-ahead batch page, Q2): 34 -> 33, the diesel cell's "Index unavailable" leaves amber
    # NARROWED 26 Nov 2026 (the Look-ahead batch with main e20c6f4 taken in): main's 32 + the batch's 3 = 35, measured on the merged page
    # NARROWED 27 Nov 2026 (the Routes Group C batch, C4's All figures diamond on main e42e33e): 35 -> 36, measured on the merged page
-   _fe_wo.count("var(--warn-text)") == 35   # (L4 T33: 33 -> 35, see above) NARROWED 30 Nov 2026 (L4 T32): 34 -> 33, the Stockpiles status sentence is RowStatus; NARROWED 30 Nov 2026 (G1 cards A8): 36 -> 34, see above; NARROWED 26 Nov 2026 (claude/route-options-schedule, merged after the own look): 30 -> 32, the schedule's warning mark, its diamond and its words; NARROWED 26 Nov 2026 (own look B1, the five amber words): 35 -> 31, Diverted, busy hours paused (Routes, Zones) and "Route again" are RowStatus; the no-way-round box reads it from .st-line (net -4); NARROWED 24 Nov 2026 (own look, B1 item 5): 36 -> 35, the Routes vehicle chips are RowStatus; NARROWED 23 Nov 2026 (claude/working-list): +2, the Light look's Working chip; both together, merged 24 Nov: 34 + 2 = 36; NARROWED 24 Nov 2026 (own look, B1 stage 3): 33 -> 34, the half-routed vehicle tag is --warn-text (was #8a6d00, unreadable in Dark as a plain word); NARROWED 11 Nov 2026 (CLOCS B-F2): 32 -> 33, the Routes bar's "No reason typed" words
+   _fe_wo.count("var(--warn-text)") == 34   # (L4 T33 G5: 35 -> 34; L4 T33: 33 -> 35, see above) NARROWED 30 Nov 2026 (L4 T32): 34 -> 33, the Stockpiles status sentence is RowStatus; NARROWED 30 Nov 2026 (G1 cards A8): 36 -> 34, see above; NARROWED 26 Nov 2026 (claude/route-options-schedule, merged after the own look): 30 -> 32, the schedule's warning mark, its diamond and its words; NARROWED 26 Nov 2026 (own look B1, the five amber words): 35 -> 31, Diverted, busy hours paused (Routes, Zones) and "Route again" are RowStatus; the no-way-round box reads it from .st-line (net -4); NARROWED 24 Nov 2026 (own look, B1 item 5): 36 -> 35, the Routes vehicle chips are RowStatus; NARROWED 23 Nov 2026 (claude/working-list): +2, the Light look's Working chip; both together, merged 24 Nov: 34 + 2 = 36; NARROWED 24 Nov 2026 (own look, B1 stage 3): 33 -> 34, the half-routed vehicle tag is --warn-text (was #8a6d00, unreadable in Dark as a plain word); NARROWED 11 Nov 2026 (CLOCS B-F2): 32 -> 33, the Routes bar's "No reason typed" words
      # NARROWED 10 Nov 2026 (wave 2, card 12): 25 -> 26, the status chip's warning word
    and ".sim-pp-flag{color:var(--bad-text);" in fe
    # NARROWED 30 Nov 2026 (G1 cards A1, A15): the Weeks ahead short and month-changed words are the amber status chip (no red words)
@@ -1426,7 +1429,8 @@ ok("UI fix 2: every selector in the DARK-REMAP block has a use in the markup —
    # (bg-slate-50/70), so that row's remap had no use left and went with it, as this check asks of a stale remap
    # NARROWED 24 Nov 2026 (own look, stage 5): 47 -> 46, border-blue-200's only use was the Orange shades accent block
    # NARROWED 30 Nov 2026 (L4 T33, T26 cards 6 and 7): >= 46 -> >= 39, six stale remaps and the haul fills' dark rule gone with their last use
-   not _dead and _dark.count('html[data-theme="dark"]') >= 39 and "bg-slate-50\\/70" not in _dark and "bg-slate-200{" not in _dark and "text-slate-900" not in _dark, str(_dead)[:300])
+   # NARROWED 1 Dec 2026 (L4 T33, G5 card 33b): >= 39 -> >= 37, bg-slate-800 and border-slate-800 went with the season months' fill
+   not _dead and _dark.count('html[data-theme="dark"]') >= 37 and "bg-slate-50\\/70" not in _dark and "bg-slate-200{" not in _dark and "text-slate-900" not in _dark, str(_dead)[:300])
 
 # --- 22 Oct 2026: UI fix 6 (claude/ui-fix-layout) — the approved mockup notes/ui-fix-layout-mockup-1022/ (the user: "i agree to
 # all apart from 4"): the contrast of cards 2, 3, 5 and 6 and of the two extras the user said yes to (the Horizon's commit-week
