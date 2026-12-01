@@ -94,8 +94,8 @@ async function reviewer(){
   const hist = m.el.querySelector("[data-review-history]");
   const st = (k) => hist.querySelector(`[data-review-history-st="${k}"]`);
   const shape = (k) => { const s = st(k) && st(k).querySelector(".row-st"); return s ? s.getAttribute("data-row-status") : null; };
-  ok("🔴 2. History: Waiting is the status form with the warning shape (a diamond) and the word",
-     shape("waiting") === "warn" && st("waiting").querySelector(".row-st").textContent === "Waiting", st("waiting") ? st("waiting").outerHTML : "none");
+  ok("🔴 2. History: Waiting is the status form with the neutral ring (it was grey words, not a warning) and the word",
+     shape("waiting") === "none" && st("waiting").querySelector(".row-st").textContent === "Waiting", st("waiting") ? st("waiting").outerHTML : "none");
   ok("🔴 2. History: Returned is the status form with the bad shape (a square), the reviewer's words after it",
      shape("returned") === "bad" && st("returned").querySelector(".row-st").textContent === "Returned by Hana Highways"
      && st("returned").textContent === "Returned by Hana Highways: “Add the Saturday hours”");
