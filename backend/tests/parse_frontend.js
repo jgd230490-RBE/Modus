@@ -641,8 +641,11 @@ ok("...creates ONE map and keeps it (the guard), and never draws an unbaked rout
 // REVERSED 8 Nov 2026 (2.1-13, Q2): the lines are coloured by LEG (green out, amber back, as on the public map and the
 // route sheet); the team moved into the hover box through teamText. Still never rendered under the render harness.
 // NARROWED 26 Nov 2026 (lines-prints Q1): still by LEG, now through cmLegs (the pair for the ground the map opens on)
+// NARROWED 28 Nov 2026 (S3, claude/lines-language-small): the back leg is HOLLOW: its two blue edges on the casing layer
+// (L.back), the ground's colour inside it (L.hollow)
 ok("...colours lines by leg (cmLegs: out / back), not by team; the team is named in the hover box; not rendered under the render harness",
-  !_cmBody.includes("IPT_PALETTE_C[iptKey(") && _cmBody.includes('"line-color": L.out') && _cmBody.includes('"line-color": L.back')
+  !_cmBody.includes("IPT_PALETTE_C[iptKey(") && _cmBody.includes('"line-color": L.out') && _cmBody.includes('["match", ["get", "kind"], "back", L.back, L.edge]')
+  && _cmBody.includes('"line-color": L.hollow')
   && _cmBody.includes("const team = teamText(") && _laBody.includes("!initialPage && <CommitMap"));
 // 13 Oct 2026 (W6, narrowed): ", today" (one " · " a cell at most)
 // NARROWED 17 Oct 2026 (UI fix 2, claude/ui-fix-dark, finding 2): the wash is var(--navy-soft) INLINE — the .tbl th rule
@@ -1488,7 +1491,8 @@ ok("0915: 🔴 a hidden section is HIDDEN, not unmounted — the Mapbox instance
 ok("0915: ...and a section coming back into view is re-measured (13 Oct: each box watches its own size)",
    !/window\.dispatchEvent\(new Event\("resize"\)\)/.test(src)
    && /function ChartCanvas[\s\S]{0,2600}new ResizeObserver\(/.test(src)
-   && /function CommitMap[\s\S]{0,9000}new ResizeObserver\(\(\) => \{ try \{ if\(mapDiv\.current && mapDiv\.current\.clientWidth > 0\) m\.resize\(\);/.test(src));
+   // RE-PINNED 30 Nov 2026 (S3 review): 9,000 -> 11,000 characters: the week map's one hover handler and its notes come first
+   && /function CommitMap[\s\S]{0,11000}new ResizeObserver\(\(\) => \{ try \{ if\(mapDiv\.current && mapDiv\.current\.clientWidth > 0\) m\.resize\(\);/.test(src));
 ok("0915: the WORKING view always shows all four, whatever the big screen remembered",
    /const sectionShown = \(i\) => !wall \|\| wallLayout === "all" \|\| wallSection === i;/.test(src));
 // NARROWED 17 Oct 2026: a timeout per section instead of one interval, so each section has its own time on screen — the
@@ -2840,8 +2844,14 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
     && simSrc.includes('word: "check-in"') && simSrc.includes('word: "minutes a lorry"'));
   ok("⭐ S7 (D81): lorries are dots (one circle layer, laden filled, empty hollow, mixers orange, waiting red); no icons",
     mapSrc.includes('m.addLayer({ id: "sim-lorries", type: "circle", source: "sim-lorries"') && !/icon-image|loadImage|addImage/.test(mapSrc)
-    && mapSrc.includes('"laden", tok("--sim-lorry", "#2563EB"), "pour", tok("--sim-mixer", "#E8590C")')   // NARROWED 29 Oct 2026 (task 3c): + a held lorry, grey
-    && /:root\{--sim-lorry:#2563EB;--sim-mixer:#E8590C;\}/.test(html) && /html\[data-theme="dark"\]\{--sim-lorry:#5B8FF0;--sim-mixer:#E8681E;\}/.test(html));
+    // REVERSED 28 Nov 2026 (S3, Q10, Q14): the lorries carry the route blue from the route-line table (simulation_lorry), not
+    // the stock #2563EB / #5B8FF0; a mixer keeps its orange
+    && mapSrc.includes('"laden", dk ? LY.color_dark : LY.color, "pour", tok("--sim-mixer", "#E8590C")')
+    && !mapSrc.includes("#2563EB") && !/--sim-lorry:#2563EB|--sim-lorry:#5B8FF0/.test(html)
+    && html.includes(":root{--sim-lorry:var(--rl-simulation-map-simulation-lorry-color);") && html.includes('html[data-theme="dark"]{--sim-lorry:var(--rl-simulation-map-simulation-lorry-color-dark);')
+    // RE-PINNED 30 Nov 2026 (S3 review): the mixer's two oranges, light and Dark, as before the move
+    && /:root\{--sim-lorry:[^;]+;--sim-lorry-fill:[^;]+;--sim-mixer:#E8590C;\}/.test(html)
+    && /html\[data-theme="dark"\]\{--sim-lorry:[^;]+;--sim-lorry-fill:[^;]+;--sim-mixer:#E8681E;\}/.test(html));
   ok("🔴 S7: its own Mapbox instance (CommitMap's pattern), never removed; the only .remove() is a waiting badge's marker; no new script",
     (mapSrc.match(/new window\.mapboxgl\.Map\(/g) || []).length === 1 && (mapSrc.match(/\.remove\(\)/g) || []).length === 1 && mapSrc.includes("try { x.m.remove(); } catch(e){}")
     // no new third-party script: the page loads the same six scripts it loaded on main ba295a4
@@ -2908,7 +2918,8 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
     && mapSrc.includes('m.addLayer({ id: "sim-gates-dot", type: "circle", source: "sim-gates", paint: { "circle-radius": 2.5, "circle-color": "#1F2024" } });')
     && mapSrc.includes('"circle-radius": ["match", ["get", "k"], "wait", 4.5, 4]') && mapSrc.includes('"circle-stroke-color": ["match", ["get", "k"], "wait", tok("--red", "#DC2626"), "pour", "#FFFFFF"')   // NARROWED 29 Oct 2026 (task 3c)
     && /\.sim-dot-gate\{background:radial-gradient\(circle,#1F2024 0 2\.5px,#FFFFFF 3px\);border:2\.5px solid #1F2024;width:15px;height:15px;\}/.test(html)
-    && /\.sim-dot-empty\{background:#FFFFFF;border:2px solid var\(--sim-lorry\);\}/.test(html));
+    // NARROWED 28 Nov 2026 (S3): the empty lorry's inside is the ground's colour (white on Light, the dark ground on Dark)
+    && html.includes(".sim-dot-empty{background:var(--sim-lorry-fill);border:2px solid var(--sim-lorry);}"));
   // RE-PINNED 29 Oct 2026 (the page, card 5): the key is a row UNDER the map (a named list) on the page; the box over the map stays on the big screen only
   ok("SIM: the map's key is a named group on the big screen, a named list under the map on the page (an aria-label on a plain div is not allowed: the UI audit's aria-prohibited-attr)",
     mapSrc.includes('? <div className="sim-legend" role="group" aria-label="Map key">') && mapSrc.includes(': <ul className="sim-key" aria-label="Key" data-sim-key="1">')
@@ -5520,11 +5531,14 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      code.includes('"Busy-hours road: trips", `Busy-hours road: saved / added ${CUR()}, kg CO2e`') && code.includes("const b = e.busy || (e.busy = { trips: 0, kg: 0, eur: 0 });"));
   // NARROWED 27 Nov 2026 (claude/route-line-spec): the opacities are the route-line table's (RLS_S), today's pinned here
   const RLS_S_ = require("./lib/route_line_styles").load("frontend").simulation_map;
-  ok("BUSY HOURS, Simulation (Q14 = C): the busy road in the navy with a glow only in its hours, the main stretch it replaces faded, painted only when that changes; never drawn with the grey routes",
-     code.includes('m.addLayer({ id: "sim-busy", type: "line", source: "sim-busy"') && code.includes('m.addLayer({ id: "sim-busy-glow", type: "line", source: "sim-busy"')
+  // REVERSED 28 Nov 2026 (S3, Q9; John: "Yes, as recommended"): the busy road in the ONE grey at full strength, NO glow (was
+  // the navy with a glow); still only in its hours, the main stretch it replaces faded, painted only when that changes
+  ok("BUSY HOURS, Simulation (Q14 = C; S3 Q9): the busy road in the one grey only in its hours, no glow, the main stretch it replaces faded, painted only when that changes; never drawn with the grey routes",
+     code.includes('m.addLayer({ id: "sim-busy", type: "line", source: "sim-busy"') && !code.includes('"sim-busy-glow"')
      && code.includes('m.setPaintProperty("sim-busy-main", "line-opacity", ["case", ["all", act, ["==", ["get", "own"], 1]], SB.main_faded_opacity, RLS_S.simulation_route.opacity]);')
-     && RLS_S_.peak_hours_road.main_faded_opacity === 0.25 && RLS_S_.simulation_route.opacity === 0.75
-     && RLS_S_.peak_hours_road.on_opacity === 0.95 && RLS_S_.peak_hours_road.glow_on_opacity === 0.16
+     && RLS_S_.peak_hours_road.main_faded_opacity === 0.25 && RLS_S_.simulation_route.opacity === 1
+     && RLS_S_.peak_hours_road.on_opacity === 1 && RLS_S_.peak_hours_road.glow_on_opacity === undefined
+     && RLS_S_.peak_hours_road.color === RLS_S_.simulation_route.color
      && code.includes("if(sig !== busyOn.current){") && code.includes("if(lg.alt) return;") && code.includes("if(!busyMain[k]) lines.push("));
   ok("BUSY HOURS, Simulation: a notice when the hours start or end that fades after 4.5 s (a status region), the band and both marks on the timeline, one key line",
      code.includes("lorries now take Alt ${on[0].alt} (busy hours, weekdays)`") && code.includes("back on ${off.length === 1 ? \"its\" : \"their\"} usual road`")
@@ -5532,7 +5546,11 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      && code.includes('<div className={"sim-busy-note" + (note.on ? " on" : "")} role="status" aria-live="polite" data-sim-busy-note="1">')
      && code.includes("data-sim-tl-busy={u.band}") && code.includes("`${u.from} ${u.route} Alt ${u.alt}`") && code.includes("`${u.to} back`")
      && code.includes("`Busy-hours road (${simBusyUses(D).map(u => `${u.route} Alt ${u.alt}, weekdays ${u.from}–${u.to}`).join(\"; \")})`")
-     && /\.sim-busy-note\{position:absolute;/.test(html) && /\.sim-line-busy\{border-top:3px solid var\(--navy\);/.test(html));
+     // NARROWED 28 Nov 2026 (S3, Q9): the key's line is the table's grey, no shadow
+     // NARROWED 30 Nov 2026 (S3 review): its width is the table's key_width (3 px), not typed
+     && /\.sim-busy-note\{position:absolute;/.test(html) && html.includes(".sim-line-busy{border-top:var(--rl-simulation-map-peak-hours-road-key-width) solid var(--rl-simulation-map-peak-hours-road-color);}")
+     && html.includes("--rl-simulation-map-peak-hours-road-key-width:3px;")
+     && !/\.sim-line-busy\{[^}]*box-shadow/.test(html));
   ok("BUSY HOURS, Simulation: the frame carries its time (the map's tint reads it)", code.includes("return { t, feats, laden, empty, mixers, waiting, onSite, gates, stations, held, heldBy, heldLost };"));
 }
 
@@ -5668,12 +5686,13 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      cm.includes('kind: fg.today ? "out" : "faded"') && cm.includes('filter: ["==", ["get", "kind"], "faded"]')
      && cm.includes("today: today ? r.today : true"));
   // REVERSED 26 Nov 2026 (lines-prints Q1, Q2; John: "Yes, as recommended"): out ink, back grey (was green and amber)
-  ok("⭐ 2.1-13 (Q2, Q3; REVERSED 26 Nov): out ink and back grey, each left of its own travel; the way back only for today's lines on the Dashboard",
+  // REVERSED 28 Nov 2026 (S3, claude/lines-language-small): out a full line and back a hollow one, both the route blue
+  ok("⭐ 2.1-13 (Q2, Q3; REVERSED 26 Nov, again 28 Nov): out full and back hollow in the route blue, each left of its own travel; the way back only for today's lines on the Dashboard",
      // NARROWED 27 Nov 2026 (claude/route-line-spec): the pair is the route-line table's (RLS_C), today's values pinned
      cm.includes('const CM_OUT = RLS_C.loaded_leg.color, CM_BACK = RLS_C.empty_leg.color')
-     && (() => { const C = require("./lib/route_line_styles").load("frontend").commit_map; return C.loaded_leg.color === "#3A3C41" && C.empty_leg.color === "#8E9197"; })()
+     && (() => { const C = require("./lib/route_line_styles").load("frontend").commit_map; return C.loaded_leg.color === "#0051C4" && C.empty_leg.color === "#0051C4" && C.empty_leg.hollow === "#ffffff"; })()
      && !cm.includes('"#059669"') && !cm.includes('"#f59e0b"') && cm.includes('"line-offset": OFF')
-     && cm.includes("if(today && fg.today && r.return_geometry && r.return_geometry.length > 1)"));
+     && cm.includes("if(today && fg.today && r.return_geometry && r.return_geometry.length > 1){"));
   ok("⭐ 2.1-13 (card 3): one dot a place, keyed by the location (no dark + red dot pair), with its name on top; gates only from town-level zoom (Q4)",
      cm.includes("ends[e.id || e.name] =") && !cm.includes('["dest", "#DC2626"]') && cm.includes('id: "la-names", type: "symbol", source: "la-ends"')
      && cm.includes("const CM_GATE_ZOOM = 11.5;") && cm.includes('source: "la-gates", minzoom: CM_GATE_ZOOM'));
@@ -5687,11 +5706,15 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
   ok("🔴 2.1-13: the map still prints no cost, no team id (the team through teamText) and no word-rule word",
      !/€|\beur\b|_eur|fair|rate_|\brates?\b/i.test(cm) && !/IPT[1-6]/.test(cm) && !/\b(geometry|server|endpoint|token)\b/.test(cm.slice(cm.indexOf("return (\n"))));
   // REVERSED 26 Nov 2026 (lines-prints Q1, Q2): the swatches in ink, grey and the line grey (was green, amber and #9CA3AF)
-  ok("2.1-13 (REVERSED 26 Nov): the key's swatches are CSS (no images), ink out, grey back, the line grey for later this week",
+  // REVERSED 28 Nov 2026 (S3): the swatches in the route blue, full and hollow, and the one grey for later this week
+  ok("2.1-13 (REVERSED 26 Nov, again 28 Nov): the key's swatches are CSS (no images), the route blue full out and hollow back, the one grey for later this week",
      // NARROWED 27 Nov 2026 (claude/route-line-spec): the swatches read the table's custom properties, today's values pinned
-     html.includes(".cm-k-out{height:4px;background:var(--rl-commit-map-loaded-leg-color);}") && html.includes(".cm-k-back{height:3px;background:var(--rl-commit-map-empty-leg-color);}")
-     && html.includes(".cm-k-faded{height:2px;background:var(--rl-commit-map-later-this-week-color);opacity:.9;}")
-     && ["--rl-commit-map-loaded-leg-color:#3A3C41;", "--rl-commit-map-empty-leg-color:#8E9197;", "--rl-commit-map-later-this-week-color:#C6C8CC;"].every(w => html.includes(w))
+     // NARROWED 30 Nov 2026 (S3 review): the samples' sizes are the table's too (4, 5 with a 1.4 edge, 2 px), read as custom properties
+     html.includes(".cm-k-out{height:var(--rl-commit-map-loaded-leg-key-height);background:var(--rl-commit-map-loaded-leg-color);}")
+     && html.includes(".cm-k-back{height:var(--rl-commit-map-empty-leg-key-height);box-sizing:border-box;background:var(--rl-commit-map-empty-leg-hollow);border:var(--rl-commit-map-empty-leg-key-edge) solid var(--rl-commit-map-empty-leg-color);}")
+     && html.includes(".cm-k-faded{height:var(--rl-commit-map-later-this-week-key-height);background:var(--rl-commit-map-later-this-week-color);}")
+     && ["--rl-commit-map-loaded-leg-key-height:4px;", "--rl-commit-map-empty-leg-key-height:5px;", "--rl-commit-map-empty-leg-key-edge:1.4px;", "--rl-commit-map-later-this-week-key-height:2px;"].every(w => html.includes(w))
+     && ["--rl-commit-map-loaded-leg-color:#0051C4;", "--rl-commit-map-empty-leg-color:#0051C4;", "--rl-commit-map-later-this-week-color:#7B7E85;"].every(w => html.includes(w))
      && !html.includes(".cm-k-out{height:4px;background:#059669;}"));
 }
 

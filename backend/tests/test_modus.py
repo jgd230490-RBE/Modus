@@ -1094,7 +1094,8 @@ ok("the map's forecast routes stay BLUE (decision 29 Sep: orange would blur with
    # route-line table (month_line, public_map), which the page reads from its generated copy
    'brand:             "#0B4EA2"' in read("map/config.js") and "forecast:" not in read("map/config.js")
    and "const CARBON_RAMP = RLSP.month_line.bands;" in read("map/index.html")
-   and __import__("route_line_styles").get("month_line", "public_map", "color") == "#0B4EA2"
+   # NARROWED 28 Nov 2026 (build S1, Q2): the heat map Off is the route blue #0051C4, the third band blue; still blue
+   and __import__("route_line_styles").get("month_line", "public_map", "color") == "#0051C4"
    and __import__("route_line_styles").get("month_line", "public_map", "bands") == ['#72A7FF', '#006AFD', '#0051C4', '#00388E', '#00215B']
    and "#FF8C14" not in read("map/config.js") and "#2563EB" not in read("map/config.js").upper())
 _help = read("frontend/help/index.html")

@@ -121,11 +121,8 @@ def _svg(sp, surface, dark, bw):
 
 
 def dark_spec(surface, role, sp):
-    """The spec as a dark ground draws it: the week map's legs take the Routes map's own Dark pair and casing (the page
-    reads LEG_OUT_DARK / LEG_BACK_DARK / LEG_CASE_DARK there), everything else its own `_dark` fields."""
-    if surface == "commit_map" and role in ("loaded_leg", "empty_leg"):
-        rm = R.spec(role, "routes_map")
-        return dict(sp, color_dark=rm["color_dark"], casing_dark=rm["casing_dark"])
+    """The spec as a dark ground draws it: its own `_dark` fields. (Until 28 Nov 2026 the week map's legs took the Routes
+    map's Dark pair; since S3, claude/lines-language-small, they carry their own.)"""
     return sp
 
 

@@ -1757,6 +1757,81 @@ ok("⭐ 2.1-13: each end lists its ACTIVE, placed gates with name and coordinate
    gm2[0]["dest"]["gates"] == [{"id": "G2A", "name": "Main gate", "lat": 58.601, "lon": 24.401}]
    and gm2[0]["origin"]["gates"] == [], str(gm2[0]["dest"]["gates"]))
 db.execute("DELETE FROM location_gates WHERE id IN ('G2A', 'G2B', 'G2C')")
+# 28 Nov 2026 (S3, claude/lines-language-small, Q2): a route drawn on another option that week carries the stretches where
+# that option leaves its main line (route_pieces' one rule), for the week map's amber rails; none on the main line
+ok("⭐ S3: every route carries way_round / return_way_round, [] on its main line",
+   all(g.get("way_round") == [] and g.get("return_way_round") == [] for g in gm2) and all("way_round" in g for g in gm1), str([g.get("way_round") for g in gm1]))
+_ALT1 = [[24.0, 58.5], [24.1, 58.525], [24.2, 58.62], [24.3, 58.575], [24.4, 58.6]]   # leaves the main line in the middle
+db.execute("INSERT INTO route_geometry (tenant_id, route_id, vehicle_profile, leg, alt_index, geometry, distance_km, duration_hr) "
+           "VALUES (?, ?, ?, ?, ?, ?, ?, ?)", ("default", "R1", V8, "loaded", 1, json.dumps(_ALT1), 33.0, 0.8))
+# 30 Nov 2026 (S3 review): the rails are a CLOSURE's way round in force: a zone of kind "closure" and its route_choice
+# row (both legs, in use, 1 to 30 Nov 2026), and the way back an option too
+_BACK1 = [list(p) for p in reversed(_ALT1)]
+db.execute("INSERT INTO route_geometry (tenant_id, route_id, vehicle_profile, leg, alt_index, geometry, distance_km, duration_hr) "
+           "VALUES (?, ?, ?, ?, ?, ?, ?, ?)", ("default", "R1", V8, "return", 1, json.dumps(_BACK1), 33.0, 0.8))
+db.execute("INSERT INTO zones (tenant_id, id, name, kind) VALUES (?, ?, ?, ?)", (db.current_tenant(), "ZC1", "A road shut", "closure"))
+db.execute("INSERT INTO route_choice (tenant_id, id, route_id, vehicle_profile, leg, alt_index, starts_on, ends_on, hours_from, "
+           "hours_to, reason_kind, reason_ref, status, source, km_delta, created_at, updated_at) "
+           "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+           (db.current_tenant(), "RC1", "R1", V8, None, 1, "2026-11-01", "2026-11-30", None, None, "zone", "ZC1", "in_use",
+            "auto", 0, "2026-11-01", "2026-11-01"))
+import route_choice as _rc
+_rc._MEMO.clear()
+_maj = _rc.majority_alt
+_rc.majority_alt = lambda rid, prof, leg, wd: 1 if rid == "R1" else 0
+try:
+    _wk = [datetime.date(2026, 11, 23) + datetime.timedelta(days=i) for i in range(7)]
+    gm3 = lookahead.week_geometry(["R1"], {"R1": V8}, days=_wk, way_round=True)
+    _wr = gm3[0]["way_round"]
+    ok("⭐ S3: a week on its diversion draws the diversion and carries its way round: one stretch, along the option, off the main line",
+       gm3[0]["geometry"] == _ALT1 and len(_wr) == 1 and len(_wr[0]) >= 3
+       and all(24.0 < p[0] < 24.4 for p in _wr[0]) and any(abs(p[0] - 24.2) < 1e-6 and abs(p[1] - 58.62) < 1e-6 for p in _wr[0]), str(_wr))
+    ok("⭐ S3: ...the way back is not worked out where it is not drawn (no way_back: the Look-ahead's week map)",
+       gm3[0]["return_geometry"] == _BACK1 and gm3[0]["return_way_round"] == [], str(gm3[0]["return_way_round"]))
+    _d1 = datetime.date(2026, 11, 24)
+    gm4 = lookahead.week_geometry(["R1"], {"R1": V8}, days=_wk, way_round=True, way_back=True, on_day=_d1)
+    ok("S3: ...with way_back (the Dashboard's Today map) the way back carries its own rails",
+       len(gm4[0]["way_round"]) == 1 and len(gm4[0]["return_way_round"]) == 1, str(gm4[0]["return_way_round"]))
+    gm5 = lookahead.week_geometry(["R1"], {"R1": V8}, days=_wk, way_round=True, way_back=True, on_day=datetime.date(2026, 12, 2))
+    ok("⭐ S3: a day the closure is not in force (the Dashboard's today after its end) draws the week's line and no rails",
+       gm5[0]["geometry"] == _ALT1 and gm5[0]["way_round"] == [] and gm5[0]["return_way_round"] == [], str(gm5[0]["way_round"]))
+    db.execute("UPDATE zones SET kind = 'works' WHERE id = 'ZC1'")
+    ok("⭐ S3: a diversion for a zone that is not a closure draws its line and no rails (the key says \"a closure\")",
+       lookahead.week_geometry(["R1"], {"R1": V8}, days=_wk, way_round=True)[0]["way_round"] == []
+       and lookahead.week_geometry(["R1"], {"R1": V8}, days=_wk, way_round=True)[0]["geometry"] == _ALT1)
+    db.execute("UPDATE zones SET kind = 'closure' WHERE id = 'ZC1'")
+    db.execute("UPDATE route_choice SET status = 'stopped' WHERE id = 'RC1'")
+    _rc._MEMO.clear()
+    ok("S3: ...nor one whose row is not in use", lookahead.week_geometry(["R1"], {"R1": V8}, days=_wk, way_round=True)[0]["way_round"] == [])
+    db.execute("UPDATE route_choice SET status = 'in_use' WHERE id = 'RC1'")
+    _rc._MEMO.clear()
+    ok("S3: ...and without the week's days (the PDFs' read) the main line is drawn, with no way round",
+       lookahead.week_geometry(["R1"], {"R1": V8})[0]["way_round"] == [])
+    ok("S3: ...and the PDFs' reads (no way_round asked) do not work it out, the diversion drawn all the same",
+       lookahead.week_geometry(["R1"], {"R1": V8}, days=_wk)[0]["way_round"] == [] and lookahead.week_geometry(["R1"], {"R1": V8}, days=_wk)[0]["geometry"] == _ALT1)
+    import route_pieces as _rp
+    _pc = _rp.pieces
+    _rp.pieces = lambda *a, **k: (_ for _ in ()).throw(ValueError("x"))
+    try:
+        ok("S3: a fault in working out the way round gives [] and never fails the week's read",
+           lookahead.week_geometry(["R1"], {"R1": V8}, days=_wk, way_round=True)[0]["way_round"] == [])
+    finally:
+        _rp.pieces = _pc
+    _main_src = open(os.path.join(BACKEND, "main.py"), encoding="utf-8").read()
+    # NARROWED 30 Nov 2026 (S3 review): the call goes on over two lines, with the way back and the day
+    ok("S3: only the week map's endpoint asks for the way round, the way back and its day only with the Dashboard's `day`",
+       "lookahead.week_geometry(id_list, veh, days=wk, way_round=True," in _main_src
+       and "way_back=on is not None, on_day=on)" in _main_src)
+    _r = main.lookahead_geometry(ids="R1", vehicles=V8, day="2026-11-24")["routes"][0]
+    ok("S3: the endpoint with a day passes it through (the way back's rails asked for)", isinstance(_r["return_way_round"], list))
+    ok("S3: the stretches come from route_pieces (the server's one rule), not a rule of the week map's own",
+       "route_pieces.pieces(proj, coords, base)" in open(os.path.join(BACKEND, "lookahead.py"), encoding="utf-8").read())
+finally:
+    _rc.majority_alt = _maj
+    db.execute("DELETE FROM route_geometry WHERE route_id = 'R1' AND alt_index = 1")
+    db.execute("DELETE FROM route_choice WHERE id = 'RC1'")
+    db.execute("DELETE FROM zones WHERE id = 'ZC1'")
+    _rc._MEMO.clear()
 ok("the endpoint parses ids and aligned vehicles, and needs a code",
    [g["route_id"] for g in main.lookahead_geometry(ids="R1,R2", vehicles=V8 + ",")["routes"]] == ["R1", "R2"])
 _as(None)

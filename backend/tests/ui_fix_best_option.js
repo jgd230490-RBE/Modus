@@ -111,9 +111,14 @@ ok("⭐ GUIDE: the user guide's Routes section has the Best option entry, names 
   const card = (() => { const a = live.indexOf("function BestOption("); return a < 0 ? "" : live.slice(a, live.indexOf("\nfunction ", a + 10)); })();
   const GONE = ["Best option", "A trade-off", "Your call", "trades too", "trade too", "Make primary", "Goods vehicle",
                 "Way round", "Primary route"];   // "People" and "goods vehicle" are other pages' words: the card is checked below
+  // NARROWED 2 Dec 2026 (claude/lines-language-small, S3): the ban on "Way round" is the Routes card's OPTION word. The
+  // Look-ahead's week map keys its closure rails "Way round a closure" (John's Q2 of the small-maps mockup, 28 Nov; the
+  // route-line table's way_round.commit_map.key, generated into the page's ROUTE_LINE_STYLES; main's printed plan carries
+  // the same key): that one exact phrase is taken out before the check, and "Way round" anywhere else still fails.
+  const liveGone = live.split("Way round a closure").join("");
   ok("⭐ GONE: the app's script (comments out) shows none of 'Best option', 'A trade-off', 'Your call', 'trades too', "
-     + "'Make primary', 'Goods vehicle', 'Way round' or 'Primary route'",
-     live.length > 100000 && GONE.every(g => !live.includes(g)), GONE.filter(g => live.includes(g)).join(", "));
+     + "'Make primary', 'Goods vehicle', 'Way round' (bar the week map's key 'Way round a closure') or 'Primary route'",
+     live.length > 100000 && GONE.every(g => !liveGone.includes(g)), GONE.filter(g => liveGone.includes(g)).join(", "));
   ok("⭐ GONE: the card says no 'ahead', 'behind', 'Left turns', 'People' or 'goods vehicle'; it names 'Route options', 'Mixed', 'Community', "
      + "'Involving an HGV', 'Left-hand turns' and 'as the main route'",
      card.length > 1000 && !/\b(ahead|behind)\b|Left turns|"Places"|"People"|goods vehicle/.test(card)
