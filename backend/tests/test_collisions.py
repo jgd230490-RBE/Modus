@@ -1099,7 +1099,8 @@ ok("10: map — a tick on an existing layer goes straight on, before the style-r
    and "map.setFilter('collision-points', collisionFilter());" in _ecl.split("if (!styleReady())")[0]
    and "once('idle'" not in _ecl and "isStyleLoaded" not in _ecl.split("if (!styleReady())")[1])
 ok("10: map — the group's words count the alternatives' apart and say how to see them",
-   "are along the alternative routes only: " in MAP and "tick Alternative routes to see them." in MAP)
+   # NARROWED 28 Nov 2026 (build S1, Q5): the row is now named "An alternative, not in use"
+   "are along the alternative routes only: " in MAP and "tick “An alternative, not in use” to see them." in MAP)
 ok("10: app — the Config panel counts them apart too",
    " are near alternative routes only.`" in APP and "stored alternative routes" not in APP)   # NARROWED 22 Oct 2026 (words sweep; the user: few words on screens): shorter
 ok("10: map — re-added after a basemap switch", "if (typeof COLL !== 'undefined' && COLL.data) ensureCollisionLayers();" in MAP)
@@ -1160,7 +1161,8 @@ ok("10: v3 part 2: the guides say how 'compared with roads like these' is worked
    and "<code>traffic.py</code>" in TECH and "<code>traffic.RATES</code>" in TECH and "never a ratio" in TECH
    and "dft_aadf_local_authority_id_" in TECH)
 ok("10: the guides say the alternatives' collisions show with Alternative routes and the plans leave them out",
-   "those near an alternative route only appear while <em>Alternative routes</em>" in _g   # NARROWED 22 Oct 2026 (words sweep; the user: few words in the user guide): "stored" left; the plans rule is in T9
+   # NARROWED 28 Nov 2026 (build S1, Q5): the row's new name
+   "those near an alternative route only appear while <em>An alternative, not in use</em>" in _g   # NARROWED 22 Oct 2026 (words sweep; the user: few words in the user guide): "stored" left; the plans rule is in T9
    and "the route map plans leave them out" in TECH
    and "<code>alternatives_only</code>" in TECH)
 ok("10: the technical guide: the endpoints, the files, the years rule, the codes, the licence",
