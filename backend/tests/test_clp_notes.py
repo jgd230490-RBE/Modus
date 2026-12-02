@@ -552,6 +552,7 @@ ok("⭐ the approve card is told the open tasks and the first overdue one (never
    P["tasks"]["open"] >= 4 and P["tasks"]["overdue"] == 2 and P["tasks"]["first_overdue"] == "Check the swept path at Gate A",
    str(P.get("tasks")))
 r = clp_records.approve(Y1, "Approved with the gate dates", PAT, factors, WD, build_fast)
+_APPR = r
 ok("approving with open tasks works", r.get("last_issue", {}).get("no") == 1, str(r)[:200])
 _t = th(Y1, NORA)
 _steps = [n for n in _t["notes"] if n["kind"] == "step"]
@@ -583,6 +584,30 @@ _tl = {t["id"]: t for t in r["thread"]["tasks"]}[T_LINE]
 ok("⭐ a task starts from a line: it keeps the line and its section", _tl["from_line"] == _cop["line"]
    and _tl["from_section"] == _cop["section"] and _tl["line_gone_at"] is None, str(_tl))
 ok("...an unchanged rebuild writes nothing", clp_notes.keep_lines(Y1, [i["line"] for i in L1["items"]]) is False)
+# ---- T1 (2 Dec 2026): the approve and send cards say how many parts are still to complete --------------------------- #
+import clp_reviews  # noqa: E402
+db.execute("UPDATE clp_notes SET written_at = ? WHERE tenant_id = ? AND clp_id = ? AND kind = 'lines'",
+           ("2026-01-01T00:00:00Z", db.current_tenant(), Y1))
+ok("⭐ T1: the kept list's day is the day it was last BUILT, not the day it last changed",
+   clp_notes.keep_lines(Y1, [i["line"] for i in L1["items"]]) is False
+   and clp_notes.gaps(Y1)["at"] != "2026-01-01" and len(clp_notes._rows(Y1, ("lines",))) == 1, str(clp_notes.gaps(Y1)))
+_g = clp_notes.gaps(Y1)
+ok("⭐ T1: gaps() is the kept list's count and day; None when no file was built for that CLP",
+   _g["count"] == len(L1["items"]) and len(_g["at"]) == 10 and clp_notes.gaps("auto-none-all") is None, str(_g))
+ok("⭐ T1: the approve card's read carries them (no build, no router: the kept list only)",
+   clp_records.preview(Y1, PAT, factors, WD)["gaps"] == _g, str(clp_records.preview(Y1, PAT, factors, WD).get("gaps")))
+ok("⭐ T1: approving answers the EXACT count of the file just built", _APPR.get("gaps") == len(L1["items"]), str(_APPR.get("gaps")))
+_issue = clp_records.issue_file(Y1, 1, PAT, factors)
+ok("⭐ T1: a stored issue's own file is counted (the paragraphs in the 'To complete' style, the cover's too)",
+   _issue and clp_records.gaps_in_file(_issue[1]) == len(L1["items"]) > 0, str(clp_records.gaps_in_file(_issue[1])))
+ok("T1: a file that is not a Word file counts as unknown, never as zero",
+   clp_records.gaps_in_file(b"not a zip") is None and clp_records.gaps_in_file(b"") is None)
+ok("⭐ T1: 'Send Issue N to reviewers' is told that issue's count (not the last list's)",
+   clp_reviews.send_options(Y1, PAT, factors)["gaps"] == len(L1["items"]), str(clp_reviews.send_options(Y1, PAT, factors)))
+ok("🔴 T1: a team login learns nothing: no approve read, no send read",
+   clp_records.preview(Y1, NORA, factors, WD).get("status") == 403 and "gaps" not in clp_records.preview(Y1, NORA, factors, WD)
+   and clp_reviews.send_options(Y1, NORA, factors).get("status") == 403
+   and "gaps" not in clp_reviews.send_options(Y1, NORA, factors))
 clp_notes.keep_lines(Y1, [i["line"] for i in L1["items"] if i["line"] != _cop["line"]])
 _tl = {t["id"]: t for t in th(Y1, NORA)["tasks"]}[T_LINE]
 ok("⭐ a later build without the line: the task says so, and is NOT ticked by itself (Q8)",

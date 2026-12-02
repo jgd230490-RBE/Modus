@@ -202,10 +202,27 @@ def keep_lines(clp_id, todos):
     words = json.dumps(items, ensure_ascii=False)
     have = _rows(clp_id, ("lines",))
     if have and have[-1].get("words") == words:
+        # 2 Dec 2026 (T1): the list is the same, but the file was built again: the date follows the build, so "counted in
+        # the file built <date>" is always true. The notes table is not plan data: no version moves.
+        db.execute("UPDATE clp_notes SET written_at = ? WHERE tenant_id = ? AND clp_id = ? AND kind = 'lines'",
+                   (_now(), db.current_tenant(), clp_id))
         return False
     db.execute("DELETE FROM clp_notes WHERE tenant_id = ? AND clp_id = ? AND kind = 'lines'", (db.current_tenant(), clp_id))
     _insert({"clp_id": clp_id, "kind": "lines", "words": words, "written_by": "Wayscope", "written_key": "wayscope"})
     return True
+
+
+def gaps(clp_id):
+    """The approve card's line: how many "To complete" parts the LAST file built for this CLP held, and the day it was
+    built, or None when no file has been built yet (nothing is built to answer this)."""
+    have = _rows(clp_id, ("lines",))
+    if not have:
+        return None
+    try:
+        items = json.loads(have[-1].get("words") or "[]")
+    except (TypeError, ValueError):
+        return None
+    return {"count": len(items), "at": str(have[-1].get("written_at") or "")[:10]}
 
 
 def split_line(item):
