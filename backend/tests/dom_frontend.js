@@ -3925,10 +3925,11 @@ async function clpDocsDom(){
   ok("⭐ CLP ROW (card 1): an issued CLP with a reviewers' group and no review has no button on its row (only the \"⋯\")",
      !!r1row() && !r1row().querySelector("[data-clp-primary]") && ![...r1row().querySelectorAll("td:last-child > div > button")].length,
      r1row() ? r1row().textContent : "no row");
-  ok("⭐ CLP ROW (card 1): its \"⋯\" reads first (Download draft, Notes and tasks, Document history), then a line, then Send Issue 1 to reviewers… and Approve as Issue 2…",
-     r1words() === "Download draft · Notes and tasks (1 open) · Document history · | · Send Issue 1 to reviewers… · Approve as Issue 2… · Edit", r1words());
+  // NARROWED 1 Dec 2026 (L4 T37, Q-F21, John: yes): an issued CLP's "⋯" holds "Download Issue N (Word)" second, after Download draft
+  ok("⭐ CLP ROW (card 1): its \"⋯\" reads first (Download draft, Download Issue 1 (Word), Notes and tasks, Document history), then a line, then Send Issue 1 to reviewers… and Approve as Issue 2…",
+     r1words() === "Download draft · Download Issue 1 (Word) · Notes and tasks (1 open) · Document history · | · Send Issue 1 to reviewers… · Approve as Issue 2… · Edit", r1words());
   ok("🔴 CLP ROW (card 1): nothing that writes is next to Download draft (the item after it only reads)",
-     r1menu()[0].textContent === "Download draft" && r1menu()[1].textContent.startsWith("Notes and tasks"));
+     r1menu()[0].textContent === "Download draft" && r1menu()[1].textContent === "Download Issue 1 (Word)" && r1menu()[2].textContent.startsWith("Notes and tasks"));
   await press([...r1row().querySelectorAll("button")].find(b => b.textContent === "Send Issue 1 to reviewers…"));
   ok("CLP ROW (card 1): \"⋯ → Send Issue 1 to reviewers…\" still opens the send card (it reads; nothing is sent)",
      !!r1.el.querySelector("[data-clp-review-send]") && !calls.some(c => /review-send$/.test(c.url) && c.method === "POST" && c.body && c.body.issue_no === 1 && c.url.includes("IPT2")));
