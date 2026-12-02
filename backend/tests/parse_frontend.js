@@ -2846,7 +2846,7 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
     mapSrc.includes('m.addLayer({ id: "sim-lorries", type: "circle", source: "sim-lorries"')
     // NARROWED 2 Dec 2026 (L4 T40 finding 5): the one image allowed is the gate keep-out box, empty and never drawn
     // (ui_fix_sim_stock_faults.js pins it); no lorry is an icon
-    && !/icon-image|loadImage|addImage/.test(mapSrc.split('m.addImage(SIM_GATE_BOX, { width: 18, height: 18, data: new Uint8Array(18 * 18 * 4) })').join("").split('"icon-image": SIM_GATE_BOX').join(""))
+    && !/icon-image|loadImage|addImage/.test(mapSrc.split('m.addImage(SIM_GATE_BOX, { width: 16, height: 16, data: new Uint8Array(16 * 16 * 4) })').join("").split('"icon-image": SIM_GATE_BOX').join(""))
     // REVERSED 28 Nov 2026 (S3, Q10, Q14): the lorries carry the route blue from the route-line table (simulation_lorry), not
     // the stock #2563EB / #5B8FF0; a mixer keeps its orange
     && mapSrc.includes('"laden", dk ? LY.color_dark : LY.color, "pour", tok("--sim-mixer", "#E8590C")')

@@ -84,17 +84,20 @@ ok("the side panel's Min lost still goes through grp", (html.match(/<td classNam
 // ---- 5. names keep off the gate bullseyes on the Simulation map ----
 const sm = html.slice(html.indexOf("function SimMap("), html.indexOf("function SimMap(") + 9000);
 const iLab = sm.indexOf('id: "sim-gate-labels"'), iKeep = sm.indexOf('id: "sim-gate-keepout"'), iLor = sm.indexOf('id: "sim-lorries"');
-ok("🔴 a keep-out layer of the bullseye's box is on the gates' own source", /id: "sim-gate-keepout", type: "symbol", source: "sim-gates", layout: \{ "icon-image": SIM_GATE_BOX, "icon-allow-overlap": true, "icon-ignore-placement": false \} \}/.test(sm));
+ok("🔴 a keep-out layer of the bullseye's box is on the gates' own source", /id: "sim-gate-keepout", type: "symbol", source: "sim-gates", layout: \{ "icon-image": SIM_GATE_BOX, "icon-allow-overlap": true, "icon-ignore-placement": false, "icon-padding": 0 \} \}/.test(sm));
 ok("🔴 ...over every name layer of ours (so it is placed first), under the lorries", iLab > 0 && iKeep > iLab && iLor > iKeep
    && ["sim-haul-label", "sim-areas-label", "sim-areas-pt-label", "sim-wash-label"].every(id => sm.indexOf(`id: "${id}"`) > 0 && sm.indexOf(`id: "${id}"`) < iKeep));
 ok("🔴 the box is an empty (never drawn) image the bullseye's size, added once a style",
-   /m\.addImage\(SIM_GATE_BOX, \{ width: 18, height: 18, data: new Uint8Array\(18 \* 18 \* 4\) \}\)/.test(sm) && /if\(!m\.hasImage\(SIM_GATE_BOX\)\)/.test(sm));
-ok("🔴 every name beside a mark takes the first free side, under its mark first",
-   /const SIM_NAME_ANCHORS = \["top", "bottom", "right", "left", "top-right", "top-left", "bottom-right", "bottom-left"\];/.test(html)
+   /m\.addImage\(SIM_GATE_BOX, \{ width: 16, height: 16, data: new Uint8Array\(16 \* 16 \* 4\) \}\)/.test(sm) && /if\(!m\.hasImage\(SIM_GATE_BOX\)\)/.test(sm));
+ok("🔴 every name beside a mark takes the first free side: under its mark, then below beside it, then beside, then above",
+   /const SIM_NAME_ANCHORS = \["top", "top-left", "top-right", "right", "left", "bottom", "bottom-left", "bottom-right"\];/.test(html)
    && ["sim-gate-labels", "sim-areas-label", "sim-areas-pt-label", "sim-wash-label"].every(id => new RegExp(`id: "${id}"[^\\n]*"text-variable-anchor": SIM_NAME_ANCHORS`).test(sm)));
 ok("🔴 no name of ours is fixed under its mark any more", !/"text-anchor": "top"/.test(sm));
 ok("the gate names keep their distance from the mark (1.1 em) and the areas' (1.4 em)",
    /id: "sim-gate-labels"[^\n]*"text-radial-offset": 1\.1/.test(sm) && /id: "sim-areas-pt-label"[^\n]*"text-radial-offset": 1\.4/.test(sm));
+ok("🔴 the busiest gate's name picks its side first (a sort key of minus its arrivals; a site's own gate last)",
+   /"symbol-sort-key": \["get", "rank"\]/.test(sm) && /properties: \{ name: simGateName\(g\), rank: -\(g\.arrivals \|\| 0\) \}/.test(html)
+   && /properties: \{ name: `\$\{g\.name\}\$\{g\.closed \? " · closed" : ""\}`, rank: 0 \}/.test(html));
 ok("the bullseye is still the two circles (white ring, dark rim and centre)",
    /id: "sim-gates", type: "circle", source: "sim-gates", paint: \{ "circle-radius": 7, "circle-color": "#FFFFFF", "circle-stroke-color": "#1F2024", "circle-stroke-width": 2\.5 \}/.test(sm)
    && /id: "sim-gates-dot", type: "circle"/.test(sm));

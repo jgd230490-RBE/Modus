@@ -15924,7 +15924,7 @@ const zoneLabelPaint = (dark) => ({ "text-color": dark ? "#F5F5F4" : "#1F2024",
 // 24 Nov 2026 (F1): the Simulation map's names: ink on white on a light ground, near-white (or a coloured name's light
 // shade) on a near-black halo on a dark one; the halo 1.5 as before
 // 2 Dec 2026 (L4 T40 finding 5): the Simulation map's names go under their mark first, else the first free side
-const SIM_NAME_ANCHORS = ["top", "bottom", "right", "left", "top-right", "top-left", "bottom-right", "bottom-left"];
+const SIM_NAME_ANCHORS = ["top", "top-left", "top-right", "right", "left", "bottom", "bottom-left", "bottom-right"];
 const SIM_GATE_BOX = "sim-gate-box";
 const simLabelPaint = (dark, light, darkShade) => ({ "text-color": dark ? (darkShade || "#F5F5F4") : (light || "#1F2024"),
   "text-halo-color": dark ? "rgba(18,19,22,0.92)" : "#FFFFFF", "text-halo-width": 1.5 });
@@ -15990,11 +15990,11 @@ function SimMap({ meta, D, store, frame, site, wall, full }){
       // 2 Dec 2026 (L4 T40 finding 5): a circle layer takes no part in where names go, so a name could sit on another
       // gate's bullseye. Over the names, a layer of invisible boxes the bullseye's size (always placed, never drawn, placed
       // before any name as it is the top one of ours with a symbol) keeps every name of ours off every bullseye; each name
-      // takes the first free side, under its mark first as before
-      m.addLayer({ id: "sim-gate-labels", type: "symbol", source: "sim-gates", layout: { "text-field": ["get", "name"], "text-size": 12, "text-radial-offset": 1.1, "text-variable-anchor": SIM_NAME_ANCHORS },
+      // takes the first free side, under its mark first as before; the busiest gate (rank: minus its arrivals) picks first
+      m.addLayer({ id: "sim-gate-labels", type: "symbol", source: "sim-gates", layout: { "text-field": ["get", "name"], "text-size": 12, "text-radial-offset": 1.1, "text-variable-anchor": SIM_NAME_ANCHORS, "symbol-sort-key": ["get", "rank"] },
                    paint: nm });
-      try { if(!m.hasImage(SIM_GATE_BOX)) m.addImage(SIM_GATE_BOX, { width: 18, height: 18, data: new Uint8Array(18 * 18 * 4) }); } catch(e){}
-      m.addLayer({ id: "sim-gate-keepout", type: "symbol", source: "sim-gates", layout: { "icon-image": SIM_GATE_BOX, "icon-allow-overlap": true, "icon-ignore-placement": false } });
+      try { if(!m.hasImage(SIM_GATE_BOX)) m.addImage(SIM_GATE_BOX, { width: 16, height: 16, data: new Uint8Array(16 * 16 * 4) }); } catch(e){}
+      m.addLayer({ id: "sim-gate-keepout", type: "symbol", source: "sim-gates", layout: { "icon-image": SIM_GATE_BOX, "icon-allow-overlap": true, "icon-ignore-placement": false, "icon-padding": 0 } });
       m.addLayer({ id: "sim-lorries", type: "circle", source: "sim-lorries", paint: {
         "circle-radius": ["match", ["get", "k"], "wait", 4.5, 4],
         // 28 Nov 2026 (S3, Q10, Q14): the lorries carry the route blue: laden a full dot on the ground's edge, empty the
@@ -16076,7 +16076,7 @@ function SimMap({ meta, D, store, frame, site, wall, full }){
     });
     const haul = (store.haul || []).filter(h => h.coords && h.coords.length > 1).map(h => ({ type: "Feature",
       properties: { label: `${h.name} · ${h.speed_kph == null ? "no speed typed" : Math.round(speed(h.speed_kph)) + " " + SPD()}` }, geometry: { type: "LineString", coordinates: h.coords } }));
-    const gpts = (D.gates || []).filter(g => g.lon != null && g.lat != null).map(g => ({ type: "Feature", properties: { name: simGateName(g) }, geometry: { type: "Point", coordinates: [+g.lon, +g.lat] } }));
+    const gpts = (D.gates || []).filter(g => g.lon != null && g.lat != null).map(g => ({ type: "Feature", properties: { name: simGateName(g), rank: -(g.arrivals || 0) }, geometry: { type: "Point", coordinates: [+g.lon, +g.lat] } }));
     gpts.forEach(f => b.extend(f.geometry.coordinates));
     // 28 Oct 2026 (v2): each site's roads (at the site speed unless the road has its own), areas, wash and exit gates
     const areas = [], areaPts = [], wash = [], stationPts = {};
@@ -16085,7 +16085,7 @@ function SimMap({ meta, D, store, frame, site, wall, full }){
       (sd.roads || []).filter(z => z.coords && z.coords.length > 1).forEach(z => haul.push({ type: "Feature",
         properties: { label: `${z.name} · ${Math.round(speed(kph(z)))} ${SPD()}` }, geometry: { type: "LineString", coordinates: z.coords } }));
       (sd.gates || []).forEach(g => { if(g.lon == null || g.lat == null) return; stationPts["gate:" + g.gate_id] = [+g.lon, +g.lat];
-        if(!gateBy[g.gate_id]) gpts.push({ type: "Feature", properties: { name: `${g.name}${g.closed ? " · closed" : ""}` }, geometry: { type: "Point", coordinates: [+g.lon, +g.lat] } }); });
+        if(!gateBy[g.gate_id]) gpts.push({ type: "Feature", properties: { name: `${g.name}${g.closed ? " · closed" : ""}`, rank: 0 }, geometry: { type: "Point", coordinates: [+g.lon, +g.lat] } }); });
       (sd.areas || []).forEach(a => {
         if(a.point) stationPts["area:" + a.id] = a.point;
         if(a.activity === "wash"){ if(a.point) wash.push({ type: "Feature", properties: { label: `${a.name} · ${a.service} min` }, geometry: { type: "Point", coordinates: a.point } }); return; }
