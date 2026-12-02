@@ -109,20 +109,37 @@ ok("A2 the one grey #7B7E85 2.6 px on a 5 px white casing, an × in ink #1F2024 
   // NARROWED 28 Nov 2026 (build S1): + the bars across its ends, under the lines too; the picked route's closure plate on TOP
   const low = u.filter(x => x.l.id !== 'div-plate'), plate = u.find(x => x.l.id === 'div-plate');
   // NARROWED 30 Nov 2026 (S1, the plan session's review 5): the plate is added just under the marks (rlPlateBefore), not on top
-  ok("⭐ A9 its layers (casing, line, crosses, end bars) go UNDER the forecast casing, so every line is drawn over it; the closure plate goes just under the marks",
+  // REVERSED 2 Dec 2026 (S1, John: "Over the marks"): the plate is added on TOP (no before layer); raiseMarks keeps it over the marks
+  ok("⭐ A9 its layers (casing, line, crosses, end bars) go UNDER the forecast casing, so every line is drawn over it; the closure plate is added on top",
      low.length === 4 && low.every(x => x.before === 'forecast-casing') && low.map(x => x.l.id).join() === 'div-usual-casing,div-usual,div-usual-x,div-usual-ends'
-     && !!plate && html.includes("RLSP.plate.ink_dark : RLSP.plate.ink } }, rlPlateBefore());"), u.map(x => [x.l.id, x.before]));
+     && !!plate && plate.before === undefined && html.includes("RLSP.plate.ink_dark : RLSP.plate.ink } });   // the top: raiseMarks keeps it over the marks")
+     && !html.includes("rlPlateBefore"), u.map(x => [x.l.id, x.before]));
   // 28 Nov 2026 (build S1, the built picture): the diamond is a drawn picture in the way round's amber (the font drew a speck),
   // and the plate is moved to the top each time it is placed, over the basemap's names
   // NARROWED 30 Nov 2026 (S1, the plan session's review 5): no move of its own; its one place is just under the marks (A9c)
+  // NARROWED 2 Dec 2026 (S1, John: "Over the marks"): still no move of its own; its one place is now just OVER the marks (A9c, A9d)
   ok("A9b the closure plate reads '<diamond>  Closed  <road>  <when>' with the diamond as a drawn image, and never moves itself",
      !!plate && JSON.stringify(plate.l.layout['text-field']).startsWith('["format",["image",["get","mark"]],{},"  Closed",{},["get","tail"]')
      && fnSrc("rlDiamond").includes("RLSP.way_round.color_dark : RLSP.way_round.color") && fnSrc("placeDivPlate").includes("mark: rlDiamond(dark)")
      && !fnSrc("placeDivPlate").includes("moveLayer"), plate && plate.l.layout['text-field']);
-  ok("⭐ A9c the plate's ONE place: over the basemap's names and the lines, just UNDER the site marks; raiseMarks keeps it there with them in one pass",
-     /const present = \['div-plate'\]\.concat\(MARK_LAYERS\)\.filter/.test(fnSrc("raiseMarks"))
-     && /return MARK_LAYERS\.find\(id => ids\.indexOf\(id\) >= 0\)/.test(fnSrc("rlPlateBefore"))
+  // REVERSED 2 Dec 2026 (S1, John, in the plan session's chat: "Over the marks"): the plate's one place is the top, just OVER
+  // the site marks (it pinned "just UNDER the site marks", 30 Nov); still kept by raiseMarks in one pass, never a move of its own
+  ok("⭐ A9c the plate's ONE place: over the basemap's names, the lines AND the site marks (the top); raiseMarks keeps it there with them in one pass",
+     /const present = MARK_LAYERS\.concat\(\['div-plate'\]\)\.filter/.test(fnSrc("raiseMarks"))
+     && !/\['div-plate'\]\.concat\(MARK_LAYERS\)/.test(html) && fnSrc("rlPlateBefore") === ""
      && (html.match(/moveLayer\('div-plate'/g) || []).length === 0);
+  // 2 Dec 2026 (S1): the same, RUN: raiseMarks against a stub map whose plate lies under the marks (as 554c2f2 left it)
+  // puts it just over them; a second pass and a third (a month step, a pick) move nothing, so the order never flips
+  {
+    const rs = fnSrc("raiseMarks");
+    const M = stubMap(['forecast-casing', 'forecast-layer', 'div-plate', 'site-gates', 'locations', 'location-names', 'site-gates-label']);
+    const run = new Function('map', 'MARK_LAYERS', 'applyLegLook', 'restackOverLines', rs + "\nreturn raiseMarks;")(
+      M, ['site-gates', 'locations', 'location-names', 'site-gates-label'], () => {}, () => {});
+    run(); const once = M.order.join(); const moves1 = M.moved.length; run(); run();
+    ok("⭐ A9d raiseMarks RUN: the plate ends just over the four site marks, the top layer, and later passes move nothing (no flip at a month step)",
+       once === 'forecast-casing,forecast-layer,site-gates,locations,location-names,site-gates-label,div-plate'
+       && M.order.join() === once && M.moved.length === moves1 && moves1 > 0, [once, M.moved]);
+  }
   const x = (u.find(z => z.l.id === 'div-usual-x') || {}).l || {};
   ok("A10 the crosses: '×' along the line every 70 px, size 15, kept upright off, shown even where names collide",
      x.layout && x.layout['text-field'] === '×' && x.layout['symbol-placement'] === 'line' && x.layout['symbol-spacing'] === 70

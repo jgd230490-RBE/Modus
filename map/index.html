@@ -3320,8 +3320,9 @@
         try { ids = map.getStyle().layers.map(l => l.id); } catch (e) { return; }
         // 13 Oct 2026: the lorry limits go over the routes first, so the marks then land on top of them
         if (typeof raiseLimits === 'function' && raiseLimits(ids)) { try { ids = map.getStyle().layers.map(l => l.id); } catch (e) { return; } }
-        // 30 Nov 2026 (S1): the closure plate sits just under the marks, in the same pass (never a move of its own)
-        const present = ['div-plate'].concat(MARK_LAYERS).filter(id => ids.indexOf(id) >= 0);
+        // 2 Dec 2026 (S1, John: "Over the marks"): the closure plate sits just OVER the site marks, the top layer, kept there
+        // in the same pass as the marks (never a move of its own). A mark under the plate is hidden but still opens its card.
+        const present = MARK_LAYERS.concat(['div-plate']).filter(id => ids.indexOf(id) >= 0);
         if (!present.length) return;
         // already the last N layers, in order? then there is nothing to do
         const tail = ids.slice(ids.length - present.length);
@@ -9820,7 +9821,7 @@
                       'text-field': ['format', ['image', ['get', 'mark']], {}, '  Closed', {}, ['get', 'tail'], { 'text-font': ['literal', LABEL_FONT], 'text-color': ['get', 'ink2'] }],
                       'icon-image': 'rl-plate', 'icon-text-fit': 'both', 'icon-text-fit-padding': [3, 8, 3, 8], 'text-anchor': 'bottom', 'text-offset': [0, -1.4],
                       'text-allow-overlap': true, 'icon-allow-overlap': true },
-            paint: { 'text-color': netDark() ? RLSP.plate.ink_dark : RLSP.plate.ink } }, rlPlateBefore());
+            paint: { 'text-color': netDark() ? RLSP.plate.ink_dark : RLSP.plate.ink } });   // the top: raiseMarks keeps it over the marks
         placeDivPlate();
     }
     // the status diamond in the way round's amber, drawn (a font may not carry the glyph): 'rl-diamond' / 'rl-diamond-dark'
@@ -9832,10 +9833,6 @@
         g.beginPath(); g.moveTo(S / 2, 2); g.lineTo(S - 2, S / 2); g.lineTo(S / 2, S - 2); g.lineTo(2, S / 2); g.closePath(); g.fill();
         try { map.addImage(id, { width: S, height: S, data: g.getImageData(0, 0, S, S).data }, { pixelRatio: 2 }); } catch (e) {}
         return id;
-    }
-    // 30 Nov 2026 (S1, review 5): the plate's one place is just under the marks (raiseMarks keeps the two together)
-    function rlPlateBefore(){
-        try { const ids = map.getStyle().layers.map(l => l.id); return MARK_LAYERS.find(id => ids.indexOf(id) >= 0); } catch (e) { return undefined; }
     }
     function placeDivPlate(){
         const src = typeof map !== 'undefined' && map.getSource && map.getSource('div-plate');
