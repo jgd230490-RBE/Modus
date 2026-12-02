@@ -438,11 +438,12 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   @media (max-width:900px){.cfg-grid{grid-template-columns:1fr;}}
   /* 2 Dec 2026 (L4 T59, G8 card 58c, Q-G8a): below 1,025 px one "Section" select in place of the list of sections */
   .cfg-sel{display:none;}
-  @media (max-width:1024px){.cfg-grid{grid-template-columns:1fr;gap:16px;} .cfg-nav{display:none;} .cfg-sel{display:block;max-width:360px;margin:0;}}
   .cfg-nav{position:sticky;top:0;display:flex;flex-direction:column;gap:2px;font-size:14px;}
   .cfg-nav-item{text-align:left;padding:8px 12px;border-radius:6px;color:var(--muted);background:none;border:0;border-left:3px solid transparent;font:inherit;font-size:14px;cursor:pointer;}
   .cfg-nav-item:hover{color:var(--ink);}
   .cfg-nav-item.is-on{color:var(--navy);font-weight:600;border-left-color:var(--navy);background:var(--navy-soft);}   /* 10 Nov 2026 (card 13): the one tab's selected look, standing */
+  /* 2 Dec 2026 (L4 T59, G8 card 58c): below 1,025 px a Section select in place of the side list; AFTER .cfg-nav so it wins */
+  @media (max-width:1024px){.cfg-grid{grid-template-columns:1fr;gap:16px;} .cfg-nav{display:none;} .cfg-sel{display:block;max-width:360px;margin:0;}}
   .cfg-main{padding:0;overflow:hidden;}
   /* 9 Nov 2026 (UI critique finding 10, card 10): Configuration read-only for a reader. CfgFields is a fieldset (no frame);
      disabled for a reader, its controls are drawn as text: no box, no arrow, no placeholder, a tick a ✓ or –, no buttons */

@@ -240,6 +240,10 @@ function source(){
      && html.includes("border-bottom:1px solid var(--line);"));
   ok("⭐ 58c: the Section select shows below 1,025 px only, in place of the list", html.includes(".cfg-sel{display:none;}")
      && html.includes("@media (max-width:1024px){.cfg-grid{grid-template-columns:1fr;gap:16px;} .cfg-nav{display:none;} .cfg-sel{display:block;"));
+  // the hide rule must come AFTER .cfg-nav's own display:flex (same weight: the later one wins; the first build had it before and
+  // the list stayed over the page at 900 px, seen only in Chrome)
+  ok("⭐ 58c: the narrow rule comes after .cfg-nav's own rule, so the list really hides",
+     html.indexOf(".cfg-nav{position:sticky;") > 0 && html.indexOf("@media (max-width:1024px){.cfg-grid{grid-template-columns:1fr;gap:16px;} .cfg-nav{display:none;}") > html.indexOf(".cfg-nav{position:sticky;"));
   ok("58d: no change-on-change drop-down left in a Users row", !/onChange=\{e => change\(u, fromChoice\(e\.target\.value\)/.test(src)
      && !/onChange=\{e => changeRv\(u, \{ group_id: e\.target\.value \}/.test(src));
 }
