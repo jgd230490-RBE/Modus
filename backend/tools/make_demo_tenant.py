@@ -147,6 +147,13 @@ TRAFFIC_LIMIT_B6047 = {
         [-0.911343, 52.642709], [-0.910848, 52.642973], [-0.910043, 52.643244], [-0.90966, 52.643324],
         [-0.906979, 52.64365], [-0.905694, 52.643839], [-0.90519, 52.643951], [-0.904592, 52.644152]]},
 }
+#: 1 Dec 2026 (L4 G2 T10; John's X9 (b), 30 Nov 2026): the routing zone saved on live as Z042 (made last in build(), after
+#: Z041; the reason is there). The box as saved on live, corner for corner.
+LITTLE_DALBY_ZONE = {
+    "name": "Little Dalby road 7.5 t limit (loading only)",
+    "geometry": {"type": "Polygon", "coordinates": [[[-0.846, 52.7219], [-0.845, 52.7219], [-0.845, 52.7224],
+                                                     [-0.846, 52.7224], [-0.846, 52.7219]]]},
+}
 START_YEAR = 2026
 N_MONTHS = 60                     # Jan 2026 – Dec 2030: month_index = (year − 2026) × 12 + month
 #: 31 Oct 2026 (task 4c PR 6): the drawing the demo's Tilton Viaduct layout is placed from, and what it must place
@@ -1547,6 +1554,15 @@ def build(with_areas=False, out=None):
                           affects_routing=False, limit_value=150, limit_counts="movements", limit_basis="average",
                           limit_public=True)
     assert z.get("id") == "Z041", z
+    # 1 Dec 2026 (the L4 G2 run sheet's T10; John's X9 (b), 30 Nov 2026): the routing zone saved on live on 30 Nov 13:14 UTC
+    # as Z042, made LAST after the B6047 limit so no zone id moves (Z042, as on live). The 7.5 t loading-only road between
+    # the A606 and Little Dalby (OpenStreetMap way 4217688) carries a "except for loading" weight limit that the router
+    # gives no notice for and does not avoid by itself (notes\session-1112-here-limits-why.md), so routes were baked along
+    # it; this box across the road, about 370 m from its Little Dalby end (68 m x 56 m), keeps every route off it. Undated,
+    # active, no note: exactly the row on live, so a --live-export refresh no longer refuses over "zones differ".
+    z = zones.create_zone(LITTLE_DALBY_ZONE["name"], LITTLE_DALBY_ZONE["geometry"], kind="weight_limit",
+                          affects_routing=True)
+    assert z.get("id") == "Z042", z
 
     # --- D75 (22 Oct 2026, abnormal loads phase 3): three fictional abnormal loads ------------------------------------
     # Each is its own planned movement (D66a), counted apart from the lorries (D70, D71), unrouted in the package: a
