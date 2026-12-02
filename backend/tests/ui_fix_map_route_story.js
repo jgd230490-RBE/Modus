@@ -242,7 +242,7 @@ for (let m = 1; m <= 60; m++) {
      css(".rs-figs").includes("display:flex;") && !css(".rs-figs").includes("wrap") && css(".rs-col i").includes("background:#6690E3;"));
   ok("⭐ after the busiest-month button has done its job (it is no longer a button on that month) the keyboard is on the months, not lost",
      html.includes("|| (held === 'go' ? document.getElementById('rs-range') : null);"));
-  // NARROWED 24 Nov 2026 (the own look, B2): the sign blue (Dark: #8AB4F8) and its tints in place of the stock blues
+  // NARROWED 24 Nov 2026 (the own look, B2): the sign blue (Dark: #83A7DA) and its tints in place of the stock blues
   ok("⭐ the slider is kept out of sight for the keyboard, as the timeline's is, and the bars show the focus",
      css(".rs-chart input[type=range]").includes("clip:rect(0,0,0,0)") && css(".rs-chart:focus-within .rs-plot").includes("outline:2px solid var(--navy);"));
   ok("⭐ nothing in the panel is under 12 px, and every button in it has a visible keyboard focus",

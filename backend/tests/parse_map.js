@@ -2027,7 +2027,7 @@ ok("11 Oct: below 1024 px the zoom buttons sit under the measured bar (a fixed 1
 // 11 Oct 2026 REVERSED (the user chose the Google style): the bubble is dark and slightly transparent, with an arrow
 ok("11 Oct: the tour bubble is Google-style — dark, slightly transparent (88 %, blurred), 13 px, an arrow, text buttons",
   /#guide-card\{position:fixed;z-index:9001;width:min\(300px,calc\(100vw - 24px\)\);background:rgba\(32,33,36,\.88\);[^}]*backdrop-filter:blur\(8px\)/.test(html)
-  && /#guide-card\[data-place="below"\]::before/.test(html) && /#guide-card \.guide-foot button\.guide-next\{color:#8AB4F8\}/.test(html)
+  && /#guide-card\[data-place="below"\]::before/.test(html) && /#guide-card \.guide-foot button\.guide-next\{color:#83A7DA\}/.test(html)
   && code.includes("card.dataset.place = place;"));
 ok("11 Oct: the strip sits just under the bar, offers the tour and hides everything with ×; shown until the tour is done",
   code.includes("if (on && guideRead() !== 'done' && kpi) {") && code.includes("onclick=\"guideStart()\">Take the tour</button>")
@@ -8651,7 +8651,7 @@ ok("BUSY HOURS (Q16): the flow lanes and the busiest roads stay on the main road
   ok("⭐ OWN LOOK (map): ONE corner size, 6 px, and 3 px for a small inner piece (a circle and a square corner aside)",
      [...radii].every(v => ["0", "3px", "6px", "50%", "3px 3px 0 0", "6px 6px 0 0"].includes(v)), [...radii].join(" | "));
   ok("⭐ OWN LOOK (map): no burnt orange (#C2410C) and no orange on a control in any look (ceiling " + CEIL.burnt + ")",
-     (html.match(/#C2410C|rgba\(194,\s?65,\s?12/gi) || []).length <= CEIL.burnt && tok("action", rootBlock) === "#0B4EA2" && tok("action", darkBlock) === "#8AB4F8"
+     (html.match(/#C2410C|rgba\(194,\s?65,\s?12/gi) || []).length <= CEIL.burnt && tok("action", rootBlock) === "#0B4EA2" && tok("action", darkBlock) === "#83A7DA"
      && !/#FF8C14/i.test(styles));
   const selRe = /aria-pressed="true"|aria-checked="true"|aria-expanded="true"|:checked|\.active\b|\.on\b|\.tdy\b/;
   const fillRe = /background(-color)?:\s*(var\(--navy\)|var\(--action\)|#0B4EA2|#1F2024|#2563EB|#1D4ED8)\s*(!important)?\s*;/i;
@@ -8663,7 +8663,7 @@ ok("BUSY HOURS (Q16): the flow lanes and the busiest roads stay on the main road
      && html.includes('.month-picker button[aria-pressed="true"]{ background:var(--navy-soft); border-color:var(--navy); color:var(--navy); font-weight:700; }')
      && html.includes('.month-chip[aria-pressed="true"]{ background:var(--navy-soft); border-color:var(--navy); color:var(--navy); font-weight:600; }')
      && html.includes('.preset-chip[aria-pressed="true"]{ background:var(--navy-soft); border-color:var(--navy); color:var(--navy); font-weight:600; }')
-     && tok("navy", rootBlock) === "#0B4EA2" && tok("navy-soft", rootBlock) === "rgba(11,78,162,.10)" && tok("navy", darkBlock) === "#8AB4F8" && tok("navy-soft", darkBlock) === "rgba(138,180,248,.16)");
+     && tok("navy", rootBlock) === "#0B4EA2" && tok("navy-soft", rootBlock) === "rgba(11,78,162,.10)" && tok("navy", darkBlock) === "#83A7DA" && tok("navy-soft", darkBlock) === "rgba(131,167,218,.16)");
   ok("⭐ OWN LOOK (map): Play is the one filled button, in the action colour wherever it is drawn (panel, bar, tablet, phone)",
      /\.btn \{[^}]*background:var\(--action\); color:var\(--action-fg\); \}/.test(html) && html.includes('<button type="button" class="btn" id="tl-open" onclick="startTimeline()">▶ Play forecast timeline</button>')
      && /#timeline-bar #tl-play\{ width:48px; background:var\(--action\);/.test(html) && /#t-strip \.t-play\{[^}]*background:var\(--action\); color:var\(--action-fg\);/.test(html)
@@ -8680,7 +8680,7 @@ ok("BUSY HOURS (Q16): the flow lanes and the busiest roads stay on the main road
      !/color:#(6b7280|64748b|475569|374151)\b/i.test(code));
   ok("OWN LOOK (map): a popup's title written by script reads the ink token, never config's fixed ink (in Dark it vanished on the dark card)",
      !/COLORS\.brandDark/.test(html) && (html.match(/<h4 style="margin:0 0 4px;color:var\(--ink\);/g) || []).length === 4);
-  // 24 Nov 2026: three filled buttons kept white words on var(--navy), which is #8AB4F8 in Dark (2.11:1): a fill that turns with the
+  // 24 Nov 2026: three filled buttons kept white words on var(--navy), which is #83A7DA in Dark (2.11:1): a fill that turns with the
   // look carries words that turn with it (var(--action-fg)), in the page's CSS and in what script writes.
   {
     const tokBg = /background(-color)?:\s*var\(--(navy|blue|action)\)/i, white = /(^|[;{\s"'`])color:\s*(#fff\b|#ffffff\b|white\b|#F8FAFC\b|#FAFAF9\b|rgba\(255,\s?255,\s?255)/i;
@@ -8725,7 +8725,7 @@ ok("BUSY HOURS (Q16): the flow lanes and the busiest roads stay on the main road
     ["white on the action colour", "#FFFFFF", tok("action", rootBlock), 4.5], ["captions on the soft surface", tok("muted", rootBlock), tok("surface-2", rootBlock), 4.5],
     ["captions on a picked row", tok("muted", rootBlock), "#F0F4F9", 4.5], ["ink on a picked row", "#1F2024", "#F0F4F9", 4.5],
     ["the control edge on white (3:1)", tok("ctl-edge", rootBlock), "#FFFFFF", 3],
-    ["Dark: the light sign blue on the panel", tok("navy", darkBlock), "#1F2024", 4.5], ["Dark: the light sign blue on its 16 % tint", "#8AB4F8", over("#8AB4F8", .16, "#1F2024"), 4.5],
+    ["Dark: the light sign blue on the panel", tok("navy", darkBlock), "#1F2024", 4.5], ["Dark: the light sign blue on its 16 % tint", "#83A7DA", over("#83A7DA", .16, "#1F2024"), 4.5],
     ["Dark: the action words on the action colour", tok("action-fg", darkBlock), tok("action", darkBlock), 4.5], ["Dark: captions on the panel", tok("muted", darkBlock), "#1F2024", 4.5],
     ["Dark: captions on a picked row", tok("muted", darkBlock), "#2C323D", 4.5], ["Dark: the control edge on the panel (3:1)", tok("ctl-edge", darkBlock), "#1F2024", 3]];
   const low = pairs.filter(p => !(cr(p[1], p[2]) >= p[3]));

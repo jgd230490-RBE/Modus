@@ -5,7 +5,7 @@
  *
  *   1  type        Sora for page headings, box titles and large figures; IBM Plex Sans for everything else; no Inter
  *   2  greys       neutral, made from the ink, in Ink / Light and in Dark (no slate, no blue-tinted grey)
- *   3  sign blue   #0B4EA2 (Dark #8AB4F8) for selected things and links; a selection is a tint or an underline
+ *   3  sign blue   #0B4EA2 (Dark #83A7DA) for selected things and links; a selection is a tint or an underline
  *   4  the button  --action is the sign blue (Dark: the light sign blue, dark text); Confirm week stays green
  *   5  no picker   the accent picker is gone (CSS, ACCENTS, useAccent, the boot script, the guide, the audit's Blue pass)
  *   6  chart blue  the trial of --chart-2 as the sign blue (kept or put back by the palette check in parse_frontend)
@@ -83,16 +83,16 @@ const lightHdr = (() => { const a = css.indexOf('  html[data-theme="light"]{'); 
 ok("⭐ 3 sign blue: --navy and --blue are #0B4EA2, --navy-soft its 10 % tint (a chosen thing), --navy-soft-col its 6 % tint (a table column)",
    tokenIn(rootBlock, "navy") === "#0B4EA2" && tokenIn(rootBlock, "blue") === "#0B4EA2"
    && tokenIn(rootBlock, "navy-soft") === "rgba(11,78,162,.10)" && tokenIn(rootBlock, "navy-soft-col") === "rgba(11,78,162,.06)");
-ok("🔴 3 sign blue: Dark's is the light sign blue #8AB4F8 (16 % and 10 % tints) with dark text on a fill, never orange",
-   tokenIn(darkBlock, "navy") === "#8AB4F8" && tokenIn(darkBlock, "blue") === "#8AB4F8" && tokenIn(darkBlock, "navy-soft") === "rgba(138,180,248,.16)"
-   && tokenIn(darkBlock, "navy-soft-col") === "rgba(138,180,248,.10)" && tokenIn(darkBlock, "control-fg") === "#141518");
+ok("🔴 3 sign blue: Dark's is the light sign blue #83A7DA (16 % and 10 % tints) with dark text on a fill, never orange",
+   tokenIn(darkBlock, "navy") === "#83A7DA" && tokenIn(darkBlock, "blue") === "#83A7DA" && tokenIn(darkBlock, "navy-soft") === "rgba(131,167,218,.16)"
+   && tokenIn(darkBlock, "navy-soft-col") === "rgba(131,167,218,.10)" && tokenIn(darkBlock, "control-fg") === "#141518");
 ok("3 sign blue: the white bar's chosen segment is a sign blue tint with sign blue words (was an orange tint)",
    tokenIn(lightHdr, "hdr-on") === "rgba(11,78,162,.10)" && css.includes('html[data-theme="light"] .hdr-seg button.is-on{color:var(--navy);}'));
 ok("3 sign blue: the page's five blue utilities are the sign blue ramp, and Dark remaps them to the light sign blue (no orange)",
    // NARROWED 24 Nov 2026 (own look, B1 stage 1): the config now carries the one corner (borderRadius) after the colours
    html.includes('950:"#0C0D0F"},blue:{50:"#F0F4F9",200:"#C2D3E8",300:"#9DB8DA",700:"#0B4EA2",800:"#083A79"}},borderRadius:{sm:"3px",DEFAULT:"6px",md:"6px",lg:"6px",xl:"6px","2xl":"6px"}}}};</script>')
-   && css.includes('html[data-theme="dark"] .bg-blue-50{background-color:rgba(138,180,248,.12)}') && css.includes('html[data-theme="dark"] .text-blue-700{color:#8AB4F8}')
-   && css.includes('html[data-theme="dark"] .text-blue-800{color:#A9C8FA}') && css.includes('html[data-theme="dark"] .border-blue-300{border-color:rgba(138,180,248,.45)}'));
+   && css.includes('html[data-theme="dark"] .bg-blue-50{background-color:rgba(131,167,218,.12)}') && css.includes('html[data-theme="dark"] .text-blue-700{color:#83A7DA}')
+   && css.includes('html[data-theme="dark"] .text-blue-800{color:#A9C8FA}') && css.includes('html[data-theme="dark"] .border-blue-300{border-color:rgba(131,167,218,.45)}'));
 ok("⭐ 3 selection: the rail's chosen page, the wall bar's chosen button and the phone's chosen segment are the 10 % tint with sign blue words — none filled",
    css.includes(".rail-item.is-on{background:var(--navy-soft);color:var(--navy);font-weight:600;}")
    && css.includes(".dash-wallbar-btn.is-on{background:var(--navy-soft);color:var(--navy);}")
@@ -103,7 +103,7 @@ ok("3 selection: the phone's chosen tab, its More item and its chosen day read t
    && !/\.(phone-tab\.is-on|phone-more-item\.is-on|ph-day\[aria-pressed="true"\]|ph-seg button\[aria-pressed="true"\])[^{]*\{[^}]*var\(--action\)/.test(css));
 ok("3 selection: the look list's chosen row is a light sign blue tint and tick on the dark popover (was orange)",
    // NARROWED 24 Nov 2026 (stage 5): the accent items went with the picker's accent half
-   css.includes(".appearance-item.is-on{background:rgba(138,180,248,.16);}") && css.includes(".appearance-item .tick{opacity:0;color:#8AB4F8;}"));
+   css.includes(".appearance-item.is-on{background:rgba(131,167,218,.16);}") && css.includes(".appearance-item .tick{opacity:0;color:#83A7DA;}"));
 const placeOn = html.match(/style=\{(gatePlace|areaPlace|picking === c\.name) \? \{ background: "var\(--navy-soft\)", color: "var\(--navy\)" \} : undefined\}/g) || [];
 // NARROWED 24 Nov 2026 (own look, B1 stage 4): the Submit strip is a ruled strip now, so no navy fill is left at all
 ok("🔴 3 selection: the three 'Place on map' toggles and the drawing palette's picked tool are the tint and sign blue words; no text-white sits on a --navy or --blue fill",
@@ -126,12 +126,12 @@ ok("⭐ 3 links: the road closures line's link is the sign blue even when the li
    html.includes('<button onClick={refreshTarkTee} className="font-semibold underline hover:no-underline" style={{ color: "var(--navy)" }}>'));
 ok("3 controls: the supplies checkbox and the look swatches take the sign blue (no stock blue on a control)",
    html.includes('style={{ accentColor: "var(--navy)" }}') && !html.includes('accentColor: "#2563EB"')
-   && html.includes('page: "#F5F5F6", dot: "#0B4EA2" }]') && html.includes('page: "#141518", dot: "#8AB4F8" }]'));
+   && html.includes('page: "#F5F5F6", dot: "#0B4EA2" }]') && html.includes('page: "#141518", dot: "#83A7DA" }]'));
 
 // ---- 4 the one primary button --------------------------------------------------------------------------------------
 ok("⭐ 4 button: --action is the sign blue with white text; Dark's the light sign blue with dark text",
    tokenIn(rootBlock, "action") === "#0B4EA2" && tokenIn(rootBlock, "action-fg") === "#FFFFFF"
-   && tokenIn(darkBlock, "action") === "#8AB4F8" && tokenIn(darkBlock, "action-fg") === "#141518");
+   && tokenIn(darkBlock, "action") === "#83A7DA" && tokenIn(darkBlock, "action-fg") === "#141518");
 ok("4 button: the filled button and an inline accent fill read the pair (.btn-pri, .text-white on var(--action))",
    /\.btn-pri\{[^}]*background:var\(--action\);color:var\(--action-fg\);/.test(css) && css.includes('.text-white[style*="var(--action)"]{color:var(--action-fg);}'));
 ok("🔴 4 button: Confirm week stays green — its own pair, unchanged, on both buttons",
@@ -176,8 +176,8 @@ ok("5 the last stock-ish blue checkboxes (#1D4ED8) take the sign blue",
 // ---- 6 the chart-blue trial: delivered (series 2) is the sign blue, kept because the palette check passes ---------
 // 24 Nov 2026, the palette check's own maths (parse_frontend W16): light worst colour-blind 21.0 (was 20.7), everyone
 // 22.5 (22.6), lowest series contrast 3.58, series 2 8.00:1 (5.17); Dark worst 15.2 (14.7), 18.5 (17.2), 4.59, 7.72.
-ok("⭐ 6 chart blue: --chart-2 is the sign blue in light (#0B4EA2) and Dark (#8AB4F8); the 'delivered' fallbacks follow",
-   tokenIn(rootBlock, "chart-2") === "#0B4EA2" && /html\[data-theme="dark"\]\{[^}]*--chart-2:#8AB4F8;/.test(css)
+ok("⭐ 6 chart blue: --chart-2 is the sign blue in light (#0B4EA2) and Dark (#83A7DA); the 'delivered' fallbacks follow",
+   tokenIn(rootBlock, "chart-2") === "#0B4EA2" && /html\[data-theme="dark"\]\{[^}]*--chart-2:#83A7DA;/.test(css)
    && !/tok\("--chart-2", "#2563EB"\)/.test(html) && (html.match(/tok\("--chart-2", "#0B4EA2"\)/g) || []).length === 2);
 
 // ---- 7 guards: CEILINGS that may only come down (as ui_audit_rules' PINNED_MAX) -----------------------------------
@@ -210,14 +210,14 @@ const actionDefs = [...htmlNC.matchAll(/["']?--action["']?\s*:\s*["']?(#[0-9a-fA
 const resolve = (v) => { const t = v.match(/^var\(--([a-z0-9-]+)\)$/); return t ? (tokenIn(rootBlock, t[1]) || v) : v; };
 const orangeActions = actionDefs.map(resolve).filter(isOrange);
 ok("🔴 7 ceiling: no --action resolves to an orange (every definition, token blocks and inline styles)",
-   actionDefs.length >= 2 && orangeActions.length <= CEIL.ACTION_ORANGE && isOrange("#C2410C") && isOrange("#FF8C14") && !isOrange("#0B4EA2") && !isOrange("#8AB4F8"),
+   actionDefs.length >= 2 && orangeActions.length <= CEIL.ACTION_ORANGE && isOrange("#C2410C") && isOrange("#FF8C14") && !isOrange("#0B4EA2") && !isOrange("#8AB4F8") && !isOrange("#83A7DA"),
    "defs " + actionDefs.join(" ") + " · orange " + orangeActions.join(" "));
-const FILL = /background(?:-color)?:\s*(var\(--(?:navy|action|blue)\)|#0B4EA2|#8AB4F8|#2563EB|#3B82F6|#5B8FF0|#1D4ED8)\s*[;}]/i;
+const FILL = /background(?:-color)?:\s*(var\(--(?:navy|action|blue)\)|#0B4EA2|#8AB4F8|#83A7DA|#2563EB|#3B82F6|#5B8FF0|#1D4ED8)\s*[;}]/i;
 const SELECTED = /\.is-on|\[aria-pressed="true"\]|\[aria-selected="true"\]|\[aria-current|\.active\b|:checked|\.on\b|\.sel\b|\.picked/;
 const fills = [];
 css.replace(/([^{}]+)\{([^{}]*)\}/g, (m, sel, body) => {   // a 1–4 px ::before / ::after bar is a marker, not a fill
   if (SELECTED.test(sel) && FILL.test(body) && !(/::(before|after)/.test(sel) && /height:\s*[1-4]px/.test(body))) fills.push(sel.trim().slice(-60)); return m; });
-const BLUE_V = '(?:var\\(--(?:navy|action|blue)\\)|#0B4EA2|#8AB4F8|#2563EB|#3B82F6|#1D4ED8)';
+const BLUE_V = '(?:var\\(--(?:navy|action|blue)\\)|#0B4EA2|#8AB4F8|#83A7DA|#2563EB|#3B82F6|#1D4ED8)';
 for (const re of [new RegExp('\\b(?:on|active|sel|selected|picked|isOn|chosen|cur|current|is[A-Z]\\w*)\\b[^?\\n]{0,40}\\?\\s*\\{?\\s*(?:background|backgroundColor):\\s*"' + BLUE_V + '"', "g"),
                   new RegExp('(?:background|backgroundColor):\\s*[\\w.!=<>"\' ]{1,60}\\?\\s*"' + BLUE_V + '"', "g"),
                   /\?\s*"[^"]*\bbg-(?:blue-(?:600|700|800)|\[var\(--navy\)\])[^"]*"/g])
@@ -232,6 +232,17 @@ const mainPy = fs.readFileSync(path.join(ROOT, "backend", "main.py"), "utf8").re
 const gateCss = (mainPy.match(/_GATE_CSS = """([\s\S]*?)"""/) || [, ""])[1].replace(/\/\*[\s\S]*?\*\//g, "");
 const gateOld = (gateCss.match(/\bInter\b|#(C2410C|9A3412|2563EB|78716C|D6D3D1|F5F5F4)\b|999px|border-radius:10px/gi) || []);
 ok("⭐ 7 ceiling: no old part (Inter, orange, stock blue, warm grey, 999px pill, 10 px corner) in backend/main.py's gate pages block", gateCss.length > 500 && gateOld.length <= 0, "found " + JSON.stringify(gateOld));
+
+// 2 Dec 2026 (T52, John's yes of 30 Nov and 2 Dec): Dark's control blue is Wayscope's own #83A7DA, not Google's #8AB4F8, on both pages.
+// The one place the old value stays is the picked route's line in backend/route_line_styles.py (a map line, its generated copy in the page).
+const mapHtml = fs.readFileSync(path.join(ROOT, "map", "index.html"), "utf8").replace(/\r\n?/g, "\n");
+const stripSpec = (t) => t.split("\n").filter(l => !/route-line-styles|ROUTE_LINE_STYLES/.test(l)).join("\n");
+const OLD_BLUE = /#8AB4F8|rgba\(\s*138\s*,\s*180\s*,\s*248/i;
+ok("⭐ T52: no Google blue #8AB4F8 (or its rgba) is left on the app page or the public map, but the generated route-line copy",
+   !OLD_BLUE.test(stripSpec(html)) && !OLD_BLUE.test(mapHtml));
+ok("🔴 T52: --chart-2 in Dark is #83A7DA and Dark's --navy, --blue and --action are the same blue; the tints are rgb 131,167,218",
+   tokenIn(darkBlock, "chart-2") === "#83A7DA" && tokenIn(darkBlock, "navy") === "#83A7DA" && tokenIn(darkBlock, "blue") === "#83A7DA"
+   && tokenIn(darkBlock, "action") === "#83A7DA" && tokenIn(darkBlock, "navy-soft") === "rgba(131,167,218,.16)");
 
 console.log(`own_look_tokens.js: ${pass} passed, ${fail.length} failed`);
 if (fail.length) { fail.forEach(f => console.log("  FAIL: " + f)); process.exit(1); }
