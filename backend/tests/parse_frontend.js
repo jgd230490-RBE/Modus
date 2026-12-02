@@ -283,7 +283,8 @@ ok("11 Oct 2026 (review): ⭐ the Config Estonian column is gated on the COUNTRY
   code.includes('const vehLangEditable = (k) => k === "en" || (k === "ee" && String(TENANT.country || "").toUpperCase() === "EE");')
   && !/const vehLangEditable = [^\n]*VEH\.langs/.test(code)
   // NARROWED 9 Nov 2026 (UI critique card 10): + a planner's read-only page leaves the English (typing) column out
-  && code.includes('.filter(h => (h !== "Estonian" || vehLangEditable("ee")) && !(ro && h === "English"))')
+  // NARROWED 1 Dec 2026 (L4 T33, T26 card 2, Q-F10): no English column for anyone: an editor types the name in the first column
+  && code.includes('.filter(h => (h !== "Estonian" || vehLangEditable("ee")) && h !== "English")')
   // NARROWED 10 Nov 2026 (wave 4, card 7): + the tablet card's class and label on the Estonian box's cell
   && code.includes('{vehLangEditable("ee") && <td className="min-w-[190px] cfg-veh-wide" data-label="Estonian name"><input className={inp} value={lab.ee || ""}')
   && !code.includes('vehLangShown("ee")'));
@@ -675,7 +676,7 @@ ok("...the road-closures line is 13 px in slate-500 (checked) or amber-700 (not 
 ok("UI fix 2 (#1): the pressed view pill (Commit / Account / Horizon) reads var(--control-fg), not an inline white",
   // NARROWED 25 Nov 2026 (B1): the chosen TAB (Last week stays chosen on "This week so far")
   _laBody.includes('<button key={id} type="button" onClick={() => pick(id)} className="ws-tab" data-la-tab-id={id} aria-current={tab === id || (id === "account" && tab === "sofar") ? "page" : undefined}>{label}</button>') && !/color: "white"/.test(_laBody)
-  && html.includes('.ws-tab[aria-selected="true"],.ws-tab[aria-current="page"],.ws-tab[aria-pressed="true"],.ws-on{background:var(--surface);color:var(--navy);border-color:var(--line-2);box-shadow:inset 0 -2px 0 var(--navy);}'));   /* NARROWED 24 Nov 2026 (own look, B1 stage 8): the chosen tab is an underline only, no tint, no outline */   // NARROWED 10 Nov 2026 (wave 2, card 13): ONE tab (.ws-tab); what is selected is the --navy-soft tint with --navy text, never a filled button
+  && html.includes('.ws-tab[aria-selected="true"],.ws-tab[aria-current="page"],.ws-tab[aria-pressed="true"],.ws-on{background:none;color:var(--navy);box-shadow:inset 0 -2px 0 var(--navy);}'));   /* NARROWED 1 Dec 2026 (L4 T33, G5 card 33a): a tab is the underline alone, no box behind the chosen one */   /* NARROWED 24 Nov 2026 (own look, B1 stage 8): the chosen tab is an underline only, no tint, no outline */   // NARROWED 10 Nov 2026 (wave 2, card 13): ONE tab (.ws-tab); what is selected is the --navy-soft tint with --navy text, never a filled button
 ok("UI fix 2 (#6): both Confirm week buttons read the --ok-btn pair (5.48:1 ink, 8.47:1 dark) and carry no text-white; nothing else in the app uses the pair; no text-white sits on var(--green) anywhere",
   (_laBody.match(/style=\{\{ background: "var\(--ok-btn\)", color: "var\(--ok-btn-fg\)" \}\}/g) || []).length === 2
   && (code.match(/var\(--ok-btn\)/g) || []).length === 2 && (code.match(/var\(--ok-btn-fg\)/g) || []).length === 2
@@ -1193,7 +1194,8 @@ ok("the Config page saves the whole document to the admin endpoint",
   code.includes("`${API}/admin/config/factors${qs}`") && code.includes('method: "PUT"'));
 ok("...and can put the file back", code.includes("admin/config/factors/reset"));
 ok("⭐ it says the file is only the seed once the row exists",
-  src.includes("Reset to defaults…") && src.includes('label="changed from the defaults"') && !src.includes("differs from the file in the repo"));   // NARROWED 22 Oct 2026 (words sweep; the user: few words, no back-end words on screens): question 6
+  // NARROWED 30 Nov 2026 (L4 T33, T26 card 2): "changed from the defaults" is a plain line of words, no chip
+  src.includes("Reset to defaults…") && src.includes('<span data-cfg-differs="1">changed from the defaults</span>') && !src.includes("differs from the file in the repo"));   // NARROWED 22 Oct 2026 (words sweep; the user: few words, no back-end words on screens): question 6
 ok("a raw JSON tab exists for what the forms do not cover",
   code.includes('["raw", "Everything (JSON)"]'));
 ok("bad JSON in the raw tab is refused before it is sent",
@@ -1655,7 +1657,9 @@ ok("...and it collapses with the rail like every other item (label behind railSh
      && /\{ anchor: "al-plan", title: "Plan one\."/.test(code) && /\{ anchor: "al-list", title: "The list\."/.test(code)
      && al.includes('data-guide="al-plan"') && al.includes('data-guide="al-list"'));
   ok("AL: the styles are in the page's own block (chips with a dark-look pair, the three-column form, the details grid, the 24 px chevron)",
-     html.includes(".al-chip{display:inline-block;font-size:12px;font-weight:600;") && html.includes('html[data-theme="dark"] .al-so{')
+     html.includes(".al-chip{display:inline-block;font-size:12px;font-weight:600;")
+     // REVERSED 1 Dec 2026 (L4 T33, G5 card 33e): a category is ink words (a kind, not a status), so its dark-look pair went
+     && html.includes(".al-so,.al-vr1,.al-stgo,.al-cu{color:var(--ink);}") && !html.includes('html[data-theme="dark"] .al-so{')
      && html.includes(".al-form{display:grid;grid-template-columns:1fr 1fr 1.2fr;") && html.includes("@media (max-width:1100px){.al-form,.al-set,.al-det{grid-template-columns:1fr;}}")
      && html.includes("min-width:24px;min-height:24px;") && !al.includes('{isOpen ? "▼" : "▶"}'));
   ok("AL: the team's NAME on every row and in the form (teamName / the meta's labels), never a slot id as text",
@@ -2155,7 +2159,9 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
     && _dbBody.includes(".sort((a, b) => (matRank[b] || 0) - (matRank[a] || 0)"));
   // 11 Oct 2026 REVERSED (the user chose the Google style, options 4 + 1 + 2)
   ok("11 Oct: the tour bubble is Google-style — dark, slightly transparent, an arrow on the side it points from, text buttons",
-    /\.guide-card\{position:fixed;z-index:9001;width:min\(300px,calc\(100vw - 24px\)\);background:rgba\(32,33,36,\.88\);[^}]*backdrop-filter:blur\(8px\)/.test(html)
+    // NARROWED 30 Nov 2026 (L4 T33, T26 card 4): the ink panel is SOLID var(--popover-bg) with the one floating shadow; no see-through, no blur
+    /\.guide-card\{position:fixed;z-index:9001;width:min\(300px,calc\(100vw - 24px\)\);background:var\(--popover-bg\);[^}]*box-shadow:var\(--float-shadow\)/.test(html)
+    && !/\.guide-card\{[^}]*backdrop-filter/.test(html)
     && /\.guide-card\[data-place="above"\]::before/.test(html) && code.includes("data-place={place}"));
   {
     // NARROWED 14 Oct 2026 (D9): the signature gained `phone`
@@ -2314,7 +2320,8 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
     ok("11 Oct: the staff sign-in uses the finalised theme — tokens, labels above, orange focus and button; no blue focus ring, no navy button",
       lg.includes('<div className="auth-card">') && lg.includes('className="btn-pri auth-go"') && lg.includes('<label htmlFor="auth-code">Access code</label>')
       && !/focus:ring-\[color:var\(--blue\)\]/.test(lg) && !/background:"var\(--navy\)"/.test(lg)
-      && /\.auth-input:focus\{outline:2px solid var\(--action\);/.test(html));
+      // NARROWED 30 Nov 2026 (L4 T33, T26 card 6): ONE focus ring everywhere, 2 px sign blue 2 px off (the button stays the one filled action)
+      && /\.auth-input:focus\{outline:2px solid var\(--navy\);outline-offset:2px;/.test(html));
     ok("11 Oct: the access code has a show / hide eye that flips the input type and its label",
       lg.includes('type={show ? "text" : "password"}') && lg.includes("onClick={() => setShow(s => !s)}")
       && lg.includes('aria-label={show ? "Hide access code" : "Show access code"}') && lg.includes("aria-pressed={show}")
@@ -2349,7 +2356,7 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
   ok("...Approve is the one visible action; Reject, Edit and Withdraw sit behind the row menu; status is a word with a dot",
     _fcBody.includes("<RowMenu name={g.routeId} note=") && _fcBody.includes(">Reject…</button>") && _fcBody.includes(">Edit in Submit forecast</button>") && _fcBody.includes(">Withdraw…</button>")
     // 13 Oct 2026 (W6, narrowed): the status is RowStatus, a word and an icon (Rejected, ROAD LIMIT, Pending, Mixed, Approved)
-    && _fcBody.includes("<RowStatus word={st.word} tone={st.tone} more={st.more} />") && _fcBody.includes('className="btn-pri btn-sm mr-1">Approve</button>'));
+    && _fcBody.includes("<RowStatus word={st.word} tone={st.tone} more={st.more} />") && _fcBody.includes('className="btn-out btn-sm mr-1">Approve</button>') && !_fcBody.includes('className="btn-pri btn-sm mr-1">Approve</button>'));   // NARROWED 30 Nov 2026 (L4 T33, T26 card 1): a row's next step is a sign-blue outline
   ok("🔴 no 9, 10 or 11 px product text on the Forecasts page (the 13 px allowance only)",
     !/text-\[(9|10|11)px\]/.test(_fcBody));
   // 6. Configuration as a form
@@ -2357,14 +2364,16 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
     _cfBody.includes('<div className="cfg-grid">') && _cfBody.includes('<nav className="cfg-nav" aria-label="Configuration sections">')
     && _cfBody.includes('<div className="savebar" data-cfg-savebar="1">') && _cfBody.includes('<details className="row-menu" data-cfg-more="1">')
     && _cfBody.includes(">Reset to defaults…</button>") && _cfBody.includes('<label htmlFor={"cfg-" + k}>{l}</label>') && _cfBody.includes('<div className="hint">{help}</div>')
-    && /\.cfg-grid\{display:grid;grid-template-columns:200px minmax\(0,800px\);/.test(html) && /\.savebar\{position:sticky;bottom:0;/.test(html));
+    // NARROWED 30 Nov 2026 (L4 T33, T26 card 2): the form runs the section's full width at a desk (was an 800 px column)
+    && /\.cfg-grid\{display:grid;grid-template-columns:200px minmax\(0,1fr\);/.test(html) && /\.savebar\{position:sticky;bottom:0;/.test(html));
   ok("...every form label in the file is 14 px above its input; the 11 px uppercase label is gone",
     (code.match(/<span className="block text-sm font-medium text-slate-700 mb-1">/g) || []).length >= 40
     && !code.includes('text-[11px] uppercase tracking-wide text-slate-400') && !/text-\[(9|10|11)px\]/.test(_cfBody));
   ok("...one Discard beside Save, both in the bar; Reset keeps its confirm", _cfBody.includes(">Discard</button>") && _cfBody.includes('if(!confirm("Put every setting back to the starting values?'));   // NARROWED 22 Oct 2026 (words sweep; the user: few words, no back-end words on screens): question 6
   // 13 Oct 2026 (W12, bundle B): Config → Map and bulletin — the scheme's council colour bands
   ok("⭐ W12: Config has a 'Map and bulletin' section, before Everything (JSON), with three band fields per measure",
-    _cfBody.includes('["seasonal", "Seasonal restrictions"], ["mapbulletin", "Map and bulletin"], ["raw", "Everything (JSON)"]')
+    // NARROWED 30 Nov 2026 (L4 T33, T26 card 2): Everything (JSON) is still last of the sections, for an admin only
+    _cfBody.includes('["seasonal", "Seasonal restrictions"], ["mapbulletin", "Map and bulletin"]]') && _cfBody.includes('.concat(canSave ? [["raw", "Everything (JSON)"], ["orgfile", "Organisation file"]] : [])')
     && _cfBody.includes('{tab === "mapbulletin" && (') && _cfBody.includes('data-cfg="council-breaks"')
     && _cfBody.includes('{[0, 1, 2].map(i => (') && _cfBody.includes('aria-label={`${l}, band ${i + 1} of 3`}')
     // REVERSED 9 Nov 2026 (v2.1 2.1-11b: the organisation's count, 2 movements a visit by default): the movements row in the organisation's count, its defaults read in that count
@@ -2857,7 +2866,7 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
   // RE-PINNED 29 Oct 2026 (the page, cards 3 and 15): one tag + the i box instead of three chips; "Staff only." in the subtitle;
   // 29 Oct 2026 (task 3c): the holding area switch is LIVE (no "coming", no version code on screen)
   ok("⭐ S7: the words — staff only, a planning view (one tag + the i box), congestion not modelled in the i box; the holding area switch live; no hourly HERE switch (D92)",
-    simSrc.includes('subtitle="An average working day, lorry by lorry, at every gate and on site. Staff only."') && simSrc.includes('<span className="sim-tag" data-sim-tag="1">Planning view, not a record</span><InfoTip id="dash.sim" />')
+    simSrc.includes('subtitle="An average working day, lorry by lorry, at every gate and on site. Staff only."') && simSrc.includes('<span className="sim-tag" data-sim-tag="1">Planning view · not a record</span><InfoTip id="dash.sim" />')   /* NARROWED 1 Dec 2026 (L4 T33, G5 card 33d): caption words joined by a dot */
     && !panelSrc.includes("sim-chip") && /"dash\.sim": \{[^\n]*Staff only\. Nothing is saved\./.test(src) && /"dash\.sim": \{[\s\S]{0,1400}Congestion on the public road is not modelled/.test(src)
     && simSrc.includes('<span>Holding area: lorries wait off the highway</span>') && !simSrc.includes('className="sim-tag">coming')
     && !/\(V1\)|\bV1\b/.test(simc) && !/\bHERE\b/.test(simc) && !/hour of day|hourly drive/i.test(simc));
@@ -3014,7 +3023,7 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
     && !/arrivals=even/.test(simSrc));
   ok("⭐ SIM RUSH: the card's Arrivals block is a named radio group (Spread evenly / Morning rush, a what-if) with two named numbers that are off until the rush is picked, and the plan's first-trip note is the server's figure at the busiest gate that has one",
     scnSrc.includes('<div className="sim-arrivals" role="radiogroup" aria-label="Arrivals" data-sim-arrivals={sc.arrivals}>')
-    && scnSrc.includes('<span>Spread evenly through the day</span>') && scnSrc.includes('<span>Morning rush <span className="sim-tag">a what-if</span></span>')
+    && scnSrc.includes('<span>Spread evenly through the day</span>') && scnSrc.includes('<span>Morning rush</span>') && !scnSrc.includes("a what-if")   /* NARROWED 1 Dec 2026 (L4 T33, G5 card 33d): the tag "a what-if" went; the page's own tag says it once */
     && scnSrc.includes('aria-label="Share of each gate\'s lorries in the morning rush, per cent"') && scnSrc.includes('aria-label="Minutes the morning rush lasts"')
     && (scnSrc.match(/disabled=\{sc\.arrivals !== "rush"\}/g) || []).length === 2
     && scnSrc.includes("x.first_trip_pct != null && x.arrivals > 0).sort((a, b) => b.arrivals - a.arrivals)[0]")
@@ -4158,8 +4167,9 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
 // 1,200 px off a 772 px box. The big screen's Today list (open question 6) and the rows themselves (open question 16) wait.
 {
   ok("🔴 #16: the Find a page box shows a ring when its input has the focus — the same ring as the sign-in fields",
-     html.includes(".rail-search:focus-within{outline:2px solid var(--action);outline-offset:1px;border-color:var(--action);}")
-     && html.includes(".auth-input:focus{outline:2px solid var(--action);outline-offset:1px;border-color:var(--action);}")
+     // NARROWED 30 Nov 2026 (L4 T33, T26 card 6): the same ring, now the ONE ring of the page: 2 px sign blue, 2 px off
+     html.includes(".rail-search:focus-within{outline:2px solid var(--navy);outline-offset:2px;border-color:var(--navy);}")
+     && html.includes(".auth-input:focus{outline:2px solid var(--navy);outline-offset:2px;border-color:var(--navy);}")
      && html.includes('<label className="rail-search" title="Find a page (Ctrl K)">')
      && /\.rail-search input\{[^}]*outline:0;/.test(html));
   ok("🔴 #15: the Locations table's scroll box is a named region a keyboard user can Tab to (tabindex 0, role region, 'Locations table'), with a ring",
@@ -4538,14 +4548,18 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      && code.includes('paint: { "line-color": ["case", ["get", "is_haul"], ZONE_HAUL,'));
   ok("⭐ UI FIX 6 card 6: the 12 haul-road words and fills read var(--haul-text) — four buttons, eight words — and the two chips sit on a solid var(--haul-soft); the see-through tint is gone",
      // NARROWED 28 Oct 2026 (simulation v2): the Zones table's "Inside a site" chip is a third haul-soft / haul-text pair (12 reads, 3 chips)
-     (code.match(/var\(--haul-text\)/g) || []).length === 12 && (code.match(/background: "var\(--haul-text\)"/g) || []).length === 3   // NARROWED 27 Oct 2026: the Zones panel's haul-road box is gone (11 reads, not 12)
-     && code.includes('style={zoneDraw ? { background: isHaul(zoneForm) ? "var(--haul-text)" : ZONE_ROUTING } : undefined}>')
+     // NARROWED 30 Nov 2026 (L4 T33, T26 card 6): the four haul buttons are sign-blue outlines with a dashed haul sample (.btn-haul), so no
+     // fill reads var(--haul-text) (3 -> 0) and Stop placing keeps ZONE_ROUTING only for a routing zone; the words and chips stay (12 -> 8)
+     (code.match(/var\(--haul-text\)/g) || []).length === 8 && (code.match(/background: "var\(--haul-text\)"/g) || []).length === 0   // NARROWED 27 Oct 2026: the Zones panel's haul-road box is gone (11 reads, not 12)
+     && code.includes('className={zoneDraw && isHaul(zoneForm) ? "btn-out btn-xs btn-haul" :') && code.includes('style={zoneDraw && !isHaul(zoneForm) ? { background: ZONE_ROUTING } : undefined}>')
+     && html.includes(".btn-haul::before{") && (code.match(/btn-haul/g) || []).length === 4
      && (code.match(/style=\{\{ background: "var\(--haul-soft\)", color: "var\(--haul-text\)" \}\}/g) || []).length === 3
      && !code.includes("rgba(194,121,11") && (code.match(/var\(--haul-soft\)/g) || []).length === 3);
   ok("UI FIX 6 card 6: the tokens — haul-text #9A5F08 and haul-soft #FBF0DF in :root, #F0A838 and #3A2E1C in the dark block — and the dark rule that gives the four fills the control's own text colour (the navy / blue rule kept as it was)",
      /--ok-text:#047857; --warn-text:#B45309; --bad-text:#B91C1C;\n[\s\S]{0,900}?--haul-text:#9A5F08; --haul-soft:#FBF0DF;/.test(html)
      && html.includes("--ok-text:#34D399; --warn-text:#FBBF24; --bad-text:#F87171;\n    --haul-text:#F0A838; --haul-soft:#3A2E1C;")
-     && html.includes('html[data-theme="dark"] .text-white[style*="var(--haul-text)"]{color:var(--control-fg)}')
+     // REVERSED 30 Nov 2026 (L4 T33, T26 card 6): no haul fill is left, so its dark rule is gone
+     && !html.includes('.text-white[style*="var(--haul-text)"]')
      && html.includes('html[data-theme="dark"] .text-white[style*="var(--navy)"],html[data-theme="dark"] .text-white[style*="var(--blue)"]{color:var(--control-fg)}')
      && !html.includes("(finding 7, open)"));
   ok("⭐ UI FIX 6 card 6 (the user's extra): the 'Avoided' chip is #B91C1C on its pink #FDE8EE (5.53:1, was #DC2626 at 4.13:1) — a fixed pair, not var(--bad-text) (#F87171 in the dark look would fail on the pink)",
@@ -4852,12 +4866,16 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
   // NARROWED 31 Oct 2026 (task 4c, PR 3): 15 — + each pinned picture's "⋯" (Move corners, Fit to screen, Rename, every phase, Delete…)
   // NARROWED 5 Nov 2026 (group 6): 16 — + each concern's "⋯" (Open, Reopen, Delete the personal details…)
   ok("⭐ 27 Oct: the '⋯' on six tables — Abnormal loads (with its note), Routes, Zones, the gates list, the logins, the demo leads, the teams",
-     menus.length === 16 && src.includes("<RowMenu name={c.id}>") && src.includes("<RowMenu name={p.name}>") && src.includes("<RowMenu name={g.name}>") && src.includes("<RowMenu name={x.words.slice(0, 60)}>") && src.includes('<RowMenu name={c.name + " · " + teamWord(c)}>') && src.includes("<RowMenu name={p.place || p.id}>") && src.includes("<RowMenu name={g.routeId} note={`Submitted by ") && src.includes("<RowMenu name={m.name} note={m.created_by ?") && src.includes("<RowMenu name={r.id}>") && src.includes("<RowMenu name={z.name || z.id}>")
+     // NARROWED 30 Nov 2026 (L4 T33, T26 card 8): 16 -> 20, Delete moved into a ⋯: a concern's personal details, a CLP note, a reviewer's task and note
+     menus.length === 20 && src.includes("<RowMenu name={`the personal details of ${one.id}`}>") && src.includes("<RowMenu name={`the note by ${n.by}, ${clpWhen(n.at)}`}>")
+     && src.includes("<RowMenu name={`the task ${x.words.slice(0, 60)}`}>") && src.includes("<RowMenu name={`your note of ${clpWhen(x.at)}`}>")
+     && src.includes("<RowMenu name={c.id}>") && src.includes("<RowMenu name={p.name}>") && src.includes("<RowMenu name={g.name}>") && src.includes("<RowMenu name={x.words.slice(0, 60)}>") && src.includes('<RowMenu name={c.name + " · " + teamWord(c)}>') && src.includes("<RowMenu name={p.place || p.id}>") && src.includes("<RowMenu name={g.routeId} note={`Submitted by ") && src.includes("<RowMenu name={m.name} note={m.created_by ?") && src.includes("<RowMenu name={r.id}>") && src.includes("<RowMenu name={z.name || z.id}>")
      && src.includes("<RowMenu name={g.name || g.id}>") && (src.match(/<RowMenu name=\{u\.name\}>/g) || []).length === 3 && src.includes("<RowMenu name={t.label}>"), String(menus.length));
   ok("⭐ 27 Oct: Abnormal loads — one filled button for the forward step (AL_FORWARD: pending → approved → notified → moved; withdrawn → pending), the rest in the menu, Withdraw and Delete red and asking first",
      src.includes('const AL_FORWARD = { pending: "approved", approved: "notified", notified: "moved", withdrawn: "pending" };')
      && src.includes("const forwardOf = (m) => (canApprove && nextOf(m).includes(AL_FORWARD[m.status])) ? AL_FORWARD[m.status] : null;")
-     && src.includes('{forwardOf(m) && <button type="button" className="btn-pri btn-sm mr-1" disabled={busy} onClick={() => setStatus(m, forwardOf(m))}>{AL_NEXT_WORD[forwardOf(m)]}</button>}')
+     // NARROWED 30 Nov 2026 (L4 T33, T26 card 1): the forward step is a sign-blue OUTLINE; the page keeps its one fill
+     && src.includes('{forwardOf(m) && <button type="button" className="btn-out btn-sm mr-1" disabled={busy} onClick={() => setStatus(m, forwardOf(m))}>{AL_NEXT_WORD[forwardOf(m)]}</button>}')
      && src.includes('{nextOf(m).includes("withdrawn") && <button type="button" disabled={busy} style={{ color: "var(--red)" }} onClick={() => withdraw(m)}>Withdraw…</button>}')
      && src.includes('{canDelete(m) && <button type="button" disabled={busy} style={{ color: "var(--red)" }} onClick={() => del(m)}>Delete…</button>}')
      && src.includes('const withdraw = (m) => { if (!window.confirm(`Withdraw "${m.name}"?') && !src.includes('className="link-btn" disabled={busy} onClick={() => startEdit(m)}>Edit</button>'));
@@ -4873,7 +4891,8 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      // NARROWED 31 Oct 2026 (task 4a, PR 3c): + a client group's and a reviewer's Delete… — eight
      // NARROWED 31 Oct 2026 (task 4c, PR 2): + a Site layout phase's Delete… — nine
      // NARROWED 31 Oct 2026 (task 4c, PR 3): + a pinned picture's Delete… — ten (asked in the panel: the editor has no pop-ups)
-     && (src.match(/>Delete…<\/button>/g) || []).length === 10 && src.includes('onClick={() => deletePhase(p)}>Delete…</button>') && src.includes('onClick={() => setPicAsk(p.id)}>Delete…</button>') && src.includes('onClick={() => delTask(x)}>Delete…</button>') && src.includes('onClick={() => deleteRoute(r.id)}>Delete…</button>')
+     // NARROWED 30 Nov 2026 (L4 T33, T26 card 8): + a CLP note's, a reviewer's task's and a reviewer's note's Delete…, now in a ⋯ — thirteen
+     && (src.match(/>Delete…<\/button>/g) || []).length === 13 && src.includes('onClick={() => deletePhase(p)}>Delete…</button>') && src.includes('onClick={() => setPicAsk(p.id)}>Delete…</button>') && src.includes('onClick={() => delTask(x)}>Delete…</button>') && src.includes('onClick={() => deleteRoute(r.id)}>Delete…</button>')
      && src.includes('onClick={() => remove(p)}>Delete…</button>'));
   ok("⭐ 27 Oct: the words — every lead is one line; the foot of Abnormal loads prints the advice line only; no screen prints a decision code in brackets",
      src.includes('? "Approve or reject each line; approved lines feed the public map, the Look-ahead and the Dashboard."')
@@ -5314,7 +5333,8 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
   ok("🔴 CLP NOTES: who may do what is the server's — Delete on a note only when it says can_delete, a task's ⋯ only when can_change; every open task has a Done box",
      // NARROWED 31 Oct 2026 (PR 3d, Q5): in a client tab the server also says can_tick (each side ticks its own) and a
      // stopped group's tab writes nothing (V.can_write)
-     cn.includes("{n.can_delete && V.can_write && <button") && cn.includes("{x.can_change && V.can_write && <RowMenu name={x.words.slice(0, 60)}>")
+     // NARROWED 30 Nov 2026 (L4 T33, T26 card 8): a note's Delete is red, last, in a ⋯
+     cn.includes('{n.can_delete && V.can_write && <span className="ml-2"><RowMenu') && !cn.includes("{n.can_delete && V.can_write && <button") && cn.includes("{x.can_change && V.can_write && <RowMenu name={x.words.slice(0, 60)}>")
      && cn.includes('<input type="checkbox" checked={false} aria-label={`Done: ${x.words}`} onChange={() => tick(x)} />')
      && cn.includes("const ourOpen = (x) => !x.done && x.can_tick !== false;")
      && cn.includes('<input type="checkbox" checked={false} disabled aria-label={`Done: ${x.words}. The client ticks it`} />'));
@@ -5402,8 +5422,9 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      rp.includes('<h3 className="clp-h3" style={{ marginTop: 0 }}>Notes and tasks</h3>')
      && rp.includes("{tc.ours} open for your group · {tc.theirs} open for the contractor")
      && rp.includes("<td style={{ width: 36 }}>{x.can_tick")
-     && rp.includes("aria-label={`Done: ${x.words}. The contractor ticks it`}") && rp.includes("{x.can_change && <button")
-     && rp.includes("{x.can_delete && <button") && rp.includes('send("POST", "tasks", { words: rtf.words, for: rtf.for, due: rtf.due || null }'));
+     && rp.includes("aria-label={`Done: ${x.words}. The contractor ticks it`}") && rp.includes("{x.can_change && <RowMenu")
+     // NARROWED 30 Nov 2026 (L4 T33, T26 card 8): Delete on their own task or note is red, in a ⋯
+     && rp.includes('{x.can_delete && <span className="ml-2"><RowMenu') && rp.includes('send("POST", "tasks", { words: rtf.words, for: rtf.for, due: rtf.due || null }'));
   ok("REVIEW PAGE (PR 3d, Q7): Comments became Notes", !/Add comment|Add a comment|No comments yet|Comment added/.test(rp)
      && rp.includes(">Add note</button>") && rp.includes(">Add a note</label>") && rp.includes("No notes yet."));
   ok("REVIEW PAGE (PR 3d, Q8): the list says how many tasks are for the group, on a desk and a phone",
@@ -5910,7 +5931,9 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      && td.includes('label: "limit", data: ms.map(() => L.limit.value)'));
   ok("SIM: 'Traffic limits on this day' lists the reply's limits with OVER / NEAR in words",
      code.includes("Traffic limits on this day") && code.includes("(D.traffic_limits || []).map(t =>")
-     && code.includes('t.state === "over" ? "OVER" : "NEAR"'));
+     // NARROWED 1 Dec 2026 (L4 T33, G5 card 33d): the state is the one status chip, a shape and a word (was OVER / NEAR in red / amber capitals)
+     && code.includes('<RowStatus tone={t.state === "over" ? "bad" : "warn"} word={t.state === "over" ? "Over the limit" : "Near the limit"} />')
+     && !code.includes('t.state === "over" ? "OVER" : "NEAR"'));
   // NARROWED 30 Nov 2026 (G1 card A15): laTone goes on after SHORTAGE with the two bookkeeping flags (amber); its tail is pinned by (A15)
   ok("RAIL: TRAFFIC LIMIT red and TRAFFIC NEAR amber, words in both tables, ranked",
      code.includes('TRAFFIC_LIMIT: "Traffic limit"') && code.includes('TRAFFIC_NEAR: "Traffic near"')   // NARROWED 10 Nov 2026 (wave 2, card 12): the one status chip, its words in sentence case

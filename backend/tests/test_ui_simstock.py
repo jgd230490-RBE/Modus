@@ -248,7 +248,8 @@ st0 = html.index("function StockpilesPage(")
 st1 = html.index("function AbnormalPage(")
 stock = html[st0:st1]
 ok("4. Stockpiles opens on the pile with the earliest problem", "firstProblem" in stock and "stockProblem(a).from < stockProblem(b).from" in stock and "|| firstProblem || stockList[0]" in stock)
-ok("4. each tab with a problem carries a dot and a word", 'data-stock-tab-flag={pr.kind}' in stock and '"over" : "runs out"' in stock and "sp-dot-bad" in stock and "sp-dot-warn" in stock)
+# NARROWED 1 Dec 2026 (L4 T33, G5 card 33a): the dot became the one status chip (RowStatus, a square or a diamond and a word); the sp-dot rules went
+ok("4. each tab with a problem carries a status shape and a word", 'data-stock-tab-flag={pr.kind}' in stock and '"Over" : "Runs out"' in stock and '<RowStatus tone={bad ? "bad" : "warn"} word={word} />' in stock and "sp-dot-bad" not in stock and "sp-dot-warn" not in stock)
 ok("4. the headline names how long it stays over", "Goes over capacity in the week of" in stock and "and stays over for" in stock and "stockOverWeeks(sp)" in stock)
 ok("4. one number format: boxes show 11 000, typing is read with the spaces out",
    "const stockTxt =" in html and "const stockNum = (v) => numOr(String(v == null ? \"\" : v).replace(/\\s+/g, \"\"), NaN);" in html
