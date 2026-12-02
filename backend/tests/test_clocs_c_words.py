@@ -155,12 +155,14 @@ part = export.day_sheet_totals(export.day_sheet_rows(page(["confirmed"] * 18 + [
 allc = export.day_sheet_totals(export.day_sheet_rows(page(["confirmed"] * 3), DAY))
 none = export.day_sheet_totals(export.day_sheet_rows(page(["draft"] * 3), DAY))
 one_left = export.day_sheet_totals(export.day_sheet_rows(page(["confirmed", "draft"]), DAY))
-ok("⭐ the corner: '18 of 22 lines confirmed' (amber) for a part-confirmed day",
-   export.day_sheet_stamp(part) == ("18 of 22 lines confirmed", export.WARN_TEXT_RGB) and part["n_confirmed"] == 18,
+# REVERSED 30 Nov 2026 (Q-P7, John's "Yes, as recommended"): one stamp on the four Look-ahead papers, "DRAFT · …" in red;
+# a part-confirmed day is still a draft (it was "18 of 22 lines confirmed" in amber, and "DRAFT - not confirmed" with a hyphen)
+ok("⭐ the corner: 'DRAFT · 18 of 22 lines confirmed' (red, was amber with no DRAFT) for a part-confirmed day",
+   export.day_sheet_stamp(part) == ("DRAFT · 18 of 22 lines confirmed", export.RED_RGB) and part["n_confirmed"] == 18,
    export.day_sheet_stamp(part))
-ok("the corner: 'CONFIRMED' (navy) when every line is, 'DRAFT - not confirmed' (red) when none is",
+ok("the corner: 'CONFIRMED' (navy) when every line is, 'DRAFT · not confirmed' (red, a middle dot) when none is",
    export.day_sheet_stamp(allc) == ("CONFIRMED", export.NAVY_RGB)
-   and export.day_sheet_stamp(none) == ("DRAFT - not confirmed", export.RED_RGB))
+   and export.day_sheet_stamp(none) == ("DRAFT · not confirmed", export.RED_RGB))
 ok("the closing words: '4 lines are not confirmed yet: they can still change.'; one line in the singular; the old two kept",
    export.day_sheet_not_confirmed_words(part) == "4 lines are not confirmed yet: they can still change. "
    and export.day_sheet_not_confirmed_words(one_left) == "1 line is not confirmed yet: it can still change. "
@@ -170,13 +172,13 @@ ok("the closing words: '4 lines are not confirmed yet: they can still change.'; 
 pb = export.build_day_sheet_pdf(page(["confirmed"] * 18 + ["draft"] * 4, limit_on=["R001"]), DAY)
 tx = " ".join(pdf_text(pb).split())
 ok("⭐ DAY SHEET PDF: the corner, the lorry's name, the closing words and the limits' credit are in the file",
-   pb[:5] == b"%PDF-" and "18 of 22 lines confirmed" in tx and "DRAFT" not in tx and "Artic Tipper (44t)" in tx
+   pb[:5] == b"%PDF-" and "DRAFT · 18 of 22 lines confirmed" in tx and "Artic Tipper (44t)" in tx   # REVERSED 30 Nov 2026 (Q-P7): was "DRAFT" not in tx
    and "4 lines are not confirmed yet" in tx and "Road limits © HERE; © OpenStreetMap contributors (ODbL)." in tx, tx[-700:])
 ok("DAY SHEET PDF: the red limit line reads the new wording and names no supplier in brackets",
    "is over the Weight limit 7.5 t · Glenhills Boulevard, except for access" in tx and "(OpenStreetMap)" not in tx, tx[-900:])
 tx0 = " ".join(pdf_text(export.build_day_sheet_pdf(page(["draft"] * 2), DAY)).split())
-ok("DAY SHEET PDF: no limit flag on the day → no limits credit; an all-draft day keeps 'DRAFT - not confirmed'",
-   "Road limits" not in tx0 and "DRAFT - not confirmed" in tx0, tx0[:300])
+ok("DAY SHEET PDF: no limit flag on the day → no limits credit; an all-draft day reads 'DRAFT · not confirmed' (NARROWED 30 Nov 2026, Q-P7)",
+   "Road limits" not in tx0 and "DRAFT · not confirmed" in tx0 and "DRAFT - not confirmed" not in tx0, tx0[:300])
 
 print("C-F2 — the week's PDF, its XLSX and the supplier orders name the lorry the same way (the mother session, 11 Nov)")
 ok("⭐ export._vehicle_name: the lorry's NAME for a key ('Artic Tipper (44t)'); a line with no key keeps its short form",

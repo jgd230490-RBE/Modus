@@ -56,7 +56,8 @@ ok("⭐ C-F4: a trip's block is its trip's full width, white, left-aligned (the 
 ok("C-F4: a block's name is drawn whole or not at all (measured: is-cut hides it); its title / menu keep the route",
    css.includes(".lp-name.is-cut{visibility:hidden}") && !trip.includes('className="lp-code"') && !row.includes('className="lp-code"')
    && trip.includes('<span className="lp-name">{lpSiteName(b.dest_name)}</span></summary>') && row.includes('<span className="lp-name">{lpSiteName(b.dest_name)}</span>')
-   && trip.includes("label={`${b.start} ${b.route_id}") === false && row.includes("label={`${b.start} ${b.route_id} → ${lpShort(b.dest_name)}, lorry ${r.n}`}"));
+   // NARROWED 27 Nov 2026 (Q7 of the Look-ahead batch, John: "Yes, as recommended"): the label ends with the trip's gate time
+   && trip.includes("label={`${b.start} ${b.route_id}") === false && row.includes("label={`${b.start} ${b.route_id} → ${lpShort(b.dest_name)}, lorry ${r.n}${lpGateSay(b)}`}"));
 let F = {};
 try {
   const grab = (start) => { const i = code.indexOf(start); return i < 0 ? "" : code.slice(i, code.indexOf("\n}\n", i) + 2); };

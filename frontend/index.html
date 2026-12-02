@@ -872,6 +872,17 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .lp-sh-tbl{width:100%}
   .lp-sh-tbl tr.is-break td{color:var(--muted)}
   .lp-sh-sub{display:block;font-size:12px;color:var(--muted)}
+  /* 27 Nov 2026 (Q7 / Q8 of the batch): "Leave / at the gate", two times in one cell; the trip's name wraps; a gate time
+     outside the delivery hours is the warning status (diamond and word); "Not confirmed" on a mixed lorry's rows */
+  .lp-sh-th2{display:block;font-weight:500}
+  .lp-sh-tbl td:nth-child(2){white-space:normal}
+  .lp-sh-gate{white-space:nowrap;vertical-align:top}
+  .lp-sh-gate .row-st{font-weight:500;font-size:inherit;gap:5px}
+  .lp-sh-w{color:var(--warn-text)}
+  .lp-sh-nc .row-st{font-weight:500;font-size:12px}
+  .lp-sh-h .lp-sh-st{margin-left:6px}
+  .lp-nm .lp-out{display:flex;margin-top:2px}
+  .lp-nm .lp-out .row-st{font-size:12px;font-weight:500;white-space:normal}
   .lp-sh-foot{font-size:13px;color:var(--muted);margin-top:6px}
   .lp-sh-foot.is-small{font-size:12px}
   .lp-sh-print-h{display:none}
@@ -13347,6 +13358,8 @@ function LpSheet({ id, bucket, view, day, yard, n, rev, onClose, phone }){
       onKeyDown={e => { if(e.key === "Escape"){ e.stopPropagation(); onClose(); } }}>
       <div className="lp-sh-h">
         <h5 ref={head} tabIndex={-1}>Lorry {n}{pg ? ` of ${pg.of}` : ""} · {lpDayMonth(day)}</h5>
+        {/* 27 Nov 2026 (Q8): the lorry's own status, as its paper's stamp says it */}
+        {pg && pg.status && <span className="lp-sh-st" data-lp-sheet-status={pg.status.tone}><RowStatus word={pg.status.words} tone={pg.status.tone} /></span>}
         {phone ? <span className="lp-sh-ro">read only</span> : <span className="lp-sh-acts">
           <button type="button" className="btn-sec" onClick={download} disabled={dl || !pg} data-lp-sheet-pdf="1">{dl ? "Preparing…" : "Download this sheet"}</button>
           <button type="button" className="btn-sec" onClick={print} disabled={!pg} data-lp-sheet-print="1">Print</button>
@@ -13359,11 +13372,14 @@ function LpSheet({ id, bucket, view, day, yard, n, rev, onClose, phone }){
           <div className="lp-sh-trips">
             <div className="lp-sh-print-h">{pg.head} · {pg.day_words}</div>
             <table className="tbl compact lp-sh-tbl">
-              <thead><tr><th>About</th><th>Trip</th><th className="num">Load</th>{!phone && <th className="num">Round trip</th>}</tr></thead>
+              <thead><tr><th>Leave<span className="lp-sh-th2">at the gate</span></th><th>Trip</th><th className="num">Load</th>{!phone && <th className="num">Round trip</th>}</tr></thead>
               <tbody>{(pg.rows || []).map((b, i) => b.kind === "break" ? (
                 <tr key={i} className="is-break"><td>{b.about}</td><td colSpan={phone ? 2 : 3}>{b.text}</td></tr>
               ) : (
-                <tr key={i}><td>{b.about}</td><td>{phone ? "→ " : `${b.from} → `}{b.to}{b.material && <span className="lp-sh-sub">{b.material}</span>}</td><td className="num">{b.load}</td>{!phone && <td className="num">{b.round_trip}</td>}</tr>
+                <tr key={i}><td className="lp-sh-gate" data-lp-gate={b.gate_word || (b.gate_at ? "open" : "")}>{b.about}{b.gate_at && (b.gate_word
+                  ? <span className="lp-sh-sub lp-sh-w"><RowStatus word={b.gate_at} tone="warn" /><br />{b.gate_word}</span>
+                  : <span className="lp-sh-sub">{b.gate_at}</span>)}</td>
+                  <td>{phone ? "→ " : `${b.from} → `}{b.to}{b.material && <span className="lp-sh-sub">{b.material}</span>}{b.not_confirmed && <span className="lp-sh-sub lp-sh-nc" data-lp-not-confirmed="1"><RowStatus word="Not confirmed" tone="draft" /></span>}</td><td className="num">{b.load}</td>{!phone && <td className="num">{b.round_trip}</td>}</tr>
               ))}</tbody>
             </table>
             <div className="lp-sh-foot">{pg.line}.</div>
@@ -13400,6 +13416,11 @@ function LpTrip({ b, r, yard, style, colour, label, dnd }){
     </details>
   );
 }
+// 27 Nov 2026 (Q7): a trip's name (on hover and for a screen reader) ends with its gate time and the gate's word
+function lpGateSay(b){
+  if(!b || !b.gate_at) return "";
+  return `, at the gate about ${b.gate_at}` + (b.gate_word ? `, ${b.gate_word}` : "");
+}
 function LorryPlanRow({ r, yard, colour, dnd, open, btnId, sheetId, onOpen }){
   const span = LP_DAY_TO - LP_DAY_FROM;
   // 25 Nov 2026 (card 3): a block too narrow for its site's name carries none: each name is measured against its block
@@ -13418,22 +13439,22 @@ function LorryPlanRow({ r, yard, colour, dnd, open, btnId, sheetId, onOpen }){
     const ro = new ResizeObserver(fit); ro.observe(el);
     return () => ro.disconnect();
   });
-  const title = r.blocks.map(b => b.kind === "break" ? `${b.start} break ${b.minutes} min` : `${b.start} ${b.route_id} → ${lpShort(b.dest_name)}, ${b.qty} ${unitLbl(b.unit)}`).join(" · ");
+  const title = r.blocks.map(b => b.kind === "break" ? `${b.start} break ${b.minutes} min` : `${b.start} ${b.route_id} → ${lpShort(b.dest_name)}, ${b.qty} ${unitLbl(b.unit)}${lpGateSay(b)}`).join(" · ");
   const can = !!(dnd && dnd.can);
   const over = can && dnd.over && dnd.over.day === yard.day && dnd.over.yard === yard.yard_id && dnd.over.lorry === r.n ? dnd.over : null;
   const refused = can && dnd.refused && dnd.refused.day === yard.day && dnd.refused.yard === yard.yard_id && dnd.refused.lorry === r.n ? dnd.refused : null;
   const target = { yard: yard.yard_id, vehicle: yard.vehicle, day: yard.day, lorry: r.n };
   return (
     <div className={"lp-row" + (open ? " is-sel" : "")} data-lp-lorry={r.n}>
-      <div className="lp-nm">{onOpen ? <button type="button" className="lp-open" id={btnId} aria-expanded={open ? "true" : "false"} aria-controls={open ? sheetId : undefined} onClick={onOpen} data-lp-open={r.n}><i aria-hidden="true"></i>Lorry {r.n}</button> : `Lorry ${r.n}`}<small>{r.trips} trip{r.trips === 1 ? "" : "s"} · {r.places.map(lpShort).join(", ")}</small></div>
+      <div className="lp-nm">{onOpen ? <button type="button" className="lp-open" id={btnId} aria-expanded={open ? "true" : "false"} aria-controls={open ? sheetId : undefined} onClick={onOpen} data-lp-open={r.n}><i aria-hidden="true"></i>Lorry {r.n}</button> : `Lorry ${r.n}`}<small>{r.trips} trip{r.trips === 1 ? "" : "s"} · {r.places.map(lpShort).join(", ")}</small>{r.outside > 0 && <span className="lp-out" data-lp-outside={r.outside}><RowStatus word={`${r.outside} outside delivery hours`} tone="warn" /></span>}</div>
       <div ref={trackRef} className={"lp-track" + (over ? " is-over" + (over.ok ? "" : " is-no") : "")} role={can ? "group" : "img"} aria-label={`Lorry ${r.n}: ${title}; ${r.free_words}`} title={can ? undefined : title}
         onDragOver={can ? (e => dnd.hover(e, r, target)) : undefined} onDragLeave={can ? dnd.leave : undefined} onDrop={can ? (e => dnd.drop(e, r, target)) : undefined}>
         {r.blocks.map((b, i) => {
           const st = lpMin(b.start); if(st == null) return null;
           const left = Math.max(0, (st - LP_DAY_FROM) / span * 100), width = Math.max(0.6, b.minutes / span * 100);
           const style = { left: `${left}%`, width: `${Math.min(width, 100 - left)}%` };
-          if(can && b.kind === "trip") return <LpTrip key={i} b={b} r={r} yard={yard} style={style} colour={colour} dnd={dnd} label={`${b.start} ${b.route_id} → ${lpShort(b.dest_name)}, lorry ${r.n}`} />;
-          return <div key={i} className={"lp-blk" + (b.kind === "break" ? " is-break" : "")} aria-hidden="true" title={b.kind === "break" ? undefined : `${b.start} ${b.route_id} → ${lpShort(b.dest_name)}`}
+          if(can && b.kind === "trip") return <LpTrip key={i} b={b} r={r} yard={yard} style={style} colour={colour} dnd={dnd} label={`${b.start} ${b.route_id} → ${lpShort(b.dest_name)}, lorry ${r.n}${lpGateSay(b)}`} />;
+          return <div key={i} className={"lp-blk" + (b.kind === "break" ? " is-break" : "")} aria-hidden="true" title={b.kind === "break" ? undefined : `${b.start} ${b.route_id} → ${lpShort(b.dest_name)}${lpGateSay(b)}`}
             style={{ ...style, background: b.kind === "break" ? undefined : colour(b.dest_name) }}>{b.kind === "break" ? <span className="lp-name lp-brk">break</span> : <span className="lp-name">{lpSiteName(b.dest_name)}</span>}</div>;
         })}
       </div>

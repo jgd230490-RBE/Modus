@@ -23,6 +23,9 @@
  *   - a read that fails says one plain sentence; "Download this sheet" asks /download with yard, vehicle, lorry;
  *     "Driver sheets ▾" offers the day's sheets and one item a load point · lorry type;
  *   - gone, at source: "Chained by yard", the head sentence, data-lp-toggle, "yard" in the screen's words.
+ *   - 27 Nov 2026 (Q7 / Q8, notes\la-gate-draft-mockup-1127): "Leave / at the gate" with the read's gate time and word (the
+ *     warning status outside delivery hours), "n outside delivery hours" on the lorry's row, the trip's name ending with
+ *     its gate time, "Not confirmed" on a mixed lorry's draft trips and the lorry's status beside the sheet's heading.
  * What it does NOT prove: a real browser's layout or a block's measured name (jsdom has no layout: the pictures in
  * notes\lookahead-rethink-mockup-1124\built\lorry\ do), the PDF itself, the print dialog.
  *
@@ -105,13 +108,14 @@ const sheetPage = (n, routes) => ({ yard_id: "L002", load_point: "Northfield Qua
   routes, take_care: routes.map((r, i) => take(r, ["Melton Compound", "Tilton Viaduct site", "Stockpile North"][i])),
   small: ["A planning sheet: the times are planned, not booked.", "Made 25 Nov 2026 by Planner · credits"] });
 
-let PLAN = mkPlan(), reads = [], sheetFails = false;
+let PLAN = mkPlan(), reads = [], sheetFails = false, GATEPAGE = null;
 w.fetch = (url) => {
   const u = String(url); reads.push(u);
   const reply = (status, body) => Promise.resolve({ ok: status < 400, status, headers: { get: () => "application/json" },
     json: () => Promise.resolve(JSON.parse(JSON.stringify(body))), text: () => Promise.resolve(JSON.stringify(body)), blob: () => Promise.resolve(new w.Blob(["%PDF"])) });
   if (/lorry-plan\/sheet\?/.test(u)) {
     if (sheetFails) return reply(500, { detail: "boom" });
+    if (GATEPAGE) return reply(200, GATEPAGE);
     const n = +(/[?&]lorry=(\d+)/.exec(u) || [])[1];
     return reply(200, { title: "Driver sheets", day: "2026-11-04", view: "chained", stamp: "", sub: "", pages: [sheetPage(n, n === 2 ? ["R011", "R014", "R018"] : ["R011"])], routes: [] });
   }
@@ -359,6 +363,72 @@ const cells = (el) => [...el.querySelectorAll(".lp-kpi")].map(e => ({ l: norm(e.
   await r5.rerender(LP({ show: true }));
   ok("C1: By lorry then draws it with no second read", !!r5.el.querySelector("[data-lorry-plan]") && reads.filter(u => /lorry-plan\?/.test(u)).length === 1);
   r5.done();
+
+  // ---------------------------------------------------------------- 9. gate times and the lorry's own status (27 Nov 2026)
+  // Q7 and Q8 of the Look-ahead batch (notes\la-gate-draft-mockup-1127, John: "Yes, as recommended"): the read's gate time,
+  // its word and the lorry's status reach the screen as the server wrote them (gate_time.py; test_lorry_plan.py §9)
+  {
+    const gt = (b, at, word, confirmed) => ({ ...b, gate_at: at, gate_word: word, confirmed });
+    const p9 = mkPlan();
+    for (const d of DAYS) {
+      const L = p9.chained.days[d][0].lorries;
+      L[0].blocks = L[0].blocks.map((b, i) => b.kind === "trip" ? gt(b, ["07:15", "08:46", "10:17", "11:48", "", "14:04", "15:35"][i], i === 0 ? "gate shut" : (i === 6 ? "no deliveries" : null), true) : b);
+      L[0].outside = 2; L[0].trips_ok = 6; L[0].stamp = "CONFIRMED"; L[0].status = { tone: "ok", words: "Confirmed" };
+      L[1].blocks = L[1].blocks.map(b => gt(b, "09:30", null, b.route_id !== "R014"));
+      L[1].outside = 0;
+    }
+    PLAN = p9;
+    const pg = sheetPage(1, ["R011"]);
+    pg.rows = [{ ...pg.rows[0], gate_at: "07:15", gate_word: "gate shut", confirmed: false, not_confirmed: true }, pg.rows[1],
+               { ...pg.rows[2], gate_at: "14:40", gate_word: null, confirmed: true, not_confirmed: false }];
+    pg.status = { tone: "draft", words: "Draft · 1 of 2 trips confirmed" }; pg.stamp = "DRAFT · 1 of 2 trips confirmed";
+    GATEPAGE = { title: "Driver sheets", day: "2026-11-04", view: "chained", stamp: pg.stamp, sub: "", pages: [pg], routes: [] };
+    const g = await mount(w.LorryPlan, LP());
+    const ob = (n) => g.el.querySelector(`[data-lp-open="${n}"]`);
+    const out1 = ob(1).closest(".lp-nm").querySelector("[data-lp-outside]");
+    ok("⭐ Q7: the lorry's row says how many of its trips reach the gate outside its delivery hours, as the warning status",
+       !!out1 && out1.getAttribute("data-lp-outside") === "2" && norm(out1.textContent) === "2 outside delivery hours" && !!out1.querySelector(".row-st.rs-warn > i"),
+       out1 && out1.outerHTML.slice(0, 200));
+    ok("Q7: a lorry with none says nothing", !ob(2).closest(".lp-nm").querySelector("[data-lp-outside]"));
+    const tr0 = g.el.querySelector('[data-lp-lorry="1"] .lp-track');
+    ok("⭐ Q7: a trip's name (tip and screen reader) ends with its gate time and the gate's word",
+       /07:00 R011 → Melton Compound, 29 t, at the gate about 07:15, gate shut/.test(tr0.getAttribute("aria-label")) && /at the gate about 09:30(?!,)/.test(g.el.querySelector('[data-lp-lorry="2"] .lp-track').getAttribute("aria-label")),
+       tr0.getAttribute("aria-label").slice(0, 160));
+    await click(ob(1));
+    const sh = g.el.querySelector("[data-lp-sheet]");
+    const th = sh.querySelector("thead th");
+    ok("⭐ Q7: the sheet's first column reads 'Leave' over 'at the gate' (it read 'About')", norm(th.textContent) === "Leaveat the gate" && th.querySelector(".lp-sh-th2")
+       && norm(th.querySelector(".lp-sh-th2").textContent) === "at the gate" && ![...sh.querySelectorAll("th")].some(x => norm(x.textContent) === "About"), norm(th.textContent));
+    const gc = [...sh.querySelectorAll("tbody tr:not(.is-break) td.lp-sh-gate")];
+    ok("⭐ Q7: a trip outside the delivery hours: the leaving time, then the gate time as the warning status and the gate's word",
+       gc.length === 2 && gc[0].getAttribute("data-lp-gate") === "gate shut" && gc[0].firstChild.textContent === "07:00"
+       && norm(gc[0].querySelector(".lp-sh-w .row-st.rs-warn").textContent) === "07:15" && /07:15 ?gate shut$/.test(norm(gc[0].querySelector(".lp-sh-w").textContent)),
+       gc[0] && gc[0].outerHTML.slice(0, 300));
+    ok("Q7: a trip inside them: the gate time plain, under the leaving time, no shape",
+       gc[1].getAttribute("data-lp-gate") === "open" && norm(gc[1].textContent) === "13:4914:40" && !gc[1].querySelector(".row-st"), gc[1] && gc[1].outerHTML.slice(0, 200));
+    const nc = [...sh.querySelectorAll("[data-lp-not-confirmed]")];
+    ok("⭐ Q8: 'Not confirmed' (the draft ring) only on the mixed lorry's unconfirmed trip", nc.length === 1 && norm(nc[0].textContent) === "Not confirmed"
+       && !!nc[0].querySelector(".row-st.rs-draft") && nc[0].closest("tr") === gc[0].closest("tr"));
+    const hs = sh.querySelector(".lp-sh-h [data-lp-sheet-status]");
+    ok("⭐ Q8: the lorry's own status beside the sheet's heading, as its paper's stamp says it",
+       !!hs && hs.getAttribute("data-lp-sheet-status") === "draft" && norm(hs.textContent) === "Draft · 1 of 2 trips confirmed" && !!hs.querySelector(".row-st.rs-draft")
+       && hs.previousElementSibling === sh.querySelector("h5"), hs && hs.outerHTML.slice(0, 200));
+    ok("Q8: the heading itself is unchanged (focus and its words)", norm(sh.querySelector("h5").textContent) === "Lorry 1 of 2 · Wed 4 Nov" && w.document.activeElement === sh.querySelector("h5"));
+    g.done();
+    GATEPAGE = null;
+    PLAN = mkPlan();
+    const g2 = await mount(w.LorryPlan, LP());
+    await click(g2.el.querySelector('[data-lp-open="1"]'));
+    const sh2 = g2.el.querySelector("[data-lp-sheet]");
+    ok("Q7 / Q8: a read with no gate time and no status draws neither (nothing is worked out on the page)",
+       !sh2.querySelector("[data-lp-sheet-status]") && !sh2.querySelector(".lp-sh-gate .lp-sh-sub") && !sh2.querySelector("[data-lp-not-confirmed]")
+       && !g2.el.querySelector("[data-lp-outside]"));
+    g2.done();
+    ok("Q7: the page names no rule of its own: the gate's words come only from the read",
+       !/gate shut|no deliveries/.test(code.slice(code.indexOf("function LpSheet({"), code.indexOf("function LorryPlan({"))));
+    ok("Q7: the trip's name wraps; the gate cell keeps its two times on their own lines", /\.lp-sh-tbl td:nth-child\(2\)\{white-space:normal\}/.test(html)
+       && /\.lp-sh-gate\{white-space:nowrap;vertical-align:top\}/.test(html));
+  }
 
   // 28 Nov 2026 (two faults found walking the CLOCS routine on live at 1,150 px): the sheet's trips table (511 px) ran over its Take care block in an 870 px sheet
   ok("🔴 1150: the driver sheet is two columns only from 960 px, the trips column never narrower than its table",
