@@ -11455,7 +11455,7 @@ function FairPriceSection({ doc, upd, fileDoc, summary }){
         {monthsBox("winter_months", "Winter months (uplift applies)")}
         {monthsBox("thaw_months", "Thaw months (flag: 8 t road limits may apply)")}
       </div>
-      {summary && <p className="text-[13px] text-slate-400 mt-2">In use now (saved): driver {CUR()}{summary.driver_eur_per_h}/h · standing {CUR()}{summary.vehicle_standing_eur_per_h}/h · running {CUR()}{summary.running_eur_per_km == null ? "—" : (+distRate(summary.running_eur_per_km)).toFixed(3)}/{DU()} · margin {summary.margin_pct} % · {summary.l_per_100km_per_tonne == null ? "—" : +(+distRate(summary.l_per_100km_per_tonne)).toFixed(3)} L/100 {DIST_WORD() === "miles" ? "miles" : "km"} per t · rigid {summary.rigid_l_per_100km_empty == null ? "—" : +(+fuelUse(summary.rigid_l_per_100km_empty)).toFixed(DU() === "mi" ? 1 : 2)} / artic {summary.artic_l_per_100km_empty == null ? "—" : +(+fuelUse(summary.artic_l_per_100km_empty)).toFixed(DU() === "mi" ? 1 : 2)} {FUEL_WORD()} empty · index {summary.index_eur_per_l == null ? "no diesel price yet, so no fair price" : `${CUR()}${summary.index_eur_per_l}/L${summary.index_ex_vat ? " ex. VAT" : ""}`}.</p>}
+      {summary && <p className="text-[13px] text-slate-400 mt-2">In use now (saved): driver {CUR()}{summary.driver_eur_per_h}/h · standing {CUR()}{summary.vehicle_standing_eur_per_h}/h · running {CUR()}{summary.running_eur_per_km == null ? "—" : (+distRate(summary.running_eur_per_km)).toFixed(3)}/{DU()} · margin {summary.margin_pct} % · diesel {summary.index_eur_per_l == null ? "no diesel price yet, so no fair price" : `${CUR()}${summary.index_eur_per_l}/L${summary.index_ex_vat ? " ex. VAT" : ""}`}.</p>}
     </div>
   );
 }

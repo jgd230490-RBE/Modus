@@ -72,6 +72,10 @@ main.fuel.get_index = _real_get
 html = open(os.path.join(ROOT, "frontend", "index.html"), encoding="utf-8").read()
 ok("1: Config still renders the line from summary.fair (the section is handed data.summary.fair)",
    "summary={data && data.summary && data.summary.fair}" in html and "In use now (saved):" in html)
+_i = html.index("In use now (saved):")
+_line = html[_i:html.index("</p>", _i)]
+ok("1: the saved line keeps to R1 (G6, 2 Dec: the four costs and the diesel price; the consumption figures sit in the boxes above)",
+   "per t · rigid" not in _line and "L/100" not in _line and " · diesel {summary.index_eur_per_l == null" in _line, _line[:200])
 ok("⭐ 2: the Dashboard's diesel figure says inc. VAT where the VAT is known",
    '{cost.fair_index_ex_vat ? <span data-dash-vat="inc"> inc. VAT</span> : null}' in html)
 ok("⭐ 2: the Dashboard's diesel \"i\" no longer says the fair cost uses that price",
