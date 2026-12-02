@@ -895,8 +895,9 @@ ok("⭐ W10: the guide offers the CLP pack beside the month and says what it hol
 # NARROWED 24 Nov 2026 (John: "Yes, as recommended" to the route lines mockup, Q1): the legs are dark and grey, not green and
 # amber; each is still left of the way its lorries drive
 ok("17 Oct: the guide's dotted-lines row says each line sits left of the way its lorries drive, the two side by side (NARROWED 24 Nov 2026: was green and amber)",
-   "Each line sits just to the left of the way its lorries drive, so where a route comes back along the same road "
-   "its two lines run side by side; they close onto the road as you zoom right in." in src
+   # NARROWED 28 Nov 2026 (build S1, Q10): zoomed out the pair is ONE line on the road (it was: they close up zoomed right in)
+   "Zoomed in, each line sits just to the left of the way its lorries drive, so where a route comes back along the same road "
+   "its two lines run side by side; zoomed out, the two are one line on the road." in src
    and "its green and amber run side by side" not in src)
 ok("17 Oct: ...and no longer says that nothing shows direction",
    "Nothing shows direction — the colours do." not in src)

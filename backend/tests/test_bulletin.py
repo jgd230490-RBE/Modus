@@ -1428,7 +1428,10 @@ ok("⭐ W11 held equal: the bulletin's VOLUME_STOPS and VOLUME_RAMP are the map'
    bool(_mvs and _mcr and _mcs)
    and list(bulletin_doc.VOLUME_STOPS) == [int(x) for x in _mvs.group(1).split(",")]
    and list(bulletin_doc.VOLUME_RAMP) == list(_mcr)
-   and "const s = stops, c = CARBON_RAMP;" in MAP and "volumeColor('f_avg', ROUTE_VOLUME_STOPS)" in MAP
+   # NARROWED 28 Nov 2026 (build S1): the map paints from rlBands(), which is the CARBON_RAMP (this list) on a light ground
+   # and the Dark list only on a dark ground; paper keeps the one list
+   and "const s = stops, c = rlBands();" in MAP and "function rlBands(){ return netDark() ? RLSP.month_line.bands_dark : CARBON_RAMP; }" in MAP
+   and "volumeColor('f_avg', ROUTE_VOLUME_STOPS)" in MAP
    and bulletin_doc.ROUTE_CASING == "#1F2024" and _mcs.upper() == "#FFFFFF")
 ok("⭐ W11 held equal: the legend's five labels are the map's stepRanges() wording, the function read off the map",
    "return ['under ' + s[0] + unit, s[0] + ' to ' + s[1] + unit, s[1] + ' to ' + s[2] + unit, s[2] + ' to ' + s[3] + unit, s[3] + unit + ' and over'];" in MAP
