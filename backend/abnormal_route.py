@@ -143,6 +143,19 @@ def plain_candidate(c):
             d = d.replace("tagged in OpenStreetMap on a barrier", "marked on the map")
         c["detail"] = d
     w = c.get("words")
+    if w and c.get("kind") == "limit":
+        # 1 Dec 2026: a limit row saved in the older words (the raw tag, "within 0.3 m of it", "is over it")
+        w = _OLD_TAG.sub(_old_tag_part, _OLD_LIMIT.sub(_old_limit_part, str(w)))
+        m = _OLD_LIMIT_HIT.match(w)
+        if m:
+            kind = {"Height": "height", "Width": "width", "Weight": "weight", "Axle weight": "axle"}[m.group("label")]
+            unit = limits.KINDS[kind]["unit"]
+            signed = m.group("signed") if m.group("signed") and limits.is_imperial(m.group("signed")) else None
+            w = f"{m.group('head')}: the load's {float(m.group('have')):g} {unit} is " \
+                f"{limits.gap_words(kind, float(m.group('have')), float(m.group('val')), signed)}"
+        c["words"] = w
+    if c.get("detail") and c.get("kind") == "bridge":
+        c["detail"] = _OLD_TAG.sub(_old_tag_part, _OLD_LIMIT.sub(_old_limit_part, str(c["detail"])))
     if w and c.get("kind") == "notice":
         c["words"] = re.sub(r"^Routing notice: [A-Z0-9_]+$", "Routing notice: a restriction the route could not keep to", str(w))
     return c
@@ -394,9 +407,9 @@ def limit_candidates(hits):
     for h in hits or []:
         if h.get("verdict") not in ("exceeds", "at_limit"):
             continue
-        over = "is over" if h["verdict"] == "exceeds" else "is exactly at"
+        gap = h.get("gap") or limits.gap_words(h.get("kind"), h.get("vehicle_value"), h.get("limit"), h.get("signed"))
         out.append({"source": "limits", "kind": "limit", "place": h.get("name") or h.get("ref"),
-                    "words": f"{h.get('headline')}: the load's {h.get('vehicle_value'):g} {h.get('unit')} {over} it",
+                    "words": f"{h.get('headline')}: the load's {h.get('vehicle_value'):g} {h.get('unit')} is {gap}",
                     "detail": h.get("note"), "grade": "grey",
                     "lon": (h.get("anchor") or [None, None])[0], "lat": (h.get("anchor") or [None, None])[1], "offset": None})
     return out
@@ -554,21 +567,79 @@ class _Line:
         return None
 
 
+#: 1 Dec 2026 (L4 finding 1): a tag's limits.KINDS kind, so a height or width tag is read and printed as the stored
+#: limits are (limits.parse_length / signed_metric / sign_text / gap_words): one reading, one gap, no raw tag name
+LIMIT_KIND = {"maxheight": "height", "maxwidth": "width", "maxweight": "weight", "maxaxleload": "axle", "maxlength": None}
+
+
+def _limit_one(tag, raw, have):
+    """(words, over?) for one tagged limit against the load's figure, or None: 'height 4.0 m (13'0"): the load's
+    3.9 m is 6 cm under 13'0"'. Near (LIMIT_NEAR) and over are judged from the figure the gap is measured from."""
+    what, unit = LIMIT_WORDS[tag]
+    kind = LIMIT_KIND[tag]
+    if kind in ("height", "width"):
+        exact = limits.parse_length(raw)
+        if exact is None:
+            return None
+        signed = str(raw).strip() if limits.is_imperial(raw) else None
+        shown = limits.signed_metric(raw) if signed else exact
+        sign = limits.sign_text(kind, shown, signed)
+    else:
+        shown = _num_tag(raw)
+        if shown is None:
+            return None
+        signed = None
+        sign = limits.sign_text(kind, shown) if kind else f"{shown:g} {unit}"
+    ref = limits.gap_ref(kind, shown, signed)[0]
+    near = LIMIT_NEAR[tag]
+    margin = ref * near if unit == "t" else near
+    if have <= ref - margin:
+        return None
+    return f"{what} {sign}: the load's {have:g} {unit} is {limits.gap_words(kind, have, shown, signed, unit)}"
+
+
 def _limit_words(tags, dims):
-    """'maxheight 4.2 m: the load's height 4.3 m is over it' for each tagged limit the load is over or close to
-    (LIMIT_NEAR); '' when none applies."""
+    """'height 4.0 m (13'0"): the load's 4.2 m is 24 cm over 13'0"' for each tagged limit the load is over or close to
+    (LIMIT_NEAR); '' when none applies. (Was 'maxheight 4.2 m: … is within 0.3 m of it' until 1 Dec 2026: the raw tag,
+    the exact conversion of an imperial sign, and the near-threshold printed as if it were the gap.)"""
     parts = []
-    for tag, (what, unit) in LIMIT_WORDS.items():
-        lim, have = _num_tag(tags.get(tag)), dims.get(tag)
-        if lim is None or have is None:
+    for tag in LIMIT_WORDS:
+        raw, have = tags.get(tag), dims.get(tag)
+        if raw is None or have is None:
             continue
-        near = LIMIT_NEAR[tag]
-        margin = lim * near if unit == "t" else near
-        if have > lim:
-            parts.append(f"{tag} {lim:g} {unit}: the load's {what} {have:g} {unit} is over it")
-        elif have > lim - margin:
-            parts.append(f"{tag} {lim:g} {unit}: the load's {what} {have:g} {unit} is within {margin:g} {unit} of it")
+        w = _limit_one(tag, raw, have)
+        if w:
+            parts.append(w)
     return "; ".join(parts)
+
+
+_OLD_LIMIT = re.compile(r"(maxheight|maxwidth|maxweight|maxaxleload|maxlength) ([\d.]+) (m|t): the load's [a-z ]+? ([\d.]+) (?:m|t) "
+                        r"is (?:over it|within [\d.]+ (?:m|t) of it)")
+_OLD_LIMIT_HIT = re.compile(r"^(?P<head>(?P<label>Height|Width|Weight|Axle weight) limit (?P<val>[\d.]+) (?:m|t)(?: \((?P<signed>[^)]*)\))?[^:]*): "
+                            r"the load's (?P<have>[\d.]+) (?:m|t) is (?:over|exactly at) it$")
+
+
+def _old_limit_part(m):
+    """One older 'maxheight 3.96 m: …' part in today's words. The tag's raw text was not saved: a height or width that
+    is an exact conversion of whole inches and not a one-decimal metric figure (3.96 = 13'0") was signed in feet and
+    inches, and is read so (the next road check stores the tag's own reading)."""
+    tag, val, have = m.group(1), float(m.group(2)), float(m.group(4))
+    raw = m.group(2)
+    if LIMIT_KIND[tag] in ("height", "width"):
+        inches = round(val / 0.0254)
+        if abs(inches * 0.0254 - val) < 0.005 and round(val, 1) != val:
+            raw = limits.imperial_text(val)
+    return _limit_one(tag, raw, have) or m.group(0)
+
+
+_OLD_TAG = re.compile(r"\b(maxheight|maxwidth|maxweight|maxaxleload|maxlength) ([\d.]+) (m|t)\b")
+
+
+def _old_tag_part(m):
+    """A bare older 'maxheight 3 m' (no load figure saved with it) as 'height 3.0 m (9'10")'."""
+    tag, val = m.group(1), float(m.group(2))
+    kind = LIMIT_KIND[tag]
+    return f"{LIMIT_WORDS[tag][0]} " + (limits.sign_text(kind, val) if kind else f"{val:g} {m.group(3)}")
 
 
 def _bbox(geometry, pad_m=STRUCT_PAD_M):
