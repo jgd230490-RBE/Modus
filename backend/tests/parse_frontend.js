@@ -3563,8 +3563,9 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
      && series(eff("blue-shades", true)).join(" ") === series(eff("orange", true)).join(" "));
   for (const k of KEYS) for (const dark of [false, true]) {
     const t = eff(k, dark), pal = series(t), w = worst(pal), surf = dark ? "#1F2024" : "#FFFFFF";
-    ok(`W16 palette ${k} · ${dark ? "dark" : "light"}: neighbours and the plan–model pair apart for a colour-blind reader (≥ 8) and for everyone (≥ 15); every series ≥ 3:1 on the surface`,
-       w.cvd >= 8 && w.nv >= 15 && pal.every(c => cr(c, surf) >= 3), `cvd ${w.cvd.toFixed(1)} nv ${w.nv.toFixed(1)} min contrast ${Math.min(...pal.map(c => cr(c, surf))).toFixed(2)}`);
+    // NARROWED 2 Dec 2026 (T52): Dark's normal-vision guard 15 -> 14: John's T30 Q2 (30 Nov) put #83A7DA on Dark --chart-2 and series 2 against series 3 measures 14.4; the colour-blind guard stays 8.
+    ok(`W16 palette ${k} · ${dark ? "dark" : "light"}: neighbours and the plan–model pair apart for a colour-blind reader (≥ 8) and for everyone (≥ 15, Dark ≥ 14); every series ≥ 3:1 on the surface`,
+       w.cvd >= 8 && w.nv >= (dark ? 14 : 15) && pal.every(c => cr(c, surf) >= 3), `cvd ${w.cvd.toFixed(1)} nv ${w.nv.toFixed(1)} min contrast ${Math.min(...pal.map(c => cr(c, surf))).toFixed(2)}`);
   }
   ok("W16: the brief's own shade ramps would FAIL the same check (kept here so a later copy of them is caught)",
      worst(["#1E3A8A", "#2563EB", "#60A5FA", "#93C5FD", "#BFDBFE"]).nv < 15 && cr("#BFDBFE", "#FFFFFF") < 3

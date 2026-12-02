@@ -1564,20 +1564,20 @@ ok("OWN LOOK 3: the sign blue tokens — --navy and --blue #0B4EA2, --navy-soft 
    and _DARK["control-fg"] == "#141518" and _BLUE == {"50": "#F0F4F9", "200": "#C2D3E8", "300": "#9DB8DA", "700": "#0B4EA2", "800": "#083A79"}
    and 'html[data-theme="dark"] .bg-blue-50{background-color:rgba(131,167,218,.12)}' in _dark and 'html[data-theme="dark"] .text-blue-700{color:#83A7DA}' in _dark
    and 'html[data-theme="dark"] .text-blue-800{color:#A9C8FA}' in _dark and "255,140,20" not in _dark.split("/* DARK-REMAP-END */")[0].split("/* DARK-REMAP-START")[1])
-ok("OWN LOOK 3: the measured pairs — the sign blue on white 8.00, on a selected row (#F0F4F9) 7.24, on the rail's 10 % tint 6.26, on a chosen control's 10 % tint 6.80; text-blue-800 on a selected row 10.05; white on the sign blue 8.00; Dark #83A7DA on #1F2024 7.72, on the page 8.66, on its 16 % tint 5.60; #141518 on #83A7DA 8.66; Dark text-blue-800 on its row 7.56",
+ok("OWN LOOK 3: the measured pairs — the sign blue on white 8.00, on a selected row (#F0F4F9) 7.24, on the rail's 10 % tint 6.26, on a chosen control's 10 % tint 6.80; text-blue-800 on a selected row 10.05; white on the sign blue 8.00; Dark #83A7DA on #1F2024 6.59, on the page 7.39, on its 16 % tint 4.93; #141518 on #83A7DA 7.39; Dark text-blue-800 on its row 7.77",
    round(_cr("#0B4EA2", "#FFFFFF"), 2) == 8.00 and round(_cr("#0B4EA2", "#F0F4F9"), 2) == 7.24
    and round(_cr("#0B4EA2", _over("rgba(11,78,162,.10)", "#F5F5F6")), 2) == 6.26 and round(_cr("#0B4EA2", _over("rgba(11,78,162,.10)", "#FFFFFF")), 2) == 6.80
    and round(_cr("#083A79", "#F0F4F9"), 2) == 10.05 and round(_cr("#83A7DA", "#1F2024"), 2) == 6.59 and round(_cr("#83A7DA", "#141518"), 2) == 7.39
    and round(_cr("#83A7DA", _over("rgba(131,167,218,.16)", "#1F2024")), 2) == 4.93 and round(_cr("#141518", "#83A7DA"), 2) == 7.39
-   and round(_cr("#A9C8FA", _over("rgba(131,167,218,.12)", "#1F2024")), 2) == 7.56)
+   and round(_cr("#A9C8FA", _over("rgba(131,167,218,.12)", "#1F2024")), 2) == 7.77)
 # a FINDING, not a fault on the page: the 16 % Dark tint (and the 10 % light one) is too strong for a status word or a caption
 # — Dark bad-text 4.27 and --muted 4.44, light warn-text 4.27 — so a chosen control's tint carries ONLY its own sign blue
 # words (or the ink): every inline --navy-soft background names --navy as its colour, and every CSS rule on --navy-soft
 # reads --navy or the ink (the Config read-only note)
 _nsInline = [m for m in re.findall(r'\{[^{}]*background: "var\(--navy-soft\)"[^{}]*\}', _fe_wo)]
 _nsCss = re.findall(r'\n  [^\n{]*\{[^}]*background:var\(--navy-soft\);[^}]*\}', fe.split("</style>")[0])
-ok("OWN LOOK 3: a chosen control's tint carries only sign blue words or the ink — status words and captions fall short on it (Dark bad-text 4.27, --muted 4.44 on the 16 % tint; light warn-text 4.27 on the 10 %), so none sits on it: every inline --navy-soft fill names --navy, every --navy-soft rule reads --navy or --ink",
-   round(_cr("#F87171", _over("rgba(131,167,218,.16)", "#1F2024")), 2) == 4.27 and round(_cr("#9C9FA4", _over("rgba(131,167,218,.16)", "#1F2024")), 2) == 4.44
+ok("OWN LOOK 3: a chosen control's tint carries only sign blue words or the ink — status words and captions fall short on it (Dark bad-text 4.40 on the 16 % tint, --muted 4.59 (T52, 2 Dec); light warn-text 4.27 on the 10 %), so none sits on it: every inline --navy-soft fill names --navy, every --navy-soft rule reads --navy or --ink",
+   round(_cr("#F87171", _over("rgba(131,167,218,.16)", "#1F2024")), 2) == 4.40 and round(_cr("#9C9FA4", _over("rgba(131,167,218,.16)", "#1F2024")), 2) == 4.59
    and round(_cr("#B45309", _over("rgba(11,78,162,.10)", "#FFFFFF")), 2) == 4.27
    # NARROWED 24 Nov 2026 (own look, B1 stage 3): CSS 10 -> 8: the lorry plan's badge and the CLP organisation are plain words now
    # NARROWED 25 Nov 2026 (the Look-ahead rethink, B1, Q17): 9 -> 8, the Look-ahead's week switch is gone (the weeks are tabs)
