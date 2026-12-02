@@ -1248,7 +1248,7 @@ def build(data, impact="higher", pictures=True, acc=None, appendices=True):
         D.table(["Route", "From → to", dist_head, "Lorry", "Months", "Loads"],
                 [[r["route_id"], f"{r['from']} → {r['to']}", (n(r["distance"]) if r["distance"] is not None else "not drawn"),
                   ", ".join(r["vehicles"]), period_words(r["first"], r["last"]), n(r["trips"])] for r in d["routes"]],
-                widths=[1.5, 6, 1.5, 4, 3.5, 1.5], numeric=(2, 5))
+                widths=[1.5, 5.7, 1.5, 4, 3.5, 1.8], numeric=(2, 5))
         if T["between"]:
             D.p(f"{n(T['between'])} loads run between sites in this plan; they are counted once.")
         D.src("Each route is the lorry route for its vehicle's size and weight. Each route has a driver route sheet.")
