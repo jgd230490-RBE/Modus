@@ -2090,7 +2090,7 @@ def lookahead_page(bucket: str = "commit", route_id: Optional[str] = None,
 
 
 @app.get("/api/lookahead/geometry")
-def lookahead_geometry(ids: str = "", vehicles: str = "", bucket: str = "commit"):
+def lookahead_geometry(ids: str = "", vehicles: str = "", bucket: str = "commit", day: str = ""):
     """
     10 Sep — the Commit view's week map. `ids` = comma-separated route ids (the lines the
     caller already sees), `vehicles` = the matching vehicle types, aligned by position and
@@ -2108,8 +2108,16 @@ def lookahead_geometry(ids: str = "", vehicles: str = "", bucket: str = "commit"
         wk = days.bucket_dates(mi, wi) if mi is not None else None
     except Exception:
         wk = None
-    return _staff_json("lookahead/geometry", {"ids": id_list, "veh": veh, "bucket": bucket},
-                       lambda: {"routes": lookahead.week_geometry(id_list, veh, days=wk)})
+    # 30 Nov 2026 (S3 review): `day` (the Dashboard's Today map only, an ISO date): the way back's rails are worked out
+    # and the rails drawn only where a closure's way round is in force that day; the Look-ahead sends none (the week)
+    import datetime as _dt
+    try:
+        on = _dt.date.fromisoformat(day) if day else None
+    except ValueError:
+        on = None
+    return _staff_json("lookahead/geometry", {"ids": id_list, "veh": veh, "bucket": bucket, "day": on.isoformat() if on else ""},
+                       lambda: {"routes": lookahead.week_geometry(id_list, veh, days=wk, way_round=True,
+                                                                  way_back=on is not None, on_day=on)})
 
 
 @app.get("/api/forecast-weeks/restrictions")
