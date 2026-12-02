@@ -1430,6 +1430,7 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .row-st.rs-draft i{background:transparent;border:2px solid var(--st-none);}
   [data-route-notes] .row-st, [data-busy-in-use] .row-st{white-space:normal;}   /* 26 Nov 2026 (B1): a long status word wraps in a narrow cell, its shape kept on the first line */
   .st-sent .row-st{font-size:14px;white-space:normal;}   /* 30 Nov 2026 (L4 T32): a status sentence that was coloured words alone (Stockpiles, the Carbon planner's result) takes the status form at its old 14 px */
+  [data-review-history] .row-st{white-space:normal;}   /* 1 Dec 2026 (L4 T37): a decision in the reviewer's History wraps in its cell, its shape kept */
   .sheet-words.warn-line>span:first-child::before{width:8px;height:8px;margin:0 6px 1px 1px;}
   .st-line.st-warn{color:var(--warn-text);} .st-line.st-warn>i:first-child{display:inline-block;width:9px;height:9px;margin:0 8px 1px 1px;background:var(--gold);transform:rotate(45deg);}   /* 26 Nov 2026 (B1): a status sentence, its shape first, no box */
   /* 16 Nov 2026 (step 1b): the best option card on Data -> Routes. A collision row never takes a status tint (R5, 16 Oct;
@@ -6260,6 +6261,10 @@ function ConcernsPage({ onCount }){
   const [adding, setAdding] = useState(null);
   const [note, setNote] = useState(null);
   const headRef = useRef(null), addRef = useRef(null), openerRef = useRef(null);
+  // 1 Dec 2026 (L4 T37, F1b): typed words are never dropped by moving about the page. The new concern's form and each
+  // concern's half-typed reply are kept aside (one draft each) when another concern opens or "+ Add a concern" is pressed,
+  // and come back when that form or concern is opened again; only Cancel, a save or a recorded reply empties them
+  const drafts = useRef({ add: null, reply: {} });
   useEffect(() => {
     let live = true;
     const q = new URLSearchParams();
@@ -6285,8 +6290,17 @@ function ConcernsPage({ onCount }){
   const list = data.concerns || [], kinds = data.kinds || {}, outcomes = data.outcomes || {}, st = data.settings || {};
   const routes = data.routes || [], routeWords = (id) => ((routes.find(r => r.id === id) || {}).words || "");
   const where = (c) => [c.route_id ? `${c.route_id}${routeWords(c.route_id) ? " " + routeWords(c.route_id) : ""}` : "", c.area_name].filter(Boolean).join(" · ") || (c.lat != null ? "Pin, no route near" : "—");
-  const openOne = (c, e) => { openerRef.current = e && e.currentTarget; setAdding(null); setReply({ words: "", at: cnNowLocal() }); setOutcome(""); setOpenId(c.id); };
-  const closeOne = () => { setOpenId(null); setOne(null); if(openerRef.current && openerRef.current.focus) try { openerRef.current.focus(); } catch(e){} };
+  const blankReply = () => ({ words: "", at: cnNowLocal() });
+  const keepReply = () => { if(!openId) return; if(reply.words.trim()) drafts.current.reply[openId] = reply; else delete drafts.current.reply[openId]; };
+  const keepAdd = () => { if(adding) drafts.current.add = adding; };
+  const openOne = (c, e) => { openerRef.current = e && e.currentTarget; keepReply(); keepAdd(); setAdding(null); setReply(drafts.current.reply[c.id] || blankReply()); setOutcome(""); setOpenId(c.id); };
+  const startAdd = () => {
+    if(adding){ if(addRef.current) addRef.current.focus(); return; }     // an open form is never reset: the focus goes to it
+    keepReply(); setOpenId(null); setReply(blankReply());
+    setAdding(drafts.current.add || { ...CN_BLANK, happened_on: cnNowLocal().slice(0, 10) });
+  };
+  const cancelAdd = () => { drafts.current.add = null; setAdding(null); };
+  const closeOne = () => { keepReply(); setOpenId(null); setOne(null); if(openerRef.current && openerRef.current.focus) try { openerRef.current.focus(); } catch(e){} };
   const act = (path, body, what, done) => postJSON(path, body)
     .then(c => { say(true, done || "Saved."); setOne(c && c.id ? c : null); setTick(t => t + 1); return true; })
     .catch(e => { say(false, errSay(what, e)); return false; });
@@ -6303,7 +6317,7 @@ function ConcernsPage({ onCount }){
   const saveAdd = () => {
     const f = adding;
     postJSON("/concerns", { ...f, route_id: f.route_id || null, happened_time: f.happened_time || null, registration: f.registration || null })
-      .then(c => { say(true, `Added as ${c.id}.`); setAdding(null); setTick(t => t + 1); setOpenId(c.id); })
+      .then(c => { say(true, `Added as ${c.id}.`); drafts.current.add = null; setAdding(null); setReply(blankReply()); setTick(t => t + 1); setOpenId(c.id); })
       .catch(e => say(false, errSay("The concern was not added.", e)));
   };
   const setF = (k) => (e) => setFlt(f => ({ ...f, [k]: e.target.value }));
@@ -6315,7 +6329,7 @@ function ConcernsPage({ onCount }){
   return (
     <div className="max-w-7xl mx-auto p-6 pb-2" data-page="concerns">
       <PageHeader title="Concerns" kicker="Track" subtitle="From the public map, email, phone or in person."
-        actions={<button type="button" className="btn-pri" data-concern-add="1" onClick={() => { setOpenId(null); setAdding({ ...CN_BLANK, happened_on: cnNowLocal().slice(0, 10) }); }}>+ Add a concern</button>} />
+        actions={<button type="button" className="btn-pri" data-concern-add="1" onClick={startAdd}>+ Add a concern</button>} />
       {note && <p className="text-sm mb-3" style={{ color: note.ok ? "var(--ok-text)" : "var(--bad-text)" }} role="status">{note.text}</p>}
       {!st.on && <p className="text-sm text-slate-600 mb-3" data-concern-off="1">The public map's form is off. Switch it on in Config → Map and bulletin → Contact lines.</p>}
       {adding && (
@@ -6344,7 +6358,7 @@ function ConcernsPage({ onCount }){
           </div>
           <div className="flex gap-2 mt-3">
             <button type="button" className="btn-pri" onClick={saveAdd} data-concern-save="1">Add</button>
-            <button type="button" className="btn-sec" onClick={() => setAdding(null)}>Cancel</button>
+            <button type="button" className="btn-sec" onClick={cancelAdd}>Cancel</button>
           </div>
         </div>
       )}
@@ -6361,7 +6375,7 @@ function ConcernsPage({ onCount }){
                 {one.words || <span className="text-slate-500">The words were deleted with the personal details.</span>}</p>
               <p className="text-[13px] text-slate-500 mb-2">{where(one)}{one.route_set_by === "pin" ? " (nearest to the pin)" : ""}
                 {one.lat != null ? ` · pin ${Number(one.lat).toFixed(4)}, ${Number(one.lon).toFixed(4)}` : ""}</p>
-              <p className="text-[13px] text-slate-500 mb-3">Registration: {one.registration || "not given"}. Received {fmtWhen(one.received_at)} by {one.source_text}.</p>
+              <p className="text-[13px] text-slate-500 mb-3">Registration: {one.registration || "not given"}. Received {fmtWhen(one.received_at)} {one.source_how || ("by " + one.source_text)}.</p>
               <h3 className="font-semibold text-slate-800 mb-1">Contact</h3>
               {one.personal_deleted_at || one.contact_deleted_at
                 ? <p className="text-sm text-slate-600 mb-3">Personal details deleted on {cnDay(one.personal_deleted_at || one.contact_deleted_at)}.</p>
@@ -6423,7 +6437,7 @@ function ConcernsPage({ onCount }){
       ) : (
         <div className="card overflow-x-auto">
           <table className="tbl" data-concerns-table="1">
-            <thead><tr><th>Concern</th><th>Kind</th><th>Where</th><th>Status</th><th className="num">First reply</th><th className="w-10"><span className="sr-only">Actions</span></th></tr></thead>
+            <thead><tr><th>Concern</th><th>Kind</th><th>Where</th><th>Status</th><th className="num">First reply (working days)</th><th className="w-10"><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>
               {list.map(c => {
                 const [word, tone] = CN_STATUS[c.status] || [c.status, "none"];
@@ -7422,6 +7436,9 @@ function ClpPage({ access }){
             nothing that writes sits next to Download draft */}
         <RowMenu name={c.name + " · " + teamWord(c)}>
           <button type="button" onClick={() => draft(c)} disabled={!!building}>Download draft</button>
+          {/* 1 Dec 2026 (L4 T37, Q-F21, John: yes): the latest issue's own file, second, after the draft (it only reads) */}
+          {c.issues > 0 && <button type="button" disabled={!!building} data-clp-issue-dl={c.last_issue ? c.last_issue.no : c.issues}
+            onClick={() => download(c, `issues/${c.last_issue ? c.last_issue.no : c.issues}.docx`, "The issue did not download.")}>Download Issue {c.last_issue ? c.last_issue.no : c.issues} (Word)</button>}
           <button type="button" onClick={() => openNotes(c)}>Notes and tasks{tk(c).open > 0 ? ` (${tk(c).open} open)` : ""}</button>
           {c.issues > 0 && <button type="button" onClick={() => openHistory(c)}>Document history</button>}
           {(appr || canEdit || data.team) && <hr className="row-menu-sep" data-clp-menu-sep="1" />}
@@ -8577,7 +8594,7 @@ function ReviewPage({ role }){
                 <button type="button" className="btn-pri" disabled={busy} data-review-accept={n}
                   onClick={() => { if(window.confirm(`Accept Issue ${n} of the ${open.name} CLP for ${open.group_name}?`))
                     send("POST", "decision", { issue_no: n, decision: "accepted", words: null }, "Not accepted.", `Issue ${n} accepted.`); }}>Accept Issue {n}</button>
-                <button type="button" className="btn-sec" disabled={busy} data-review-return={n} style={{ color: "var(--bad-text)" }}
+                <button type="button" className="btn-sec" disabled={busy} data-review-return={n}
                   onClick={() => { setMsg(null); setRet(""); }}>Return with comments…</button>
               </div>
             )}
@@ -8590,9 +8607,10 @@ function ReviewPage({ role }){
             <tbody>{open.issues.map(i => (
               <tr key={i.no}><td className="tabular-nums">Issue {i.no}</td>
                 <td style={{ whiteSpace: "normal", minWidth: 240 }}>Sent to {open.group_name}{i.sent_by ? ` by ${i.sent_by}` : ""}
-                  {(i.decisions || []).map((d, k) => <span key={k} className="block text-[13px]" style={{ color: d.decision === "returned" ? "var(--bad-text)" : "var(--ok-text)" }}>
-                    {d.word} by {d.by}{d.words ? <>: “{d.words}”</> : null}</span>)}
-                  {!(i.decisions || []).length && <span className="block text-[13px] text-slate-500">Waiting</span>}</td>
+                  {/* 1 Dec 2026 (L4 T37): each decision and Waiting take the status's shape and word (they were colour alone) */}
+                  {(i.decisions || []).map((d, k) => <span key={k} className="block text-[13px]" data-review-history-st={d.decision}>
+                    <RowStatus word={`${d.word} by ${d.by}`} tone={d.decision === "returned" ? "bad" : "ok"} more={0} />{d.words ? <>: “{d.words}”</> : null}</span>)}
+                  {!(i.decisions || []).length && <span className="block text-[13px]" data-review-history-st="waiting"><RowStatus word="Waiting" tone="none" more={0} /></span>}</td>
                 <td className="tabular-nums">{clpDay(i.sent_at)}{i.at ? ` – ${clpDay(i.at)}` : ""}</td>
                 <td>{i.no !== n && <button type="button" className="btn-sec" style={{ width: "auto", height: "auto", padding: "4px 10px" }}
                   aria-label={`Download Issue ${i.no}`} onClick={() => download(i.no)}>Download</button>}</td></tr>))}</tbody>
@@ -8600,7 +8618,7 @@ function ReviewPage({ role }){
         </div>
         <div className="card p-4 mb-4" data-review-notes="1">
           <h3 className="clp-h3" style={{ marginTop: 0 }}>Notes and tasks</h3>
-          <p className="text-[13px] text-slate-500 mb-1">Your group and {scheme}'s planners and admins.</p>
+          <p className="text-[13px] text-slate-500 mb-1">Your group and the contractor's planners and admins.</p>
           <h3 className="clp-h3">Tasks <span className="font-normal text-slate-500">{tc.ours} open for your group · {tc.theirs} open for the contractor</span></h3>
           {openT.length > 0 && (
             <div className="overflow-x-auto"><table className="tbl clp-tasks" data-review-tasks="1">
