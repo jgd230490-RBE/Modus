@@ -112,7 +112,8 @@ ok("A2 the one grey #7B7E85 2.6 px on a 5 px white casing, an × in ink #1F2024 
   // REVERSED 2 Dec 2026 (S1, John: "Over the marks"): the plate is added on TOP (no before layer); raiseMarks keeps it over the marks
   ok("⭐ A9 its layers (casing, line, crosses, end bars) go UNDER the forecast casing, so every line is drawn over it; the closure plate is added on top",
      low.length === 4 && low.every(x => x.before === 'forecast-casing') && low.map(x => x.l.id).join() === 'div-usual-casing,div-usual,div-usual-x,div-usual-ends'
-     && !!plate && plate.before === undefined && html.includes("RLSP.plate.ink_dark : RLSP.plate.ink } });   // the top: raiseMarks keeps it over the marks")
+     // NARROWED 2 Dec 2026 (S1, John: "Yes, two lines"): its paint gains the slide's screen axes (section G)
+     && !!plate && plate.before === undefined && html.includes("'text-translate-anchor': 'viewport', 'icon-translate-anchor': 'viewport' } });   // the top: raiseMarks keeps it over the marks")
      && !html.includes("rlPlateBefore"), u.map(x => [x.l.id, x.before]));
   // 28 Nov 2026 (build S1, the built picture): the diamond is a drawn picture in the way round's amber (the font drew a speck),
   // and the plate is moved to the top each time it is placed, over the basemap's names
@@ -318,6 +319,62 @@ console.log("F. The review of 30 Nov");
      && /\.rl-tile\{[^}]*background:var\(--rl-public-map-month-line-casing-dark\)/.test(html) && !/\.rl-tile\{[^}]*#141518/.test(html)
      && RLSP.edges.hollow_white === 1.8 && RLSP.pick.photo_saturation === -0.35 && RLSP.peak_hours_road.end_bar_size === 16);
   ok("⭐ F6 the haul stretches' cut-out on a dark ground is the one Dark edge #141518", RLSP.haul_stretch.eraser_dark === '#141518');
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// 2 Dec 2026 (S1, John, in the plan session's chat: "Yes, two lines"): on a narrow screen the closure plate's dates go on a
+// second line and the plate slides sideways just far enough to sit inside the screen; nothing changes at a desk width
+console.log("G. The closure plate on a narrow screen");
+{
+  // each function alone, cut at its own closing brace (the slice fnSrc takes runs on to the next function)
+  const fnOnly = (n) => { const t = fnSrc(n), j = t.indexOf("\n    }"); return j > 0 ? t.slice(0, j + 6) + "\n" : t; };
+  ok("⭐ G1 the width it switches at and the margin are the table's (plate row: narrow_below 768, screen_margin 8), read by the page, never typed",
+     RLSP.plate.narrow_below === 768 && RLSP.plate.screen_margin === 8
+     && fnOnly("rlPlateNarrow").includes("< RLSP.plate.narrow_below") && fnOnly("rlPlateShift").includes("RLSP.plate.screen_margin")
+     && !/narrow_below\s*[:=]\s*\d|clientWidth\s*<\s*\d/.test(fnOnly("rlPlateNarrow") + fnOnly("rlPlateShift") + fnOnly("placeDivPlate")));
+  // placeDivPlate run against a stub map of a given width
+  const plateAt = (W) => {
+    const sent = {}, lay = {};
+    const m = { getSource: () => ({ setData: (d) => { sent.d = d; } }), getLayer: () => ({}), getCanvas: () => ({ clientWidth: W }),
+      setLayoutProperty: (id, k, v) => { lay[k] = v; }, setPaintProperty: () => {}, project: () => ({ x: 100, y: 100 }) };
+    const fit = { box: null, pt: null, dirty: false, wired: false };
+    const leg = { properties: { route_id: 'R8', div_when: '5 Oct 2026 – 17 Dec 2027, then', div_because: 'A47 at the new Tilton junction: closed' } };
+    const env = { map: m, selectedRouteId: 'R8', DIV_USUAL: { fc: { features: [{ properties: { route_id: 'R8' }, geometry: { coordinates: [[0, 0], [1, 1], [2, 2]] } }] } },
+      a1_data: { features: [leg] }, netDark: () => false, rlDiamond: () => 'rl-diamond', RLSP, PLATE_FIT: fit };
+    const names = Object.keys(env);
+    const fns = new Function(...names, fnOnly("rlPlateNarrow") + fnOnly("rlPlateShift") + fnOnly("rlPlateSlide") + fnOnly("placeDivPlate") + "\nreturn { placeDivPlate };")(...names.map(k => env[k]));
+    fns.placeDivPlate();
+    return { tail: sent.d && sent.d.features[0] && sent.d.features[0].properties.tail, maxw: lay['text-max-width'], fit };
+  };
+  const ph = plateAt(390), sm = plateAt(320), dk = plateAt(1366);
+  ok("⭐ G2 below the width the plate's words break: '◆ Closed  <road>' over the dates (390 px and 320 px)",
+     ph.tail === '   A47 at the new Tilton junction\n5 Oct 2026 to 17 Dec 2027' && sm.tail === ph.tail, [ph.tail, sm.tail]);
+  ok("⭐ G3 at a desk width the plate is one line as before, and its words keep their room (text-max-width 60)",
+     dk.tail === '   A47 at the new Tilton junction   5 Oct 2026 to 17 Dec 2027' && dk.maxw === 60, [dk.tail, dk.maxw]);
+  ok("G4 on a narrow screen the road's name may wrap at its spaces within the screen's room less the margins and the plate's padding",
+     Math.abs(ph.maxw - (390 - 16 - 16) / 12) < 1e-9 && Math.abs(sm.maxw - (320 - 16 - 16) / 12) < 1e-9, [ph.maxw, sm.maxw]);
+  // the slide's arithmetic: the plate's box 130 px each side of its point (two lines, measured on the built page: 260 px)
+  const shift = (px, W, box) => new Function('PLATE_FIT', 'RLSP', fnOnly("rlPlateShift") + "\nreturn rlPlateShift;")({ box }, RLSP)(px, W);
+  const B = { l: 130, r: 130 }, inside = (px, W, b) => { const d = shift(px, W, b); return [px - b.l + d, px + b.r + d]; };
+  const a390 = inside(91, 390, B), a320 = inside(56, 320, B), right = inside(330, 390, B), mid = shift(195, 390, B);
+  ok("⭐ G5 the plate's box ends inside the screen, 8 px in: at 390 px (its point 91 px in) and at 320 px (56 px in), and near the right edge",
+     a390[0] === 8 && a390[1] <= 382 && a320[0] === 8 && a320[1] <= 312 && right[1] === 382 && right[0] >= 8, [a390, a320, right]);
+  ok("G6 a plate that already fits does not move, and one wider than the room keeps its START in view",
+     mid === 0 && inside(300, 200, { l: 150, r: 150 })[0] === 8, [mid]);
+  ok("⭐ G7 no slide at a desk width (1366 px), even where the plate runs off the edge: nothing a person sees at a desk changes",
+     shift(91, 1366, B) === 0 && shift(1300, 1366, B) === 0 && shift(10, 768, B) === 0 && shift(10, 767, B) > 0);
+  // the handlers: wired once (a basemap switch keeps the map, so they must not pile up), on every move, after each draw, at a resize
+  const on = []; const wm = { on: (e, f) => on.push(e) };
+  const wire = new Function('map', 'PLATE_FIT', 'placeDivPlate', 'rlPlateSlide', 'rlPlateMeasure', fnOnly("rlPlateWire") + "\nreturn rlPlateWire;")(wm, { wired: false }, () => {}, () => {}, () => {});
+  wire(); wire(); wire();
+  ok("⭐ G8 the slide is worked out again at every map move, after each draw (a month step, a pick, a look or basemap change) and at a resize or a phone turned; wired ONCE",
+     on.join() === 'move,idle,resize' && html.includes("PLATE_FIT.dx = undefined;      // a new layer has no slide yet\n        rlPlateWire();")
+     && fnOnly("placeDivPlate").includes("rlPlateSlide();") && fnOnly("rlPlateWire").includes("placeDivPlate()"), on);
+  ok("G9 the slide moves the plate and its words together, on the screen's axes, and still never its place in the layer order",
+     /'text-translate', \[dx, 0\]/.test(fnOnly("rlPlateSlide")) && /'icon-translate', \[dx, 0\]/.test(fnOnly("rlPlateSlide"))
+     && html.includes("'text-translate-anchor': 'viewport', 'icon-translate-anchor': 'viewport'") && !/moveLayer\('div-plate'/.test(html));
+  ok("G10 the box is read from what the map drew, from its own point outwards, and kept until the plate changes (its words keep their size at every zoom)",
+     fnOnly("rlPlateMeasure").includes("queryRenderedFeatures([x, y], { layers: ['div-plate'] })") && fnOnly("placeDivPlate").includes("PLATE_FIT.box = null; PLATE_FIT.dirty = out.length > 0;"));
 }
 
 // ---------------------------------------------------------------------------------------------------------------

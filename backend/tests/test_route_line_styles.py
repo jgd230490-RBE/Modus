@@ -357,7 +357,11 @@ PINNED = {'loaded_leg': {'public_map': {'color': '#0051C4',
                           'on_fill_dark': '#26324A',
                           'on_ink': '#0B4EA2',
                           'on_ink_dark': '#8AB4F8',
-                          'corner': 6}},
+                          'corner': 6,
+                          # NARROWED 2 Dec 2026 (S1, John: "Yes, two lines"): below this width (CSS px) the closure plate
+                          # breaks onto two lines and slides to sit this many px inside the screen
+                          'narrow_below': 768,
+                          'screen_margin': 8}},
  'holding_chevrons': {'public_map': {'glyph': '›',
                                      'size': 18,
                                      'spacing': 34,

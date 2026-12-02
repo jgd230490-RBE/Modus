@@ -255,7 +255,11 @@ ROLES = {
         "public_map": {"fill": "#FFFFFF", "fill_dark": "#1F2024", "edge": "#C6C8CC", "edge_dark": "#4B4D52",
                        "ink": "#1F2024", "ink_dark": "#E6E7EA", "ink_soft": "#44464B", "ink_soft_dark": "#C9CACE",
                        "on_fill": "#E7EDF6", "on_fill_dark": "#26324A",
-                       "on_ink": "#0B4EA2", "on_ink_dark": "#8AB4F8", "corner": 6},
+                       "on_ink": "#0B4EA2", "on_ink_dark": "#8AB4F8", "corner": 6,
+                       # 2 Dec 2026 (S1, John: "Yes, two lines"): on a screen narrower than narrow_below (CSS px) the closure
+                       # plate's words break, the dates on a second line, and the plate slides sideways just far enough to sit
+                       # screen_margin px inside the screen
+                       "narrow_below": 768, "screen_margin": 8},
     },
     # ---- the rest ------------------------------------------------------------------------------------------------
     "holding_chevrons": {
