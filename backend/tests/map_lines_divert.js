@@ -126,7 +126,8 @@ ok("A2 the one grey #7B7E85 2.6 px on a 5 px white casing, an × in ink #1F2024 
   // REVERSED 2 Dec 2026 (S1, John, in the plan session's chat: "Over the marks"): the plate's one place is the top, just OVER
   // the site marks (it pinned "just UNDER the site marks", 30 Nov); still kept by raiseMarks in one pass, never a move of its own
   ok("⭐ A9c the plate's ONE place: over the basemap's names, the lines AND the site marks (the top); raiseMarks keeps it there with them in one pass",
-     /const present = MARK_LAYERS\.concat\(\['div-plate'\]\)\.filter/.test(fnSrc("raiseMarks"))
+     // NARROWED 2 Dec 2026 (L4 T18): the over-capacity ring joins the marks, just under the plate (the plate stays the top)
+     /const present = MARK_LAYERS\.concat\(\['cond-ring', 'div-plate'\]\)\.filter/.test(fnSrc("raiseMarks"))
      && !/\['div-plate'\]\.concat\(MARK_LAYERS\)/.test(html) && fnSrc("rlPlateBefore") === ""
      && (html.match(/moveLayer\('div-plate'/g) || []).length === 0);
   // 2 Dec 2026 (S1): the same, RUN: raiseMarks against a stub map whose plate lies under the marks (as 554c2f2 left it)

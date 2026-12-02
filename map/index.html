@@ -80,6 +80,12 @@
         html[data-look="dark"] .drawer-tab.active{ background:var(--navy-soft); color:var(--navy); }
         html[data-look="dark"] .mapboxgl-ctrl.mapboxgl-ctrl-attrib{ background:rgba(31,32,36,.72); }
         html[data-look="dark"] .mapboxgl-ctrl-attrib a{ color:#C9CACE; }
+        /* 2 Dec 2026 (L4 T18, card 3): the folded credit (fitCredit), opened: IBM Plex Sans 12 px, kept clear of the logo */
+        .mapboxgl-ctrl-attrib.ws-credit-fold.mapboxgl-compact-show{ font:12px/1.4 var(--f-text); max-width:min(560px, calc(100vw - 440px)); }
+        /* its button: the page's own "i" in a ring (as .info-i), not the library's filled disc */
+        .mapboxgl-ctrl-attrib.ws-credit-fold .mapboxgl-ctrl-attrib-button{ background:var(--surface) none !important; border-radius:50%;
+            box-shadow:inset 0 0 0 1.5px var(--ctl-edge); display:grid; place-items:center; }
+        .mapboxgl-ctrl-attrib.ws-credit-fold .mapboxgl-ctrl-attrib-button::before{ content:"i"; content:"i" / ""; color:var(--ink-2); font:italic 600 12px/1 Georgia,'Times New Roman',serif; }
         *{ box-sizing:border-box; }
         body { margin:0; padding:0; font-family:var(--f-text); background:var(--bg); color:var(--ink); overflow:hidden; -webkit-font-smoothing:antialiased; }
         /* 9 Nov 2026 (UI critique finding 2, card 2): the page never scrolls. body's overflow:hidden only stopped the wheel:
@@ -230,6 +236,11 @@
         .kpi-title{ font-size:16px; font-weight:600; color:var(--navy-deep); line-height:1.2;
                     letter-spacing:-.01em; min-width:120px; white-space:nowrap; }
         .kpi-title:empty{ display:none; }
+        /* 2 Dec 2026 (L4 T18, card 1): a failed start-up, one sentence with the bad square in the title's place */
+        .kpi-fail{ display:flex; align-items:center; gap:7px; font-size:14px; font-weight:500; color:var(--ink); line-height:1.3; min-width:0; }
+        .kpi-fail[hidden]{ display:none; }
+        .kpi-fail-sq{ flex:none; width:9px; height:9px; background:var(--accent); }
+        #kpi-hud.start-failed .kpi-title{ display:none; }
         .kpi-sub{ display:block; font-size:12px; font-weight:400; color:var(--muted); margin-top:2px; }
         /* 10 Nov 2026 (claude/map-first-view, Idea 3): "Approved plan · updated 31 Oct" carries an "i"; its box hangs under the
            title block, over the map (the bar is 72 px tall and cannot hold it) */
@@ -258,11 +269,11 @@
            one of those hairlines, and every label has one weight. No thick line: the bar sits under the demo rule. */
         @media (min-width:1024px){
             #kpi-cards, #kpi-cards .kpi-row{ gap:0; align-self:stretch; align-items:stretch; }
-            #kpi-cards .kpi-card{ display:flex; flex-direction:column; justify-content:center; padding:0 10px; border-left:1px solid var(--line); }
+            #kpi-cards .kpi-card{ display:flex; flex-direction:column; justify-content:flex-start; padding:6px 10px 0; border-left:1px solid var(--line); }   /* 2 Dec 2026 (L4 T18, card 8): top-aligned always (the chip state's rule), a two-line label wraps downward */
             #kpi-cards .kpi-card[hidden]{ display:none; }   /* display:flex beats the hidden attribute (the Material card in a vehicles unit) */
             #kpi-cards .kpi-sep{ display:none; }
         }
-        @media (min-width:1024px) and (max-width:1279px){ #kpi-cards .kpi-card{ padding:0 8px; } }
+        @media (min-width:1024px) and (max-width:1279px){ #kpi-cards .kpi-card{ padding:6px 8px 0; } }
         /* 24 Nov 2026 (John: "Fix it tonight"): with the conditions chip showing, the cards were squeezed to their longest word (a label
            on three lines, its figure higher than the rest) and the last ones ran under the chip. While the chip shows, a card keeps its
            own width (a label at most 104 px, so two lines), the cards wrap, and every row after the first is cut off whole by the bar's
@@ -817,7 +828,7 @@
         .tl-looplbl{ margin-top:10px; font-size:14px; color:var(--ink); line-height:1.3; min-height:18px; }
         .tl-looplbl b{ font-weight:600; }
         .tl-railwrap{ position:relative; margin-top:18px; }
-        .tl-loop{ position:absolute; top:-14px; height:11px; border:1.5px solid #1F2024; border-bottom:0; border-radius:3px 3px 0 0; pointer-events:none; }
+        .tl-loop{ position:absolute; top:-14px; height:11px; border:1.5px solid var(--ink); border-bottom:0; border-radius:3px 3px 0 0; pointer-events:none; }
         .tl-rail{ display:flex; height:30px; border:1px solid var(--ctl-line); border-radius:3px; overflow:hidden; background:var(--surface-2); cursor:pointer; touch-action:none; user-select:none; }
         .tl-rail i{ flex:1; position:relative; border-left:1px solid #EFEDEA; display:block; }
         .tl-rail i:first-child{ border-left:0; }
@@ -827,8 +838,8 @@
         .tl-rail i.now:not(.vol){ background:rgba(31,32,36,.18); }
         .tl-rail i.cl:before{ content:""; position:absolute; left:50%; top:3px; margin-left:-5px; border-left:5px solid transparent; border-right:5px solid transparent; border-bottom:8px solid #D97706; }
         .tl-rail i.oc:after{ content:""; position:absolute; left:50%; bottom:3px; margin-left:-4px; width:8px; height:8px; border-radius:50%; background:#DC2626; }
-        .tl-playhead{ position:absolute; top:-8px; width:0; height:48px; border-left:2px solid #1F2024; margin-left:-1px; pointer-events:none; transition:left .2s ease; }
-        .tl-playhead:before{ content:""; position:absolute; left:-8px; top:-9px; border-left:7px solid transparent; border-right:7px solid transparent; border-top:9px solid #1F2024; }
+        .tl-playhead{ position:absolute; top:-8px; width:0; height:48px; border-left:2px solid var(--ink); margin-left:-1px; pointer-events:none; transition:left .2s ease; }
+        .tl-playhead:before{ content:""; position:absolute; left:-8px; top:-9px; border-left:7px solid transparent; border-right:7px solid transparent; border-top:9px solid var(--ink); }   /* 2 Dec 2026 (L4 T18, card 2b): the ink token, light on Dark's bar */
         @media (prefers-reduced-motion:reduce){ .tl-playhead{ transition:none; } }
         /* the range is the keyboard's and the screen reader's control of the month; the rail above is the pointer's */
         #timeline-bar .tl-railwrap input[type=range]{ position:absolute; width:1px; height:1px; min-width:0; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0; flex:none; }
@@ -1106,6 +1117,12 @@
             .light-btn{ min-height:44px; }                   /* 28 Oct 2026 (8d): the Light buttons are finger-sized on a phone */
             .mapboxgl-ctrl-top-right{ top:calc(var(--notice-h, 0px) + 64px) !important; }
             .mapboxgl-ctrl-group button{ width:44px; height:44px; }
+            /* 2 Dec 2026 (L4 T18, card 7): Dark, phone: the map library's plus, minus, compass and area buttons take the tokens
+               "Layers" uses (surface, line, ink), not white; light is unchanged */
+            html[data-look="dark"] .mapboxgl-ctrl-group{ background:var(--surface); box-shadow:0 0 0 1px var(--line); }
+            html[data-look="dark"] .mapboxgl-ctrl-group button + button{ border-top-color:var(--line); }
+            html[data-look="dark"] .mapboxgl-ctrl-group button .mapboxgl-ctrl-icon{ filter:invert(1) brightness(1.6); }
+            html[data-look="dark"] .secsel-ctrl-btn::before{ border-color:var(--ink); }
             /* wording review (12 Oct): the bottom sheet sits over the map's foot, where Mapbox draws its logo and the
                attribution (Mapbox, OpenStreetMap and, with a council layer on, the ONS / OS licence lines): both ride
                above the sheet, at its measured height (syncSheetHeight) */
@@ -1186,7 +1203,7 @@
             .m-chips-row .month-chip{ min-width:48px; padding:0 10px; flex:0 0 auto; }   /* 48 px targets; a long tenant scrolls the row */
             .m-play{ flex:0 0 48px; width:48px; height:48px; border-radius:6px; border:0; background:var(--action); color:var(--action-fg); font-size:18px; cursor:pointer; }
             /* 28 Oct 2026: the row now scrolls to the month on screen, so Play stays pinned at its left end, the chips passing under it */
-            .m-chips-row .m-play{ position:sticky; left:0; z-index:1; box-shadow:0 0 0 8px #fff; }
+            .m-chips-row .m-play{ position:sticky; left:0; z-index:1; box-shadow:0 0 0 8px var(--surface); }   /* 2 Dec 2026 (L4 T18, card 7): the sheet's surface (was white in Dark) */
             .route-card h3{ margin:4px 0 2px; font-size:16px; }
             .route-card .rc-sub{ color:var(--muted); margin-bottom:8px; }
             .route-card dl{ display:grid; grid-template-columns:1fr auto; gap:6px 12px; margin:0 0 10px; }
@@ -1609,6 +1626,8 @@
      filter. Source: /api/public/month-kpis, Approved only, never actuals. Empty month ->
      one sentence, no zeros. The breakdown rows live in the sidebar (#kpi-moving). -->
 <div id="kpi-hud">
+    <!-- 2 Dec 2026 (L4 T18, card 1): shown only when start-up fails (startFailed), in the title's place -->
+    <div class="kpi-fail" id="kpi-fail" role="alert" hidden><span class="kpi-fail-sq" aria-hidden="true"></span>The map did not load fully. Reload the page.</div>
     <div class="kpi-title" id="kpi-title" title=""></div>
     <!-- 10 Nov 2026 (claude/map-first-view, Idea 3): what "updated <date>" means; words from planInfoHTML() -->
     <div class="info-pop kpi-plan-pop" id="info-plan" role="note" hidden></div>
@@ -1921,6 +1940,24 @@
     // rule is that style.load waits for this promise. A failed fetch leaves every
     // global empty — the map draws no alignment and says so in the legend — rather
     // than throwing inside a Mapbox event handler, where nothing would report it.
+    // 2 Dec 2026 (L4 T18, card 1, John: "Yes, as recommended"): the start-up steps call functions declared only in a LATER
+    // <script> (ensureHoldingChevrons, buildRouteInfo). The Google Fonts stylesheet before the second script holds that
+    // script back, so the map's own load could run first: two ReferenceErrors and a half-built map that said nothing.
+    // LATE_SCRIPTS settles at the end of the LAST script (or at DOMContentLoaded, whichever comes first); style.load and
+    // initNetwork wait for it. If start-up still fails, startFailed() says so in the figures bar's first cell and Play
+    // stays grey (playWait reads START_FAILED).
+    let LATE_SCRIPTS_DONE = () => {};
+    const LATE_SCRIPTS = new Promise(r => { LATE_SCRIPTS_DONE = r; });
+    document.addEventListener('DOMContentLoaded', () => LATE_SCRIPTS_DONE());
+    var START_FAILED = false;
+    function startFailed(e) {
+        console.warn('Wayscope: the map did not start fully', e);
+        START_FAILED = true;
+        const hud = document.getElementById('kpi-hud'), f = document.getElementById('kpi-fail');
+        if (f) f.hidden = false;
+        if (hud) hud.classList.add('start-failed');
+        if (typeof playWait === 'function') playWait(true);
+    }
     const OVERLAY_READY = (async () => {
         let o = {};
         try {
@@ -2313,7 +2350,7 @@
             return `<label style="display:flex;align-items:center;gap:6px;font-size:12.5px;line-height:1.7;cursor:pointer;${r.muted ? 'opacity:.7;' : ''}" title="${r.labels.join(' · ').replace(/"/g, '&quot;')}">`
                 + `<input type="checkbox" id="${iptCheckboxId(r.ipt)}" checked onchange="${handler}" style="margin:0;">`
                 + `<span style="flex:0 0 14px;height:${under ? 4 : 3}px;background:${colour};border-radius:0;"></span>`
-                + `<span style="color:#8a9099;">${label}</span></label>`;
+                + `<span style="color:var(--muted);">${label}</span></label>`;   // 2 Dec 2026 (L4 T18, card 5): the caption grey (was #8a9099)
         }).join('');
         paintAlignmentSwatch();
     }
@@ -3322,7 +3359,9 @@
         if (typeof raiseLimits === 'function' && raiseLimits(ids)) { try { ids = map.getStyle().layers.map(l => l.id); } catch (e) { return; } }
         // 2 Dec 2026 (S1, John: "Over the marks"): the closure plate sits just OVER the site marks, the top layer, kept there
         // in the same pass as the marks (never a move of its own). A mark under the plate is hidden but still opens its card.
-        const present = MARK_LAYERS.concat(['div-plate']).filter(id => ids.indexOf(id) >= 0);
+        // 2 Dec 2026 (L4 T18): the over-capacity ring rides with the marks, just over them and under the plate (it was added
+        // after them and could draw over the plate's words)
+        const present = MARK_LAYERS.concat(['cond-ring', 'div-plate']).filter(id => ids.indexOf(id) >= 0);
         if (!present.length) return;
         // already the last N layers, in order? then there is nothing to do
         const tail = ids.slice(ids.length - present.length);
@@ -3520,7 +3559,7 @@
             `<div class="control-item" style="padding:3px 2px;border:0;">` +
             `<label style="font-size:12.5px;color:var(--ink-2);font-weight:500;">` +
             `<input type="checkbox" id="loc-kind-${k.toLowerCase()}" checked onchange="toggleLocKind()"> ` +
-            `${LOC_LABEL[k] || k}${note[k] ? ` <span style="color:#a2a8b0">· ${note[k]}</span>` : ''}</label>` +
+            `${LOC_LABEL[k] || k}${note[k] ? ` <span style="color:var(--muted)">· ${note[k]}</span>` : ''}</label>` +
             `<img alt="" data-loc-kind="${k}" src="${swatch(k)}" style="width:15px;height:15px;margin-left:auto;">` +
             `</div>`).join('');
     }
@@ -4133,8 +4172,9 @@
             const tt = document.getElementById('kpi-title'); if (tt) tt.title = document.getElementById('kpi-note').innerText;
         };
         // every month on screen is in the cache: render NOW, in this tick, not a promise later
-        if (months.every(m => KPI.cache[m])) { render(months.map(m => KPI.cache[m])); return; }
+        if (months.every(m => KPI.cache[m])) { KPI.loading = false; render(months.map(m => KPI.cache[m])); return; }
         // still loading: say which month at once, and never leave the previous month's figures under it
+        KPI.loading = true;                            // 2 Dec 2026 (L4 T18, card 6): the phone sheet reads it
         set('kpi-title', label + ' \u00b7 loading figures');
         set('kpi-vehicles', '—'); set('kpi-trips', '—'); set('kpi-material', '—'); set('kpi-routes', '—');
         set('kpi-co2-day', '—'); set('kpi-co2-total', '—');
@@ -4150,9 +4190,11 @@
         { const tt = document.getElementById('kpi-title'); if (tt) tt.title = ''; }
         Promise.all(months.map(kpiFetchMonth)).then(payloads => {
             if (KPI.onScreen !== onScreen) return;     // the playhead or the filters moved on
+            KPI.loading = false;
             render(payloads);
         }).catch(() => {
             if (KPI.onScreen !== onScreen) return;
+            KPI.loading = false;
             set('kpi-title', label);
             set('kpi-vehicles', '—'); set('kpi-trips', '—'); set('kpi-material', '—');
             set('kpi-note', 'Could not load the month figures.');
@@ -4288,6 +4330,8 @@
 
     map.on('style.load', async () => {
         await OVERLAY_READY;          // the alignment, chainage, bands and rail come from the tenant package
+        await LATE_SCRIPTS;           // 2 Dec 2026 (L4 T18, card 1): every script has run (ensureHoldingChevrons is in a later one)
+        try {
         applyOverlayView();
         // 12 Oct 2026 (review 2.3): generateId gives every feature an id, so the hover can set a feature-state on the leg
         // under the pointer (the route has no unique property to promote: both legs carry its route_id)
@@ -4918,6 +4962,7 @@
         // 12 Oct 2026 (review §2.2d / §2.2a): the road-load source and layers, the carbon paint and labels are re-added
         // from the cached month (no second fetch) - setStyle drops every source and layer
         if (typeof refreshMapModes === 'function') refreshMapModes();
+        } catch (e) { startFailed(e); }   // 2 Dec 2026 (L4 T18, card 1): a half-built map says so
     });
 
     // Click an alignment segment for its IPT, work sections and chainage extent.
@@ -5155,6 +5200,8 @@
         // Not awaited before the rest renders, for the same reason.
         loadAlternatives();
 
+        await LATE_SCRIPTS;           // 2 Dec 2026 (L4 T18, card 1): buildRouteInfo is declared in a later script
+        try {
         populateFilters();
         buildNodeMarkers();
         buildRouteInfo();
@@ -5174,6 +5221,7 @@
         if (fallbacks.size) {
             console.info(`${fallbacks.size} route(s) drawn with a fallback vehicle profile.`);
         }
+        } catch (e) { startFailed(e); }   // 2 Dec 2026 (L4 T18, card 1): a half-built map says so
     }
 
     if (map.loaded()) initNetwork(); else map.once('load', initNetwork);
@@ -5778,7 +5826,7 @@
         if (!AREAS.data) { AREAS.data = areaJoin(AREAS.shapes, null); AREAS.month = null; renderAreas(); }   // the group shows
         if (AREAS.probed && !areaTierOn('district') && !areaTierOn('county')) return;   // off: nothing to fetch
         if (!m) {                                      // no single month on screen: the polygons, no figure, a note
-            AREAS.error = null; AREAS.loading = false;
+            AREAS.error = null; AREAS.loading = false; AREAS.waiting = false;
             if (AREAS.month !== null || !AREAS.data.areas.every(a => a.nofig)) { AREAS.data = areaJoin(AREAS.shapes, null); AREAS.month = null; }
             renderAreas();
             return;
@@ -5786,14 +5834,17 @@
         // 19 Oct 2026: nothing coloured yet and the figures not here: say so on the cards (a month already on screen
         // keeps its colours until the next one arrives)
         if (!AREAS.cache[m] && AREAS.month === null) { AREAS.loading = true; AREAS.data = areaJoin(AREAS.shapes, null, true); renderAreas(); }
+        // 2 Dec 2026 (L4 T18, card 4): a month whose figures are not here yet: the rows and the county line say "reading…"
+        // until they land (the fill keeps the held month's colours, 19 Oct)
+        else if (!AREAS.cache[m] && AREAS.month !== m) { AREAS.waiting = true; renderAreas(); }
         loadAreaMonth(m).then(j => {
             if (m !== areasMonth()) return;            // the playhead has moved on: paint only the month on screen
-            AREAS.data = areaJoin(AREAS.shapes, j); AREAS.month = m; AREAS.error = null; AREAS.loading = false;
+            AREAS.data = areaJoin(AREAS.shapes, j); AREAS.month = m; AREAS.error = null; AREAS.loading = false; AREAS.waiting = false;
             renderAreas();
         }).catch(e => {
             console.warn('council areas: the month could not be read', e);
             if (m !== areasMonth()) return;
-            AREAS.data = areaJoin(AREAS.shapes, null); AREAS.month = null; AREAS.loading = false;
+            AREAS.data = areaJoin(AREAS.shapes, null); AREAS.month = null; AREAS.loading = false; AREAS.waiting = false;
             AREAS.error = 'The council figures could not be read for ' + ((typeof monthLabel === 'function') ? monthLabel(m) : 'this month') + '.';
             renderAreas();
         });
@@ -5808,6 +5859,7 @@
         const when = (typeof monthLabel === 'function' && AREAS.month) ? monthLabel(AREAS.month) : '';
         const key = [AREAS.month, AREAS.mode, [...AREAS.off].sort().join(','), AREAS.loading ? 'loading' : ''].join('|');
         const noMonth = !AREAS.month;                  // Track C review: no single month on screen, no figure, no fill
+        const reading = !!(AREAS.loading || AREAS.waiting);   // 2 Dec 2026 (L4 T18, card 4): this month's figures are on their way
         ensureAreaLayers();
         if (key !== AREAS.drawn && map.getSource('areas-source')) {
             map.getSource('areas-source').setData(areaFeatures(j, AREAS.mode, AREAS.off, when));
@@ -5832,7 +5884,7 @@
             const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
             rowsEl.innerHTML = ds.map(a => '<div class="control-item area-row' + (AREAS.off.has(a.area_id) ? ' dim' : '') + '"><label><input type="checkbox" '
                 + (AREAS.off.has(a.area_id) ? '' : 'checked ') + 'onchange="toggleArea(\'' + esc(a.area_id).replace(/'/g, '') + '\', this.checked)"> '
-                + esc(a.name) + '</label><span class="area-fig">' + esc(areaRowFigure(areaFigureText(a, AREAS.mode, ''))) + '</span></div>').join('');
+                + esc(a.name) + '</label><span class="area-fig">' + esc(reading ? 'reading…' : areaRowFigure(areaFigureText(a, AREAS.mode, ''))) + '</span></div>').join('');
             rowsEl.hidden = !areaTierOn('district');
         }
         const lg = document.getElementById('area-legend');
@@ -5849,7 +5901,9 @@
         // the county's own figure beside its box (one county: its figure; several: how many)
         const counties = j.areas.filter(a => a.tier === 'county');
         const cf = document.getElementById('area-county-fig');
-        if (cf) cf.textContent = counties.length === 1 ? areaRowFigure(counties[0].name + ' · ' + areaFigureText(counties[0], AREAS.mode, ''))
+        // 2 Dec 2026 (L4 T18, card 4): the county's figure is ONE month's, the month held: it names that month (carbon), and
+        // says "reading…" while the next month's figures are on their way
+        if (cf) cf.textContent = counties.length === 1 ? areaRowFigure(counties[0].name + ' · ' + (reading ? 'reading…' : areaFigureText(counties[0], AREAS.mode, when)))
             : (counties.length ? counties.length + ' counties' : '');
         // the unitary note, from the data: a district whose highway authority is no county's
         const countyHA = new Set(j.areas.filter(a => a.tier === 'county').map(a => a.highway_authority).filter(Boolean));
@@ -6440,8 +6494,8 @@
         return '<div style="min-width:210px;">' +
             '<h4 style="margin:0 0 4px;color:var(--ink);font-size:13px;">' + (p.name || p.id) + '</h4>' +
             '<div style="font-size:11.5px;color:var(--muted);">' + (kindLabels[p.kind] || p.kind) + ' · ' + when + '</div>' +
-            '<div style="font-size:11.5px;margin-top:6px;color:' +
-                (p.affects_routing === true || p.affects_routing === 'true' ? '#1F2024' : 'var(--muted)') + ';font-weight:600;">' +   // ink, not red: red is kept for a clash or a cap breach
+            '<div style="font-size:12px;margin-top:6px;color:' +
+                (p.affects_routing === true || p.affects_routing === 'true' ? 'var(--ink)' : 'var(--muted)') + ';font-weight:600;">' +   // ink, not red: red is kept for a clash or a cap breach; 2 Dec 2026 (L4 T18, card 2): the ink TOKEN (readable in Dark), 12 px (the type floor)
                 (p.affects_routing === true || p.affects_routing === 'true'
                     ? 'Routes avoid this area' : 'For information only: routes not changed') + '</div>' +
             (p.note ? '<div style="font-size:11.5px;margin-top:6px;color:var(--ink-2);">' + p.note + '</div>' : '') +
@@ -9400,6 +9454,7 @@
     // tries again). No new words: "Loading the months…" under Month already says why.
     const PLAY_IDS = ['tl-open', 'tl-play', 'm-play', 'm-full-play'];
     function playWait(on) {
+        if (typeof START_FAILED !== 'undefined' && START_FAILED) on = true;   // 2 Dec 2026 (L4 T18, card 1): a failed start keeps Play grey
         PLAY_IDS.forEach(id => { const b = document.getElementById(id); if (b) { b.disabled = !!on; if (b.classList) b.classList.toggle('play-wait', !!on); } });
     }
     async function loadTimelineMatrix(){
@@ -10230,9 +10285,11 @@
     // id — network.py writes `id`, not `location_id`). The map and the number agree.
     function ensureCondRing() {
         if (!map.getSource('routes-source') || map.getLayer('cond-ring')) return;
+        // 2 Dec 2026 (L4 T18; PR #368 made the closure plate the top layer): the ring goes in UNDER the plate, over the marks
         map.addLayer({ id: 'cond-ring', type: 'circle', source: 'routes-source',
             filter: ['all', ['==', ['get', 'type'], 'Node'], ['in', ['get', 'id'], ['literal', []]]],
-            paint: { 'circle-radius': 16, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#C2321C', 'circle-stroke-width': 3 } });
+            paint: { 'circle-radius': 16, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#C2321C', 'circle-stroke-width': 3 } },
+            map.getLayer('div-plate') ? 'div-plate' : undefined);
     }
     function setCondRing(ids) {
         ensureCondRing();
@@ -13695,17 +13752,24 @@
             cond.setAttribute('aria-label', s ? 'Conditions: ' + s : 'Conditions');
         }
         // the busiest routes, copied from the panel's list; a tap opens the route card
+        // 2 Dec 2026 (L4 T18, card 6): while a month is on and its figures are not in, the one waiting line; "Pick a month…"
+        // only when no month is on
+        const kpiWait = !!(TL.on && typeof KPI !== 'undefined' && KPI.loading);
         const bz = document.getElementById('kpi-busiest'), mb = document.getElementById('m-busiest');
-        if (bz && mb && bz.innerHTML !== SHEET.busySrc) {
-            SHEET.busySrc = bz.innerHTML;
-            mb.innerHTML = SHEET.busySrc ? SHEET.busySrc.replace(/onclick="selectRoute\(/g, 'onclick="openRouteCard(')
-                                         : '<p class="mt-note">Pick a month to see the busiest routes.</p>';
+        if (bz && mb && (bz.innerHTML + '|' + kpiWait) !== SHEET.busySrc) {
+            SHEET.busySrc = bz.innerHTML + '|' + kpiWait;
+            mb.innerHTML = bz.innerHTML ? bz.innerHTML.replace(/onclick="selectRoute\(/g, 'onclick="openRouteCard(')
+                         : kpiWait ? '<p class="mt-note">Loading the busiest routes…</p>'
+                                   : '<p class="mt-note">Pick a month to see the busiest routes.</p>';
         }
         const mc = document.getElementById('m-conditions');
         if (mc) {
             const live = (TL.on && WARN.liveMonth === TL.month) ? (WARN.live || []) : null;
+            // 2 Dec 2026 (L4 T18, found while drawing): "Nothing needs attention" only once the month's figures are in
             const html = live === null ? '<p class="mt-note">Conditions are listed while a month is on screen.</p>'
-                       : live.length ? condRowsHTML(live) : '<p class="mt-note">Nothing needs attention in ' + escHtml(monthLabel(TL.month)) + '.</p>';
+                       : live.length ? condRowsHTML(live)
+                       : kpiWait ? '<p class="mt-note">Loading the conditions…</p>'
+                       : '<p class="mt-note">Nothing needs attention in ' + escHtml(monthLabel(TL.month)) + '.</p>';
             if (mc._src !== html) { mc._src = html; mc.innerHTML = html; }
         }
     }
@@ -13995,6 +14059,47 @@
     renderMonthChips(); renderSheet(); sheetAria();
     // the sheet's height changes with its state and its content (a route card, the conditions): follow it
     try { if (typeof ResizeObserver !== 'undefined' && document.getElementById('m-sheet')) new ResizeObserver(syncSheetHeight).observe(document.getElementById('m-sheet')); } catch (e) {}
+    // 2 Dec 2026 (L4 T18, card 3, John: "Yes, as recommended"): the map's credit line wrapped in the council views and its
+    // second line printed over the map supplier's logo. Where the credit would take more than one line, it folds into the
+    // library's own "i" in a ring (its compact credit), opened by a click; one line wide it stays as it was. Under 641 px
+    // of map the library folds it by itself, as before, and this leaves it alone. Measured after every change of the
+    // credit's words (a council layer adds the ONS and OS lines) and every resize (the library's own resize rule runs first).
+    const CREDIT = { open: false, soon: null };
+    function fitCredit() {
+        if (typeof document.querySelector !== 'function') return;
+        const c = document.querySelector('#map .mapboxgl-ctrl-attrib');
+        if (!c || typeof map === 'undefined' || !map.getCanvasContainer) return;
+        const inner = c.querySelector('.mapboxgl-ctrl-attrib-inner');
+        if (!inner) return;
+        if (map.getCanvasContainer().offsetWidth <= 640) {           // the library's own fold: untouched
+            if (c.classList.contains('ws-credit-fold')) c.classList.remove('ws-credit-fold', 'mapboxgl-compact', 'mapboxgl-compact-show');
+            return;
+        }
+        c.classList.remove('mapboxgl-compact', 'mapboxgl-compact-show', 'ws-credit-fold');   // measured as it would sit open
+        const lh = parseFloat(getComputedStyle(inner).lineHeight) || 18;
+        if (inner.getBoundingClientRect().height <= lh * 1.5) return;   // one line: as today
+        c.classList.add('mapboxgl-compact', 'ws-credit-fold');
+        if (CREDIT.open) c.classList.add('mapboxgl-compact-show');
+    }
+    function fitCreditSoon() {
+        if (CREDIT.soon) return;
+        CREDIT.soon = requestAnimationFrame(() => { CREDIT.soon = null; fitCredit(); });
+    }
+    (function wireCredit() {
+        if (typeof document.querySelector !== 'function') return;   // the harnesses' fake DOM
+        const c = document.querySelector('#map .mapboxgl-ctrl-attrib');
+        if (!c || typeof map === 'undefined') return;
+        const inner = c.querySelector('.mapboxgl-ctrl-attrib-inner');
+        if (inner && typeof MutationObserver !== 'undefined') new MutationObserver(fitCreditSoon).observe(inner, { childList: true, subtree: true, characterData: true });
+        // the library's button toggles the open class itself: remember the person's choice across a re-measure
+        const b = c.querySelector('.mapboxgl-ctrl-attrib-button');
+        if (b) b.addEventListener('click', () => setTimeout(() => { CREDIT.open = c.classList.contains('mapboxgl-compact-show'); }, 0));
+        map.on('resize', fitCreditSoon);
+        window.addEventListener('resize', fitCreditSoon);
+        fitCreditSoon();
+    })();
+    // 2 Dec 2026 (L4 T18, card 1): the LAST script has run; the start-up steps waiting in the first one may go on
+    if (typeof LATE_SCRIPTS_DONE === 'function') LATE_SCRIPTS_DONE();
     </script>
 </body>
 </html>
