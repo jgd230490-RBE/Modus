@@ -7573,13 +7573,20 @@ function stockProblem(sp){
   if(sp.first_empty && sp.use_planned) return { kind: "empty", from: sp.first_empty.from };
   return null;
 }
-// the weeks a stockpile stays over from its first week over, to the end of the plan
+// the weeks a stockpile is over from its first week over, to the end of the plan: EVERY week over, in every run (2 Dec
+// 2026, L4 T40 finding 3: it stopped at the first week not over, so the head said 5 weeks where the chart showed 14)
 function stockOverWeeks(sp){
   const i = sp.first_over ? sp.weeks.findIndex(w => w.from === sp.first_over.from) : -1;
   if(i < 0) return 0;
   let n = 0;
-  for(let k = i; k < sp.weeks.length && sp.weeks[k].over; k++) n++;
+  for(let k = i; k < sp.weeks.length; k++) if(sp.weeks[k].over) n++;
   return n;
+}
+// the runs of weeks over (a run ends at a week not over): one run "stays over", more "is over … in all"
+function stockOverRuns(sp){
+  let r = 0, prev = false;
+  for(const w of (sp.weeks || [])){ if(w.over && !prev) r++; prev = !!w.over; }
+  return r;
 }
 function StockpilesPage({ meta, access, who }){
   const { months } = meta;
@@ -7655,7 +7662,7 @@ function StockpilesPage({ meta, access, who }){
   const lastCount = sp ? [...sp.weeks].reverse().find(w => w.count != null) : null;
   // the status line: the forward balance's own summary of this stockpile
   const status = !sp ? null : !sp.capacity_qty ? { tone: null, text: "No capacity recorded" }
-    : sp.first_over ? { tone: "bad", text: `Goes over capacity in the week of ${stockWeekWord(sp.first_over.from)} ${sp.first_over.from.slice(0, 4)}${stockOverWeeks(sp) > 0 ? ` and stays over for ${stockOverWeeks(sp)} ${stockOverWeeks(sp) === 1 ? "week" : "weeks"}` : ""}` }
+    : sp.first_over ? { tone: "bad", text: `Goes over capacity in the week of ${stockWeekWord(sp.first_over.from)} ${sp.first_over.from.slice(0, 4)}${stockOverWeeks(sp) > 0 ? ` ${stockOverRuns(sp) > 1 ? " and is over" : " and stays over"} for ${stockOverWeeks(sp)} ${stockOverWeeks(sp) === 1 ? "week" : "weeks"}${stockOverRuns(sp) > 1 ? " in all" : ""}` : ""}` }
     : sp.first_empty && sp.use_planned ? { tone: "warn", text: `Runs out in the week of ${stockWeekWord(sp.first_empty.from)} ${sp.first_empty.from.slice(0, 4)}` }
     : sp.peak_pct != null && sp.peak_pct >= 90 ? { tone: "warn", text: `Nearly full: ${Math.round(sp.peak_pct)} % in the week of ${stockWeekWord(sp.peak.from)} ${sp.peak.from.slice(0, 4)}` }
     : sp.peak_pct != null ? { tone: "ok", text: `Never over: ${Math.round(sp.peak_pct)} % at most` } : null;
@@ -7736,7 +7743,7 @@ function StockpilesPage({ meta, access, who }){
                       style={draft[k] !== undefined ? { borderColor: "#D97706", boxShadow: "0 0 0 2px #FDE68A" } : undefined}
                       placeholder={u} value={draft[k] ?? stockTxt(v)}
                       onChange={e => setDraft(d => ({ ...d, [k]: e.target.value }))} onBlur={() => savePlan(m)} />
-                    : <span className="block mt-0.5 text-sm text-slate-800 tabular-nums text-right">{v == null ? "—" : grp(v)}</span>}
+                    : <span className="block mt-0.5 text-sm text-slate-800 tabular-nums" data-stock-plan-ro="1">{v == null ? "—" : grp(v)}</span>}
                 </label>);
             })}
           </div>
@@ -15895,7 +15902,9 @@ function simTlRows(D, site){
 const simDayWords = (D) => D.scale === "day" ? "as planned" : D.scale === "week" ? "an average weekday" : "an average working day";
 const simGateName = (g) => (g.location_name || "").replace(" Rail Freight Terminal", " Terminal");
 const simWord = (g) => g.arrivals === 0 ? "No arrivals" : g.check_in == null ? "No check-in time typed" : g.flag === "red" ? "Over gate capacity" : g.flag === "amber" ? "Queue likely" : "Spacing holds";
-const simTone = (g) => g.flag === "red" ? "bad" : g.flag === "amber" ? "warn" : "none";
+// 1 Dec 2026 (John, Q-F24 "Yes to both"): "Spacing holds" takes the ok dot on this page (reverses 11 Oct's "grey
+// otherwise" here only); "No arrivals" and "No check-in time typed" keep the none ring
+const simTone = (g) => g.flag === "red" ? "bad" : g.flag === "amber" ? "warn" : simWord(g) === "Spacing holds" ? "ok" : "none";
 
 // 29 Oct 2026 (the page, card 5): the map follows the look — the dark basemap in the Dark look, the light one otherwise —
 // and is re-styled when the look changes (the layers are added again on each style load)
@@ -15914,6 +15923,9 @@ const zoneLabelPaint = (dark) => ({ "text-color": dark ? "#F5F5F4" : "#1F2024",
   "text-halo-color": dark ? "rgba(18,19,22,0.92)" : "#FFFFFF", "text-halo-width": 1.75, "text-halo-blur": 0.5 });
 // 24 Nov 2026 (F1): the Simulation map's names: ink on white on a light ground, near-white (or a coloured name's light
 // shade) on a near-black halo on a dark one; the halo 1.5 as before
+// 2 Dec 2026 (L4 T40 finding 5): the Simulation map's names go under their mark first, else the first free side
+const SIM_NAME_ANCHORS = ["top", "bottom", "right", "left", "top-right", "top-left", "bottom-right", "bottom-left"];
+const SIM_GATE_BOX = "sim-gate-box";
 const simLabelPaint = (dark, light, darkShade) => ({ "text-color": dark ? (darkShade || "#F5F5F4") : (light || "#1F2024"),
   "text-halo-color": dark ? "rgba(18,19,22,0.92)" : "#FFFFFF", "text-halo-width": 1.5 });
 // the map: its own Mapbox instance (CommitMap's pattern), drawn from the reply and redrawn at each clock minute; `wall` = the
@@ -15964,19 +15976,25 @@ function SimMap({ meta, D, store, frame, site, wall, full }){
       m.addLayer({ id: "sim-areas", type: "fill", source: "sim-areas", paint: { "fill-color": ["match", ["get", "act"], "load", "#A16207", "#1D4ED8"], "fill-opacity": 0.12 } });
       m.addLayer({ id: "sim-areas-line", type: "line", source: "sim-areas", paint: { "line-color": ["match", ["get", "act"], "load", "#A16207", "#1D4ED8"], "line-width": 1.5, "line-dasharray": [3, 2] } });
       m.addLayer({ id: "sim-areas-pt", type: "circle", source: "sim-area-pts", paint: { "circle-radius": 9, "circle-color": ["match", ["get", "act"], "load", "#A16207", "#1D4ED8"], "circle-opacity": 0.18, "circle-stroke-color": ["match", ["get", "act"], "load", "#A16207", "#1D4ED8"], "circle-stroke-width": 1.5 } });
-      m.addLayer({ id: "sim-areas-label", type: "symbol", source: "sim-areas", layout: { "text-field": ["get", "label"], "text-size": 12, "text-offset": [0, 1.4], "text-anchor": "top" },
+      m.addLayer({ id: "sim-areas-label", type: "symbol", source: "sim-areas", layout: { "text-field": ["get", "label"], "text-size": 12, "text-radial-offset": 1.4, "text-variable-anchor": SIM_NAME_ANCHORS },
                    paint: nm });
-      m.addLayer({ id: "sim-areas-pt-label", type: "symbol", source: "sim-area-pts", layout: { "text-field": ["get", "label"], "text-size": 12, "text-offset": [0, 1.4], "text-anchor": "top" },
+      m.addLayer({ id: "sim-areas-pt-label", type: "symbol", source: "sim-area-pts", layout: { "text-field": ["get", "label"], "text-size": 12, "text-radial-offset": 1.4, "text-variable-anchor": SIM_NAME_ANCHORS },
                    paint: nm });
       m.addLayer({ id: "sim-wash", type: "circle", source: "sim-wash", paint: { "circle-radius": 5.5, "circle-color": "#FFFFFF", "circle-stroke-color": "#0E7490", "circle-stroke-width": 2.5 } });
-      m.addLayer({ id: "sim-wash-label", type: "symbol", source: "sim-wash", layout: { "text-field": ["get", "label"], "text-size": 12, "text-offset": [0, 1.1], "text-anchor": "top" },
+      m.addLayer({ id: "sim-wash-label", type: "symbol", source: "sim-wash", layout: { "text-field": ["get", "label"], "text-size": 12, "text-radial-offset": 1.1, "text-variable-anchor": SIM_NAME_ANCHORS },
                    paint: simLabelPaint(dk, "#0E7490", "#67E8F9") });
       // 17 Oct 2026 (the user: the gate and an empty lorry looked too alike, both a small white dot with a rim): the gate is a
       // BULLSEYE — a bigger white ring with a thick dark rim and a dark centre — so it never reads as a lorry
       m.addLayer({ id: "sim-gates", type: "circle", source: "sim-gates", paint: { "circle-radius": 7, "circle-color": "#FFFFFF", "circle-stroke-color": "#1F2024", "circle-stroke-width": 2.5 } });
       m.addLayer({ id: "sim-gates-dot", type: "circle", source: "sim-gates", paint: { "circle-radius": 2.5, "circle-color": "#1F2024" } });
-      m.addLayer({ id: "sim-gate-labels", type: "symbol", source: "sim-gates", layout: { "text-field": ["get", "name"], "text-size": 12, "text-offset": [0, 1.1], "text-anchor": "top" },
+      // 2 Dec 2026 (L4 T40 finding 5): a circle layer takes no part in where names go, so a name could sit on another
+      // gate's bullseye. Over the names, a layer of invisible boxes the bullseye's size (always placed, never drawn, placed
+      // before any name as it is the top one of ours with a symbol) keeps every name of ours off every bullseye; each name
+      // takes the first free side, under its mark first as before
+      m.addLayer({ id: "sim-gate-labels", type: "symbol", source: "sim-gates", layout: { "text-field": ["get", "name"], "text-size": 12, "text-radial-offset": 1.1, "text-variable-anchor": SIM_NAME_ANCHORS },
                    paint: nm });
+      try { if(!m.hasImage(SIM_GATE_BOX)) m.addImage(SIM_GATE_BOX, { width: 18, height: 18, data: new Uint8Array(18 * 18 * 4) }); } catch(e){}
+      m.addLayer({ id: "sim-gate-keepout", type: "symbol", source: "sim-gates", layout: { "icon-image": SIM_GATE_BOX, "icon-allow-overlap": true, "icon-ignore-placement": false } });
       m.addLayer({ id: "sim-lorries", type: "circle", source: "sim-lorries", paint: {
         "circle-radius": ["match", ["get", "k"], "wait", 4.5, 4],
         // 28 Nov 2026 (S3, Q10, Q14): the lorries carry the route blue: laden a full dot on the ground's edge, empty the
@@ -16384,7 +16402,7 @@ function SimPlayer({ meta, D, store, scenario, controls, site, open, startAt, fu
             <div className="sim-clock" aria-live="off" data-sim-clock="1">{simHM(t)}</div>
             <div className="ct-note">{D.window.from}–{D.window.to} plays in about {SIM_PLAY_SECONDS} s at 1×</div>
             <label className="sim-lbl sim-jump">Jump to <input type="range" min={s0} max={s1} step={5} value={Math.round(t)} onChange={e => { setPlaying(false); seek(+e.target.value); }} aria-label="Jump to a time of day" /></label>
-            <div className="ct-note" data-sim-now="1">On the road now: {f.laden} laden · {f.empty} empty{f.mixers ? ` · ${f.mixers} mixer${f.mixers === 1 ? "" : "s"}` : ""} · {f.waiting} waiting{(D.sites || []).length ? ` · ${f.onSite} on site` : " at gates"}{(D.holding || []).length ? ` · ${f.held} held` : ""}</div>
+            <div className="ct-note" data-sim-now="1">On the road now{site ? ", whole scheme" : ""}: {f.laden} laden · {f.empty} empty{f.mixers ? ` · ${f.mixers} mixer${f.mixers === 1 ? "" : "s"}` : ""} · {f.waiting} waiting{(D.sites || []).length ? ` · ${f.onSite} on site` : " at gates"}{(D.holding || []).length ? ` · ${f.held} held` : ""}</div>
           </div>
           {/* 29 Oct 2026 (task 3c): each holding area's day, with and without it; two labelled lines, never in a total (Q12) */}
           {(D.holding || []).filter(h => h.on).map(h => { const w = h.with || {}, wo = h.without || {}, M = D.holding_measures || {};
@@ -16599,7 +16617,7 @@ const SimTable = React.memo(function SimTable({ D }){
             <td>{simQueueCell(g)}
               {g.late > 0 && <div className="sim-sub sim-warn">{g.late} checked in after {simHM(g.last_open)}, the last at {simHM(g.last_done)}</div>}</td>
             <td className="num">{g.most_waiting || 0}{g.most_at != null && <div className="sim-sub">at {simHM(g.most_at)}</div>}</td>
-            <td className="num">{Math.round(g.minutes_lost || 0)}{g.longest_wait > 0.01 && <div className="sim-sub">longest {Math.round(g.longest_wait)}</div>}</td>
+            <td className="num">{grp(Math.round(g.minutes_lost || 0))}{g.longest_wait > 0.01 && <div className="sim-sub">longest {Math.round(g.longest_wait)}</div>}</td>
             <td><span>{g.open_from ? `${g.open_from}–${g.open_to}` : "—"}</span>
               {g.open_basis === "default" && <div className="sim-sub">the default</div>}
               {g.open_basis === "scenario" && <div className="sim-sub">this scenario</div>}
@@ -16626,12 +16644,12 @@ function SimPhoneList({ D }){
     return (
       <li key={g.gate_id} className="sim-pcard" data-sim-gate={g.gate_id} data-sim-flag={g.flag || "none"}>
         <div className="sim-pc-h"><b>{g.location_name}</b>{g.flag === "red" || g.flag === "amber" ? <RowStatus word={simWord(g)} tone={simTone(g)} /> : null}</div>
-        <div className="sim-pline">{roadPlates(g.gate_name)} · {g.arrivals} lorr{g.arrivals === 1 ? "y" : "ies"}{g.pour ? ` (${g.pour} mixers)` : ""} · busiest <span data-sim-busy={g.busiest}>{g.busiest ? `${g.busiest} at ${g.busiest_hour}` : "—"}</span> · {simPhoneQueue(g)}{g.minutes_lost > 0.5 ? ` · ${Math.round(g.minutes_lost)} min lost` : ""}</div>
+        <div className="sim-pline">{roadPlates(g.gate_name)} · {g.arrivals} lorr{g.arrivals === 1 ? "y" : "ies"}{g.pour ? ` (${g.pour} mixers)` : ""} · busiest <span data-sim-busy={g.busiest}>{g.busiest ? `${g.busiest} at ${g.busiest_hour}` : "—"}</span> · {simPhoneQueue(g)}{g.minutes_lost > 0.5 ? ` · ${grp(Math.round(g.minutes_lost))} min lost` : ""}</div>
         {g.late > 0 && <div className="sim-sub sim-warn warn-line" data-sim-late={g.late}><span>{g.late} checked in after the last open minute</span></div>}
         {site && <ul className="sim-pstations" aria-label={`${site.name}: stations`}>{(site.stations || []).filter(st => st.kind !== "gate").map(st => (
           <li key={st.key} data-sim-station={st.key} data-sim-flag={st.flag || "none"}>
             <div className="sim-pc-h"><b>{st.name}</b>{st.flag === "red" || st.flag === "amber" ? <RowStatus word={st.status_word} tone={st.flag === "red" ? "bad" : "warn"} /> : null}</div>
-            <div className="sim-pline">{st.arrivals} lorr{st.arrivals === 1 ? "y" : "ies"} · {simPhoneQueue(st)}{st.minutes_lost > 0.5 ? ` · ${Math.round(st.minutes_lost)} min lost` : ""}</div>
+            <div className="sim-pline">{st.arrivals} lorr{st.arrivals === 1 ? "y" : "ies"} · {simPhoneQueue(st)}{st.minutes_lost > 0.5 ? ` · ${grp(Math.round(st.minutes_lost))} min lost` : ""}</div>
           </li>))}</ul>}
       </li>);
   };
@@ -16822,7 +16840,11 @@ function SimulationPage({ meta, months, phone, initial }){
     document.addEventListener("fullscreenchange", onFs);
     return () => { document.removeEventListener("fullscreenchange", onFs); try { if(fsAsked.current && document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch(e){} };
   }, []);
-  const headWords = peak ? `${peak.n} ${peak.n === 1 ? "lorry" : "lorries"} waiting at ${peak.name} at ${simHM(peak.at)}` : (D ? `Nothing queues on this day (${D.label}).` : "");
+  // 2 Dec 2026 (L4 T40 finding 2): with a site picked the head names it (the peak is that site's alone, `simPeak(D, site)`)
+  const siteIn = site && site.d && site.d.name ? ` at ${site.d.name}` : "";
+  const noneWords = D ? `Nothing queues${siteIn} on this day (${D.label}).` : "";
+  const peakAt = peak && siteIn && !String(peak.name || "").startsWith(site.d.name) ? ` (${site.d.name})` : "";
+  const headWords = peak ? `${peak.n} ${peak.n === 1 ? "lorry" : "lorries"} waiting at ${peak.name}${peakAt} at ${simHM(peak.at)}` : noneWords;
   const dayWords = D && D.loads > 0 ? `${D.label} · ${simDayWords(D)} · ${grp(D.loads)} loads · ${grp(D.gate_arrivals)} arrivals` : "";
   return (
     <div className="max-w-7xl mx-auto p-6 pb-2" data-page="simulation" data-sim="1">
@@ -16839,7 +16861,7 @@ function SimulationPage({ meta, months, phone, initial }){
           {/* 9 Nov 2026 (finding 9): the headline first — the busiest point of this day — or one line saying nothing queues */}
           {peak
             ? <div className="sim-head" data-sim-head="queue"><b>{headWords}</b> — the busiest point of this day.{peak.avg != null ? ` Gate in → gate out ${Math.round(peak.avg)} min on average.` : ""}</div>
-            : <div className="sim-head sim-head-none" data-sim-head="none">Nothing queues on this day ({D.label}).{busiestM && busiestM.label !== D.label
+            : <div className="sim-head sim-head-none" data-sim-head="none">{noneWords}{busiestM && busiestM.label !== D.label
                 ? <> <button type="button" className="sim-link" data-sim-busiest="1" onClick={() => { setMsg(""); setSc(x => ({ ...x, scale: "month" })); setMonth(busiestM.month_index); }}>Show the busiest day ({busiestM.label})</button></> : null}</div>}
           {/* the figures line (card 3): few words; the rules are in the i box */}
           <div className="sim-figs" data-sim-lead="1">{dayWords}{pourN ? `, ${pourN} of them mixers` : ""} · {(D.arrival_pattern && D.arrival_pattern.kind === "rush") ? D.arrival_pattern.words : "spread evenly"}{D.bands.on ? ` · bands ${D.bands.words} off` : ""}{(D.gates || []).some(g => g.shut_words) ? " · shut times off" : ""}{busy ? " · working it out…" : ""}</div>
@@ -16874,10 +16896,10 @@ function SimulationPage({ meta, months, phone, initial }){
                       <td className="num"><b>{st.arrivals}</b></td>
                       <td>{st.queue_start == null ? "—" : (st.bottleneck_at != null ? <b className="sim-red">bottleneck {simHM(st.bottleneck_at)}</b> : <span className="sim-sub" title="short waits only">{simHM(st.queue_start)}</span>)}</td>
                       <td className="num">{st.most_waiting || 0}{st.most_at != null && <div className="sim-sub">at {simHM(st.most_at)}</div>}</td>
-                      <td className="num">{Math.round(st.minutes_lost || 0)}{st.longest_wait > 0.01 && <div className="sim-sub">longest {Math.round(st.longest_wait)}</div>}</td>
+                      <td className="num">{grp(Math.round(st.minutes_lost || 0))}{st.longest_wait > 0.01 && <div className="sim-sub">longest {Math.round(st.longest_wait)}</div>}</td>
                       <td className="num">{st.service == null ? "—" : +st.service}</td><td className="num">{st.bays == null ? "—" : st.bays}</td>
                       <td className="rd-status"><RowStatus word={st.status_word} tone={st.flag === "red" ? "bad" : st.flag === "amber" ? "warn" : "none"} /></td></tr>)}</tbody></table></div>
-                  <div className="ct-note">{x.lorries_in} in, {x.lorries_out} out through the stations{x.avg_on_site != null ? ` · gate in → gate out ${Math.round(x.avg_on_site)} min on average, ${Math.round(x.longest_on_site)} the longest` : ""} · {Math.round(x.minutes_lost || 0)} min lost on site</div>
+                  <div className="ct-note">{x.lorries_in} in, {x.lorries_out} out through the stations{x.avg_on_site != null ? ` · gate in → gate out ${Math.round(x.avg_on_site)} min on average, ${Math.round(x.longest_on_site)} the longest` : ""} · {grp(Math.round(x.minutes_lost || 0))} min lost on site</div>
                 </div>)}
               </details>}
               {/* the self-checks, one line (card 10): green when every one passes, red with the count when one does not */}
