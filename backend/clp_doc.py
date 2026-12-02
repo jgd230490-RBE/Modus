@@ -765,7 +765,11 @@ class _Doc:
     # -- text ---------------------------------------------------------------------------------------------------- #
     def h(self, text, level=1):
         self.section = text.split(" ")[0]
-        return self.d.add_heading(text, level=level)
+        para = self.d.add_heading(text, level=level)
+        if getattr(self, "_break_next", False):
+            para.paragraph_format.page_break_before = True
+            self._break_next = False
+        return para
 
     def p(self, text="", bold=False, italic=False, size=None):
         para = self.d.add_paragraph()
@@ -877,8 +881,9 @@ class _Doc:
         s.append(e)
 
     def page_break(self):
-        from docx.enum.text import WD_BREAK
-        self.d.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
+        # 2 Dec 2026 (the mix look): the next heading starts the page (page break before), never an empty paragraph
+        # holding a break: Arial's wider contents filled page 4 to its foot and that paragraph made a blank page 5
+        self._break_next = True
 
     def picture(self, data, width_cm, alt, caption=None):
         """A picture (PNG or JPEG bytes) `width_cm` wide with its alternative text, and a caption in the source style."""

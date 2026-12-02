@@ -612,6 +612,11 @@ ok("...the checklist's tick heads centred over their ticks; the route table's fi
 ok("⭐ no row splits across two pages: every row of every table is kept whole (the checklist's rows added later too)",
    all(r._tr.trPr is not None and r._tr.trPr.find(qn("w:cantSplit")) is not None for t in W.tables for r in t.rows)
    and all(r._tr.trPr.find(qn("w:cantSplit")) is not None for r in _chk.rows[1:]))
+_brk = [p for p in W.paragraphs if p._p.xpath(".//w:br[@w:type='page']")]
+_starts = {p.text for p in W.paragraphs if p.paragraph_format.page_break_before}
+ok("⭐ no paragraph holds a page break (a full page before it printed a blank page): the cover's end, the contents' end and "
+   "the appendices start their page from the heading after them",
+   not _brk and {"Still to complete", "1 Introduction", "Appendices"} <= _starts, f"{len(_brk)} breaks, {sorted(_starts)}")
 _docpr = W.element.body.xpath(".//wp:docPr")
 ok("⭐ every picture carries a text alternative", len(_docpr) >= 3 and all((e.get("descr") or "").strip() for e in _docpr),
    str(len(_docpr)))
