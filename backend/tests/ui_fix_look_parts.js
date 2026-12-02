@@ -148,7 +148,9 @@ ok("🔴 9b: one filter row — a 12 px caption word over every control, the con
 ok("🔴 9b: Forecasts — Search, Status, Team and Discipline each under its word, 'Any' when nothing is picked",
    fc.includes('<label className="fl-f"><span className="fl-w">Search</span>') && fc.includes('<label className="fl-f"><span className="fl-w">Status</span>')
    && fc.includes('<span className="fl-w">Discipline</span>') && (fc.match(/<option value="ALL">Any<\/option>/g) || []).length >= 3
-   && fc.includes('placeholder="Routes, places, materials"'));
+   // NARROWED 2 Dec 2026 (main 03c5db5, PR #364 T39): the box's hint is T39's "Search lines", its full words the box's name; the word over it stays
+   && fc.includes('placeholder="Search lines" aria-label="Search forecast lines by route, place, material or submitter"')
+   && fc.includes('{discs.map(d => <option key={d} value={d}>{discLabel(d)}</option>)}'));
 const cn = fn("ConcernsPage") || between(code, "function Concerns", "\nfunction ");
 ok("🔴 9b: Concerns — Status, Kind, Route and Month under their words, 'Any', the count under the row",
    cn.includes('<div className="filter-row" style={{ marginBottom: 4 }} data-concern-filters="1">') && (cn.match(/<option value="">Any<\/option>/g) || []).length === 3
