@@ -2493,8 +2493,9 @@ async function g3LoginsDom(){
      /Bob North/.test(usersText) && /North Team/.test(usersText) && !/IPT1|IPT2/.test(usersText));
   ok("G3 USERS: the shared codes are still on, and the page says so", /Shared codes are still on/.test(usersText) && !/still work on this site/.test(usersText));  // NARROWED 10 Nov 2026 (U5)
   ok("G3 USERS: an admin LOGIN is not asked for the admin token", !a.box.querySelector('input[aria-label="Admin token"]'));
+  // NARROWED 2 Dec 2026 (L4 T59, G8 card 58d): the box names itself ("Team or role" in place of "Choose…")
   ok("G3 USERS: the add form offers each team by NAME, Planner and Admin",
-     [...a.box.querySelectorAll('select[aria-label="Team or role"] option')].map(x => x.textContent).join("|") === "Choose…|North Team|Central Team|Planner|Admin");
+     [...a.box.querySelectorAll('select[aria-label="Team or role"] option')].map(x => x.textContent).join("|") === "Team or role|North Team|Central Team|Planner|Admin");
   ok("G3 USERS: the person signed in cannot disable themself (no Disable on their own row); others can be",
      [...a.box.querySelectorAll("tbody tr")].filter(r => /Ada Lovelace/.test(r.textContent)).every(r => !/Disable/.test(r.textContent))
      && [...a.box.querySelectorAll("tbody tr")].some(r => /Bob North/.test(r.textContent) && /Disable/.test(r.textContent)));
@@ -2554,7 +2555,9 @@ async function g3LoginsDom(){
      && [...rvBox().querySelectorAll("[data-rv-group]")].map(r => r.getAttribute("data-rv-group")).join("|") === "G1|G2"
      && /In use/.test(rvBox().querySelector('[data-rv-group="G1"]').textContent) && /Stopped/.test(rvBox().querySelector('[data-rv-group="G2"]').textContent)
      && /Hana Highways/.test(rvBox().querySelector('[data-rv-login="r1"]').textContent)
-     && rvBox().querySelector('[data-rv-login="r1"] select').value === "G1" && rvBox().querySelector('[data-rv-login="r1"] input[type="date"]').value === "2027-03-31"
+     // NARROWED 2 Dec 2026 (L4 T59, G8 card 58d): the group as words; it changes from the row's "⋯" (Change group…)
+     && /Highways client \(fictional\)/.test(rvBox().querySelector('[data-rv-group-of="r1"]').textContent) && !rvBox().querySelector('[data-rv-login="r1"] select')
+     && rvBox().querySelector('[data-rv-login="r1"] input[type="date"]').value === "2027-03-31"
      && /On/.test(rvBox().querySelector('[data-rv-login="r1"]').textContent));
   ok("🔴 CLIENT REVIEWERS: a group that had a CLP sent offers no Delete (stopped, never deleted); a stopped one with none does; no team id",
      !a.box.querySelector('button[aria-label="Delete Highways client (fictional)"]') && !!a.box.querySelector('button[aria-label="Stop Highways client (fictional)"]')
