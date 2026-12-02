@@ -491,8 +491,9 @@ ok("a planned day is editable while its week is not confirmed, this bucket or ne
   && _laBody.includes('onClick={() => setEditing(k)}'));
 // 13 Oct 2026 (W6, narrowed): the old cell title is the week's words in the row's details
 ok("a confirmed week's plan is read-only", code.includes('"Confirmed: reopen it to change the plan"'));
+// NARROWED 30 Nov 2026 (G1 card A6): the button reads "Confirm remaining lines" once a line of the week is confirmed
 ok("⭐ Confirm week is ONE button for the whole week, separate from editing (L6)",
-  _laBody.includes(">Confirm week<") && _laBody.includes("/forecast-weeks/confirm")
+  _laBody.includes('{anyConfirmed ? "Confirm remaining lines" : "Confirm week"}</button>') && _laBody.includes("/forecast-weeks/confirm")
   && /const doConfirm = async \(\) => \{[\s\S]*?for\(const l of lines\)/.test(_laBody));
 // scoped to doConfirm's own body: a `break` after the first line would confirm ONE line
 // and still contain the loop, so the loop alone proved nothing (regression F2 was green)
@@ -502,7 +503,9 @@ ok("⭐ ...and doConfirm walks EVERY unconfirmed line — the only break is the 
 ok("...and a confirmed week can be re-opened, through its own endpoint, deleting nothing",
   _laBody.includes("/forecast-weeks/reopen") && _laBody.includes("Nothing is deleted"));
 ok("confirm offers exactly the four flag fields, all optional",
-  /\["weather", "wetness", "traffic", "other"\]/.test(code)
+  // NARROWED 30 Nov 2026 (G1 card A6): the four fields carry plain labels (LA_CONFIRM_NOTES), the same four keys in the same order
+  code.includes('const LA_CONFIRM_NOTES = [["weather", "Weather"], ["wetness", "Ground conditions"], ["traffic", "Traffic"], ["other", "Anything else"]];')
+  && code.includes("{LA_CONFIRM_NOTES.map(([f, lbl]) => (")
   && code.includes("The notes are optional."));   // NARROWED 22 Oct 2026 (words sweep; the user: few words, no back-end words on screens): shorter
 // ⭐ THE ONE THAT MATTERS. Saving an actual must not calibrate.
 ok("⭐ the actual is saved through /forecast-weeks/actual",
@@ -540,8 +543,9 @@ ok("variance is blank rather than 0 until an actual is typed",
 ok("an emptied actual box clears it back to null, not to zero",
   /actual_qty: \(v === "" \|\| v == null \? null/.test(code));
 // 13 Oct 2026 (W6, narrowed): the words moved from StatusChip to the row's status (MONTH CHANGED) and its details line
+// NARROWED 30 Nov 2026 (G1 card A15): "Month changed" in sentence case, amber (a bookkeeping flag), the same words in the details
 ok("a week whose parent month changed says so",
-  code.includes('<RdItem t="Parent month changed" wide bad>{w.parent_changed ?') && code.includes('return { word: "MONTH CHANGED", tone: "bad", more: 0 };') && code.includes("parent_changed"));
+  code.includes('<RdItem t="Month changed" wide>{w.parent_changed ?') && code.includes('if(w && w.parent_changed) return { word: "Month changed", tone: "warn", more: 0 };') && code.includes("parent_changed"));
 ok("reopening a month is shown as a note, not by hiding its weeks",
   code.includes("month is now"));
 
@@ -592,6 +596,13 @@ ok("🔴 the page never fetches the live provider — the refresh is a POST the 
   && _laBody.includes('fetch(`${API}/forecast-weeks/restrictions/refresh`, { method: "POST" })')
   && /fetch\(`\$\{API\}\/forecast-weeks\/restrictions\?bucket=\$\{bucket\}`\)/.test(_laBody)
   && _laBody.includes("setTimeout(tickPoll, 4000)") && !_laBody.includes("forecast-weeks/tark-tee"));
+// 30 Nov 2026 (the L4 critique, G1-a): "Check again" / "Check now" shows only to a planner or an admin (can_approve); a
+// team reads the line's words with no button (the server answers 403). Fails on the old page, where nothing read the role.
+ok("🔴 (G1-a) the closures check's button and its dot show only to a planner or an admin",
+  _laBody.includes("const canCheckClosures = !!(access && access.can_approve);")
+  && _laBody.includes("{!ttRunning && canCheckClosures && <span aria-hidden=\"true\">·</span>}")
+  && /\{!ttRunning && canCheckClosures && \(\s*<button onClick=\{refreshTarkTee\}/.test(_laBody)
+  && (_laBody.match(/onClick=\{refreshTarkTee\}/g) || []).length === 1);
 // NARROWED 25 Nov 2026 (the Look-ahead rethink, B1, Q18): the line names NO source (the label up to its bracket), no ISO date,
 // no "UTC", and counts the routes not checked, never their codes; still never a silent clean
 ok("...the status line says checked-when, how many not checked since a re-route, or not checked — never a silent clean — in the provider's own first words",
@@ -663,7 +674,8 @@ ok("UI fix 2 (#1): the pressed view pill (Commit / Account / Horizon) reads var(
 ok("UI fix 2 (#6): both Confirm week buttons read the --ok-btn pair (5.48:1 ink, 8.47:1 dark) and carry no text-white; nothing else in the app uses the pair; no text-white sits on var(--green) anywhere",
   (_laBody.match(/style=\{\{ background: "var\(--ok-btn\)", color: "var\(--ok-btn-fg\)" \}\}/g) || []).length === 2
   && (code.match(/var\(--ok-btn\)/g) || []).length === 2 && (code.match(/var\(--ok-btn-fg\)/g) || []).length === 2
-  && _laBody.includes('font-semibold rounded-lg" style={{ background: "var(--ok-btn)", color: "var(--ok-btn-fg)" }}>Confirm week</button>')
+  // NARROWED 30 Nov 2026 (G1 card A6): the opener's words follow the week ("Confirm remaining lines" once a line is confirmed)
+  && _laBody.includes('font-semibold rounded-lg" style={{ background: "var(--ok-btn)", color: "var(--ok-btn-fg)" }}>{anyConfirmed ? "Confirm remaining lines" : "Confirm week"}</button>')
   && !/text-white[^<]{0,400}var\(--green\)/.test(code));
 // NARROWED (H1): the unit word is DU() — km, or mi for a tenant that reads miles
 // 13 Oct 2026 (W6, narrowed): the ▶ row's string became the details row, one fact a line, labels in the tenant's unit
@@ -1761,7 +1773,7 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
   ok("AL2 row: no line yet is said in words, with the reason stored when HERE refused; a not-planner is told a planner draws it",
      al.includes('<span style={{ color: "var(--bad-text)" }}>{m.bake_error}</span>') && !al.includes("The line could not be drawn: {m.bake_error}")
      && al.includes("No line drawn yet.") && al.includes("A planner draws it."));
-  const wk0 = src.indexOf("function AbnormalWeek({ ab }){"), wk1 = src.indexOf("function GatesWeek({ gw, initialOpen }){");
+  const wk0 = src.indexOf("function AbnormalWeek({ ab }){"), wk1 = src.indexOf("function GatesWeek({ gw, initialOpen, team }){");
   const wk = src.slice(wk0, wk1);
   ok("⭐ AL2 Look-ahead: an 'Abnormal loads this week' block under the gates' week (only when the server's block has movements), one row a brief — the load and its ends, " +
      "the window, band, movements and escort, the class chip and summary, the route's length and 'N to survey' or 'not drawn', the status word and the flag chips, the notify-by — and the counted-apart words",
@@ -1773,9 +1785,10 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
   // NARROWED 29 Oct 2026 (task 3a): the tone's last line is the pour's three warnings
   // NARROWED 9 Nov 2026 (v2.1 task 2.1-1): the tone goes on with TRAFFIC_NEAR (amber)
   // NARROWED 10 Nov 2026 (wave 3, finding 5): ... and SHORTAGE (amber: a shortfall past the share is a warning)
+  // NARROWED 30 Nov 2026 (G1 card A15): laTone goes on after SHORTAGE with the two bookkeeping flags (amber); its tail is pinned by (A15)
   ok("AL2 rail: the four words in the rail's tables (NOTICE DUE a gold warning, the other three red)",
      src.includes('NOTICE_DUE: "Notice due", NOTICE_LATE: "Notice late", SO_LEAD_TIME: "SO lead time", AIL_ROAD_LIMIT: "AIL road limit" };')   // NARROWED 10 Nov 2026 (wave 2, card 12): the one status chip, its words in sentence case
-     && src.includes('code === "NOTICE_DUE"\n                          || code === "STOCKPILE_SOON" || code === "STOCKPILE_EMPTY"\n                          // 29 Oct 2026 (task 3a): a pour\'s warnings; COLD JOINT and TRANSIT stay red\n                          || code === "POUR_SHORT" || code === "POUR_BAND" || code === "POUR_OVER_PLAN"\n                          // 9 Nov 2026 (2.1-1): a traffic limit near (90 %) is amber; over stays red\n                          || code === "TRAFFIC_NEAR"\n                          // 10 Nov 2026 (UI critique finding 5): a line short last week is a warning, not an alarm\n                          || code === "SHORTAGE") ? "warn" : "bad";'));
+     && src.includes('code === "NOTICE_DUE"\n                          || code === "STOCKPILE_SOON" || code === "STOCKPILE_EMPTY"\n                          // 29 Oct 2026 (task 3a): a pour\'s warnings; COLD JOINT and TRANSIT stay red\n                          || code === "POUR_SHORT" || code === "POUR_BAND" || code === "POUR_OVER_PLAN"\n                          // 9 Nov 2026 (2.1-1): a traffic limit near (90 %) is amber; over stays red\n                          || code === "TRAFFIC_NEAR"\n                          // 10 Nov 2026 (UI critique finding 5): a line short last week is a warning, not an alarm\n                          || code === "SHORTAGE"\n'));
   const st0 = src.indexOf("function AbnormalStrip({ onOpen, sites }){"), st1 = src.indexOf("function DashboardToday({ meta, week, err, wall, fill }){");
   const st = src.slice(st0, st1);
   ok("⭐ AL2 Dashboard: one strip under Gate arrivals (not on the big screen, not on a phone): ONE read of /abnormal/summary, the next-4-weeks count, notices due with the chip, " +
@@ -3021,10 +3034,14 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
      && dashU.includes('title: "Carbon."') && dashU.includes("Transport carbon counts transport only.") && dashU.includes("Cost is in the Cost over time chart."));
   ok("🔴 ...and the old dashboard promises are gone (today in the header, the seven-day number, cost on the cards)",
      !/title: "Today\."|seven-day|Cost and carbon\.|Planned cost, the modelled fair price/.test(dashU));
-  ok("the look-ahead tour: this week by day with the next week switch; flags without seasonal windows; actuals on Account",
-     laU.includes('title: "This week, by day."') && laU.includes("Use the next week switch to plan ahead")
-     && laU.includes("Flags never block anything.") && laU.includes("On Account, type what really moved last week.")
+  // NARROWED 30 Nov 2026 (the L4 critique, G1 card A20): the tour names today's tabs ("This week shows…", "Next week is the
+  // tab beside it", "On Last week, type…"); was "Commit shows…", "the next week switch", "On Account"
+  ok("the look-ahead tour: this week by day with the next week tab; flags without seasonal windows; actuals on Last week",
+     laU.includes('title: "This week, by day."') && laU.includes("This week shows the week's plan by site and by day. Next week is the tab beside it")
+     && laU.includes("Flags never block anything.") && laU.includes("On Last week, type what really moved.")
      && (laU.match(/anchor: "lookahead-(tabs|flags)"/g) || []).length === 3);
+  ok("🔴 (A20) ...and the tour names no retired tab (Commit, Account, Horizon, the next week switch)",
+     !/Commit shows|On Account|next week switch|Horizon/.test(laU));
   ok("🔴 ...and the old look-ahead claims are gone (next week by default, seasonal windows and mass limits as flags, the seven-day accuracy)",
      !/Next week, by day|seasonal windows|mass limits|seven-day/.test(laU));
   ok("the data tour: routes are routed for the lorry, not 'HGV-legal'; zones are areas, caps and windows live elsewhere",
@@ -3337,11 +3354,14 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
   // pinned with their count: a pinned box may not grow, and the list may ONLY SHRINK — a pinned box brought within 30 words
   // (or removed) must leave the list, and INFO_PINNED_MAX comes down with it; never raise either. A box not on the list fails
   // at 31 words. The guide link (a new or changed box links to its user-guide section) is not checked yet: FR7.
-  const INFO_PINNED_30 = { "dash.carbon": 40, "dash.today_veh": 40, "fc.cost": 39, "dash.delivered": 38, "dash.sim": 38, "clp.holding_areas": 38,
+  const INFO_PINNED_30 = { "dash.carbon": 40, "dash.today_veh": 40, "fc.cost": 39, "dash.delivered": 37, "dash.sim": 38, "clp.holding_areas": 38,
     // NARROWED 25 Nov 2026 (the Look-ahead rethink, C1): la.lorryplan 37 -> 36 ("load point" for "yard")
-    "la.lorryplan": 36, "la.commit": 37, "routes.return": 35, "units": 35, "la.gates": 34, "la.spread": 34,
-    "map.commit.today": 33, "map.commit.week": 33, "dash.stock": 33, "dash.vehicles": 32, "la.cost_quote": 32, "clp.euro_class": 31, "clp.carbon_rate": 31 };
-  const INFO_PINNED_MAX = 19;   // 24 Nov 2026 (the Dashboard rethink): 21 -> 19, dash.deliveries (A1) and dash.gates (A2) each brought within 30 words and left the list
+    // NARROWED 28 Nov 2026 (the L4 critique's ratchet, each to the box's own count on main e1175d4): dash.delivered 38 -> 37, la.commit 37 -> 36
+    "la.lorryplan": 36, "la.commit": 36, "routes.return": 35, "units": 35, "la.gates": 34, "la.spread": 34,
+    // NARROWED 30 Nov 2026 (the L4 critique, G1 card A13): map.commit.week 33 -> 28 words, so it leaves the list
+    "map.commit.today": 33, "dash.stock": 33, "dash.vehicles": 32, "la.cost_quote": 32, "clp.euro_class": 31, "clp.carbon_rate": 31 };
+  const INFO_PINNED_MAX = 18;   // 30 Nov 2026 (G1 card A13): 19 -> 18, map.commit.week brought within 30 words
+  // (was 19) 24 Nov 2026 (the Dashboard rethink): 21 -> 19, dash.deliveries (A1) and dash.gates (A2) each brought within 30 words and left the list
   const over30 = (dict) => Object.keys(dict).filter(k => words(dict[k].text) > 30);
   const unpinnedOver = (dict) => over30(dict).filter(k => !(k in INFO_PINNED_30));
   ok(`⭐ FR1 A2: every "i" box shows at most 30 words, but the pinned (${over30(INFOS).length} over 30 today, ${Object.keys(INFO_PINNED_30).length} pinned)`,
@@ -3742,7 +3762,7 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
        recCfg.length > 200 && recCfg.includes('const i = r.part_to ? r.label.indexOf(" (to ") : -1;')
        && recCfg.includes("[cutLabel(r.label.slice(0, i)), cutLabel(r.label.slice(i + 1))]"));
     ok("⭐ CLP card 4: its info box says what planned and recorded mean in at most 30 words (FR1), and a month not typed is not zero",
-       infoTxt.split(/\s+/).filter(Boolean).length <= 30 && infoTxt.includes("Recorded: tonnes typed on Account")
+       infoTxt.split(/\s+/).filter(Boolean).length <= 30 && infoTxt.includes("Recorded: tonnes typed on Look-ahead → Last week")   /* NARROWED 30 Nov 2026 (G1 card A20): the tab is Last week */
        && infoTxt.includes("not recorded, not zero"), `${infoTxt.split(/\s+/).filter(Boolean).length} words: ${infoTxt}`);
     ok("🔴 CLP card 4: a month nobody typed draws NO recorded bar (null), never a 0; planned light, recorded the accent",
        clpc.includes('{ label: "Recorded", data: m.map(r => r.recorded_t == null ? null : r.recorded_t), backgroundColor: C1, borderWidth: 0 }')
@@ -3766,16 +3786,18 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
      && clpc.includes('ctx.fillText(`${r.pct} % of ${grp(r.cap)}` + (r.over ? " · over the cap" : ""), A.right + 12, el.y + 8);'));
   // W17: the Look-ahead's gates this week, and the rail's two codes
   // NARROWED 10 Nov 2026 (wave 3, item 33): the component takes initialOpen (the render harness opens every row)
+  // NARROWED 30 Nov 2026 (G1 card A14): it also takes team (a team's heading says all teams' lorries)
   ok("⭐ W17: GatesWeek draws the page's gates_week (no read of its own), after the grid and before the map",
-     src.includes("function GatesWeek({ gw, initialOpen }){") && src.includes("{lines.length > 0 && <GatesWeek gw={page && page.gates_week} />}")
+     src.includes("function GatesWeek({ gw, initialOpen, team }){") && src.includes("{lines.length > 0 && <GatesWeek gw={page && page.gates_week} team={!!(page && page.commit && page.commit.team_only)} />}")
      && src.indexOf("<GatesWeek gw=") < src.indexOf("<CommitMap meta={meta} bucket={bucket} tick={tick} lines={lines} />")
-     && !src.slice(src.indexOf("function GatesWeek({ gw, initialOpen }){"), src.indexOf("// the status pill column between the line and the days")).includes("fetch("));
+     && !src.slice(src.indexOf("function GatesWeek({ gw, initialOpen, team }){"), src.indexOf("// the status pill column between the line and the days")).includes("fetch("));
   ok("W17: each day is the server's: red past capacity, gold from 85 %, a capacity step line and a dashed 85 % line; words via RowStatus",
      src.includes('backgroundColor: g.days.map(d => d.flag === "red" ? RED : d.flag === "amber" ? GOLD : (g.capacity_per_day == null ? NONE : C1)) }];')
      && src.includes('stepped: "middle", order: 1 });') && src.includes("data: g.days.map(d => d.open ? g.near_per_day : 0), borderColor: GOLD, borderWidth: 1.5, borderDash: [4, 3]")
      && src.includes('<RowStatus word={`${d.day}: ${d.status_word}${d.pct != null ? ` (${d.pct} %)` : d.open ? "" : " (closed)"}`} tone={d.flag === "red" ? "bad" : "warn"} />'));
   // NARROWED 9 Nov 2026 (v2.1 task 2.1-1): the tone goes on with TRAFFIC_NEAR (amber)
   // NARROWED 10 Nov 2026 (wave 3, finding 5): ... and SHORTAGE (amber: a shortfall past the share is a warning)
+  // NARROWED 30 Nov 2026 (G1 card A15): laTone goes on after SHORTAGE with the two bookkeeping flags (amber); its tail is pinned by (A15)
   ok("⭐ W17: the rail names GATE OVER CAPACITY / GATE NEAR CAPACITY (as the exports do); near is a gold warning, over red",
      // NARROWED 22 Oct 2026 (abnormal loads, phase 2): the rail's table goes on with the four abnormal-load words after GATE NEAR CAPACITY
      // NARROWED 28 Oct 2026 (task 0c): both tables go on with NO_WAY_ROUND after the last entry
@@ -3785,7 +3807,7 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
      src.includes('GATE_OVER: "Gate over capacity", GATE_NEAR: "Gate near capacity",') && src.includes('NOTICE_DUE: "Notice due", NOTICE_LATE: "Notice late", SO_LEAD_TIME: "SO lead time", AIL_ROAD_LIMIT: "AIL road limit",')
      // NARROWED 27 Oct 2026 (stockpile forecast, D7): the grid's table and the tone go on with STOCKPILE SOON / EMPTY (amber)
      && src.includes('GATE_OVER: "Gate over", GATE_NEAR: "Gate near", STOCKPILE_SOON: "Stockpile soon", STOCKPILE_EMPTY: "Stockpile empty",')
-     && src.includes('const laTone = (code) => (code === "UNBAKED" || code === "RESTRICTION" || code === "GATE_NEAR" || code === "NOTICE_DUE"\n                          || code === "STOCKPILE_SOON" || code === "STOCKPILE_EMPTY"\n                          // 29 Oct 2026 (task 3a): a pour\'s warnings; COLD JOINT and TRANSIT stay red\n                          || code === "POUR_SHORT" || code === "POUR_BAND" || code === "POUR_OVER_PLAN"\n                          // 9 Nov 2026 (2.1-1): a traffic limit near (90 %) is amber; over stays red\n                          || code === "TRAFFIC_NEAR"\n                          // 10 Nov 2026 (UI critique finding 5): a line short last week is a warning, not an alarm\n                          || code === "SHORTAGE") ? "warn" : "bad";')
+     && src.includes('const laTone = (code) => (code === "UNBAKED" || code === "RESTRICTION" || code === "GATE_NEAR" || code === "NOTICE_DUE"\n                          || code === "STOCKPILE_SOON" || code === "STOCKPILE_EMPTY"\n                          // 29 Oct 2026 (task 3a): a pour\'s warnings; COLD JOINT and TRANSIT stay red\n                          || code === "POUR_SHORT" || code === "POUR_BAND" || code === "POUR_OVER_PLAN"\n                          // 9 Nov 2026 (2.1-1): a traffic limit near (90 %) is amber; over stays red\n                          || code === "TRAFFIC_NEAR"\n                          // 10 Nov 2026 (UI critique finding 5): a line short last week is a warning, not an alarm\n                          || code === "SHORTAGE"\n')
      // NARROWED 25 Nov 2026 (task A): the flags line takes the rail's word and tone a KIND of flag at a time
      && src.includes("k = { code: f.code, word: flagWord(f), tone: laTone(f.code), days: new Set(), undated: false, sites: [] };")
      && src.includes("<RowStatus word={k.word + ")
@@ -3953,15 +3975,19 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
        _pl.includes("const lf = flagsByLine[lk] || [];") && _pl.includes("st: laStatus(lf, line.week || {})")
        // NARROWED 25 Nov 2026 (task A): "N lines flagged" became "N sites flagged · N lines short last week", from the same day's flags
        && _pl.includes("laFlagGroups(r.lf).map(g =>") && !_pl.includes("const flagged = rows.filter(r => r.lf.length).length;")
-       && _pl.includes('const siteFlagged = daySites.filter(x => x.rows.some(r => r.lf.some(f => f.code !== "SHORTAGE"))).length;')
+       // NARROWED 30 Nov 2026 (L4 T35, T27 card 2): the same test named once (siteIsFlagged); it also puts the flagged sites first
+       && _pl.includes('const siteIsFlagged = (x) => x.rows.some(r => r.lf.some(f => f.code !== "SHORTAGE"));')
+       && _pl.includes('const siteFlagged = daySites.filter(siteIsFlagged).length;')
        // NARROWED 26 Nov 2026 (John, "As recommended" to the Look-ahead batch page, Q3): ONE note line as card c1 drew it, the week's state then the sites flagged; no short-lines count
        && !_pl.includes("const shortLines") && _pl.includes("weekWords,\n    siteFlagged ? `${siteFlagged} site"));
     ok("DESK GRID (17 Oct, unchanged): the desk Look-ahead's row is the whole week, so it keeps joining by line alone, every flag of the week",
        _la.length > 3000 && _la.includes("(rail.flags || []).forEach(f => { const k = lineKeyOf(f); (g[k] || (g[k] = [])).push(f); });")
        && !_la.includes("phFlagsByLine") && !/day_date !== day/.test(_la));
   }
+  // NARROWED 30 Nov 2026 (G1 card A19): the line is the desk-only card's words, with no "desktop"
   ok("PHONE LOOK-AHEAD: the Day sheet downloads as day-sheet-<day>.pdf, and the page says where typing happens",
-     _pl.includes("a.download = `day-sheet-${shown}.pdf`;") && _pl.includes("To type a day's plan, confirm the week or record what moved, open the Look-ahead on a desktop."));
+     // NARROWED 30 Nov 2026 (L4 T35, T27 card 2, L25): the driver sheets open on the phone, so the line names typing and confirming
+     _pl.includes("a.download = `day-sheet-${shown}.pdf`;") && _pl.includes("To type figures or confirm the week, open it on a computer or a tablet.") && !_pl.includes("Typing figures and driver sheets: open it on a computer or a tablet."));
   ok("PHONE GUIDE: the Look-ahead has its own phone steps, the Dashboard's big-screen step is marked desk-only, and the welcome names the tabs",
      /\n  lookahead_phone: \[\n    \{ anchor: "ph-days", title: "One day at a time\."/.test(src) && src.includes('{ anchor: "dash-wall", title: "Big screen.", body: "Opens a version made for a site-office TV.", desk: true },')
      && src.includes("setRailRight(rr.height > rr.width ? Math.round(rr.right) : 0);"));
@@ -4393,16 +4419,26 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      /\n  \.la-pin\{position:sticky;right:0;z-index:2;background:var\(--surface\);box-shadow:-1px 0 0 var\(--line\),-8px 0 10px -8px rgba\(15,23,42,\.28\);\}\n/.test(html)
      && /\n  \.la-acct-head th\.la-pin\{background:var\(--surface-2\);z-index:3;\}\n/.test(html)
      && _acct.includes('<th className="px-2 py-2 text-right font-semibold la-pin">Action<InfoTip id="la.spread" /></th>')
-     && _acct.includes('<td className={"px-2 py-2 text-right whitespace-nowrap la-pin" + (short ? " la-pin-short" : "")}>')
+     // REVERSED in part 30 Nov 2026 (L4 T35, T27 card 1, Q-A6): a short row's pinned cell is the plain surface, no la-pin-short
+     && _acct.includes('<td className="px-2 py-2 text-right whitespace-nowrap la-pin">') && !html.includes("la-pin-short")
      // NARROWED 25 Nov 2026 (task C2): + a Last week site heading's own pinned (empty) Action cell, so the pin stays opaque
-     && (_laBody.match(/la-pin/g) || []).length === 4 && _acct.includes('<td className="la-pin"></td>'));
+     // NARROWED 30 Nov 2026 (L4 T35, T27 card 1): la-pin-short gone, so three: the heading, a row's cell, a site heading's cell
+     && (_laBody.match(/la-pin/g) || []).length === 3 && _acct.includes('<td className="la-pin"></td>'));
   ok("⭐ UI FIX 6 card 1: a short row's pinned cell paints the row's 5 % rose over the surface (no white stripe), and the row's own inline wash is unchanged (the captions rule matches it by [style*=])",
      // NARROWED 10 Nov 2026 (wave 3, finding 5): the wash is amber (6 %), and only on a line short past the organisation's share
-     /\n  \.la-pin\.la-pin-short\{background:linear-gradient\(rgba\(217,119,6,\.06\),rgba\(217,119,6,\.06\)\),var\(--surface\);\}\n/.test(html)
+     // REVERSED 30 Nov 2026 (L4 T35, T27 card 1, Q-A6 and Q1): NO row wash: the short row carries a data mark only, its pinned
+     // cell is the plain surface, its Actual box keeps its plain edge (no var(--gold)); the status is the diamond and the word
+     !/la-pin-short\{/.test(html) && !_acct.includes("rgba(217,119,6,.06)") && !_acct.includes('borderColor: "var(--gold)"')
      // NARROWED 25 Nov 2026 (task C2): the row's class takes the site's la-xsite / la-xln; its inline wash is unchanged
      && _acct.includes('<tr key={k} className={"border-t border-slate-100 align-middle" + (mode === "one" ? " la-xsite" : mode === "line" ? " la-xln" : "")}')
-     && _acct.includes('data-la-site={mode === "one" ? String(g.id ?? "") : undefined} style={short ? { background: "rgba(217,119,6,.06)" } : {}}>')
+     && _acct.includes('data-la-site={mode === "one" ? String(g.id ?? "") : undefined} data-la-short={short ? "1" : undefined}>')
      && _acct.includes('const short = r.action === "spread" && !!r.short_flag;'));
+  // 30 Nov 2026 (L4 T35, T27 card 1, Q-A6 / Q1): no row wash on the Look-ahead: neither the short line's amber nor the
+  // over stockpile's 5 % rose; the stockpile row carries a data mark, its status is Remaining's shape and word
+  ok("🔴 (T35 card 1) the Look-ahead washes no row: no amber on a short line, no rose on an over stockpile, no amber edge on the Actual box",
+     !_laBody.includes("rgba(217,119,6,.06)") && !_laBody.includes("rgba(191,46,85,.05)") && !_laBody.includes('style={s.over ?')
+     && _laBody.includes('<tr key={s.location_id} className="border-t border-slate-100" data-stock-over={s.over ? "1" : undefined} data-stock-row')
+     && !_laBody.includes('borderColor: "var(--gold)"'));
   // card 2 (finding #11): the headings and the button in the app's standard styles
   ok("UI FIX 6 card 2: the Account headings take the .tbl th look — 13 px, ordinary capitals, muted on the second surface, one line, 40 px — and the 10 px capitals are gone from the Account — and, since UI fix 7 (22 Oct), from the Stockpiles table too",
      _acct.includes('<thead className="la-acct-head">') && !_acct.includes("text-[10px] uppercase tracking-wide")
@@ -4425,16 +4461,19 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      && _hz.includes('<div className={"text-xs uppercase tracking-wide " + (role === "commit" ? "text-slate-600" : "text-slate-400")}>{roleLbl[role]')
      && _hz.includes('<div className="text-xs mt-0.5" style={{ color: "var(--red)" }}')
      // NARROWED 22 Oct 2026 (finding #40): the commit column's ' · month changed' is --bad-text on the shade, --red elsewhere
-     && _hz.includes('<div className="text-xs tabular-nums">{status}{r.parent_changed && <span style={{ color: role === "commit" ? "var(--bad-text)" : "var(--red)" }}> · month changed</span>}</div>')
+     // NARROWED 30 Nov 2026 (G1 card A15): "Month changed" is the status chip, amber, its own line under the cell's words
+     && _hz.includes('<div className="text-xs tabular-nums">{status}{r.parent_changed && <span className="block" data-hz-month-changed="1"><RowStatus word="Month changed" tone="warn" /></span>}</div>')
      && !/text-\[(9|10)px\]/.test(_hz) && _hz.length > 2000);
   // 22 Oct 2026 (finding #40, the user's yes): on the commit column's shade (#E7EEFB-#FAF0EC by accent) the red words fell to
   // 4.27-4.33:1 and the amber 4.44-4.50:1; there they take the text-grade red and amber-800. Ratios computed with the WCAG formula.
   const _lum = (h) => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
   const _cr = (a, b) => { const x = _lum(a), y = _lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
   ok("⭐ FINDING #40: in the Horizon's commit column the short / month-changed words are --bad-text and 'edited · open days' is amber-800; the other columns keep --red / amber-700",
-     _hz.includes('? <span style={{ color: short ? (role === "commit" ? "var(--bad-text)" : "var(--red)") : "var(--ok-text)" }}>actual')
+     // NARROWED 30 Nov 2026 (G1 cards A1, A15): a short week and a changed month are the status chip, amber (a shape and a word,
+     // no red words on the shade); the commit column's running week is "so far" in grey; 'edited' keeps its two ambers
+     _hz.includes('<RowStatus word={`${grp(r.variance)} ${u} short`} tone="warn" />') && _hz.includes('{grp(r.actual_qty)} {u} so far</span>')
      && _hz.includes('<span className={role === "commit" ? "text-amber-800" : "text-amber-700"}>edited{role === "commit" ? " · open days" : ""}</span>')
-     && _hz.includes('color: role === "commit" ? "var(--bad-text)" : "var(--red)" }}> · month changed'));
+     && _hz.includes('<RowStatus word="Month changed" tone="warn" />') && !_hz.includes(" · month changed</span>"));
   ok("FINDING #40: on the three commit-column shades (#EEF3FD Orange/Blue, #EDF1FC Blue shades, #FAF0EC Orange shades) #B91C1C and #92400E pass 4.5:1, and the old #DC2626 / #B45309 did not",
      ["#EEF3FD", "#EDF1FC", "#FAF0EC"].every(bg => _cr("#B91C1C", bg) >= 4.5 && _cr("#92400E", bg) >= 4.5 && _cr("#DC2626", bg) < 4.5)
      // the old amber fails on the unrounded Orange/Blue wash (4.497) but reads 4.51 on its rounded hex, so it is checked on the other two
@@ -4763,7 +4802,8 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      html.includes('html:where(:not([data-theme="dark"])) :where(.bg-blue-50,[style*="rgba(191, 46, 85"],[style*="rgba(191,46,85"]) :where([style*="--navy-soft"],[style*="rgba(37, 99, 235, 0.08)"],[style*="rgba(37,99,235,.08)"]){background:var(--surface) !important}')); // NARROWED 27 Oct (same day): the CatChips tint is a literal rgba, so the rule matches it too
   const errBoxes = src.match(/borderColor: "var\(--red\)", color: "var\(--[a-z-]+\)", background: "rgba\(191,46,85,\.06\)"/g) || [];
   ok("UI FIX 10 (3): the Look-ahead's two red error boxes read --bad-text (5.89:1 on the rose), not --red (4.39:1); the save message too",
-     errBoxes.length === 2 && errBoxes.every(s => s.includes('color: "var(--bad-text)"'))
+     // NARROWED 30 Nov 2026 (G1 card A3): the two rose boxes are gone; a failed read is LaLoadErr, ink words by the red status square
+     errBoxes.length === 0 && src.includes("function LaLoadErr({ err, onRetry }){")
      && src.includes('color: msg.ok ? "var(--ok-text)" : "var(--bad-text)", background: msg.ok'));
   ok("UI FIX 10 (4): the pour block's dimming reaches its labels only, so the note under it stays at full strength",
      html.includes(".sim-pour.sim-off{opacity:1;} .sim-pour.sim-off>label{opacity:.6;}") && html.includes(".sim-off{opacity:.6;}"));
@@ -4830,7 +4870,9 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      && src.includes('data-al-words="1">{words.advice}</p>') && !src.includes("{words.not_modelled} {words.counted_apart}")
      && !/\(D\d{2,3}[,)]/.test(_nc27) && !_nc27.includes("Movements = loads per working day")   // comments may cite a decision; no screen text does
      && src.includes("Not routed yet for <strong>{vehLabel(vehicle)}</strong>: no vehicles figure until a planner routes it.")
-     && src.includes("<p className=\"ph-note\" style={{ marginTop: 12 }}>To type a day's plan, confirm the week or record what moved, open the Look-ahead on a desktop.</p>"));
+     // NARROWED 30 Nov 2026 (G1 card A19): the phone's one line in the desk-only card's words
+     // NARROWED 30 Nov 2026 (L4 T35, L25): the one line's words
+     && src.includes("<p className=\"ph-note ph-desk-line\" style={{ marginTop: 12 }}>To type figures or confirm the week, open it on a computer or a tablet.</p>"));
   ok("27 Oct: what left the screens is in the guides — §4.1 the formula, §9 the map hints, the rectangle, the haul road and the fetch rules, §10 the sign-in set-up, chapter 14 the caveats; T1 the advice words and the rules' date; T2 lists the pass",
      _ug27.includes("Movements are loads per working day (22 a month unless Config says otherwise).") && _ug27.includes("Locations: click the map to place a site and drag its marker to move it")
      // NARROWED 27 Oct 2026 (pilot readiness F3 c): the first admin comes from FIRST_ADMIN_EMAIL; §10 says who adds the rest
@@ -4890,8 +4932,10 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      _la.includes('{s.inbound_recorded == null ? "—" : grp(s.inbound_recorded, 1)}<div className="text-[12px] text-slate-500" data-stock-plan-in="1">plan {grp(s.plan_in)}</div>')
      && _la.includes('placeholder={s.forecast ? `plan ${grp(s.plan_out)}` : "out —"}') && _la.includes(">plan used</div>"));
   ok("ACCOUNT: Next 8 weeks — over from <week> (red), runs out <week> (amber), fine + the fullest % (green), 'No use planned yet'",
-     _la.includes(">Next 8 weeks</th>") && _la.includes("over from {stockWeekWord(nx.week_from)}") && _la.includes("runs out {stockWeekWord(nx.week_from)}")
-     && _la.includes('<span style={{ color: "var(--ok-text)" }}>fine</span>') && _la.includes("No use planned yet"));
+     // NARROWED 30 Nov 2026 (G1 card A8): each is the status chip, a shape and a word ("Over from", "Runs out" warnings, "Fine")
+     _la.includes(">Next 8 weeks</th>") && _la.includes('<RowStatus word={`Over from ${stockWeekWord(nx.week_from)}`} tone="warn" />')
+     && _la.includes('<RowStatus word={`Runs out ${stockWeekWord(nx.week_from)}`} tone="warn" />')
+     && _la.includes('<RowStatus word="Fine" tone="ok" />') && _la.includes("No use planned yet"));
   ok("ACCOUNT: the places with neither a capacity nor a plan fold under the table, records only",
      _la.includes('data-stock-records="1"') && _la.includes('more {rec.length === 1 ? "place" : "places"} with no capacity: records only'));
   ok("HORIZON: one stockpile strip under the week rows — % at the week's end, amber from 90 %, red over",
@@ -4900,11 +4944,12 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
   // NARROWED 29 Oct 2026 (task 3a): the tone goes on with the pour's three warnings
   // NARROWED 9 Nov 2026 (v2.1 task 2.1-1): the tone goes on with TRAFFIC_NEAR (amber)
   // NARROWED 10 Nov 2026 (wave 3, finding 5): ... and SHORTAGE (amber: a shortfall past the share is a warning)
+  // NARROWED 30 Nov 2026 (G1 card A15): laTone goes on after SHORTAGE with the two bookkeeping flags (amber); its tail is pinned by (A15)
   ok("RAIL: STOCKPILE SOON / STOCKPILE EMPTY are words in both tables, amber, ranked with the warnings",
      // NARROWED 28 Oct 2026 (task 0c): the rank table goes on with NO_WAY_ROUND
      src.includes('STOCKPILE_SOON: "Stockpile soon", STOCKPILE_EMPTY: "Stockpile empty",') && src.includes('STOCKPILE_EMPTY: 7.6, STOCKPILE_SOON: 7.7,')   // NARROWED 10 Nov 2026 (wave 2, card 12): the one status chip, its words in sentence case
     
-     && src.includes('|| code === "STOCKPILE_SOON" || code === "STOCKPILE_EMPTY"\n                          // 29 Oct 2026 (task 3a): a pour\'s warnings; COLD JOINT and TRANSIT stay red\n                          || code === "POUR_SHORT" || code === "POUR_BAND" || code === "POUR_OVER_PLAN"\n                          // 9 Nov 2026 (2.1-1): a traffic limit near (90 %) is amber; over stays red\n                          || code === "TRAFFIC_NEAR"\n                          // 10 Nov 2026 (UI critique finding 5): a line short last week is a warning, not an alarm\n                          || code === "SHORTAGE") ? "warn" : "bad";'));
+     && src.includes('|| code === "STOCKPILE_SOON" || code === "STOCKPILE_EMPTY"\n                          // 29 Oct 2026 (task 3a): a pour\'s warnings; COLD JOINT and TRANSIT stay red\n                          || code === "POUR_SHORT" || code === "POUR_BAND" || code === "POUR_OVER_PLAN"\n                          // 9 Nov 2026 (2.1-1): a traffic limit near (90 %) is amber; over stays red\n                          || code === "TRAFFIC_NEAR"\n                          // 10 Nov 2026 (UI critique finding 5): a line short last week is a warning, not an alarm\n                          || code === "SHORTAGE"\n'));
   ok("DASHBOARD: a stockpile with no planned use never leads the message (as the rail's STOCKPILE SOON)",
      /function stockMessage\(sps\)\{[\s\S]{0,400}if\(!sp\.use_planned\) return;/.test(src));
   ok("DASHBOARD: the 'No use planned yet' line names a stockpile with a capacity and no plan",
@@ -5644,7 +5689,8 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
   ok("⭐ 2.1-9 (card 1): one row a lorry, trips as blocks across 06:00–19:00 by their start and minutes, the break hatched, a role=img (a group for a planner) with the words",
      code.includes("const LP_DAY_FROM = 6 * 60, LP_DAY_TO = 19 * 60;") && lpc.includes('role={can ? "group" : "img"} aria-label={`Lorry ${r.n}: ${title}; ${r.free_words}`}')
      && lpc.includes("const left = Math.max(0, (st - LP_DAY_FROM) / span * 100), width = Math.max(0.6, b.minutes / span * 100);")
-     && html.includes(".lp-blk.is-break{background:repeating-linear-gradient(135deg,#C6C8CC 0 4px,#E1E2E4 4px 8px);color:#34363A}"));   // NARROWED 23 Nov 2026 (own look): the neutral hatch
+     // NARROWED 30 Nov 2026 (G1 card A12): the hatch from the look's grey tokens, shared with the key's swatch (Dark follows)
+     && html.includes(".lp-blk.is-break,.lp-key i.lp-key-brk{background:repeating-linear-gradient(135deg,var(--grey) 0 4px,var(--line) 4px 8px);color:var(--ink)}"));   // NARROWED 23 Nov 2026 (own look): the neutral hatch
   // REVERSED 25 Nov 2026 (the Look-ahead rethink, C1, card 3): colours by site from their own list, no chart token (the chart
   // orange went with them); ui_fix_lorry_plan_view.js checks every hue
   ok("⭐ 2.1-9 (Q8): the free time in the server's words at the row's end; site colours from their own list --lp-s1..8 (no chart token, no hard-coded control blue)",
@@ -5670,7 +5716,10 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      && code.includes("chainN != null ? `${grp(chainN)} if chained` : null") && !_laBody.includes("with each yard's lorries chained"));   // the Lorry plan's own line is C1's
   ok("⭐ 2.1-9 (Q9): the phone reads the plan once and lists the day's lorries read-only; the sheets stay a desktop download",
      // REVERSED 26 Nov 2026 (John, "As recommended" to the Look-ahead batch page, Q3): the chained-lorries line leaves the phone (the desk's Lorry plan carries it)
-     !code.includes("data-ph-lorry-plan={shown}") && code.includes('data-ph-lorry-list="1"') && code.includes("The driver sheets are printed from a desktop."));
+     // NARROWED 30 Nov 2026 (G1 cards A7, A19): the sheets' line is the page's one desk-only line, no "desktop"
+     !code.includes("data-ph-lorry-plan={shown}") && code.includes('data-ph-lorry-list="1"') && !code.includes("The driver sheets are printed from a desktop.")
+     // NARROWED 30 Nov 2026 (L4 T35, T27 card 2, Q2): the lorries are no longer read-only words: each opens its driver sheet in place
+     && code.includes("To type figures or confirm the week, open it on a computer or a tablet.") && code.includes('{isOpen && <LpSheet phone id={sid} bucket={bucket} view="chained" day={shown} yard={y} n={L.n} rev={0} onClose={() => setSheetOf(null)} />}'));
   ok("⭐ 2.1-9 (card 4): Config → Costing · fuel has a Day hire row per vehicle, blank by default, under the fair-price model",
      code.includes("function DayHireSection({ doc, upd })") && code.includes("<DayHireSection doc={doc} upd={upd} />")
      && code.includes('d.day_hire = d.day_hire || {}; if(v === "" || v == null) delete d.day_hire[k];') && code.includes("Not used in the cost lines or the fair price."));
@@ -5708,7 +5757,8 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      lpc.includes('{canMove && arrangedHere && <button type="button" className="btn-sec" onClick={resetPlan} disabled={!!busy} data-lp-reset="1"')
      && lpc.includes('if(!window.confirm("Put Wayscope\'s plan back for this week? Your moves in this view are forgotten.")) return;')
      && lpc.includes("fetch(`${API}/forecast-weeks/lorry-plan/reset?bucket=${bucket}&view=${view}`") && lpc.includes('<span className="lp-badge" title={y.moved_by ? `Arranged by ${y.moved_by}` : "Arranged by a planner"}>your arrangement</span>')
-     && lpc.includes("{arrangedHere ? ` ${data.words.arranged}` : \"\"}"));
+     // NARROWED 30 Nov 2026 (G1 card A17): the panel's arranged words are in the note's "i", only while something is arranged
+     && lpc.includes("arrangedHere ? data.words.arranged : null]} />"));
   ok("⭐ 2.1-9b (Q10): a team's panel is the plain picture — moves are planners' and admins' (the same test as Apply)",
      lpc.includes("const canMove = canApply;") && lpc.includes('role={can ? "group" : "img"}') && lpc.includes('if(can && b.kind === "trip") return <LpTrip'));
   ok("2.1-9b: the trip menus pin themselves like every row menu (one shared hook), and a trip block is at least 24 px tall and wide for the pointer",
@@ -5836,10 +5886,11 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
   ok("SIM: 'Traffic limits on this day' lists the reply's limits with OVER / NEAR in words",
      code.includes("Traffic limits on this day") && code.includes("(D.traffic_limits || []).map(t =>")
      && code.includes('t.state === "over" ? "OVER" : "NEAR"'));
+  // NARROWED 30 Nov 2026 (G1 card A15): laTone goes on after SHORTAGE with the two bookkeeping flags (amber); its tail is pinned by (A15)
   ok("RAIL: TRAFFIC LIMIT red and TRAFFIC NEAR amber, words in both tables, ranked",
      code.includes('TRAFFIC_LIMIT: "Traffic limit"') && code.includes('TRAFFIC_NEAR: "Traffic near"')   // NARROWED 10 Nov 2026 (wave 2, card 12): the one status chip, its words in sentence case
     
-     && code.includes("TRAFFIC_LIMIT: 3.6") && code.includes("TRAFFIC_NEAR: 8.4") && code.includes('|| code === "TRAFFIC_NEAR"') && code.includes('|| code === "SHORTAGE") ? "warn" : "bad";'));   // NARROWED 10 Nov 2026 (wave 3, finding 5): SHORTAGE after it
+     && code.includes("TRAFFIC_LIMIT: 3.6") && code.includes("TRAFFIC_NEAR: 8.4") && code.includes('|| code === "TRAFFIC_NEAR"') && code.includes('|| code === "SHORTAGE"\n'));   // NARROWED 10 Nov 2026 (wave 3, finding 5): SHORTAGE after it
   ok("🔴 TRAFFIC LIMIT: no back-end words on the new screens",
      !/\b(api|endpoint|cache|server|geometry|LineString)\b/i.test(td.replace(/fetch\(`\$\{API\}[^`]*`\)/g, "")
        .replace(/[A-Za-z_.]*geometry[A-Za-z_.]*/g, "")));
@@ -5858,6 +5909,120 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      && ["RLS_R.", "RLS_C.", "RLS_S."].every(p => r.found.some(x => x.startsWith(p))) && r.found.length >= 50, r.found.length);
   ok("ROUTE-LINE TABLE (app): every read of the table names a field the copy has", r.bad.length === 0, r.bad.join(", "));
   ok("ROUTE-LINE TABLE (app): the app reads no public-map part of the table", !/\bRLSP\./.test(raw));
+}
+// 30 Nov 2026 (the L4 critique, G1 task T2: the Look-ahead's faults, cards A1 to A20 of notes\l4-group-g1-mockup-1130).
+// Each 🔴 check fails on main 73f3843 (the page before the branch).
+{
+  const fnOf = (name) => { const i = code.indexOf("function " + name + "("); if(i < 0) return ""; const j = code.indexOf("\nfunction ", i + 10); return code.slice(i, j < 0 ? undefined : j); };
+  const LA = fnOf("LookAhead"), PH = fnOf("PhoneLookAhead"), GW = fnOf("GatesWeek"), LP = fnOf("LorryPlan");
+  ok("🔴 (A1) Weeks ahead marks a shortage by the server's short_flag (the share rule), never the 2 % band; the running week reads 'so far'",
+     !code.includes("0.98 * (r.planned_qty || 0)") && LA.includes("r.short_flag && <span") && LA.includes("{u} so far</span>")
+     && LA.includes('<RowStatus word={`${grp(r.variance)} ${u} short`} tone="warn" />') && LA.includes("{u} delivered") && !LA.includes(' : "held"}'));
+  ok("🔴 (A2) a tab that changes the week empties the page; a re-read of the same week keeps it",
+     LA.includes("const laBucketSeen = useRef(bucket);") && LA.includes("if(laBucketSeen.current !== bucket){ laBucketSeen.current = bucket; setPage(null); setDraft({}); }"));
+  ok("🔴 (A3) a failed read: one sentence by the status square, no tinted box, 'Try again' while nothing is loaded; desk and phone",
+     code.includes("function LaLoadErr({ err, onRetry }){") && !LA.includes("rgba(191,46,85,.06)") && !PH.includes("rgba(191,46,85,.06)")
+     && LA.includes("<LaLoadErr err={err} onRetry={!page ? () => setTick(t => t + 1) : null} />")
+     && PH.includes("<LaLoadErr err={err} onRetry={!page ? () => setPhTick(t => t + 1) : null} />") && PH.includes("[bucket, phTick]")
+     && !LA.includes(">Loading…</div>") && !PH.includes(">Loading…</div>")
+     && html.includes(".la-err .row-st.rs-bad{color:var(--ink);font-weight:500;}"));
+  ok("🔴 (A4) concrete counted in tonnes is said on Last week's Moved, the phone's day total and Weeks ahead's site totals",
+     code.includes("function laMixWords(lines){") && LA.includes("sub={laMixWords((account.rows || []).filter(r => r.actual_qty != null))")
+     && PH.includes('data-la-mix="ph"') && LA.includes('data-la-mix="hz"'));
+  ok("🔴 (A5) 'PDF' is the secondary button in ink; 'Driver sheets' takes the button's ink over the menu's grey",
+     LA.includes('className="btn-sec disabled:opacity-40" data-la-pdf="1"') && !LA.includes('color: "var(--muted)", background: "var(--surface)" }}>PDF</button>')
+     && html.includes(".lp-sheets>summary.btn-sec{color:var(--ink);font-weight:500;}"));
+  ok("🔴 (A6) the Confirm box: a count of lines, a 13 px sentence with no 'Calibrate', plain labels, the opener's words",
+     !LA.includes("line(s)") && !LA.includes("Calibrate is off") && LA.includes("Locks these lines' week as the haulier sheet.")
+     && code.includes('[["weather", "Weather"], ["wetness", "Ground conditions"], ["traffic", "Traffic"], ["other", "Anything else"]]')
+     && (LA.match(/\{anyConfirmed \? "Confirm remaining lines" : "Confirm week"\}/g) || []).length === 2);
+  ok("🔴 (A7) the lorry counts say what they count: 'lorry-days against', and the phone's '19 lorries if chained · 30 as booked'",
+     LP.includes("lorry-days against ${grp(booked.week)} this week") && PH.includes(" if chained`}") && PH.includes(" as booked`")
+     && !PH.includes("chained by load point"));
+  ok("🔴 (A8) Last week's statuses: a shape and a word, the figure in ink; stockpiles 'Fine' and 'Over by'",
+     !code.includes("OVER by") && LA.includes('<RowStatus word="Fine" tone="ok" />') && LA.includes("<RowStatus word={`Over by ${grp(-s.remaining, 1)} ${unitLbl(s.unit)}`} tone=\"warn\" />")
+     && !/LaKpi label="Short"[^\n]*tone=\{laShortT/.test(LA) && code.includes('<RowStatus word={`${grp(Math.round(shortT))} t short`} tone="warn" />'));
+  ok("🔴 (A9) the Note box fills its column", LA.includes('className="px-2 py-2 la-note-cell" data-la-note="1"') && LA.includes('fld.replace("w-24 ", "w-full ")')
+     && html.includes(".la-note-cell{width:34%;min-width:220px;}"));
+  ok("🔴 (A11) a cold first load draws the week's frame; one loading line, the subtitle's",
+     code.includes("function LaColdFrame({ view, bucket }){") && LA.includes("<LaColdFrame view={view} bucket={bucket} />")
+     && LA.includes('subtitle={page ? subtitle : err ? null : "Loading the week…"}')
+     // the frame's figures are a bare dash, no unit beside it (as card A11 draws them)
+     && !code.slice(code.indexOf("function LaColdFrame({ view, bucket }){"), code.indexOf("function LaColdFrame({ view, bucket }){") + 2500).includes("value={dash} unit="));
+  ok("🔴 (A12) the Lorry plan's track, hatch and key take the look's grey tokens (no fixed light greys)",
+     !html.includes("var(--soft,#EDEEEF)") && !html.includes("#C6C8CC 0 4px,#E1E2E4 4px 8px")
+     && html.includes(".lp-track{position:relative;height:28px;background:var(--surface-3);")
+     && html.includes("repeating-linear-gradient(135deg,var(--grey) 0 4px,var(--line) 4px 8px)"));
+  ok("🔴 (A13) the week map's key is in the tags' own unit; its 'i' boxes say no 'green' or 'amber'",
+     code.includes("function cmKeyUnit(lines){") && code.includes("{cmKeyUnit(lines)} · trips</i>") && !code.includes(">t · trips</i>")
+     && !/"map\.commit\.(today|week)": \{[^\n]*(green|amber)/.test(code));
+  ok("🔴 (A14) Gates this week: six busiest, the rest folded; a holding area in plain words; a team's heading says all teams' lorries",
+     code.includes("const GW_SHOW = 6;") && GW.includes("gwShown(gsAll)") && GW.includes("{gwHoldWords(h.days)}") && !GW.includes("· holding area{h.spaces")
+     && GW.includes("all ${TEAM().toLowerCase()}s' lorries") && GW.indexOf('data-gw-note="1"') < GW.indexOf("data-gw-holding={h.id}"));
+  ok("🔴 (A15) the flag words in full and the two bookkeeping flags amber; 'Month changed' in one case",
+     code.includes('DAYS_NE_WEEK: "Days do not add up to the week"') && !code.includes('"Days ≠ week"') && !code.includes("MONTH CHANGED")
+     && code.includes('|| code === "DAYS_NE_WEEK" || code === "PARENT_CHANGED") ? "warn" : "bad";')
+     && !LA.includes('<RdItem t="Parent month changed" wide bad>') && code.includes("<span className=\"la-fl-n\">{` · ${e.n} lines`}</span>"));
+  ok("🔴 (A16) every tonnes cell carries its unit", (LA.match(/[^$]\{own \|\| " t"\}/g) || []).length === 2);
+  // 30 Nov 2026 (G1, the mended audit's axe label-content-name-mismatch on every Look-ahead stop): a day cell's name holds
+  // its own visible words, the tonnes and the m³ with a space between (the m³ is its own line, so the space shows nothing)
+  ok("🔴 (axe 2.5.3) a Look-ahead day cell's name holds its visible words: \"Mon's plan: 22 t 9 m³, click to type\"",
+     LA.includes("`${dayName(d.day_date)}'s plan: ${grp(f.tonnes)} t ${grp(d.planned_qty)}${own}, click to type`")
+     && LA.includes("`${dayName(d.day_date)}'s plan: ${grp(draft[k] ?? d.planned_qty)}${own || \" t\"}, click to type`")
+     && LA.includes('{grp(f.tonnes)} t{" "}<span className="la-sub">{grp(d.planned_qty)}{own}</span>')
+     && !LA.includes("'s plan, ${grp(draft[k] ?? d.planned_qty, 1)} ${unitLbl(line.unit)}: click to type"));
+  ok("🔴 (A17) the Lorry plan's note is one line; the rule's sentences are in its 'i'",
+     code.includes("const LP_NOTE_LINE = \"A planning figure: each lorry's day within the drivers' hours rules and the shift.\";")
+     && LP.includes('<InfoTip id="la.lorryplan_rule" value={[data.words.rule,') && !LP.includes("{data.words.rule} {view"))
+  // 30 Nov 2026 (John: "A planning figure" once, at the top of the opened "i")
+  ok("🔴 (A17) the opened \"i\" says \"A planning figure\" once: the plan's planning sentence is shown without it",
+     code.includes('const lpOnceWords = s => (typeof s === "string" && s.startsWith("A planning figure: ")) ? s.charAt(19).toUpperCase() + s.slice(20) : s;')
+     && LP.includes('view === "compressed" ? data.words.compress : lpOnceWords(data.words.planning), arrangedHere'));;
+  ok("🔴 (A18) the phone's figures and headings in Sora; 'Lorry plan' under a 1 px ink line",
+     html.includes(".ph-day b{font-size:18px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;font-family:var(--f-head);}")
+     && html.includes(".ph-figs b{display:block;font-size:20px;font-weight:700;color:var(--ink);font-family:var(--f-head);}")
+     && html.includes(".ph-card-h b{font-size:17px;color:var(--ink);font-family:var(--f-head);}")
+     && html.includes(".ph-card-h.ph-lp-h{border-top:1px solid var(--ink);") && PH.includes('className="ph-card-h ph-lp-h"'));
+  ok("🔴 (A19) the phone Look-ahead says 'desktop' nowhere; one line in the desk-only card's words",
+     // NARROWED 30 Nov 2026 (L4 T35, L25): the line's words now that the sheets are on the phone
+     !/desktop/i.test(PH) && PH.includes("To type figures or confirm the week, open it on a computer or a tablet."));
+  // 30 Nov 2026 (L4 T35, T27 card 2, Q-F18 and Q2): the phone's flagged sites first, a line a card with its status on it, a lorry's
+  // driver sheet in place (read only, "Download this sheet"), a weekend opening on next week's Monday with a line saying so
+  ok("🔴 (T35 card 2) the phone lists the flagged sites first, then the rest, each part in route order, under a heading only when both show",
+     PH.includes("const flaggedSites = daySites.filter(siteIsFlagged), restSites = daySites.filter(x => !siteIsFlagged(x));")
+     && PH.includes('flaggedSites.length && restSites.length ? "Flagged first" : null') && PH.includes('"The rest, in route order"')
+     && html.includes(".ph-grp{font:600 14px/1.3 var(--f-head);color:var(--ink);border-top:2px solid var(--ink);"));
+  ok("🔴 (T35 card 2) an opened site's lines are cards (6 px corner) carrying the status and last week's shortfall, a shape and a word each",
+     PH.includes('className={"ph-line ph-lcard" + (out ? " la-out" : "")}') && PH.includes('<div className="ph-lst" data-ph-lst={r.lk}><RowStatus word={r.st.word} tone={r.st.tone} more={r.st.more} />')
+     && PH.includes('phCarry(carryBy[laCarryKey(r.line)], r.lf.some(f => f.code === "SHORTAGE"))')
+     && html.includes(".ph-line.ph-lcard{border:1px solid var(--line);border-radius:6px;") && !PH.includes('<RdItem t="Status">'));
+  ok("🔴 (T35 card 2) a phone line short past the share reads 'Short n t last week' with the diamond (RowStatus warn), else the desk's grey line",
+     code.includes("function phCarry(row, flagged){") && code.includes("if(!flagged) return laCarryLine(row, false);")
+     && code.includes('<RowStatus word={`Short ${laQty(row.remaining_short)} ${unitLbl(row.unit || "t")} last week`} tone="warn" />'));
+  ok("🔴 (T35 card 2) the phone's driver sheet fits 390 px: fixed columns, the trip and the cells wrap",
+     html.includes(".ph-lp .lp-sh-tbl{table-layout:fixed}") && html.includes(".ph-lp .lp-sh-tbl th,.ph-lp .lp-sh-tbl td{padding:4px;height:auto;white-space:normal;overflow-wrap:anywhere}")
+     && html.includes(".ph-lp .lp-sh-tbl th:nth-child(1){width:48px}") && html.includes(".ph-lp .lp-sh-tbl th:nth-child(3){width:64px}"));
+  ok("🔴 (T35 card 3, option (a)) a site's only line is one row whose status says the week once: where it does, its details carry no 'This week' item",
+     _laBody.includes('<RdItem t="This week">{one && st.word === laStatus([], { status: w.status }).word ? null : laWeekWords(w.status)}</RdItem>') && !_laBody.includes('<RdItem t="This week">{laWeekWords(w.status)}</RdItem>')
+     && _laBody.includes('className: "la-site la-one"'));
+  ok("🔴 (T35 card 3) at 1,150 px on a weekday the Week column stays whole: under 1,280 px 'today' takes a second line in its heading",
+     _laBody.includes('{t ? <span className="la-th-today"><span className="la-th-c">,</span> today</span> : ""}')
+     && html.includes('@media (max-width:1279.98px){ [data-rd-table="lookahead"] th .la-th-today{display:block;} [data-rd-table="lookahead"] th .la-th-c{display:none;} }')
+     && !html.includes('td.rd-status .la-carry{white-space:normal;}'));
+  ok("🔴 (T35 card 2) a lorry's card opens its driver sheet in place: the desk's LpSheet, read only, no Print, with 'Download this sheet'",
+     PH.includes('data-ph-lorry={k}') && PH.includes('aria-expanded={isOpen ? "true" : "false"} aria-controls={isOpen ? sid : undefined}')
+     && code.includes('{phone ? <span className="lp-sh-ro">read only</span> : <span className="lp-sh-acts">')
+     && code.includes('{phone && <div className="lp-sh-phdl"><button type="button" className="btn-sec" onClick={download} disabled={dl || !pg} data-lp-sheet-pdf="1">'));
+  ok("🔴 (T35 card 2) on a Saturday or a Sunday the phone opens next week, and the line under the title says so until a week is pressed",
+     code.includes("const phIsWeekend = (iso) =>") && PH.includes("if(initialPage || picked || bucket !== \"commit\" || !page || !phIsWeekend(page.today)) return;")
+     && PH.includes("setWeekendOf(page.today); setBucket(\"next\"); setDay(null);") && PH.includes("{phWeekendWords(weekendOf)} · showing next week</b>")
+     && PH.includes("onClick={() => { setPicked(true); setBucket(b); setDay(null); }}"));
+  // A20: no screen names a retired tab (Account, Commit, Horizon; "the commit week"). Read in the page's string literals,
+  // comments stripped; the XLSX sheet "Commit week" is the file's own name and is not on a screen.
+  const lits = (code.match(/"(?:[^"\\\n]|\\.)*"|`[^`]*`/g) || []);
+  const retired = lits.filter(t => /Look-ahead → (Account|Commit|Horizon)\b|\b[Oo]n (Account|Commit|Horizon)\b|\b(Commit|Account|Horizon) (shows|tab|view)\b|\bcommit week\b/.test(t));
+  ok("🔴 (A20) GUARD: no screen string names a retired Look-ahead tab (Account, Commit, Horizon, 'the commit week')",
+     retired.length === 0, retired.slice(0, 6).join(" | "));
 }
 console.log();
 for (const f of fail) console.log("  FAIL:", f);

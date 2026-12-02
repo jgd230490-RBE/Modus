@@ -1247,7 +1247,8 @@ ok("...nor var(--gold): the 8 uses left are the gate-arrivals key, the warning t
    # NARROWED 24 Nov 2026 (Dashboard rethink A2, gate dials): 7 stays 7 — the gates' old key swatch (.ga-key-gold) left, a near gate's dial arc is stroked --gold (a shape)
    # (26 Nov 2026, the Dashboard batch: the Working list and own look's 10 with the Dashboard's top edge = 11)
    # NARROWED 26 Nov 2026 (the Look-ahead rethink batch with main ad152be taken in, the Dashboard rethink #333 and the shape fixes #334): gold 12, measured on the merged page
-   not _text_uses("var(--gold)") and _fe_wo.count("var(--gold)") == 12 and "text-[color:var(--gold)]" not in fe and 'color: "var(--gold)"' not in _fe_wo and "color:var(--gold)" not in _fe_wo, str(_text_uses("var(--gold)"))[:300])
+   # NARROWED 30 Nov 2026 (L4 T35, T27 card 1, Q1): 12 -> 11, the short line's Actual box keeps its plain edge (no amber border)
+   not _text_uses("var(--gold)") and _fe_wo.count("var(--gold)") == 11 and "text-[color:var(--gold)]" not in fe and 'color: "var(--gold)"' not in _fe_wo and "color:var(--gold)" not in _fe_wo, str(_text_uses("var(--gold)"))[:300])
 ok("UI fix 4 (decision 2): the status WORDS read the text-grade colours — In force on Zones, Delivered % on the Dashboard, the CatChips 'in' chip, the Routes vehicle chips, the set / held / routed tags, a variance, the simulation's checks and its no-wait line (ok-text); the stale chip (warn-text on a 10 % tint); the 'gate blocked' and vehicle-error chips and the Account's variance figures and the stockpile table's over-capacity figures on a rose-washed row (bad-text: --red is 4.83:1 on white but 4.4–4.5:1 on the wash); since 22 Oct the abnormal loads' .al-bad chip, route-error line and the limits a load is over (bad-text ×3), its .al-notes list, .al-warn chip, route notes and candidate notes (warn-text ×4)",
    '<span className="font-semibold" style={{ color: "var(--ok-text)" }}>In force</span>' in fe
    and '<span style={{ color: "var(--ok-text)" }}>{r.deliveredPct.toFixed(0)} %</span>' in fe
@@ -1297,7 +1298,10 @@ ok("UI fix 4 (decision 2): the status WORDS read the text-grade colours — In f
    # NARROWED 26 Nov 2026 (the Look-ahead rethink batch with the shape branch 8c7d43f taken in): bad-text 65 (the batch's +2, the shape branch's -2), measured on the merged page
    # NARROWED 24 Nov 2026 (Dashboard rethink A2, gate dials): the phone gates list left (its red figure and its amber one): bad-text -2, warn-text -1 on the merged page
    # NARROWED 26 Nov 2026 (the Look-ahead rethink batch with main ad152be taken in, the Dashboard rethink #333 and the shape fixes #334): bad-text 63, measured on the merged page
-   and _fe_wo.count("var(--ok-text)") >= 25 and _fe_wo.count("var(--bad-text)") == 63 and  # NARROWED 26 Nov 2026 (own look B1, the five amber words): 64 -> 63, Routes' "Not diverted" is RowStatus; NARROWED 24 Nov 2026 (own look, B1 item 5): 65 -> 64, the Routes vehicle chips are RowStatus (its CSS reads the colour); NARROWED 24 Nov 2026 (own look, B1 stage 3): 62 -> 63, "Avoided" is the plain word in --bad-text (was #B91C1C on pink); NARROWED 24 Nov 2026 (own look, B1 stage 2): 63 -> 62, the status square is --red (a shape, not a word), the chip lost its glyph; NARROWED 17 Nov 2026 (best option step 3): 62 -> 63, the route choices record's .rc-more (what a choice adds, red); NARROWED 10 Nov 2026 (wave 3, item 33): 60 -> 61, the gates list's "n % of N" on a gate over capacity
+   # NARROWED 30 Nov 2026 (G1 cards A1, A3, A8, A15): bad-text 63 -> 56, the Look-ahead's two rose error boxes (one line by the
+   # status square now), the stockpile's two red Remaining figures and "over from" (the chip), the Weeks ahead short and
+   # month-changed words (the amber chip); warn-text 36 -> 34, the Difference's amber words and "runs out" (both the chip)
+   and _fe_wo.count("var(--ok-text)") >= 25 and _fe_wo.count("var(--bad-text)") == 55 and  # NARROWED 30 Nov 2026 (L4 T32): 56 -> 55, the Stockpiles status sentence is RowStatus (its CSS reads the colour); NARROWED 26 Nov 2026 (own look B1, the five amber words): 64 -> 63, Routes' "Not diverted" is RowStatus; NARROWED 24 Nov 2026 (own look, B1 item 5): 65 -> 64, the Routes vehicle chips are RowStatus (its CSS reads the colour); NARROWED 24 Nov 2026 (own look, B1 stage 3): 62 -> 63, "Avoided" is the plain word in --bad-text (was #B91C1C on pink); NARROWED 24 Nov 2026 (own look, B1 stage 2): 63 -> 62, the status square is --red (a shape, not a word), the chip lost its glyph; NARROWED 17 Nov 2026 (best option step 3): 62 -> 63, the route choices record's .rc-more (what a choice adds, red); NARROWED 10 Nov 2026 (wave 3, item 33): 60 -> 61, the gates list's "n % of N" on a gate over capacity
      # NARROWED 10 Nov 2026 (wave 3, finding 5): 59 -> 58, the Account's red variance figure is words now (amber when flagged)
     # NARROWED 10 Nov 2026 (wave 3, item 24): 58 -> 60, the Account's Fuel card: "Update failed: showing the last price" and a failed save
       # NARROWED 10 Nov 2026 (wave 2, card 12): 57 -> 59, the status chip's bad word and icon
@@ -1318,13 +1322,17 @@ ok("UI fix 4 (decision 2): the status WORDS read the text-grade colours — In f
    # NARROWED 26 Nov 2026 (John, "As recommended" to the Look-ahead batch page, Q2): 34 -> 33, the diesel cell's "Index unavailable" leaves amber
    # NARROWED 26 Nov 2026 (the Look-ahead batch with main e20c6f4 taken in): main's 32 + the batch's 3 = 35, measured on the merged page
    # NARROWED 27 Nov 2026 (the Routes Group C batch, C4's All figures diamond on main e42e33e): 35 -> 36, measured on the merged page
-   _fe_wo.count("var(--warn-text)") == 37   # NARROWED 28 Nov 2026 (claude/la-gate-draft with main c90a9b1 taken in): main's 36 (the All figures diamond) + the gate time's 1 = 37, measured on the merged page; NARROWED 27 Nov 2026 (Q7 of the Look-ahead batch, claude/la-gate-draft): 35 -> 36, the driver sheet's gate time and word outside the delivery hours (.lp-sh-w); NARROWED 26 Nov 2026 (claude/route-options-schedule, merged after the own look): 30 -> 32, the schedule's warning mark, its diamond and its words; NARROWED 26 Nov 2026 (own look B1, the five amber words): 35 -> 31, Diverted, busy hours paused (Routes, Zones) and "Route again" are RowStatus; the no-way-round box reads it from .st-line (net -4); NARROWED 24 Nov 2026 (own look, B1 item 5): 36 -> 35, the Routes vehicle chips are RowStatus; NARROWED 23 Nov 2026 (claude/working-list): +2, the Light look's Working chip; both together, merged 24 Nov: 34 + 2 = 36; NARROWED 24 Nov 2026 (own look, B1 stage 3): 33 -> 34, the half-routed vehicle tag is --warn-text (was #8a6d00, unreadable in Dark as a plain word); NARROWED 11 Nov 2026 (CLOCS B-F2): 32 -> 33, the Routes bar's "No reason typed" words
+   _fe_wo.count("var(--warn-text)") == 34   # NARROWED 2 Dec 2026 (claude/la-gate-draft with main b404e74 taken in): main's 33 + the gate time's 1 (Q7) = 34, measured on the merged page; NARROWED 30 Nov 2026 (L4 T32): 34 -> 33, the Stockpiles status sentence is RowStatus; NARROWED 30 Nov 2026 (G1 cards A8): 36 -> 34, see above; NARROWED 26 Nov 2026 (claude/route-options-schedule, merged after the own look): 30 -> 32, the schedule's warning mark, its diamond and its words; NARROWED 26 Nov 2026 (own look B1, the five amber words): 35 -> 31, Diverted, busy hours paused (Routes, Zones) and "Route again" are RowStatus; the no-way-round box reads it from .st-line (net -4); NARROWED 24 Nov 2026 (own look, B1 item 5): 36 -> 35, the Routes vehicle chips are RowStatus; NARROWED 23 Nov 2026 (claude/working-list): +2, the Light look's Working chip; both together, merged 24 Nov: 34 + 2 = 36; NARROWED 24 Nov 2026 (own look, B1 stage 3): 33 -> 34, the half-routed vehicle tag is --warn-text (was #8a6d00, unreadable in Dark as a plain word); NARROWED 11 Nov 2026 (CLOCS B-F2): 32 -> 33, the Routes bar's "No reason typed" words
      # NARROWED 10 Nov 2026 (wave 2, card 12): 25 -> 26, the status chip's warning word
    and ".sim-pp-flag{color:var(--bad-text);" in fe
-   and 'color: short ? (role === "commit" ? "var(--bad-text)" : "var(--red)")' in fe and 'color: role === "commit" ? "var(--bad-text)" : "var(--red)" }}> · month changed' in fe
+   # NARROWED 30 Nov 2026 (G1 cards A1, A15): the Weeks ahead short and month-changed words are the amber status chip (no red words)
+   and '<RowStatus word={`${grp(r.variance)} ${u} short`} tone="warn" />' in fe and '<RowStatus word="Month changed" tone="warn" />' in fe
+   and ' · month changed</span>' not in fe
    # NARROWED 10 Nov 2026 (wave 3, finding 5): the Account's Variance reads words, amber on a flagged line, else --muted
-   and 'style={{ color: r.short_flag ? "var(--warn-text)" : "var(--muted)" }}>' in fe and "r.variance > 0 && !r.held ? \"var(--bad-text)\"" not in fe and "r.eur_variance < 0 ? \"var(--bad-text)\"" in fe
-   and "style={{ color: s.over ? \"var(--bad-text)\" : \"var(--ok-text)\" }}>" in fe and "style={{ color: s.over ? \"var(--bad-text)\" : \"var(--navy-deep)\" }}>" in fe)
+   # NARROWED 30 Nov 2026 (G1 card A8): ... the flagged line is the amber status chip; the cell itself is --muted
+   and ': r.short_flag ? <RowStatus word={`${grp(Math.abs(r.variance), 1)} ${unitLbl(r.unit)} short`} tone="warn" />' in fe and "r.variance > 0 && !r.held ? \"var(--bad-text)\"" not in fe and "r.eur_variance < 0 ? \"var(--bad-text)\"" in fe
+   # NARROWED 30 Nov 2026 (G1 card A8): a stockpile's Remaining and closing figures in ink; over is the status chip
+   and "style={{ color: s.over ? \"var(--bad-text)\"" not in fe and '<RowStatus word={`Over by ${grp(-s.remaining, 1)} ${unitLbl(s.unit)}`} tone="warn" />' in fe)
 ok("UI fix 4 (decision 1): 🔴 one rule maps text-slate-400 to --muted in the Ink and Light looks, written html:where(:not([data-theme=\"dark\"])) so it weighs as little as the utility and hover:text-slate-700 still wins; the dark look keeps its remap, whose value IS the dark --muted",
    'html:where(:not([data-theme="dark"])) .text-slate-400{color:var(--muted)}' in fe
    # NARROWED 23 Nov 2026 (own look, stage 2): Dark's caption grey is the neutral #9C9FA4 (was the blue-tinted #9AA1AB)
@@ -1355,8 +1363,10 @@ ok("...on a washed surface --muted falls short — 4.37 on a selected row (blue-
    and _cr(_DARK["muted"], _over("rgba(217,119,6,.06)", _eff("orange", "dark")["surface"])) >= 4.5
    # NARROWED 26 Nov 2026 (the Look-ahead rethink batch, claude/la-rethink): 7 -> 6, B1's week switch and C1's view and day
    # chips are no longer tinted (each branch alone kept 7 or more; together, measured on the merged page)
-   and _fe_wo.count('background: "var(--navy-soft)"') >= 6 and _fe_wo.count('background: "rgba(191,46,85,.05)"') == 1
-   and _fe_wo.count('background: "rgba(217,119,6,.06)"') == 1
+   # REVERSED 30 Nov 2026 (L4 T35, T27 card 1, Q-A6): no row wash on the Look-ahead: the stockpile's rose and the short line's
+   # amber are both gone (0); the caption step-down rule stays for the washes other pages may still carry
+   and _fe_wo.count('background: "var(--navy-soft)"') >= 6 and _fe_wo.count('background: "rgba(191,46,85,.05)"') == 0
+   and _fe_wo.count('background: "rgba(217,119,6,.06)"') == 0
    # NARROWED 24 Nov 2026 (the own look, Group A, stage 5): the accent picker is gone (Orange shades' #FFF4E6 row with it)
    and ':root:not([data-theme="dark"])[data-accent="orange-shades"] .bg-blue-50{background-color:#FFF4E6}' not in fe)
 ok("...the rail's group headings lose their opacity:.85 (3.45 → 4.56), the big screen's two hard-coded greys (#9aa1ac, 2.60) and the Dashboard group title's default (#94a3b8) read --muted, and every slate-300 placeholder (rate not set ×3, not recorded, the dashes) reads slate-500 — the dark remaps for slate-300 and emerald-600 went with their last use",
@@ -1564,10 +1574,12 @@ ok("UI fix 6 card 5: the big screen's '+ N more lines today' line is --muted on 
    and ".today-more{flex:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-weight:600;color:var(--muted);}" in fe)
 # NARROWED 10 Nov 2026 (wave 3, finding 5): the row's colour is 6 % amber (a shortfall is a warning, not an alarm), so the
 # pinned cell paints that — #FDF7F0 (Dark #2A2522)
+# REVERSED 30 Nov 2026 (L4 T35, T27 card 1, Q-A6): no row wash, so the pinned cell is the plain surface like every row's
+# (.la-pin's own background); no stripe can run down the table because no row is tinted
 ok("UI fix 6 card 1: a short row's pinned Action cell paints the row's own colour — the 6 % amber over the surface, #FDF7F0 (Dark #2A2522) — so no stripe runs down the table",
-   _over("rgba(217,119,6,.06)", _eff("orange", "ink")["surface"]) == "#FDF7F0" and _over("rgba(217,119,6,.06)", _eff("orange", "dark")["surface"]) == "#2A2522"
-   and ".la-pin.la-pin-short{background:linear-gradient(rgba(217,119,6,.06),rgba(217,119,6,.06)),var(--surface);}" in fe
-   and _fe_wo.count('background: "rgba(217,119,6,.06)"') == 1)
+   ".la-pin.la-pin-short{" not in fe and "la-pin-short" not in fe
+   and ".la-pin{position:sticky;right:0;z-index:2;background:var(--surface);" in fe
+   and _fe_wo.count('background: "rgba(217,119,6,.06)"') == 0)
 
 print(f"\n{PASS} passed, {len(FAIL)} failed")
 for f in FAIL:
