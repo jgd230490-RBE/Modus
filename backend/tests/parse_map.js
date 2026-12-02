@@ -8709,7 +8709,7 @@ ok("BUSY HOURS (Q16): the flow lanes and the busiest roads stay on the main road
      !/color:#(6b7280|64748b|475569|374151)\b/i.test(code));
   ok("OWN LOOK (map): a popup's title written by script reads the ink token, never config's fixed ink (in Dark it vanished on the dark card)",
      !/COLORS\.brandDark/.test(html) && (html.match(/<h4 style="margin:0 0 4px;color:var\(--ink\);/g) || []).length === 4);
-  // 24 Nov 2026: three filled buttons kept white words on var(--navy), which is #83A7DA in Dark (2.11:1): a fill that turns with the
+  // 24 Nov 2026: three filled buttons kept white words on var(--navy), which is #83A7DA in Dark (white on it is 2.47:1; 2.11:1 was the old blue): a fill that turns with the
   // look carries words that turn with it (var(--action-fg)), in the page's CSS and in what script writes.
   {
     const tokBg = /background(-color)?:\s*var\(--(navy|blue|action)\)/i, white = /(^|[;{\s"'`])color:\s*(#fff\b|#ffffff\b|white\b|#F8FAFC\b|#FAFAF9\b|rgba\(255,\s?255,\s?255)/i;

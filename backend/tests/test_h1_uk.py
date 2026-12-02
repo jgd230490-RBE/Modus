@@ -1571,12 +1571,12 @@ ok("OWN LOOK 3: the measured pairs — the sign blue on white 8.00, on a selecte
    and round(_cr("#83A7DA", _over("rgba(131,167,218,.16)", "#1F2024")), 2) == 4.93 and round(_cr("#141518", "#83A7DA"), 2) == 7.39
    and round(_cr("#A9C8FA", _over("rgba(131,167,218,.12)", "#1F2024")), 2) == 7.77)
 # a FINDING, not a fault on the page: the 16 % Dark tint (and the 10 % light one) is too strong for a status word or a caption
-# — Dark bad-text 4.27 and --muted 4.44, light warn-text 4.27 — so a chosen control's tint carries ONLY its own sign blue
+# — Dark bad-text 4.40 (--muted is 4.59 since T52 and passes), light warn-text 4.27 — so a chosen control's tint carries ONLY its own sign blue
 # words (or the ink): every inline --navy-soft background names --navy as its colour, and every CSS rule on --navy-soft
 # reads --navy or the ink (the Config read-only note)
 _nsInline = [m for m in re.findall(r'\{[^{}]*background: "var\(--navy-soft\)"[^{}]*\}', _fe_wo)]
 _nsCss = re.findall(r'\n  [^\n{]*\{[^}]*background:var\(--navy-soft\);[^}]*\}', fe.split("</style>")[0])
-ok("OWN LOOK 3: a chosen control's tint carries only sign blue words or the ink — status words and captions fall short on it (Dark bad-text 4.40 on the 16 % tint, --muted 4.59 (T52, 2 Dec); light warn-text 4.27 on the 10 %), so none sits on it: every inline --navy-soft fill names --navy, every --navy-soft rule reads --navy or --ink",
+ok("OWN LOOK 3: a chosen control's tint carries only sign blue words or the ink — status words fall short on it (Dark bad-text 4.40 on the 16 % tint; light warn-text 4.27 on the 10 %; --muted passes there since T52, 4.59, and is kept off it anyway), so none sits on it: every inline --navy-soft fill names --navy, every --navy-soft rule reads --navy or --ink",
    round(_cr("#F87171", _over("rgba(131,167,218,.16)", "#1F2024")), 2) == 4.40 and round(_cr("#9C9FA4", _over("rgba(131,167,218,.16)", "#1F2024")), 2) == 4.59
    and round(_cr("#B45309", _over("rgba(11,78,162,.10)", "#FFFFFF")), 2) == 4.27
    # NARROWED 24 Nov 2026 (own look, B1 stage 3): CSS 10 -> 8: the lorry plan's badge and the CLP organisation are plain words now
