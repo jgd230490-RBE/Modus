@@ -31,3 +31,6 @@ modus-tenant-*.json
 
 # the UI audit's runs (backend/tests/ui_audit.js): screenshots and reports, hundreds of files a run
 ui-audit/
+
+# the page pictures backend/tools/pdf_pages.py writes (scratch: look at them, never commit them)
+pdf-pages/
