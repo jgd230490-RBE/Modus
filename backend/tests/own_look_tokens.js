@@ -238,8 +238,8 @@ ok("⭐ 7 ceiling: no old part (Inter, orange, stock blue, warm grey, 999px pill
 const mapHtml = fs.readFileSync(path.join(ROOT, "map", "index.html"), "utf8").replace(/\r\n?/g, "\n");
 const stripSpec = (t) => t.split("\n").filter(l => !/route-line-styles|ROUTE_LINE_STYLES/.test(l)).join("\n");
 const OLD_BLUE = /#8AB4F8|rgba\(\s*138\s*,\s*180\s*,\s*248/i;
-ok("⭐ T52: no Google blue #8AB4F8 (or its rgba) is left on the app page or the public map, but the generated route-line copy",
-   !OLD_BLUE.test(stripSpec(html)) && !OLD_BLUE.test(mapHtml));
+ok("⭐ T52: no Google blue #8AB4F8 (or its rgba) is left on the app page or the public map, but the generated route-line copy (the picked line, the plate on ink: the route-line spec's own)",
+   !OLD_BLUE.test(stripSpec(html)) && !OLD_BLUE.test(stripSpec(mapHtml)));
 ok("🔴 T52: --chart-2 in Dark is #83A7DA and Dark's --navy, --blue and --action are the same blue; the tints are rgb 131,167,218",
    tokenIn(darkBlock, "chart-2") === "#83A7DA" && tokenIn(darkBlock, "navy") === "#83A7DA" && tokenIn(darkBlock, "blue") === "#83A7DA"
    && tokenIn(darkBlock, "action") === "#83A7DA" && tokenIn(darkBlock, "navy-soft") === "rgba(131,167,218,.16)");
