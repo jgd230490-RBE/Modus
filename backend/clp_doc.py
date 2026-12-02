@@ -10,7 +10,7 @@ A .docx a planner downloads, completes and signs. It keeps the section numbers a
 template (so a reviewer finds each part) and copies none of its guidance sentences and no logo; every placeholder is in
 Wayscope's own words. Three kinds of text, visibly different:
   * filled by Wayscope: normal text and real Word tables, each block with a small grey source line;
-  * "To complete": the paragraph style TODO_STYLE (yellow, a left bar), listed again under "Still to complete";
+  * "To complete": the paragraph style TODO_STYLE (an amber margin line, no fill; 2 Dec 2026), listed again under "Still to complete";
   * signatures and dates: empty boxes on the cover.
 A figure is read from the platform or it is a placeholder, never invented. It is a dated snapshot and says so on the
 cover and in every footer; a demo tenant's notice heads every page.
@@ -599,7 +599,47 @@ def _measures(lines, route_rows, factors, bands, touching, all_locs, vlabel):
 # --------------------------------------------------------------------------- #
 TODO_STYLE = "To complete"
 SOURCE_STYLE = "Wayscope source"
-NAVY = (0x0B, 0x3B, 0x66)
+
+# 2 Dec 2026 (task T15, John: "the mix design"; notes/design-language-1123.md, the row "The CLP Word file"): the file
+# takes Wayscope's own look in a typeface every reader of a Word file has. Arial 11 pt, headings in the ink, a section
+# (Heading 1) under a ruled ink line, tables with rules only (the head words over an ink line, no fill), a gap ("To
+# complete") as an amber margin line with its bold words and NO fill. The cover's signature blocks keep their boxes:
+# people sign in them. Sizes in points, colours as Word writes them (RRGGBB).
+FACE = "Arial"
+BODY_PT, TITLE_PT, SOURCE_PT = 11, 26, 9
+HEADINGS = {"Heading 1": (16, 22, 6), "Heading 2": (13, 14, 4), "Heading 3": (11.5, 10, 3)}   # size, before, after
+INK = "1F2024"            # headings, the title, the rule over a section and under a table's head words
+CAPTION = "62656B"        # source lines and a label cell
+HAIRLINE = "E1E2E4"       # between a table's rows
+TABLE_FOOT = "C6C8CC"     # under a table
+GAP_BAR, GAP_WORDS = "D97706", "9A5B00"   # a gap's margin line (3 pt) and its words
+
+# where Word's schema wants each child (a child out of order can make Word refuse the file)
+_TBLPR = ("tblStyle", "tblpPr", "tblOverlap", "bidiVisual", "tblStyleRowBandSize", "tblStyleColBandSize", "tblW", "jc",
+          "tblCellSpacing", "tblInd", "tblBorders", "shd", "tblLayout", "tblCellMar", "tblLook", "tblCaption",
+          "tblDescription")
+_TCPR = ("cnfStyle", "tcW", "gridSpan", "hMerge", "vMerge", "tcBorders", "shd", "noWrap", "tcMar", "textDirection",
+         "tcFitText", "vAlign", "hideMark")
+_PPR = ("pStyle", "keepNext", "keepLines", "pageBreakBefore", "framePr", "widowControl", "numPr", "suppressLineNumbers",
+        "pBdr", "shd", "tabs", "suppressAutoHyphens", "kinsoku", "wordWrap", "overflowPunct", "topLinePunct",
+        "autoSpaceDE", "autoSpaceDN", "bidi", "adjustRightInd", "snapToGrid", "spacing", "ind", "contextualSpacing",
+        "mirrorIndents", "suppressOverlap", "jc", "textDirection", "textAlignment", "textboxTightWrap", "outlineLvl",
+        "divId", "cnfStyle", "rPr", "sectPr", "pPrChange")
+
+
+def _put(parent, child, order):
+    """Put `child` into `parent` where the schema `order` wants it, replacing one of the same name."""
+    name = child.tag.split("}")[1]
+    old = parent.find(child.tag)
+    if old is not None:
+        parent.remove(old)
+    later = order[order.index(name) + 1:]
+    for el in parent:
+        if el.tag.split("}")[1] in later:
+            el.addprevious(child)
+            return child
+    parent.append(child)
+    return child
 
 
 class _Doc:
@@ -618,37 +658,95 @@ class _Doc:
         sec.left_margin = sec.right_margin = Cm(2.0)
         sec.top_margin, sec.bottom_margin = Cm(2.0), Cm(1.8)
         st = self.d.styles
+        # the template's defaults name its theme's faces, which win over a plain face name: Arial everywhere instead
+        self._face(self.d.styles.element.find(qn("w:docDefaults")).find(qn("w:rPrDefault")).find(qn("w:rPr")))
         normal = st["Normal"]
-        normal.font.name = "Calibri"
-        normal.font.size = Pt(10.5)
-        for h, size in (("Heading 1", 15), ("Heading 2", 12.5), ("Heading 3", 11)):
+        self._face(normal.element.get_or_add_rPr())
+        normal.font.size = Pt(BODY_PT)
+        normal.font.color.rgb = RGBColor.from_string(INK)
+        title = st["Title"]
+        self._face(title.element.get_or_add_rPr())
+        title.font.size, title.font.bold = Pt(TITLE_PT), True
+        title.font.color.rgb = RGBColor.from_string(INK)
+        self._drop(title.element.get_or_add_pPr(), "pBdr")             # no rule under the title
+        title.paragraph_format.space_after = Pt(6)
+        for h, (size, before, after) in HEADINGS.items():
             s = st[h]
-            s.font.name = "Calibri"
-            s.font.size = Pt(size)
-            s.font.color.rgb = RGBColor(*NAVY)
+            self._face(s.element.get_or_add_rPr())
+            s.font.size, s.font.bold = Pt(size), True
+            s.font.color.rgb = RGBColor.from_string(INK)
+            s.paragraph_format.space_before, s.paragraph_format.space_after = Pt(before), Pt(after)
+        _put(st["Heading 1"].element.get_or_add_pPr(), self._borders("w:pBdr", top=(12, INK, 6)), _PPR)
         todo = st.add_style(TODO_STYLE, WD_STYLE_TYPE.PARAGRAPH)
         todo.base_style = normal
-        todo.font.italic = True
-        todo.font.color.rgb = RGBColor(0x5A, 0x43, 0x00)
-        ppr = todo.element.get_or_add_pPr()
-        shd = OxmlElement("w:shd")
-        shd.set(qn("w:val"), "clear")
-        shd.set(qn("w:color"), "auto")
-        shd.set(qn("w:fill"), "FFF6C8")
-        bdr = OxmlElement("w:pBdr")
-        left = OxmlElement("w:left")
-        for k, v in (("w:val", "single"), ("w:sz", "24"), ("w:space", "6"), ("w:color", "C89500")):
-            left.set(qn(k), v)
-        bdr.append(left)
-        ppr.append(bdr)
-        ppr.append(shd)
+        todo.font.italic = False
+        todo.font.color.rgb = RGBColor.from_string(GAP_WORDS)
+        _put(todo.element.get_or_add_pPr(), self._borders("w:pBdr", left=(24, GAP_BAR, 6)), _PPR)
+        todo.paragraph_format.space_before, todo.paragraph_format.space_after = Pt(2), Pt(4)
         src = st.add_style(SOURCE_STYLE, WD_STYLE_TYPE.PARAGRAPH)
         src.base_style = normal
-        src.font.size = Pt(8.5)
-        src.font.color.rgb = RGBColor(0x5B, 0x64, 0x70)
+        src.font.size = Pt(SOURCE_PT)
+        src.font.color.rgb = RGBColor.from_string(CAPTION)
         self.todos = []
         self.section = ""
         self.pictures = 0
+
+    # -- the look's parts ---------------------------------------------------------------------------------------- #
+    def _face(self, rpr):
+        """FACE on every script of a run's properties, with the theme's own face names taken off (they would win)."""
+        rf = rpr.find(self.qn("w:rFonts"))
+        if rf is None:
+            rf = self.OX("w:rFonts")
+            rpr.insert(0, rf)
+        for a in list(rf.attrib):
+            if a.endswith("Theme"):
+                del rf.attrib[a]
+        for a in ("ascii", "hAnsi", "cs", "eastAsia"):
+            rf.set(self.qn("w:" + a), FACE)
+
+    def _drop(self, parent, name):
+        old = parent.find(self.qn("w:" + name))
+        if old is not None:
+            parent.remove(old)
+
+    def _borders(self, tag, **sides):
+        """A border element with the given sides in the schema's order; a side is (eighths of a point, colour, space)
+        or None for no line."""
+        b = self.OX(tag)
+        for side in ("top", "left", "bottom", "right", "insideH", "insideV"):
+            if side not in sides:
+                continue
+            e = self.OX("w:" + side)
+            v = sides[side]
+            if v is None:
+                e.set(self.qn("w:val"), "nil")
+            else:
+                e.set(self.qn("w:val"), "single")
+                e.set(self.qn("w:sz"), str(v[0]))
+                e.set(self.qn("w:space"), str(v[2] if len(v) > 2 else 0))
+                e.set(self.qn("w:color"), v[1])
+            b.append(e)
+        return b
+
+    def _rules(self, t, boxed=False):
+        """Rules only: a hairline between rows and a line under the table, no upright lines and no box. `boxed` (the
+        signature blocks only) keeps a box round every cell, for a person to sign in."""
+        line = (4, INK)
+        rules = (dict(top=line, left=line, bottom=line, right=line, insideH=line, insideV=line) if boxed else
+                 dict(top=None, left=None, bottom=(4, TABLE_FOOT), right=None, insideH=(4, HAIRLINE), insideV=None))
+        _put(t._tbl.tblPr, self._borders("w:tblBorders", **rules), _TBLPR)
+
+    def _head_row(self, t):
+        """The first row is the table's head: its words bold over a 1 pt ink line, no fill, and repeated at the top of
+        every page the table runs to (a header row)."""
+        tr = t.rows[0]._tr
+        _put(tr.get_or_add_trPr(), self.OX("w:tblHeader"), ("cnfStyle", "divId", "gridBefore", "gridAfter", "wBefore",
+                                                           "wAfter", "cantSplit", "trHeight", "tblHeader",
+                                                           "tblCellSpacing", "jc", "hidden"))
+        for c in t.rows[0].cells:
+            _put(c._tc.get_or_add_tcPr(), self._borders("w:tcBorders", bottom=(8, INK)), _TCPR)
+            for para in c.paragraphs:
+                para.paragraph_format.keep_with_next = True    # never a head alone at the foot of a page
 
     # -- text ---------------------------------------------------------------------------------------------------- #
     def h(self, text, level=1):
@@ -682,16 +780,21 @@ class _Doc:
         return para
 
     # -- tables -------------------------------------------------------------------------------------------------- #
-    def table(self, head, rows, widths=None, numeric=()):
+    def table(self, head, rows, widths=None, numeric=(), boxed=False):
+        """A table with a head row; `numeric` columns (figures) and their head words to the right; `boxed` for the
+        cover's signature blocks only."""
         from docx.enum.text import WD_ALIGN_PARAGRAPH
         t = self.d.add_table(rows=1, cols=len(head))
         t.style = "Table Grid"
+        self._rules(t, boxed=boxed)
         for i, txt in enumerate(head):
             c = t.rows[0].cells[i]
             c.text = ""
             run = c.paragraphs[0].add_run(str(txt))
             run.bold = True
-            self._shade(c, "EEF2F6")
+            if i in numeric:
+                c.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        self._head_row(t)
         for row in rows:
             cells = t.add_row().cells
             for i, v in enumerate(row):
@@ -715,23 +818,15 @@ class _Doc:
         """A two-column label | value table with no header row (the cover)."""
         t = self.d.add_table(rows=0, cols=2)
         t.style = "Table Grid"
+        self._rules(t)
         for label, value in rows:
             c = t.add_row().cells
             c[0].text = label
-            c[0].paragraphs[0].runs[0].bold = True
-            self._shade(c[0], "EEF2F6")
+            c[0].paragraphs[0].runs[0].font.color.rgb = self.RGB.from_string(CAPTION)   # a label: grey, not bold
             c[1].text = value or ""
         self._widths(t, widths)
         self.d.add_paragraph()
         return t
-
-    def _shade(self, cell, fill):
-        tcpr = cell._tc.get_or_add_tcPr()
-        shd = self.OX("w:shd")
-        shd.set(self.qn("w:val"), "clear")
-        shd.set(self.qn("w:color"), "auto")
-        shd.set(self.qn("w:fill"), fill)
-        tcpr.append(shd)
 
     def todo_cell(self, cell, what, where):
         cell.text = ""
@@ -885,7 +980,7 @@ def build(data, impact="higher", pictures=True, acc=None, appendices=True):
         # 31 Oct 2026 (PR 3a, John's Q4): a team's plan counts the team's lorries only, and says so
         D.p(f"This plan covers the {team_name}'s lorries only. Other teams' lorries to {sites_word} are in their own "
             f"plans, and all of them together are in the plan for all teams.", italic=True)
-    # PR 3a: the cover details typed on the CLP documents page fill these; a blank one stays a yellow "To complete"
+    # PR 3a: the cover details typed on the CLP documents page fill these; a blank one stays a "To complete"
     todo_rows = (("Landowner", "landowner", "who owns the land the site sits on."),
                  ("Site address", "address", "the postal address of the site entrance."),
                  ("Site postcode", "postcode", "the postcode."),
@@ -903,9 +998,9 @@ def build(data, impact="higher", pictures=True, acc=None, appendices=True):
         if not contact_words(cover, key):
             D.todo_cell(t2.rows[i].cells[1], "name, phone and email.", f"Cover, {label.lower()}")
     D.table(["CLP produced by", "Name", "Signature", "Date"],
-            [["", "", "", ""], ["CLP accreditation date", "", "", ""]], widths=[5, 4, 4, 4])
+            [["", "", "", ""], ["CLP accreditation date", "", "", ""]], widths=[5, 4, 4, 4], boxed=True)
     D.table(["CLP reviewed by", "Name", "Signature", "Date"],
-            [["", "", "", ""], ["CLP accreditation date", "", "", ""]], widths=[5, 4, 4, 4])
+            [["", "", "", ""], ["CLP accreditation date", "", "", ""]], widths=[5, 4, 4, 4], boxed=True)
     if iss:
         D.p(f"Issue {iss['no']} · issued by {iss.get('by') or 'a planner'} on {_date_words(iss['date'])} · a snapshot "
             f"of the approved plan in Wayscope on {snap_words}.", bold=True)
@@ -921,7 +1016,7 @@ def build(data, impact="higher", pictures=True, acc=None, appendices=True):
 
     # ---------------------------------------------------------------- front: still to complete, contents
     D.h("Still to complete", 1)
-    D.p("Wayscope filled what it holds. These parts need a person; each is shaded yellow where it stands.")
+    D.p("Wayscope filled what it holds. These parts need a person; each is marked \"To complete\" where it stands.")
     anchor = D.p("")
     hist = d.get("history") or []
     if hist:
@@ -1040,7 +1135,7 @@ def build(data, impact="higher", pictures=True, acc=None, appendices=True):
                   f"({'busiest day' if r['basis'] == 'busiest_day' else 'daily average'})",
                   month_label(r["month"]), f"{r['plan']:g}",
                   (f"{r['all']:g} — {sw.get(r['state'], '—')}" if r.get("all") is not None else "—")] for r in tl],
-                widths=[5, 4.5, 2.5, 2, 3])
+                widths=[5, 4.5, 2.5, 2, 3], numeric=(3,))
         D.src("Wayscope's approved plan, a day on average in the busiest month; movements count each lorry passing, in "
               "and out separately. A planning check, not a count on the road.")
     D.todo("Traffic Regulation Orders needed, suspensions, and roads or footways that need extra care.", "2.3.1")
@@ -1122,7 +1217,7 @@ def build(data, impact="higher", pictures=True, acc=None, appendices=True):
             [[f"{s['number']} {s['name']}", ", ".join(s["discipline_labels"]) or "—",
               month_label(s["first"]) if s["first"] else "No lorry loads in Wayscope", month_label(s["last"]) if s["last"] else "",
               n(s["trips_total"]) if s["trips_total"] else ""] for s in d["stages"]],
-            widths=[6, 4.5, 2.5, 2.5, 1.5], numeric=(4,))
+            widths=[5.8, 4.4, 2.5, 2.5, 1.8], numeric=(4,))
     D.src("From the approved plan.")
     if pictures:
         ch = PIC.programme_chart(d)
@@ -1169,7 +1264,7 @@ def build(data, impact="higher", pictures=True, acc=None, appendices=True):
                       (f"{g['check_in']:g} min" if g["check_in"] is not None else "not typed"),
                       (n(g["capacity"]) if g["capacity"] is not None else "—"),
                       "; ".join(x for x in (g["closed"], g["note"]) if x) or ""] for g in s["gates"]],
-                    widths=[3, 1.6, 4.4, 1.8, 2.2, 4], numeric=(4,))
+                    widths=[3, 1.6, 4.4, 2.1, 2.2, 3.7], numeric=(4,))
             if any(g["access_road"] for g in s["gates"]):
                 D.p("Each gate with an access road is reached by its own road from the public road.")
         else:
@@ -1205,7 +1300,7 @@ def build(data, impact="higher", pictures=True, acc=None, appendices=True):
         "evidence under a row; a person ticks the measures this plan commits to. Only the no-delivery hours are ticked, "
         "because they are set in Wayscope. Change any tick before signing.")
     head = [f"{'Higher' if impact == 'higher' else 'Medium'} impact site planned measures", "Committed", "Proposed", "Considered"]
-    t = D.table(head, [], widths=[9.6, 2.5, 2.5, 2.4])
+    t = D.table(head, [], widths=[9.3, 2.5, 2.5, 2.7])
     for group, rows in MEASURES:
         c = t.add_row().cells
         c[0].text = group

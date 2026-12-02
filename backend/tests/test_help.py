@@ -1279,6 +1279,12 @@ ok3("⭐ CLP DOCS: the user guide has chapter 18 'CLP documents' with 18.1–18.
 ok3("CLP DOCS: chapter 18 names no supplier, decision code, team id or back-end word, says lorry never truck; the phone list (2.4) names CLP documents among the desktop pages",
     not re.search(r"\b(API|endpoint|server|JSON|database|HERE|Mapbox|IPT\d|predict\w*|real-time|trucks?|secure|AI|Q\d+|D\d{2,3})\b", _ch18)
     and "Stockpiles, Pours, CLP documents and, for planners and admins" in _ug, _ch18[-200:])
+# 2 Dec 2026 (task T15, John: "the mix design"): a gap in the CLP Word file is an amber margin line with no fill, so the
+# guide no longer calls it yellow; the two paragraphs name the gap "To complete"
+ok3("⭐ CLP DOCS (the mix look): chapter 18 never calls a gap yellow; a blank cover detail and a task's line are 'To complete' lines",
+    "yellow" not in _ch18.lower() and "Anything left blank stays a <strong>To complete</strong> line in the document" in _ch18
+    and "a task can start from a <strong>To complete</strong> line of the last draft or issue downloaded" in _ch18,
+    str([m.start() for m in re.finditer("yellow", _ch18.lower())]))
 # ---- 31 Oct 2026 (task 4a, PR 3b): notes and tasks — 18.5 in plain words; T1 #t1-clp-notes the detail
 ok3("⭐ CLP NOTES: 18.5 'Notes and tasks' in the nav and the text — everyone who can see a plan, a team its own only; For; ticks; from a To complete line, never ticked by itself; notes deleted not edited; the grey steps; the Tasks column and filter; never blocking; one email; delete vs clear; never in the Word file",
     '<a href="#18-5-notes-and-tasks">18.5 Notes and tasks</a>' in _ug and '<h2 id="18-5-notes-and-tasks">18.5 Notes and tasks</h2>' in _ch18

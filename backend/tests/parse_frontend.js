@@ -5301,8 +5301,13 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
   ok("CLP DOCS: the words — the status tones (Sent / Changes amber, Approved green), 'Approve as Issue N…', 'Building… about a minute', the blank-line rule, the exact-file promise",
      // NARROWED 9 Nov 2026 (card 11): a draft is the hollow ring (the – circle read "blocked")
      cp.includes('const CLP_TONE = { draft: "draft", sent: "warn", changes: "warn", approved: "ok" };') && cp.includes("Approve as Issue {c.next_issue}…")
-     && cp.includes('const busyWords = "Building… about a minute";') && cp.includes('Anything left blank stays a yellow "To complete" line.')
+     && cp.includes('const busyWords = "Building… about a minute";') && cp.includes('Anything left blank stays a "To complete" line.')
      && cp.includes("Download gives back the file exactly as approved."));
+  // 2 Dec 2026 (task T15, John: "the mix design"): a gap in the CLP Word file is an amber margin line with no fill, so
+  // nothing a person reads on the CLP page calls it yellow (the two sentences said "a yellow ... line" / "its yellow lines")
+  ok("⭐ CLP DOCS (the mix look): no 'yellow' in anything a person reads on the CLP page; the gap is named 'To complete'",
+     cpStrings.length > 60 && !cpStrings.some(x => /yellow/i.test(x)) && !cp.includes("stays a yellow") && !cp.includes("its yellow lines"),
+     cpStrings.filter(x => /yellow/i.test(x)).join(" | "));
   ok("CLP DOCS: the editor's CSS lives in the page (.clp-form grid, .clp-places)", html.includes(".clp-form{") && html.includes(".clp-places"));
   // 11 Nov 2026 (card 3, John: yes): the plan-changed read sits with the page's other hooks, before its early returns
   ok("🔴 CLP DOCS (card 3): the plan-changed hooks come before the page's early returns (React's order of hooks)",
@@ -5347,7 +5352,7 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
   ok("⭐ CLP NOTES: a task from a To complete line — the last built draft's lines, four then '… N more lines from the draft of …', choosing one fills the words; none built yet says to download the draft once; a gone line is shown, never ticked",
      cn.includes("(allLines ? lines : lines.slice(0, 4)).map(l => (") && cn.includes("more lines from the draft of {clpWhen(t.lines.at)}")
      && cn.includes("onChange={() => setTf(f => ({ ...f, from_line: l.line, words: l.words }))}")
-     && cn.includes("No draft built yet. Download the draft once, then its yellow lines are listed here.")
+     && cn.includes('No draft built yet. Download the draft once, then its "To complete" lines are listed here.')
      && cn.includes("✓ no longer in the draft of {clpShort(x.line_gone_at)}") && cn.includes("To complete · {x.from_section}"));
   ok("CLP NOTES: the one email's result in words ('They have an email about it.' / 'The email to them did not go.'), never a code",
      cn.includes('d.email === "sent" ? `${first} They have an email about it.`') && cn.includes('`${first} The email to them did not go.`'));

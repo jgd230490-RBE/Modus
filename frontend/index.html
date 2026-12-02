@@ -7091,7 +7091,7 @@ function ClpNotes({ clp, teamWord, headRef, onClose, onChanged }){
           </div>
           {!tf.id && !V.group && (
             <fieldset className="mt-3" data-clp-lines="1"><legend className="text-[13px] text-slate-500 mb-1">From a “To complete” line (optional)</legend>
-              {!lines.length ? <p className="text-[13px] text-slate-500">No draft built yet. Download the draft once, then its yellow lines are listed here.</p> : (<>
+              {!lines.length ? <p className="text-[13px] text-slate-500">No draft built yet. Download the draft once, then its "To complete" lines are listed here.</p> : (<>
                 {(allLines ? lines : lines.slice(0, 4)).map(l => (
                   <label key={l.line} className="clp-line"><input type="radio" name="clp-line" checked={tf.from_line === l.line}
                     onChange={() => setTf(f => ({ ...f, from_line: l.line, words: l.words }))} /> <b>{l.section}</b> <span>{l.words}</span></label>))}
@@ -7315,7 +7315,7 @@ function ClpPage({ access }){
         <div className="flex flex-wrap items-center gap-2 mt-3">
           <button type="button" className="btn-pri" onClick={save} data-clp-save="1">Save</button>
           <button type="button" className="btn-sec" onClick={close}>Cancel</button>
-          <span className="text-[13px] text-slate-500">Anything left blank stays a yellow "To complete" line.</span>
+          <span className="text-[13px] text-slate-500">Anything left blank stays a "To complete" line.</span>
         </div>
       </div>
     );
