@@ -33,14 +33,16 @@ const la = between("function LookAhead({ meta, who, access, initialPage, initial
 const laGrid = la.slice(la.indexOf("const laLineRow = "), la.indexOf("\n  };\n", la.indexOf("const laLineRow = ")))
   + la.slice(la.indexOf('data-rd-table="lookahead"'), la.indexOf("{/* 14 Oct 2026 (bundle G, W17): the committed week at each gate"));
 const acct = la.slice(la.indexOf('view === "account" ?'), la.indexOf("{/* 10 Sep: what came OUT of each stockpile"));
-const gw = between("function GatesWeek({ gw, initialOpen }){", "\n// the status pill column");
+// NARROWED 30 Nov 2026 (G1 card A14): GatesWeek also takes team
+const gw = between("function GatesWeek({ gw, initialOpen, team }){", "\n// the status pill column");
 
 // run a few of the page's own small functions for real (JSX → React.createElement, which we stub to plain objects)
 const grab = (start) => { const i = code.indexOf(start); if (i < 0) return ""; let j = code.indexOf("\n}\n", i); return code.slice(i, j + 2); };
 const grabLine = (start) => { const i = code.indexOf(start); return i < 0 ? "" : code.slice(i, code.indexOf("\n", i)); };
 const grpSrc = (() => { const i = code.indexOf("const grp = (n, d) =>"); return i < 0 ? "" : code.slice(i, code.indexOf(";\n", i) + 1); })();
 const src = [grpSrc, grabLine("const laQty = (x) =>"), grabLine("const laShortT = (a) =>"), grabLine("const laCarryKey = (r) =>"),
-  grab("function laCarryLine(row, flagged){"), grab("function laMixNote(lines){")].join("\n");
+  // NARROWED 30 Nov 2026 (G1 card A4): laMixNote is "Tonnes " + laMixWords (the words shared with Moved and Weeks ahead)
+  grab("function laCarryLine(row, flagged){"), grab("function laMixNote(lines){"), grab("function laMixWords(lines){")].join("\n");
 let F = {};
 try {
   const js = ts.transpileModule(src + "\nmodule.exports = { grp, laQty, laShortT, laCarryKey, laCarryLine, laMixNote };",
@@ -70,8 +72,9 @@ if (F.laCarryLine) {
      && F.laCarryLine(null, true) === null);
   ok("...the key leaves the month out (last week can be the month before)", F.laCarryKey({ route_id: "R1", discipline: "d", section_id: "WS1", month_index: 3 }) === "R1|d|WS1");
 }
+// NARROWED 30 Nov 2026 (G1 card A15): laTone goes on after SHORTAGE with the two bookkeeping flags (amber); its tail is pinned by (A15)
 ok("🔴 5: no Look-ahead row says SHORT in capitals, and the shortage is amber, not red (laTone)",
-   !/word: "SHORT"/.test(code) && code.includes('|| code === "SHORTAGE") ? "warn" : "bad";'));
+   !/word: "SHORT"/.test(code) && code.includes('|| code === "SHORTAGE"\n'));
 ok("...the amber is the text-grade warning colour; the grey the muted one", /\.la-carry\{[^}]*color:var\(--muted\)/.test(css)
    && /\.la-carry\.is-short\{color:var\(--warn-text\);font-weight:600;\}/.test(css));
 
@@ -94,14 +97,23 @@ ok("⭐ 5 (card 5): the figures are labelled Loads, Lorries, busiest day, Tonne-
 
 // Account
 ok("⭐ 5: Account's Variance in words — \"45.0 t short\" / \"40.0 t over\" / \"on plan\" — amber only past the share, grey otherwise",
+   // NARROWED 30 Nov 2026 (G1 card A8): past the share the cell is the status chip (a shape and a word), the rest grey words
    acct.includes('`${grp(Math.abs(r.variance), 1)} ${unitLbl(r.unit)} ${r.variance > 0 ? "short" : "over"}`') && acct.includes('"on plan"')
-   && acct.includes('style={{ color: r.short_flag ? "var(--warn-text)" : "var(--muted)" }}'));
+   && acct.includes(': r.short_flag ? <RowStatus word={`${grp(Math.abs(r.variance), 1)} ${unitLbl(r.unit)} short`} tone="warn" />')
+   && acct.includes('style={{ color: "var(--muted)" }}>'));
 ok("🔴 ...no green for over, no red for short, no bare \"+45.0\" left in the Variance cell",
    !acct.includes('r.variance > 0 && !r.held ? "var(--bad-text)" : "var(--ok-text)"') && !acct.includes('(r.variance > 0 ? "+" : "") + grp(r.variance, 1)'));
 // NARROWED 25 Nov 2026 (the Look-ahead rethink, B1, card 2, Q8, Q9): "Short · 575 t · not yet added"
-ok("...Account's shortfall card is the same tonnes, amber", acct.includes('<LaKpi label="Short" value={grp(laShortT(account))} unit="t" tone={laShortT(account) > 0 ? "warn" : undefined} sub={laShortT(account) > 0 ? "not yet added" : null} />'));
+// NARROWED 30 Nov 2026 (G1 card A8): the figure in ink, no amber edge; its second line counts the lines short past the share, amber
+// NARROWED 30 Nov 2026 (L4 T35, T27 card 4, Q4 (a)): Short is a quantity in ink with "not yet added"; the status (the diamond,
+// "3 short", the 4 px amber edge) moves to Delivered, as This week's "Delivered last week"
+ok("...Account's shortfall card is the same tonnes, amber", acct.includes('<LaKpi label="Short" value={grp(laShortT(account))} unit="t" sub={laShortT(account) > 0 ? "not yet added" : null} />')
+   && !/LaKpi label="Short"[^>]*(tone|warn|edge)=/.test(acct)
+   && acct.includes('sub={(account.short_flagged || 0) > 0 ? `${account.short_flagged} short` : "within 2 % of plan"}')
+   && acct.includes('warn={(account.short_flagged || 0) > 0} edge={(account.short_flagged || 0) > 0 ? "warn" : null} />'));
+// REVERSED 30 Nov 2026 (L4 T35, T27 card 1, Q-A6): no row is washed; a short row past the share carries a data mark only
 ok("...a row is washed (amber) only when it is short past the share", acct.includes('const short = r.action === "spread" && !!r.short_flag;')
-   && acct.includes('style={short ? { background: "rgba(217,119,6,.06)" } : {}}'));
+   && !acct.includes("rgba(217,119,6,.06)") && acct.includes('data-la-short={short ? "1" : undefined}>'));
 
 // the gate charts
 ok("⭐ 5: a gate chart's Copy / Download sit in its title row: ChartCanvas takes `head` and draws the buttons in the flow beside it",
@@ -126,7 +138,8 @@ ok("⭐ 6: under Tonnes a non-tonne row reads tonnes (the server's derived.tonne
    laGrid.includes('<span className="tabular-nums font-semibold text-slate-700" data-la-tonnes="1">{grp(f.tonnes)} t<span className="la-sub">{grp(d.planned_qty)}{own}</span></span>')
    && laGrid.includes('own && wd.tonnes != null ? <>{grp(wd.tonnes)} <span className="text-slate-400 font-normal text-[13px]">t</span><span className="la-sub">{grp(w.planned_qty)}{own}</span></>'));
 ok("...an editable cell shows the same, and while typing the box is in the line's own unit (its label says m³)",
-   laGrid.includes("? <>{grp(f.tonnes)} t<span className=\"la-sub\">{grp(d.planned_qty)}{own}</span></> : <>{grp(draft[k] ?? d.planned_qty)}{own}</>}")
+   // NARROWED 30 Nov 2026 (G1 card A16): a tonnes cell carries its unit too; (G1, axe 2.5.3) a space before the m³ line
+   laGrid.includes("? <>{grp(f.tonnes)} t{\" \"}<span className=\"la-sub\">{grp(d.planned_qty)}{own}</span></> : <>{grp(draft[k] ?? d.planned_qty)}{own || \" t\"}</>}")
    && laGrid.includes("aria-label={`${dayName(d.day_date)}'s plan (${unitLbl(line.unit)})`}"));
 // NARROWED 25 Nov 2026 (task A): the same note joined with what of the week goes out ("400 t of the week goes out")
 ok("...the total row says what the tonnes include (Tonnes only)", laGrid.includes('<span className="la-sub" data-la-mix="1">{[unitSel === "tonnes" ? laMixNote(lines) : "", outWeekT > 0 ? `${grp(outWeekT)} t of the week goes out` : ""].filter(Boolean).join(" · ")}</span>}'));
@@ -199,8 +212,12 @@ ok("🔴 24: no \"BAF:\", \"no base locked\", \"Yard £/L\" or \"Fuel share %\" 
 // NARROWED 25 Nov 2026 (the Look-ahead rethink, B1, card 2, Q8, Q9): Last week's four as "Delivered · 19 of 22 lines · within 2 % of plan",
 // "Moved · 7,891 t · 22 of 22 reported", "Short · 575 t · not yet added", "Can be added · 3 lines"
 ok("⭐ 24: the Account's cards in words — \"within 2 % of plan\", \"reported\", \"not yet added\", \"Can be added\"",
-   acct.includes('<LaKpi label="Delivered" value={account.lines ? `${account.delivered} of ${account.lines}` : "—"} unit={account.lines ? "lines" : null} sub="within 2 % of plan" />')
-   && acct.includes('<LaKpi label="Moved" value={grp(account.actual_t)} unit="t" sub={`${account.reported || 0} of ${account.lines || 0} reported`} />')
+   // NARROWED 30 Nov 2026 (L4 T35, T27 card 4): "within 2 % of plan" unless lines are short past the share ("3 short", the edge)
+   acct.includes('<LaKpi label="Delivered" value={account.lines ? `${account.delivered} of ${account.lines}` : "—"} unit={account.lines ? "lines" : null}')
+   && acct.includes('sub={(account.short_flagged || 0) > 0 ? `${account.short_flagged} short` : "within 2 % of plan"}')
+   // NARROWED 30 Nov 2026 (G1 card A4): with concrete counted in tonnes, Moved's second line says so in place of the count reported
+   && acct.includes('<LaKpi label="Moved" value={grp(account.actual_t)} unit="t"')
+   && acct.includes("sub={laMixWords((account.rows || []).filter(r => r.actual_qty != null)) || `${account.reported || 0} of ${account.lines || 0} reported`} />")
    && acct.includes('<LaKpi label="Can be added" value={String(account.open_to_calibrate || 0)} unit={account.open_to_calibrate === 1 ? "line" : "lines"} />')
    && !acct.includes("can add their shortfall to this week")
    && !/98% band|open to calibrate|not auto|not yet carried/.test(acct));
@@ -240,7 +257,10 @@ const gwAll = between("function gwBusiest(g){", "\n// the status pill column");
 ok("⭐ 33: every gate is one row of one list (no six-chart grid, no \"N more gates\" sentence), in the server's order (worst first)",
    gw.includes('<table className="tbl gw-table" data-gw-table="1">')
    && gw.includes('<thead><tr><th scope="col">Gate</th><th scope="col">Busiest day</th><th scope="col">Of what it can check in</th><th scope="col">Status</th></tr></thead>')
-   && gw.includes("{gs.map(g => {") && !code.includes("GW_SHOW") && !gw.includes("data-gw-rest") && !gw.includes("more gate"));
+   // NARROWED 30 Nov 2026 (G1 card A14, John's answer): the six busiest show, any flagged gate with them; the rest fold behind
+   // ONE link under the list ("Show N more gates"), never a second grid
+   && gw.includes("{gs.map(g => {") && code.includes("const GW_SHOW = 6;") && gw.includes("const gs = allGates ? gsAll : gsTop;")
+   && !gw.includes("data-gw-rest") && gw.includes("{`Show ${moreN} more gate${moreN === 1 ? \"\" : \"s\"}`}"));
 ok("...a row: the gate's two names, its busiest day with its lorries, a thin bar against what it can check in, one status chip",
    gw.includes('<span className="gw-name">{g.location_name}<small>{roadPlates(g.gate_name)}</small></span>')   /* 24 Nov 2026: road plates (own_look_plates.js) */
    && gw.includes("<b>{grp(b.arrivals)}</b> lorr{+b.arrivals === 1 ? \"y\" : \"ies\"}<small>{b.day}</small>")
