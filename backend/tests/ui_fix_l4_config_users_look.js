@@ -5,7 +5,7 @@
  *   58a  a reader reads each setting as words at the label's edge, an admin's how-to lines are not shown to a reader
  *   58b  the community panel: one count a kind, the source table folded, Fetch an outline
  *   58c  one Section select below 1,025 px
- *   58d  Users: the role as words, a change behind the row's ⋯ with Cancel and Save, no ⋯ on the (you) row
+ *   58d  Users: the role as words, a change behind the row's ⋯ with Cancel and Save, no role change on the (you) row (its ⋯ keeps your reset link)
  *   58e  Activity: a What filter, a person's sign-ins in a day folded into one row, Show older
  * Needs typescript, react, react-dom, jsdom through NODE_PATH, like dom_frontend.js. Without jsdom it prints SKIPPED.
  */
@@ -169,8 +169,11 @@ async function users(){
   const row = (id) => m.el.querySelector(`[data-users-login="${id}"]`);
   ok("⭐ 58d: the team or role reads as words, no drop-down in a row", row("u2") && m.el.querySelector('[data-users-role="u2"]').textContent === "Planner"
      && m.el.querySelector('[data-users-role="u3"]').textContent === "North Team" && !m.el.querySelector("[data-users-login] select"));
-  ok("⭐ 58d: the \"(you)\" row offers no ⋯ (no change to your own access)", /\(you\)/.test(row("u1").textContent) && !row("u1").querySelector("details.row-menu")
-     && !!row("u2").querySelector("details.row-menu"));
+  // l4-g8's answer 2 (2 Dec 2026): the "(you)" row keeps its ⋯ and your own reset link, without "Change team or role…" or Disable
+  const youMenu = row("u1").querySelector("details.row-menu");
+  ok("⭐ 58d: the \"(you)\" row's ⋯ keeps your reset link but has no role change and no Disable", /\(you\)/.test(row("u1").textContent) && !!youMenu
+     && !youMenu.querySelector("[data-users-change]") && /Send reset link|Send invite again/.test(youMenu.textContent) && !/Disable|Enable/.test(youMenu.textContent)
+     && !!row("u2").querySelector("details.row-menu [data-users-change]") && /Disable/.test(row("u2").querySelector("details.row-menu").textContent));
   ok("58d: the email has its own column", [...m.el.querySelectorAll("thead th")].slice(0, 3).map(t => t.textContent).join("|") === "Name|Email|Team or role"
      && row("u2").children[1].textContent === "planner@example.test");
   const chBtn = row("u2").querySelector("[data-users-change]");

@@ -9041,10 +9041,10 @@ function UsersPage({ access }){
                         <td>{statusOf(u)}<div className="text-[13px] text-slate-500 whitespace-nowrap">{u.last_sign_in_at ? "Last in " + fmtWhen(u.last_sign_in_at) : "Never signed in"}</div></td>
                         <td>{u.two_step ? <StatusWord status="Approved" label="On" /> : <StatusWord status="Pending" label="Not set up" />}</td>
                         <td className="text-right whitespace-nowrap">
-                          {/* 27 Oct 2026 (the final UI pass, card 1). 2 Dec 2026 (L4 T59, card 58d, Q-G8b): the "(you)" row has no "⋯":
-                              no change to your own access from here */}
-                          {u.id !== data.me && <RowMenu name={u.name}>
-                            <button type="button" disabled={busy} data-users-change={u.id} onClick={() => setChg({ id: u.id, name: u.name, choice: roleChoice(u) })}>Change {TEAM().toLowerCase()} or role…</button>
+                          {/* 27 Oct 2026 (the final UI pass, card 1). 2 Dec 2026 (L4 T59, card 58d, Q-G8b; l4-g8's answer 2): the "(you)"
+                              row keeps its "⋯" with today's own items (your reset link) but no role change and no Disable */}
+                          <RowMenu name={u.name}>
+                            {u.id !== data.me && <button type="button" disabled={busy} data-users-change={u.id} onClick={() => setChg({ id: u.id, name: u.name, choice: roleChoice(u) })}>Change {TEAM().toLowerCase()} or role…</button>}
                             {!u.disabled && <button type="button" disabled={busy} onClick={() => sendLink(u)}
                               title={u.has_password ? "Email a link to choose a new password (60 minutes)" : "Email the set-your-password link again (72 hours)"}>{u.has_password ? "Send reset link" : "Send invite again"}</button>}
                             {u.two_step && u.id !== data.me && !u.disabled && <button type="button" disabled={busy} onClick={() => resetTwoStep(u)}
@@ -9052,7 +9052,7 @@ function UsersPage({ access }){
                             {u.id !== data.me && <button type="button" disabled={busy} style={u.disabled ? undefined : { color: "var(--red)" }}
                               onClick={() => change(u, { disabled: !u.disabled }, u.disabled ? `${u.name} can sign in again.` : `${u.name} is signed out everywhere and cannot sign in.`)}>
                               {u.disabled ? "Enable" : "Disable"}</button>}
-                          </RowMenu>}
+                          </RowMenu>
                         </td>
                       </tr>
                     ))}
