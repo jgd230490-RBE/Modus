@@ -625,6 +625,8 @@ _PPR = ("pStyle", "keepNext", "keepLines", "pageBreakBefore", "framePr", "widowC
         "autoSpaceDE", "autoSpaceDN", "bidi", "adjustRightInd", "snapToGrid", "spacing", "ind", "contextualSpacing",
         "mirrorIndents", "suppressOverlap", "jc", "textDirection", "textAlignment", "textboxTightWrap", "outlineLvl",
         "divId", "cnfStyle", "rPr", "sectPr", "pPrChange")
+_TRPR = ("cnfStyle", "divId", "gridBefore", "gridAfter", "wBefore", "wAfter", "cantSplit", "trHeight", "tblHeader",
+         "tblCellSpacing", "jc", "hidden")
 
 
 def _put(parent, child, order):
@@ -747,14 +749,18 @@ class _Doc:
     def _head_row(self, t):
         """The first row is the table's head: its words bold over a 1 pt ink line, no fill, and repeated at the top of
         every page the table runs to (a header row)."""
-        tr = t.rows[0]._tr
-        _put(tr.get_or_add_trPr(), self.OX("w:tblHeader"), ("cnfStyle", "divId", "gridBefore", "gridAfter", "wBefore",
-                                                           "wAfter", "cantSplit", "trHeight", "tblHeader",
-                                                           "tblCellSpacing", "jc", "hidden"))
+        _put(t.rows[0]._tr.get_or_add_trPr(), self.OX("w:tblHeader"), _TRPR)
         for c in t.rows[0].cells:
             _put(c._tc.get_or_add_tcPr(), self._borders("w:tcBorders", bottom=(8, INK)), _TCPR)
             for para in c.paragraphs:
                 para.paragraph_format.keep_with_next = True    # never a head alone at the foot of a page
+
+    def rows_whole(self):
+        """Every row of every table stays on one page (Word moves a row whole rather than splitting it): run once the
+        document is made, so rows added after a table is made (section 5's checklist) are covered too."""
+        for t in self.d.tables:
+            for row in t.rows:
+                _put(row._tr.get_or_add_trPr(), self.OX("w:cantSplit"), _TRPR)
 
     # -- text ---------------------------------------------------------------------------------------------------- #
     def h(self, text, level=1):
@@ -1436,6 +1442,7 @@ def build(data, impact="higher", pictures=True, acc=None, appendices=True):
     for item in D.todos:
         anchor.insert_paragraph_before(item, style="List Number")
     anchor._p.getparent().remove(anchor._p)
+    D.rows_whole()
     D.update_fields_on_open()
     D.d.core_properties.title = f"Construction Logistics Plan: {title}"
     D.d.core_properties.author = "Wayscope"

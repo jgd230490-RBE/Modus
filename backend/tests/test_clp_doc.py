@@ -609,6 +609,9 @@ ok("...the checklist's tick heads centred over their ticks; the route table's fi
            .paragraphs[0].alignment == 2 for i in (2, 5))
    and abs(sum(c.width for c in next(t for t in W.tables if t.rows[0].cells[0].text == "Route"
                                     and len(t.columns) == 6).rows[0].cells) / 360000 - 17.0) < 0.01)
+ok("⭐ no row splits across two pages: every row of every table is kept whole (the checklist's rows added later too)",
+   all(r._tr.trPr is not None and r._tr.trPr.find(qn("w:cantSplit")) is not None for t in W.tables for r in t.rows)
+   and all(r._tr.trPr.find(qn("w:cantSplit")) is not None for r in _chk.rows[1:]))
 _docpr = W.element.body.xpath(".//wp:docPr")
 ok("⭐ every picture carries a text alternative", len(_docpr) >= 3 and all((e.get("descr") or "").strip() for e in _docpr),
    str(len(_docpr)))
