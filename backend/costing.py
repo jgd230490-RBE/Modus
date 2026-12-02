@@ -301,6 +301,12 @@ def summary(index_row=None):
     s = settings()
     idx = index_row or {}
     pct = baf_pct(idx.get("eur_per_l"), s["fuel"])
+    # 1 Dec 2026 (T38, John's yes to Q-F3): the fair price's fuel part is worked from the price WITHOUT VAT (a
+    # VAT-registered haulier reclaims it); the BAF keeps the published index, so its ratio to the locked base is unchanged
+    ex_vat = None
+    if idx:
+        import fuel as _fuel
+        ex_vat = _fuel.ex_vat_of(idx)[0]
     return {
         "target": dict(s["target"]),
         "target_set": any(v is not None for v in s["target"].values()),
@@ -308,6 +314,8 @@ def summary(index_row=None):
         "index_eur_per_l": _num(idx.get("eur_per_l")),
         "index_bulletin_date": idx.get("bulletin_date"),
         "index_source": idx.get("source"),
+        "fair_index_per_l": ex_vat if ex_vat is not None else _num(idx.get("eur_per_l")),
+        "fair_index_ex_vat": ex_vat is not None,
         "baf_pct": pct,
         # why there is no BAF, in one word, so the widget can say it
         "baf_reason": (None if pct is not None

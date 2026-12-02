@@ -494,6 +494,20 @@ def ensure_fresh(country, sync=False):
     return refresh_state()
 
 
+def ex_vat_of(row, country=None):
+    """The stored price with VAT taken off, or None when the VAT % is not known (1 Dec 2026, T38: the fair
+    price's fuel part uses it; John's yes to Q-F3). The VAT % is the row's own, else the provider's default
+    for an automatic row; a typed row with no VAT % of its own, and the EU bulletin (no VAT % given), give
+    None, and the fair price then keeps the price as stored."""
+    row = row or {}
+    price = _num(row.get("eur_per_l"))
+    vat = _num(row.get("vat_pct"))
+    prov = provider_public(country if country is not None else row.get("country"))
+    if vat is None and prov and prov.get("vat_pct") is not None and row.get("source") != SOURCE_MANUAL:
+        vat = prov["vat_pct"]
+    return (round(price / (1.0 + vat / 100.0), 3) if (price is not None and vat) else None), vat
+
+
 def state(country, today=None):
     """What the widget reads: the row, its staleness, the provider, the refresh.
     `eur_per_l` is the price per litre in the provider's currency (see the module
@@ -502,10 +516,7 @@ def state(country, today=None):
     row = get_index(country) or {}
     prov = provider_public(country)
     price = _num(row.get("eur_per_l"))
-    vat = _num(row.get("vat_pct"))
-    if vat is None and prov and prov.get("vat_pct") is not None and row.get("source") != SOURCE_MANUAL:
-        vat = prov["vat_pct"]
-    ex_vat = round(price / (1.0 + vat / 100.0), 3) if (price is not None and vat) else None
+    ex_vat, vat = ex_vat_of(row, country)
     return {
         "country": country,
         "no_country": country == NO_COUNTRY,

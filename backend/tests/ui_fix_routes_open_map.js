@@ -81,10 +81,11 @@ ok("⭐ SRC Q2: an open route's two ends come from its own row (status), the dra
    && html.includes("const ends = [st.origin_id || p0.origin_id, st.dest_id || p0.dest_id].filter(Boolean);"));
 // NARROWED 26 Nov 2026 (lines-prints Q1): the week maps took the same pair in their own branch (CM_OUT / CM_BACK = LEG_OUT /
 // LEG_BACK's values); this branch's own constants are still the only ones on the Routes map
-ok("⭐ SRC: the Routes map's pair is its own (LEG_OUT / LEG_BACK); the week maps keep their own constants, now the same ink and grey (lines-prints Q1)",
-   // NARROWED 27 Nov 2026: each map reads its own surface of the table (commit_map, routes_map), the same ink and grey
+// NARROWED 28 Nov 2026 (S3, claude/lines-language-small): the week maps' own constants are the route blue now, apart from
+// the Routes map's ink and grey until S2 builds it; each still reads its own surface
+ok("⭐ SRC: the Routes map's pair is its own (LEG_OUT / LEG_BACK); the week maps keep their own constants (lines-prints Q1; S3: the route blue)",
    html.includes('const CM_OUT = RLS_C.loaded_leg.color, CM_BACK = RLS_C.empty_leg.color') && html.includes('const LEG_OUT = RLS_R.loaded_leg.color, LEG_BACK = RLS_R.empty_leg.color')
-   && TRY(() => { const C = require("./lib/route_line_styles").load("frontend").commit_map; return C.loaded_leg.color === RR.loaded_leg.color && C.empty_leg.color === RR.empty_leg.color; }));
+   && TRY(() => { const C = require("./lib/route_line_styles").load("frontend").commit_map; return C.loaded_leg.color === "#0051C4" && C.empty_leg.color === "#0051C4"; }));
 
 // ---------------- the app in a DOM, over a stand-in map ----------------
 const dom = new JSDOM(`<!doctype html><html><head></head><body><div id="root"></div></body></html>`,

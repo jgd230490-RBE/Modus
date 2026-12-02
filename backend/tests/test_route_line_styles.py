@@ -60,6 +60,11 @@ import route_line_styles as R          # noqa: E402
 import route_line_styles_build as B    # noqa: E402
 
 # today's values (27 Nov 2026), read off the code on `main` before the move: a literal, so a change to the table fails here
+# 28 Nov 2026 (S3, claude/lines-language-small, John's "Yes, as recommended" to the small maps' mockup): commit_map's legs,
+# later_this_week and way_round, simulation_map's route, busy-hours road and the new simulation_lorry changed ON PURPOSE
+# 30 Nov 2026 (S3, after an independent read of the build): the key samples' sizes the page had typed are now the table's
+# (commit_map key_height on each leg, the hollow sample's key_edge and the back leg's opacity, the rails' key sizes,
+# simulation_route key_width); empty_leg key_height 3 -> 5, the size the page drew
 PINNED = {'loaded_leg': {'public_map': {'color': '#0051C4',
                                'color_dark': '#B0CDFF',
                                'width': ['interpolate', ['linear'], ['zoom'], 7, 1.1, 12, 2.6, 16, 4.6],
@@ -84,14 +89,17 @@ PINNED = {'loaded_leg': {'public_map': {'color': '#0051C4',
                                             'zones': {'width': 2, 'opacity': 0.55, 'casing_opacity': 0.35}},
                                'dim_factor': 0.3,
                                'key': 'Out'},
-                'commit_map': {'color': '#3A3C41',
+                'commit_map': {'color': '#0051C4',
+                               'color_dark': '#B0CDFF',
                                'width': 4,
                                'offset': ['interpolate', ['linear'], ['zoom'], 8, -1.5, 12, -4],
                                'casing': '#ffffff',
+                               'casing_dark': '#1F2024',
                                'casing_width': 6.5,
                                'casing_opacity': 0.9,
                                'key': 'Out (loaded)',
-                               'key_today': 'Today, out (loaded)'},
+                               'key_today': 'Today, out (loaded)',
+                               'key_height': 4},
                 'plan': {'color': '#0051C4',
                          'width': 2.2,
                          'casing': '#ffffff',
@@ -128,13 +136,16 @@ PINNED = {'loaded_leg': {'public_map': {'color': '#0051C4',
                               'casing_width': 5,
                               'casing_opacity': 0.85,
                               'key': 'Back'},
-               'commit_map': {'color': '#8E9197',
-                              'width': 2.5,
+               'commit_map': {'color': '#0051C4',
+                              'color_dark': '#B0CDFF',
+                              'width': 4.6,
                               'offset': ['interpolate', ['linear'], ['zoom'], 8, -1.5, 12, -4],
-                              'casing': '#ffffff',
-                              'casing_width': 5,
-                              'casing_opacity': 0.9,
-                              'key_height': 3,
+                              'hollow': '#ffffff',
+                              'hollow_dark': '#1F2024',
+                              'hollow_width': 1.8,
+                              'opacity': 1,
+                              'key_height': 5,
+                              'key_edge': 1.4,
                               'key_today': 'Today, back (empty)'},
                'plan': {'color': '#72A7FF',
                         'width': 2.2,
@@ -153,11 +164,12 @@ PINNED = {'loaded_leg': {'public_map': {'color': '#0051C4',
                                   'offset': 3.0,
                                   'width_section_f': 2.1,
                                   'key': 'Back, empty, B to A'}},
- 'later_this_week': {'commit_map': {'color': '#C6C8CC',
-                                    'color_dark': '#7D8087',
+ 'later_this_week': {'commit_map': {'color': '#7B7E85',
+                                    'color_dark': '#8A8D93',
                                     'width': 2,
-                                    'opacity': 0.9,
-                                    'key': 'Later this week'}},
+                                    'opacity': 1,
+                                    'key': 'Later this week',
+                                    'key_height': 2}},
  'quiet_route': {'public_map': {'color': '#7B7E85',
                                 'color_dark': '#8A8D93',
                                 'width': ['interpolate', ['linear'], ['zoom'], 7, 1, 12, 2, 16, 3.4],
@@ -292,18 +304,13 @@ PINNED = {'loaded_leg': {'public_map': {'color': '#0051C4',
                                     'label_dark': '#F4F4F5',
                                     'label_halo': '#ffffff',
                                     'label_halo_dark': '#1F2024'},
-                     'simulation_map': {'color': '#1D4ED8',
-                                        'app_var': '--navy',
+                     'simulation_map': {'color': '#7B7E85',
+                                        'color_dark': '#8A8D93',
                                         'width': 2.6,
-                                        'glow_width': 12,
-                                        'glow_blur': 6,
-                                        'glow_opacity': 0,
-                                        'on_opacity': 0.95,
-                                        'glow_on_opacity': 0.16,
+                                        'on_opacity': 1,
                                         'main_faded_opacity': 0.25,
-                                        'main_width': 1.6,
-                                        'key_width': 3,
-                                        'key_shadow': 'rgba(29,78,216,.25)'},
+                                        'main_width': 2,
+                                        'key_width': 3},
                      'plan': {'color': '#3A3C41',
                               'width': 1.2,
                               'casing': '#ffffff',
@@ -342,6 +349,8 @@ PINNED = {'loaded_leg': {'public_map': {'color': '#0051C4',
                                    'key': 'The usual road'}},
  'way_round': {'public_map': {'color': '#D97706', 'color_dark': '#FBBF24', 'near_m': 25, 'beyond': 1.7},
                'routes_map': {'color': '#F59E0B', 'width': 10.5, 'near_m': 30, 'min_run_m': 150},
+               'commit_map': {'color': '#D97706', 'color_dark': '#FBBF24', 'width': 9, 'width_back': 7.4, 'cap': 'butt',
+                              'key': 'Way round a closure', 'key_height': 9, 'key_inset_height': 4, 'key_inset_edge': 1.25},
                'plan': {'color': '#F59E0B', 'width': 7.0, 'opacity': 0.5, 'key': 'Way round a closure'}},
  'edges': {'public_map': {'hair_photo': '#101114', 'hair_streets': '#3A3C41', 'extra': 1.6, 'hollow_white': 1.8}},
  'plate': {'public_map': {'fill': '#FFFFFF',
@@ -384,14 +393,20 @@ PINNED = {'loaded_leg': {'public_map': {'color': '#0051C4',
                                   'width': ['interpolate', ['linear'], ['zoom'], 8, 1.6, 13, 3.2, 16, 4.4],
                                   'casing': '#ffffff',
                                   'casing_width': ['interpolate', ['linear'], ['zoom'], 8, 3.8, 13, 5.4, 16, 6.6]}},
- 'simulation_route': {'simulation_map': {'color': '#A9ABB0',
-                                         'width': 1.6,
-                                         'opacity': 0.75,
-                                         'end': '#94A3B8',
+ 'simulation_route': {'simulation_map': {'color': '#7B7E85',
+                                         'color_dark': '#8A8D93',
+                                         'width': 2,
+                                         'opacity': 1,
+                                         'key': 'Route',
+                                         'key_width': 2,
+                                         'end': '#7B7E85',
+                                         'end_dark': '#8A8D93',
                                          'end_width': 1,
                                          'end_dash': [2, 2],
                                          'end_key_width': 1.5,
                                          'end_key': 'Route end to its gate'}},
+ 'simulation_lorry': {'simulation_map': {'color': '#0051C4', 'color_dark': '#699AEE', 'empty_fill': '#FFFFFF',
+                                         'empty_fill_dark': '#1F2024', 'held': '#62656B', 'edge_width': 1.2, 'ring_width': 2.2}},
  'collision_route': {'collision_map': {'color': '#A9ABB0',
                                        'color_back': '#C6C8CC',
                                        'width': 2.6,
@@ -494,7 +509,8 @@ ROUTE_LAYERS = {
             "sel-glow", "sel-casing", "sel-core", "road-load-casing", "road-load-line", "diversion-edge", "div-usual-casing",
             "div-usual", "abnormal-casing", "abnormal-lines", "abnormal-public-casing", "abnormal-public-lines",
             "busy-hours-at", "road-load-labels", "forecast-flow-light", "holding-chevrons", "div-usual-x"],
-    "frontend": ["sim-routes", "sim-busy-main", "sim-busy-glow", "sim-busy", "sim-ends", "sim-haul", "la-faded", "la-routes-casing",
+    # 28 Nov 2026 (S3): sim-busy-glow is gone (Q9, no glow; checked below), la-way is new (the way round's rails)
+    "frontend": ["sim-routes", "sim-busy-main", "sim-busy", "sim-ends", "sim-haul", "la-faded", "la-way", "la-routes-casing",
                  "la-back", "la-routes", "route-casing", "route-line", "alt-casing", "alt-line", "ol-usual-casing", "ol-usual-line",
                  "ol-div-edge", "ol-use-casing", "ol-use-line", "route-failed", "sel-casing", "sel-line", "ol-mark", "sel-halo",
                  "route-arrows", "ol-use-arrows", "sel-arrows", "ol-usual-x"],
@@ -521,6 +537,9 @@ for page, text in (("map", mp), ("frontend", fe)):
        not re.search(r"setPaintProperty\([^;\n]*#[0-9A-Fa-f]{3,6}\b", COMMENT.sub("", strip_generated(text))))
     ok(f"3: {page}: every listed route-line layer id is still a layer (a renamed layer is listed again)",
        all(l in ids for l in ROUTE_LAYERS[page]), [l for l in ROUTE_LAYERS[page] if l not in ids])
+
+ok("3: frontend: the Simulation's busy-hours glow layer is gone (28 Nov 2026, S3, Q9)",
+   "sim-busy-glow" not in COMMENT.sub("", strip_generated(fe)))
 
 # strays: route-looking colours that are not route lines, pinned with a ceiling
 STRAYS = {
@@ -630,7 +649,7 @@ ok("5: the Route sheet's key words are the table's (the sheet keeps them as word
 # ================================================================================================================
 print("6. the readers")
 ok("6: spec / get / surface_roles", R.spec("pick", "routes_map")["color"] == "#0B4EA2" and R.get("pick", "public_map", "color") == "#1F2024"
-   and list(R.surface_roles("commit_map")) == ["loaded_leg", "empty_leg", "later_this_week"])
+   and list(R.surface_roles("commit_map")) == ["loaded_leg", "empty_leg", "later_this_week", "way_round"])
 ok("6: page_surfaces", R.page_surfaces("map") == ["public_map"] and R.page_surfaces("frontend") == ["routes_map", "commit_map", "simulation_map"])
 ok("6: css_var names the generated property", R.css_var("commit_map", "loaded_leg", "color") == "var(--rl-commit-map-loaded-leg-color)")
 ok("6: all_colours holds every colour, upper case", {"#0B4EA2", "#3A3C41", "#72A7FF", "#F59E0B", "#BE185D"} <= R.all_colours()
@@ -665,8 +684,11 @@ try:
        _smp and _cols and all(c[1:3] == c[3:5] == c[5:7] for c in _cols), sorted(c for c in _cols if not (c[1:3] == c[3:5] == c[5:7])))
     ok("7: the colour sheet draws in colour (the loaded leg's dark blue on paper, the sign blue)",
        'stroke="#0051C4"' in H_ and 'stroke="#0B4EA2"' in H_)
-    ok("7: the week map's Dark legs are drawn in the Routes map's own Dark pair (as the page reads them)",
-       re.search(r'data-surface="commit_map" data-role="loaded_leg".*?<td class="dk">.*?stroke="#1F2024".*?stroke="#D4D6DA"', H_, flags=re.S) is not None)
+    # reversed 28 Nov 2026 (S3): the week map's Dark legs are its OWN pair now, the Dark route blue on a dark edge, not the
+    # Routes map's Dark ink
+    ok("7: the week map's Dark legs are drawn in its own Dark pair (the Dark route blue), not the Routes map's ink",
+       re.search(r'data-surface="commit_map" data-role="loaded_leg".*?<td class="dk">.*?stroke="#1F2024".*?stroke="#B0CDFF"', H_, flags=re.S) is not None
+       and not re.search(r'data-surface="commit_map" data-role="loaded_leg".*?</tr>', H_, flags=re.S).group(0).count('stroke="#D4D6DA"'))
     _pt = pdf_text(open(pp, "rb").read(), raw=True)
     ok("7: the PDF names every role on every surface, in colour and in black and white",
        all(_pt.count(f"{s} / {r}") >= 2 for s, r in PAIRS) and "colour" in _pt and "black and white" in _pt,
