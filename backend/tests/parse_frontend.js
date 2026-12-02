@@ -988,9 +988,12 @@ ok("a blank speed is sent as null, not zero", code.includes('? Math.round(Number
 // NARROWED 22 Oct 2026 (UI fix 7, the user: "i dont want to much wording. and no info about api or backend stuff"): one line each on the screen, the HERE reasoning in the technical guide
 ok("the speed field explains that HERE will not take a custom speed",
   src.includes("Time on this road = its length ÷ this speed. Blank = not set.") && !src.includes("will not accept a custom speed") && _tg.includes("HERE's own timing stands"));
+// REVERSED 2 Dec 2026 (L4 T42, data pages finding 9): the mode in plain words ("splice" / "via" are the router's terms; the stored values stay)
 ok("the mode field says which failure mode is invisible",
-  src.includes("Splice if the road is not on the map yet; Via if it is. Not sure: Splice.") && !src.includes("wrong without warning") && _tg.includes("wrong without warning"));
-ok("splice is named as the default", src.includes("Default (splice)"));
+  src.includes("Follow the drawing if the road is not on the map yet; follow the map if it is. Not sure: the drawing.") && !src.includes("Not sure: Splice.") && !src.includes("wrong without warning") && _tg.includes("wrong without warning"));
+ok("splice is named as the default, in plain words", src.includes("Default (follow the drawing)") && !src.includes("Default (splice)")
+   && src.includes('const HAUL_MODE_WORD = { splice: "Follow the drawing", via: "Follow the map" };')
+   && src.includes('(HAUL_MODE_WORD[z.haul_mode || "splice"] || HAUL_MODE_WORD.splice)') && !src.includes('(z.haul_mode || "splice")}'));
 
 // NARROWED 22 Oct 2026 (UI fix 7, the user: "i dont want to much wording. and no info about api or backend stuff")
 ok("the panel says a haul road does nothing until it is attached",
@@ -4607,8 +4610,8 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
   ok("⭐ UI FIX 7 (the user's rule): the provider / back-end sentences are gone from the Data pages and the route row (" + _gone.length + " checked)",
      _gone.every(t => !src.includes(t)), _gone.filter(t => src.includes(t)).join(" | "));
   const _new = ["Rates are added together. Blank = the target rate from Config, marked \"target\".", "Printed on the route sheet and on the public map's route card.",
-    "Splice — not on the map yet (default)", "Via — already on the map", "Order = the outbound direction; the return leg uses them in reverse.",
-    "A one-way gate serves its own direction only. After changing a gate, press Route before reading the distances.",
+    "Follow the drawing: not on the map yet (default)", "Follow the map: already on it", "Order = the outbound direction; the return leg uses them in reverse.",   // REVERSED 2 Dec 2026 (L4 T42, data pages finding 9): plain words
+    "A one-way gate serves its own direction only. After changing a gate, press Route again (in the row's ⋯) before reading the distances.",   // REVERSED 2 Dec 2026 (L4 T42, data pages finding 9): the control's own name
     "† haul road at its set speed",   // REVERSED 26 Nov 2026 (C3): the legend is short
     "Click a marker to edit it, or drag it to move it. Deleting a location deletes its routes.",
     "Blank = not known. Opening stock = what was there at the start. Over capacity is flagged, never blocked.",
@@ -5659,7 +5662,7 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      cardc.includes('const SRC = "dm-works-preview";') && cardc.includes('"line-dasharray": [3, 2]') && cardc.includes('m.on("style.load", add);')
      && cardc.includes('return () => { try { m.off("style.load", add); } catch(e){} drop(); };'));
   ok("⭐ WORKS AREA: the phase row says which works area it made; 'layout changed since' / 'changed on Zones' + Update (Q5: nothing moves by itself)",
-     card.includes("Works area: <a href=\"#zones\"") && card.includes('p.works_area.state === "layout_changed"') && card.includes("layout changed since")
+     card.includes("Works area: <a href=\"#zones\"") && card.includes('p.works_area.state === "layout_changed"') && card.includes('<RowStatus tone="warn" word="Layout changed since the works area was made" />') && !card.includes(">layout changed since<")
      && card.includes('p.works_area.state === "zone_changed"') && card.includes("changed on Zones")
      && card.includes('{p.works_area.state !== "same" && canWorks && !edit && !imp && <> · <button type="button" onClick={() => openWorks(p)}'));
   ok("WORKS AREA: the Zones table says 'From the <site> site layout' under the name; the card reloads Zones after a save",
@@ -6072,6 +6075,21 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
   const retired = lits.filter(t => /Look-ahead → (Account|Commit|Horizon)\b|\b[Oo]n (Account|Commit|Horizon)\b|\b(Commit|Account|Horizon) (shows|tab|view)\b|\bcommit week\b/.test(t));
   ok("🔴 (A20) GUARD: no screen string names a retired Look-ahead tab (Account, Commit, Horizon, 'the commit week')",
      retired.length === 0, retired.slice(0, 6).join(" | "));
+}
+// 2 Dec 2026 (the L4 critique, data pages finding 9; L4 T42): a person never reads a zone id. A zone is named by its name
+// alone and a nameless zone by its kind (zoneName); the haul roads on a route, a gate's access road, the delete box and
+// its sentence once printed "Z001" beside or instead of the name.
+{
+  ok("🔴 ZONE IDS: zoneName names a zone by its name, a nameless one by its kind (never the id)",
+     code.includes('function zoneName(z){') && code.includes('return n || ((ZONE_KINDS.find(k => k[0] === (z && z.kind)) || [null, "Zone"])[1]);'));
+  ok("🔴 ZONE IDS: no zone id is printed on a screen: the route's haul roads, a gate's access road, Delete and Deleted",
+     !code.includes('<span className="text-slate-400"> {l.zone_id}</span>') && !code.includes("{roadPlates(z.name) || l.zone_id}")
+     && !code.includes("|| g.access_zone_id}</span>") && !code.includes("`Delete zone ${z.id}") && !code.includes("`Deleted ${z.id}.`")
+     && code.includes("{roadPlates(z.name) || zoneName({ kind: HAUL_KIND, ...z })}") && code.includes("`Deleted \u201c${zoneName(z)}\u201d.`"));
+  // GUARD: no string literal or JSX text prints a zone's id field beside words
+  const zid = (code.match(/`[^`]*\$\{\s*(?:z|zone|l|g)\.(?:id|zone_id|access_zone_id)\s*\}[^`]*`/g) || [])
+    .filter(t => /[A-Za-z]{3,}/.test(t.replace(/\$\{[^}]*\}/g, "")) && !/\/(?:api|admin)|\$\{API\}|data-|\[data|zones\/|sel:/.test(t));
+  ok("🔴 ZONE IDS GUARD: no sentence template prints a zone's id", zid.length === 0, zid.slice(0, 4).join(" | "));
 }
 console.log();
 for (const f of fail) console.log("  FAIL:", f);

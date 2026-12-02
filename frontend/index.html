@@ -17419,7 +17419,7 @@ function RouteSheetButton({ routeId }){
 function sheetWordsMissing(r){
   if(!r || !r.id) return null;
   const why = !String(r.route_reason || "").trim(), div = !String(r.permitted_deviations || "").trim();
-  return why && div ? "No reason or diversions typed" : why ? "No reason typed" : div ? "No diversions typed" : null;
+  return why && div ? "No reason or permitted diversions typed" : why ? "No reason typed" : div ? "No permitted diversions typed" : null;
 }
 function SheetWordsNote({ route, canEdit, onAdd }){
   const words = sheetWordsMissing(route);
@@ -18036,10 +18036,27 @@ const limitChip = (lim) => (lim && lim.value != null) ? `Limit ${limitNum(lim.va
 // HERE's map data, not a preference — see the backend's haul.py. Splice is the default
 // because its failure mode (geometry only as good as the drawing) is visible, and via's
 // (a confident wrong route through roads HERE does know) is not.
+// 2 Dec 2026 (the L4 critique, data pages finding 2): where routes go at a place, as gates.py resolves it: its active
+// gate rows first, then the old single gate pair, then the marker. `gs` = the place's active gates.
+function locGateWords(L, gs){
+  const names = (gs || []).map(g => g.name || "a gate");
+  if(names.length === 1) return `Routes go to ${names[0]}`;
+  if(names.length > 1) return `Routes go to its ${names.length} gates: ${names.join(", ")}`;
+  return (L && L.gate_lat != null && L.gate_lon != null) ? "Routes go to its gate" : "Routes go to the marker itself";
+}
+// 2 Dec 2026 (the L4 critique, data pages finding 9): a zone is named by its name alone, never its id; a nameless
+// zone reads its kind ("Temporary haul road")
+function zoneName(z){
+  const n = String((z && z.name) || "").trim();
+  return n || ((ZONE_KINDS.find(k => k[0] === (z && z.kind)) || [null, "Zone"])[1]);
+}
 const HAUL_MODES = [
-  ["splice", "Splice — not on the map yet (default)"],
-  ["via", "Via — already on the map"],
+  ["splice", "Follow the drawing: not on the map yet (default)"],
+  ["via", "Follow the map: already on it"],
 ];
+// 2 Dec 2026 (the L4 critique, data pages finding 9): the stored mode ("splice", "via") is the router's term; a person
+// reads these words
+const HAUL_MODE_WORD = { splice: "Follow the drawing", via: "Follow the map" };
 
 // The sub-tabs share one map, so instead of toggling layers we lean the styling towards
 // whichever half is in focus. Applied on add and re-applied after a basemap swap.
@@ -18414,8 +18431,7 @@ function HaulRoads({ routeId, haulRoads, token, onChanged }){
                     </>}
                   </td>
                   <td className="px-1 py-1">
-                    <span className="font-medium text-slate-700">{roadPlates(z.name) || l.zone_id}</span>
-                    <span className="text-slate-400"> {l.zone_id}</span>
+                    <span className="font-medium text-slate-700">{roadPlates(z.name) || zoneName({ kind: HAUL_KIND, ...z })}</span>
                     {!inPlan && (
                       <span className="block text-xs" style={{ color: "var(--red)" }}>
                         not in force today (inactive, outside its dates or not open)
@@ -18433,7 +18449,7 @@ function HaulRoads({ routeId, haulRoads, token, onChanged }){
                       : <span className="text-slate-500">—</span>}
                   </td>
                   <td className="px-1 py-1 text-slate-500">
-                    {z.location_id ? "inside a site" : (z.haul_mode || "splice")}
+                    {z.location_id ? "inside a site" : (HAUL_MODE_WORD[z.haul_mode || "splice"] || HAUL_MODE_WORD.splice)}
                     {!z.haul_mode && <span className="text-slate-500"> (default)</span>}
                   </td>
                   <td className="px-1 py-1 text-right">
@@ -18712,7 +18728,7 @@ function RouteGates({ routeId, originId, destId, token, blockers, onChanged }){
         {pick("Destination gate", destId, "dest_gate_id")}
       </div>
       <p className="text-[13px] text-slate-400 mt-1.5">
-        A one-way gate serves its own direction only. After changing a gate, press Route before reading the distances.
+        A one-way gate serves its own direction only. After changing a gate, press Route again (in the row's ⋯) before reading the distances.
       </p>
       {msg && <p className="text-[13px] text-slate-500 mt-1">{msg}</p>}
     </div>
@@ -19773,6 +19789,15 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
   // added or edited; `gatePlace` is on while the next map click sets its coordinate.
   const [gateList, setGateList] = useState([]);
   const [gateForm, setGateForm] = useState(null);
+  // 2 Dec 2026 (the L4 critique, data pages finding 2): every place's ACTIVE gate rows, for the Locations list's Gate
+  // column and a reader's card. Routing goes to these first (backend/gates.py); the old single gate pair is the fallback.
+  const [locGates, setLocGates] = useState({});
+  const loadLocGates = () => fetch(`${API}/gates?include_inactive=false`).then(okJSON).then(j => {
+    const by = {};
+    for(const g of (j.gates || [])) (by[g.location_id] = by[g.location_id] || []).push(g);
+    setLocGates(by);
+  }).catch(() => {});
+  useEffect(() => { loadLocGates(); }, []);
   // 28 Oct 2026 (simulation v2): the site's areas, edited like its gates
   const [areaList, setAreaList] = useState([]);
   const [areaForm, setAreaForm] = useState(null);
@@ -20794,6 +20819,7 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
       const res = await fetch(`${API}/gates?location_id=${encodeURIComponent(locId)}`);
       const j = await okJSON(res);
       setGateList(j.gates || []);
+      loadLocGates();
     } catch(e){ setGateList([]); setGateMsg(errSay("Couldn't load the gates.", e)); }
   };
 
@@ -21668,7 +21694,7 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
     } catch(e){}
     const calls = impact ? impact.here_calls : null;
     if(!confirm(
-      `Delete zone ${z.id} "${z.name}"?\n\n` +
+      `Delete “${zoneName(z)}”?\n\n` +
       (calls === null ? "Could not check which routes this clears; there may be many.\n\n"
                       : `${calls} route leg(s) will be cleared and routed again.\n\n`) +
       "Or untick Active: routes stop avoiding it, and the record stays.")) return;
@@ -21680,7 +21706,7 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
       const j = await res.json();
       await reloadZones();
       const inv = j.invalidated || {};
-      let msg = `Deleted ${z.id}.`;
+      let msg = `Deleted “${zoneName(z)}”.`;
       if(inv.leg_count) msg += ` ${inv.leg_count} route leg(s) cleared; routing again now.`;
       setZoneMsg(msg);
       if(inv.leg_count) msg += await rebakeAfterZone(inv);
@@ -21977,7 +22003,7 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
                         <dt className="text-[13px] text-slate-500">Supplies</dt><dd className="m-0"><CatChips list={L.supplies} /></dd>
                         <dt className="text-[13px] text-slate-500">Receives</dt><dd className="m-0"><CatChips list={L.receives} dir="in" /></dd>
                         <dt className="text-[13px] text-slate-500">Gate</dt>
-                        <dd className="m-0 text-slate-700">{(L.gate_lat != null && L.gate_lon != null) ? "Routes go to its gate" : "Routes go to the marker itself"}</dd>
+                        <dd className="m-0 text-slate-700" data-read-loc-gate="1">{locGateWords(L, locGates[L.id])}</dd>
                       </dl>
                       <div className="text-[13px] text-slate-500" data-read-loc-routes={rs.length}>{rs.length === 0 ? "No route uses it yet." : `${rs.length} route${rs.length === 1 ? "" : "s"} use${rs.length === 1 ? "s" : ""} it`}</div>
                       {rs.length > 0 && <ul className="list-none p-0 m-0">
@@ -22268,7 +22294,7 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
                           {/* 16 Oct 2026: every gate should have its access road drawn from the public road */}
                           {g.access_zone_id
                             ? <span className="text-slate-500" data-gate-access={g.id}>
-                                access road: {roadPlates(((haulRoadList || []).find(z => z.id === g.access_zone_id) || {}).name) || g.access_zone_id}</span>
+                                access road: {roadPlates(((haulRoadList || []).find(z => z.id === g.access_zone_id) || {}).name) || zoneName({ kind: HAUL_KIND })}</span>
                             : <span className="text-amber-700" data-gate-access-missing={g.id}
                                 title="Draw a haul road on Zones from the public road to this gate, then pick it here">no access road drawn</span>}
                           <span className="ml-auto flex gap-2">
@@ -22619,11 +22645,11 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
                     {!zoneForm.location_id && <label className="block">
                       <span className="block text-sm font-medium text-slate-700 mb-1">Mode</span>
                       <select value={zoneForm.haul_mode} onChange={e => setZField("haul_mode", e.target.value)} className={"mt-1 w-full " + sel}>
-                        <option value="">Default (splice)</option>
+                        <option value="">Default (follow the drawing)</option>
                         {HAUL_MODES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                       </select>
                       <span className="block text-[13px] text-slate-500 mt-1">
-                        Splice if the road is not on the map yet; Via if it is. Not sure: Splice.
+                        Follow the drawing if the road is not on the map yet; follow the map if it is. Not sure: the drawing.
                       </span>
                     </label>}
                     {!zoneForm.location_id && <p className="text-[13px] text-amber-800">
@@ -22938,7 +22964,7 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
               </span>
             </div>
             <p className="text-[13px] text-slate-400 mt-1">
-              Green chip: both legs. <span className="font-semibold">Amber ↦</span>: out only.<InfoTip id="routes.legs" />
+              Green dot: both legs. <span className="font-semibold">Amber diamond ↦</span>: out only.<InfoTip id="routes.legs" />
             </p>
             <p className="text-[13px] text-slate-400 mt-1">Tip: switch the basemap to {String(TENANT.country || "").toUpperCase() === "GB" ? "Aerial" : String(TENANT.country || "").toUpperCase() === "EE" ? "Satellite or Estonia aerial photo" : "Satellite"} to see routes sit exactly on the roads.</p>
           </div>
@@ -22988,7 +23014,9 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
                     {Number(l.lat).toFixed(5)}, {Number(l.lon).toFixed(5)}
                   </td>
                   <td className="px-3 py-2 text-center" data-label="Gate">
-                    {(l.gate_lat != null && l.gate_lon != null)
+                    {(locGates[l.id] || []).length
+                      ? <span className="tabular-nums" data-loc-gates={l.id} title={locGateWords(l, locGates[l.id])}>{locGates[l.id].length}</span>
+                      : (l.gate_lat != null && l.gate_lon != null)
                       ? <span title={`Routes via ${Number(l.gate_lat).toFixed(5)}, ${Number(l.gate_lon).toFixed(5)}`}
                           className="tg text-xs font-semibold px-1.5 py-0.5 rounded whitespace-nowrap"
                           style={{ background: "rgba(3,158,134,.12)", color: "var(--ok-text)" }}>set</span>
@@ -23525,7 +23553,7 @@ function SiteLayoutCard({ locId, mapRef, mapReady, handleRef, pickRef, reinstall
       const j = await okJSON(await fetch(`${API}/locations/${encodeURIComponent(locId)}/site-layout/place`,
         { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }));
       setImp(null); setFit(null); setPts({});
-      setMsg(`Placed ${j.placed} on “${j.phase.name}”.`);
+      setMsg(`Placed ${j.placed} thing${j.placed === 1 ? "" : "s"} on “${j.phase.name}”.`);   // 2 Dec 2026 (L4 finding 4): a whole sentence
       await load(j.phase.id);
     } catch(e){ setMsg(errSay("Not placed.", e)); }
     finally { setBusy(""); }
@@ -23718,7 +23746,8 @@ function SiteLayoutCard({ locId, mapRef, mapReady, handleRef, pickRef, reinstall
               {p.works_area && (
                 <span className="basis-full text-xs text-slate-600" data-site-layout-works={p.id}>
                   Works area: <a href="#zones" className="font-semibold text-[color:var(--navy)] hover:underline">{p.works_area.name}</a>
-                  {p.works_area.state === "layout_changed" && <> · <span className="font-semibold text-[color:var(--warn-text)]">layout changed since</span></>}
+                  {/* 2 Dec 2026 (the L4 critique, data pages finding 4): a whole sentence, a status shape and a word */}
+                  {p.works_area.state === "layout_changed" && <> · <RowStatus tone="warn" word="Layout changed since the works area was made" /></>}
                   {p.works_area.state === "zone_changed" && <> · changed on Zones</>}
                   {p.works_area.state !== "same" && canWorks && !edit && !imp && <> · <button type="button" onClick={() => openWorks(p)}
                     className="font-semibold text-[color:var(--navy)] hover:underline">Update</button></>}
