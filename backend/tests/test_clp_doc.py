@@ -529,7 +529,10 @@ for _s in ("Normal", "Title", "Heading 1", "Heading 2", "Heading 3"):
     _faced[_s] = _rfonts(W.styles[_s].element.get_or_add_rPr())
 ok("⭐ Arial on every script of the defaults, Normal, the title and the headings, and no theme face left to win over it",
    all(f.get(a) == "Arial" for f in _faced.values() for a in ("ascii", "hAnsi", "cs", "eastAsia"))
-   and not any(k.endswith("Theme") for f in _faced.values() for k in f), str(_faced))
+   and not any(k.lower().endswith("theme") for f in _faced.values() for k in f)        # cstheme is spelt in lower case
+   and not any(k.lower().endswith("theme") for e in W.styles.element.iter(qn("w:rFonts")) for k in e.attrib)
+   and "themeColor" not in "".join(W.styles[x].element.xml for x in ("Title Char", "Heading 1 Char", "Heading 2 Char")),
+   str(_faced))
 ok("...no Calibri anywhere in the styles", "Calibri" not in W.styles.element.xml)
 _N = W.styles["Normal"]
 ok("⭐ the body Arial 11 pt in the ink; the source line 9 pt in 62656B",
@@ -598,6 +601,14 @@ _mat = next(t for t in W.tables if t.rows[0].cells[0].text == "Material")
 ok("⭐ figures AND their head words to the right (the materials table's Tonnes)",
    _mat.rows[0].cells[1].paragraphs[0].alignment == 2 and _mat.rows[1].cells[1].paragraphs[0].alignment == 2
    and _mat.rows[0].cells[0].paragraphs[0].alignment is None)
+_chk = next(t for t in W.tables if t.rows[0].cells[0].text.endswith("impact site planned measures"))
+ok("...the checklist's tick heads centred over their ticks; the route table's figure heads to the right; the route table "
+   "fits the 17 cm between the margins",
+   all(c.paragraphs[0].alignment == 1 for c in _chk.rows[0].cells[1:])
+   and all(next(t for t in W.tables if t.rows[0].cells[0].text == "Route" and len(t.columns) == 6).rows[0].cells[i]
+           .paragraphs[0].alignment == 2 for i in (2, 5))
+   and abs(sum(c.width for c in next(t for t in W.tables if t.rows[0].cells[0].text == "Route"
+                                    and len(t.columns) == 6).rows[0].cells) / 360000 - 17.0) < 0.01)
 _docpr = W.element.body.xpath(".//wp:docPr")
 ok("⭐ every picture carries a text alternative", len(_docpr) >= 3 and all((e.get("descr") or "").strip() for e in _docpr),
    str(len(_docpr)))

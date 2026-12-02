@@ -677,6 +677,14 @@ class _Doc:
             s.font.color.rgb = RGBColor.from_string(INK)
             s.paragraph_format.space_before, s.paragraph_format.space_after = Pt(before), Pt(after)
         _put(st["Heading 1"].element.get_or_add_pPr(), self._borders("w:pBdr", top=(12, INK, 6)), _PPR)
+        # every other style the template carries (the linked "Heading 1 Char" and "Title Char", the table styles' parts)
+        # follows too, in case a person applies one in Word: no theme face anywhere, those headings' words in the ink
+        for rf in list(st.element.iter(qn("w:rFonts"))):
+            if any(a.lower().endswith("theme") for a in rf.attrib):
+                self._face(rf.getparent())
+        for s in st:
+            if s.name == "Title Char" or (s.name.startswith("Heading ") and s.name.endswith(" Char")):
+                s.font.color.rgb = RGBColor.from_string(INK)
         todo = st.add_style(TODO_STYLE, WD_STYLE_TYPE.PARAGRAPH)
         todo.base_style = normal
         todo.font.italic = False
@@ -699,7 +707,7 @@ class _Doc:
             rf = self.OX("w:rFonts")
             rpr.insert(0, rf)
         for a in list(rf.attrib):
-            if a.endswith("Theme"):
+            if a.lower().endswith("theme"):        # asciiTheme, hAnsiTheme, eastAsiaTheme and the lower-case cstheme
                 del rf.attrib[a]
         for a in ("ascii", "hAnsi", "cs", "eastAsia"):
             rf.set(self.qn("w:" + a), FACE)
@@ -1248,7 +1256,7 @@ def build(data, impact="higher", pictures=True, acc=None, appendices=True):
         D.table(["Route", "From → to", dist_head, "Lorry", "Months", "Loads"],
                 [[r["route_id"], f"{r['from']} → {r['to']}", (n(r["distance"]) if r["distance"] is not None else "not drawn"),
                   ", ".join(r["vehicles"]), period_words(r["first"], r["last"]), n(r["trips"])] for r in d["routes"]],
-                widths=[1.5, 5.7, 1.5, 4, 3.5, 1.8], numeric=(2, 5))
+                widths=[1.5, 5.2, 1.5, 3.7, 3.3, 1.8], numeric=(2, 5))
         if T["between"]:
             D.p(f"{n(T['between'])} loads run between sites in this plan; they are counted once.")
         D.src("Each route is the lorry route for its vehicle's size and weight. Each route has a driver route sheet.")
@@ -1301,6 +1309,8 @@ def build(data, impact="higher", pictures=True, acc=None, appendices=True):
         "because they are set in Wayscope. Change any tick before signing.")
     head = [f"{'Higher' if impact == 'higher' else 'Medium'} impact site planned measures", "Committed", "Proposed", "Considered"]
     t = D.table(head, [], widths=[9.3, 2.5, 2.5, 2.7])
+    for c in t.rows[0].cells[1:]:
+        c.paragraphs[0].alignment = 1                  # the tick columns' heads centred over their ticks
     for group, rows in MEASURES:
         c = t.add_row().cells
         c[0].text = group
