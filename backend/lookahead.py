@@ -168,7 +168,7 @@ def account_stock(pm, pw):
     return out
 
 
-def week_geometry(route_ids, vehicles=None, days=None):
+def week_geometry(route_ids, vehicles=None, days=None, way_round=False, way_back=False, on_day=None):
     """
     10 Sep — the Commit view's map and the PDF's map read this. For each route id (in the
     order given): the LOADED alt-0 geometry baked for that line's vehicle, else any baked
@@ -184,6 +184,18 @@ def week_geometry(route_ids, vehicles=None, days=None):
     the week's majority option for that leg; null when not worked out) and each end its active `gates`
     ([{id, name, lat, lon}]), for the Dashboard's Today map and the week map's key. Readers that do not draw them
     (the PDFs) ignore them.
+
+    28 Nov 2026 (S3, claude/lines-language-small; John's "Yes, as recommended", Q2): a route drawn on another option
+    than its main line (a diversion that week) also carries `way_round` / `return_way_round`: the stretches where that
+    option leaves its main line, by the server's one rule (route_pieces.pieces, its own thresholds), as a list of
+    [[lon, lat], ...] lines along the option; [] when the option is the main line or its main line is not stored.
+    The week map draws them as thin amber rails; only its read asks for them (`way_round=True`), so the PDFs, which
+    ignore them, do not work them out; a fault in working them out gives [] and never fails the read.
+    30 Nov 2026 (review of the build): `return_way_round` is worked out only with `way_back` (the Dashboard's Today map,
+    the one reader that draws the way back); and the rails are given only where the drawn option is a CLOSURE's way
+    round in force (a route_choice row of a zone of kind "closure", status in_use, on that option) on `on_day` (the
+    Dashboard's today) or, with no `on_day`, on one of the week's working days: the key's words are "Way round a
+    closure", so a diversion for another kind of zone, or one not in force today, draws its line and no rails.
     """
     ids = [r for r in dict.fromkeys(route_ids or []) if r]
     if not ids:
@@ -228,6 +240,10 @@ def week_geometry(route_ids, vehicles=None, days=None):
                 continue
             gates.setdefault(g["location_id"], []).append(
                 {"id": g["id"], "name": g.get("name") or g["id"], "lat": float(g["lat"]), "lon": float(g["lon"])})
+    # 28 Nov 2026 (S3): each leg's main line (option 0) kept before a week's diversion takes its place, for the way round
+    main0 = {("loaded", rid, prof): g for rid, per in geo.items() for prof, g in per.items()}
+    main0.update({("return", rid, prof): g for rid, per in rgeo.items() for prof, g in per.items()})
+    drawn_alt = {}      # 30 Nov 2026: (leg, route, profile) -> the option drawn, for the rails' closure test
     if days and alts:
         import route_choice
         wd = route_choice.working_days(days)
@@ -236,6 +252,7 @@ def week_geometry(route_ids, vehicles=None, days=None):
                 a = route_choice.majority_alt(rid, prof, "loaded", wd)
                 if a and (rid, prof, a) in alts:
                     per[prof] = alts[(rid, prof, a)]
+                    drawn_alt[("loaded", rid, prof)] = a
     if days and ralts:
         import route_choice
         wd = route_choice.working_days(days)
@@ -244,6 +261,8 @@ def week_geometry(route_ids, vehicles=None, days=None):
                 a = route_choice.majority_alt(rid, prof, "return", wd)
                 if a and (rid, prof, a) in ralts:
                     per[prof] = ralts[(rid, prof, a)]
+                    drawn_alt[("return", rid, prof)] = a
+    rail_ok = _closure_in_force(drawn_alt, [on_day] if on_day else days) if (way_round and drawn_alt) else (lambda *k: False)
 
     def end(loc_id):
         l = locs.get(loc_id) or {}
@@ -277,8 +296,65 @@ def week_geometry(route_ids, vehicles=None, days=None):
                     "origin": end(r.get("origin_id")), "dest": end(r.get("dest_id")),
                     "vehicle_profile": used, "vehicle_as_planned": (used == want) if used else None,
                     "distance_km": (float(per[used]["distance_km"]) if used and per[used].get("distance_km") is not None else None),
-                    "geometry": coords, "return_geometry": back})
+                    "geometry": coords, "return_geometry": back,
+                    "way_round": (_way_round(coords, per.get(used) if used else None, main0.get(("loaded", rid, used)))
+                                  if rail_ok("loaded", rid, used) else []),
+                    "return_way_round": (_way_round(back, rper.get(used) if used else None, main0.get(("return", rid, used)))
+                                         if way_back and rail_ok("return", rid, used) else [])})
     return out
+
+
+def _closure_in_force(drawn_alt, days):
+    """30 Nov 2026: a test (leg, route, profile) -> True when the drawn option is a closure's way round in force on one of
+    `days` (one route_choice row, status in_use, of a zone of kind "closure", choosing that option). One read of the zones."""
+    import route_choice
+    try:
+        closures = {z["id"] for z in db.query("SELECT id, kind FROM zones WHERE tenant_id = ?", (db.current_tenant(),))
+                    if z.get("kind") == "closure"}
+        rows = route_choice._rows_by_route()
+        wd = route_choice.working_days(days) if days else []
+    except Exception as e:
+        print(f"lookahead: way round's closures not read: {e!r}")
+        return lambda *k: False
+
+    def ok(leg, rid, prof):
+        a = drawn_alt.get((leg, rid, prof))
+        if not a:
+            return False
+        for d in wd:
+            r = route_choice.choice_on(rid, prof, leg, d, rows=rows)
+            if (r and r.get("status") == "in_use" and r.get("reason_kind") == "zone" and int(r.get("alt_index") or 0) == a
+                    and any(z.strip() in closures for z in str(r.get("reason_ref") or "").split(","))):
+                return True
+        return False
+    return ok
+
+
+def _way_round(coords, row, main_row):
+    """28 Nov 2026 (S3): the stretches of a drawn option off its main line (route_pieces' one rule): [[lon, lat]...] each,
+    [] when the drawn line IS the main line, either is missing, or the main line cannot be read."""
+    if not coords or len(coords) < 2 or not row or not main_row or row is main_row:
+        return []
+    try:
+        base = [[float(p[0]), float(p[1])] for p in json.loads(main_row["geometry"])]
+    except Exception:
+        return []
+    if len(base) < 2:
+        return []
+    import chainage
+    import route_pieces
+    try:
+        proj = chainage.Proj.around([coords, base])
+        out = []
+        for pc in route_pieces.pieces(proj, coords, base):
+            for a, b in pc["option"]["off"]:
+                seg = chainage.line_between(proj, coords, a, b)
+                if len(seg) >= 2:
+                    out.append([[round(x, 6), round(y, 6)] for x, y in seg])
+        return out
+    except Exception as e:      # the rails are a picture's detail: never fail the week's read for them
+        print(f"lookahead: way round not worked out: {e!r}")
+        return []
 
 
 def horizon_rows(commit_mi, commit_wi, route_id=None):
