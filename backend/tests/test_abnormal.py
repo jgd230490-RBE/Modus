@@ -755,8 +755,9 @@ ok("⭐ LIMITS AT THE LOAD'S SIZE: the 4.0 m height limit the line runs along is
    "the 10 t axle point limit is 'exceeds' for an 11 t axle (a lorry's check could never compare an axle); the limit off the line is not a hit",
    _hits["w1"]["verdict"] == "exceeds" and _hits["w1"]["vehicle_value"] == 4.2 and _hits["w1"]["margin"] == -0.2 and _hits["w1"]["vehicle_profile"] == "the load"
    and _hits["n1"]["verdict"] == "exceeds" and _hits["n1"]["point"] is True and "w2" not in _hits and _r3["exceeds"] == 2, str(_mb["limits_hits"])[:400])
+# REVERSED 1 Dec 2026 (L4 finding 1): the gap in words ("20 cm over 4.0 m"), not "is over it"
 ok("⭐ …each 'exceeds' is a candidate too (Grey, 'limits', placed at the limit's anchor), and the movement carries the AIL_ROAD_LIMIT flag naming the limits",
-   [c["kind"] for c in _mb["candidates"]].count("limit") == 2 and any(c["words"].startswith("Height limit 4") and "4.2 m is over it" in c["words"] for c in _mb["candidates"])
+   [c["kind"] for c in _mb["candidates"]].count("limit") == 2 and any(c["words"].startswith("Height limit 4") and "4.2 m is 20 cm over 4.0 m" in c["words"] for c in _mb["candidates"])
    and [f["code"] for f in _mb["flags"]][-1] == "AIL_ROAD_LIMIT" and "Height limit" in _mb["flags"][-1]["text"] and len(_mb["limit_exceeds"]) == 2,
    str([c["words"] for c in _mb["candidates"] if c["kind"] == "limit"]) + str(_mb["flags"]))
 ok("LIMITS: 'at the limit' is a candidate, 'within' is a hit only; a load with no axle typed gets 'unknown' on an axle limit, never a guess",
@@ -952,14 +953,15 @@ _sc = AR.structure_candidates(PTS, dict(BEAM), FEATS, fetched="2026-10-22T16:00:
 _by_kind = {}
 for _c in _sc:
     _by_kind.setdefault(_c["kind"], []).append(_c)
+# REVERSED 1 Dec 2026 (L4 finding 1): no raw tag ("maxheight") on screen; the sign as headline() prints it; the gap in words
 ok("⭐ STRUCTURES: along the beam's line — a railway crossed (on a bridge: a height question), a bridge carrying the road (its maxweight 44 t against 78 t), a level crossing and a hump within 20 m, a 132 kV line crossed, a maxheight 4.0 m road the 4.2 m beam is over (its maxweight 100 t not worth a word), a 3.0 m height restrictor — the far railway and the far cushion not; every one Grey, source osm (28 Oct: the detail no longer names OpenStreetMap or the fetch date)",
    [c["kind"] for c in _sc] == ["railway", "bridge", "level_crossing", "calming", "overhead", "limit", "limit"]
    and _by_kind["railway"][0]["words"] == "Railway crossed: Midland Main Line (test)" and "carried over the road on a bridge" in _by_kind["railway"][0]["detail"]
-   and _by_kind["bridge"][0]["words"] == "Bridge carrying the road: Welland Viaduct (arch)" and "maxweight 44 t: the load's gross weight 78 t is over it" in _by_kind["bridge"][0]["detail"]
+   and _by_kind["bridge"][0]["words"] == "Bridge carrying the road: Welland Viaduct (arch)" and "gross weight 44 t: the load's 78 t is 34 t over 44 t" in _by_kind["bridge"][0]["detail"]
    and _by_kind["level_crossing"][0]["words"] == "Level crossing: Mill Lane LC" and _by_kind["calming"][0]["words"] == "Traffic calming (hump) on Mill Lane"
    and _by_kind["overhead"][0]["words"] == "Overhead line crossed (132 kV)"
-   and _by_kind["limit"][0]["words"] == "Signed limit on Station Road: maxheight 4 m: the load's height 4.2 m is over it"
-   and _by_kind["limit"][1]["words"] == "Height restrictor: maxheight 3 m: the load's height 4.2 m is over it"
+   and _by_kind["limit"][0]["words"] == "Signed limit on Station Road: height 4.0 m (13'1\"): the load's 4.2 m is 20 cm over 4.0 m"
+   and _by_kind["limit"][1]["words"] == "Height restrictor: height 3.0 m (9'10\"): the load's 4.2 m is 1.2 m over 3.0 m"
    and all(c["grade"] == "grey" and c["source"] == "osm" and "OpenStreetMap" not in c["detail"] and "2026-10-22" not in c["detail"] and c["lon"] is not None and c["ref"] for c in _sc)
    and abs(_by_kind["railway"][0]["lon"] - _x3) < 1e-6 and _by_kind["bridge"][0]["lon"] == PTS[1][0]
    and AR.structure_candidates(PTS, dict(BEAM), []) == [] and AR.structure_candidates([], dict(BEAM), FEATS) == [],
@@ -969,7 +971,7 @@ ok("STRUCTURES: OpenStreetMap's values read as numbers — 4.2, '4.2 m', 13'6\" 
    and AR._num_tag("3000 kg") == 3.0 and AR._num_tag("11kV") == 11000 and AR._num_tag("none") is None and AR._num_tag("default") is None and AR._num_tag("tall") is None
    and AR._kv("132000") == "132 kV" and AR._kv("400000,275000") == "400 kV" and AR._kv("x") is None
    and AR._limit_words({"maxheight": "4.4", "maxweight": "80"}, {"maxheight": 4.2, "maxweight": 78})
-   == "maxheight 4.4 m: the load's height 4.2 m is within 0.3 m of it; maxweight 80 t: the load's gross weight 78 t is within 8 t of it"
+   == "height 4.4 m (14'5\"): the load's 4.2 m is 20 cm under 4.4 m; gross weight 80 t: the load's 78 t is 2 t under 80 t"
    and AR._limit_words({"maxwidth": "3.5"}, {"maxwidth": 2.8}) == "" and AR._limit_words({"maxheight": "none"}, {"maxheight": 4.2}) == "")
 _r3 = AR.bake(_b["id"], _routes=_here_stub(PTS, ACTS, SPANS), _limits=[], _structures=FEATS, _fetched="2026-10-22T16:00:00Z")
 _d3 = A.decorate(A.get(_b["id"]))
