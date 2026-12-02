@@ -54,11 +54,11 @@
             --ink:#E6E7EA; --muted:#9C9FA4; --line:#333539; --bg:#141518; --navy-deep:#F3F4F6; --note:#9C9FA4;
             --surface:#1F2024; --surface-2:#1B1D21; --ctl-line:#4B4D52; --ink-2:#C9CACE; --ok-text:#34D399;
             --surface-3:#26282D; --ctl-edge:#6E7177;
-            --navy:#8AB4F8; --navy-soft:rgba(138,180,248,.16); --navy-soft-col:rgba(138,180,248,.10);
-            --action:#8AB4F8; --action-fg:#141518;
+            --navy:#83A7DA; --navy-soft:rgba(131,167,218,.16); --navy-soft-col:rgba(131,167,218,.10);
+            --action:#83A7DA; --action-fg:#141518;
             color-scheme:dark;
         }
-        html[data-look="dark"] a{ color:#8AB4F8; }
+        html[data-look="dark"] a{ color:#83A7DA; }
         html[data-look="dark"] select, html[data-look="dark"] input{ background:var(--surface); color:var(--ink); }
         html[data-look="dark"] .mapboxgl-popup-content{ background:var(--surface); color:var(--ink); }
         html[data-look="dark"] .mapboxgl-popup-tip{ border-top-color:var(--surface); border-bottom-color:var(--surface); }
@@ -69,7 +69,7 @@
         /* the few fixed light boxes the token swap does not reach (found in Chrome, 10 Nov): the tour strip, the timeline's
            rail, the phone's full-screen strip, a road table's hover and clicked row */
         html[data-look="dark"] .guide-strip{ background:rgba(31,32,36,.92); border-color:rgba(255,255,255,.14); }
-        html[data-look="dark"] .guide-strip .guide-strip-go{ color:#8AB4F8; }
+        html[data-look="dark"] .guide-strip .guide-strip-go{ color:#83A7DA; }
         html[data-look="dark"] .guide-strip .guide-x{ color:var(--muted); }
         html[data-look="dark"] .tl-rail{ background:var(--surface-2); }
         html[data-look="dark"] .kpi-switch{ background:var(--surface-2); border-color:var(--ctl-line); }
@@ -662,13 +662,13 @@
         .rs-info a[hidden]{ display:none; }
         html[data-look="dark"] .rs-seg button[aria-pressed="true"]{ background:var(--navy-soft); color:var(--navy); }
         html[data-look="dark"] .rs-col i{ background:#5B7FC7; }
-        html[data-look="dark"] .rs-col.rs-now i{ background:#8AB4F8; }
-        html[data-look="dark"] .rs-col.rs-now::before{ border-color:#8AB4F8; background:rgba(138,180,248,.10); }
-        html[data-look="dark"] .rs-xl span.rs-now, html[data-look="dark"] button.rs-go b, html[data-look="dark"] .rs-more a, html[data-look="dark"] .rs-info a{ color:#8AB4F8; }
+        html[data-look="dark"] .rs-col.rs-now i{ background:#83A7DA; }
+        html[data-look="dark"] .rs-col.rs-now::before{ border-color:#83A7DA; background:rgba(131,167,218,.10); }
+        html[data-look="dark"] .rs-xl span.rs-now, html[data-look="dark"] button.rs-go b, html[data-look="dark"] .rs-more a, html[data-look="dark"] .rs-info a{ color:#83A7DA; }
         html[data-look="dark"] .rs-plot{ border-bottom-color:#6B7080; }
-        html[data-look="dark"] .rs-cell.rs-now{ border-color:#8AB4F8; }
-        html[data-look="dark"] .rs-seg button:focus-visible, html[data-look="dark"] .rs-bt:focus-visible, html[data-look="dark"] .rs-go:focus-visible, html[data-look="dark"] .rs-cell:focus-visible{ outline-color:#8AB4F8; }
-        html[data-look="dark"] .rs-chart:focus-within .rs-plot{ outline-color:#8AB4F8; }
+        html[data-look="dark"] .rs-cell.rs-now{ border-color:#83A7DA; }
+        html[data-look="dark"] .rs-seg button:focus-visible, html[data-look="dark"] .rs-bt:focus-visible, html[data-look="dark"] .rs-go:focus-visible, html[data-look="dark"] .rs-cell:focus-visible{ outline-color:#83A7DA; }
+        html[data-look="dark"] .rs-chart:focus-within .rs-plot{ outline-color:#83A7DA; }
         /* 12 Nov 2026 (option A2): "All routes". One scroller (the tab's own), so the headings and the totals stay put;
            the cells that stay put are solid, or the rows would show through them. */
         #route-drawer .drawer-head{ flex-wrap:wrap; row-gap:6px; }
@@ -708,9 +708,9 @@
         body.drawer-open.drawer-tall #tl-warnings{ display:none; }     /* the taller table takes the Conditions panel's room; "Taller" again brings it back */
         html[data-look="dark"] table.ar-table .ar-now, html[data-look="dark"] table.ar-table tr.ar-picked th, html[data-look="dark"] table.ar-table tr.ar-picked td{ background:#2C323D; }
         html[data-look="dark"] table.ar-table tfoot .ar-now{ background:#243560; }
-        html[data-look="dark"] th.ar-now .ar-h, html[data-look="dark"] .ar-rid{ color:#8AB4F8; }
+        html[data-look="dark"] th.ar-now .ar-h, html[data-look="dark"] .ar-rid{ color:#83A7DA; }
         html[data-look="dark"] .ar-yr, html[data-look="dark"] .rs-bt[aria-pressed="true"]{ background:var(--navy-soft); color:var(--navy); }
-        html[data-look="dark"] .ar-h:focus-visible, html[data-look="dark"] .ar-rid:focus-visible, html[data-look="dark"] .ar-mat:focus-visible, html[data-look="dark"] a.ar-dl:focus-visible{ outline-color:#8AB4F8; }
+        html[data-look="dark"] .ar-h:focus-visible, html[data-look="dark"] .ar-rid:focus-visible, html[data-look="dark"] .ar-mat:focus-visible, html[data-look="dark"] a.ar-dl:focus-visible{ outline-color:#83A7DA; }
         /* a laptop-height window (650 px: 125 px of content): the same story a little tighter, still without scrolling */
         @media (max-height:680px){ .rs-plot{ height:80px; } .rs-what{ margin:3px 0 2px; } .rs-desc{ margin-bottom:4px; } .rs-inm{ margin:2px 0 1px; } }
         /* the phone's route card: the same line, the months as a picture, one button to the busiest month */
@@ -721,7 +721,7 @@
         .route-card .rs-yl{ margin-bottom:8px; }
         .route-card .rs-busy{ color:var(--navy); }
         .route-card .rs-busy[disabled]{ color:var(--muted); cursor:default; }
-        html[data-look="dark"] .route-card .rs-busy{ color:#8AB4F8; }
+        html[data-look="dark"] .route-card .rs-busy{ color:#83A7DA; }
 
         /* Playable forecast timeline bar */
         #timeline-bar{ display:none; position:absolute; left:calc(50% + 150px); transform:translateX(-50%); bottom:18px; z-index:25; background:var(--surface); border:1px solid var(--line); border-radius:6px; box-shadow:0 8px 28px rgba(16,24,40,.16); padding:8px 12px; align-items:center; gap:11px; }
@@ -972,7 +972,7 @@
         .secsel-rid-btn{ display:block; width:100%; min-width:44px; min-height:44px; margin:0; padding:2px 8px 2px 0; border:0; border-radius:3px; background:transparent; font:inherit; font-weight:600; color:var(--navy-deep); text-align:left; cursor:pointer; }
         .secsel-rid-btn:hover{ text-decoration:underline; }
         .secsel-rid-btn:focus-visible{ outline:2px solid var(--navy); outline-offset:-2px; }
-        html[data-look="dark"] .secsel-rid-btn:focus-visible{ outline-color:#8AB4F8; }
+        html[data-look="dark"] .secsel-rid-btn:focus-visible{ outline-color:#83A7DA; }
         table.secsel-table tr.secsel-clicked td{ background:#F0F4F9; }
         table.secsel-table tr.secsel-total td{ border-top:1px solid var(--line); font-weight:600; }
         .secsel-btns{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
@@ -1259,7 +1259,7 @@
   #guide-card .guide-step{font-size:12px;color:rgba(255,255,255,.55);margin-right:auto}
   #guide-card .guide-foot button{font:inherit;font-size:13px;font-weight:500;border-radius:3px;padding:4px 8px;border:0;background:transparent;color:rgba(255,255,255,.75);cursor:pointer}
   #guide-card .guide-foot button:hover{background:rgba(255,255,255,.08)}
-  #guide-card .guide-foot button.guide-next{color:#8AB4F8}
+  #guide-card .guide-foot button.guide-next{color:#83A7DA}
   #guide-card .guide-off{display:block;margin-top:2px;font:inherit;font-size:12px;color:rgba(255,255,255,.5);background:none;border:none;padding:0;cursor:pointer}
   #guide-card .guide-off:hover{color:rgba(255,255,255,.8);text-decoration:underline}
   .guide-strip{position:fixed;z-index:40;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 72px);background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--ink-2);border:1px solid rgba(31,32,36,.12);border-radius:6px;box-shadow:0 2px 8px rgba(16,24,40,.08);padding:5px 6px 5px 12px;font:13px/1.4 var(--f-text)}

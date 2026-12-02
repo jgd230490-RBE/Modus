@@ -1556,7 +1556,7 @@ _dd = datetime.date.fromisoformat(_dday)
 ok("⭐ DAY SHEET PDF: A4 PORTRAIT, ONE page, the day in words, the draft stamp, 'not a delivery note'",
    _dpb[:5] == b"%PDF-" and re.search(r"/MediaBox \[ 0 0 595\.\d+ 841\.\d+ \]", _dpb.decode("latin-1")) is not None
    and _dpb.count(b"/Type /Page\n") == 1 and f"{_dd:%A} {_dd.day} {_dd:%B %Y}" in _dtxt and "day sheet" in _dtxt
-   and "DRAFT - not confirmed" in _dtxt and "not a delivery note" in _dtxt and "page 1" in _dtxt, _dtxt[:300])
+   and "DRAFT · not confirmed" in _dtxt and "not a delivery note" in _dtxt and "page 1" in _dtxt, _dtxt[:300])   # NARROWED 30 Nov 2026 (Q-P7): a middle dot, was a hyphen
 ok("DAY SHEET PDF: the columns and the totals row as the page shows them; the flags spelt out under a count per kind",
    all(k in _dtxt for k in ("FROM / TO", "MATERIAL / VEHICLE", "TONNES", "LOADS", "LORRIES", "FLAG")) and "Total · 3 lines" in _dtxt
    and "Flags (a flag, never a stop)" in _dtxt and re.search(r"on \d+ lines?", _dtxt) is not None

@@ -737,10 +737,10 @@ ok("🔴 APPEARANCE: every Tailwind colour utility the app uses has a dark remap
    # so their remaps went with their last use (the stale-remap check below)
    # NARROWED 1 Dec 2026 (L4 T33, G5 card 33b): >= 39 -> >= 37, the two slate-800 remaps went with the season months' fill
    not _uncovered and _dark.count('html[data-theme="dark"]') >= 37, str(_uncovered)[:300])
-# NARROWED 24 Nov 2026 (own look, stage 3): Dark's selection and link colour is the light sign blue #8AB4F8 (was orange)
+# NARROWED 24 Nov 2026 (own look, stage 3): Dark's selection and link colour is the light sign blue #83A7DA (was orange)
 ok("APPEARANCE: three looks as tokens — ink on :root, light = header tokens only, dark = a full palette with the light sign blue for selections and links and color-scheme dark",
    '--hdr-logo:url("/brand/logo-header-on-dark.svg")' in fe and 'html[data-theme="light"]{' in fe and '--hdr-logo:url("/brand/logo-header-on-light.svg")' in fe
-   and 'html[data-theme="dark"]{' in fe and "--navy:#8AB4F8; --navy-deep:#F3F4F6; --blue:#8AB4F8;" in fe and fe.count("color-scheme:dark;") == 1)
+   and 'html[data-theme="dark"]{' in fe and "--navy:#83A7DA; --navy-deep:#F3F4F6; --blue:#83A7DA;" in fe and fe.count("color-scheme:dark;") == 1)
 ok("APPEARANCE: the header reads header tokens, never a white literal — bar, lockup, rule, muted text, buttons, the language segment",
    ".brand-bar{background:var(--hdr-bg);color:var(--hdr-fg);" in fe and "content:var(--hdr-logo);" in fe and ".brand-rule{width:1px;height:28px;background:var(--hdr-rule);}" in fe
    and 'className="brand-bar shrink-0"' in fe and "bg-white/10" not in fe and "text-white/70" not in fe and "border-white/20" not in fe and "bg-white/25" not in fe)
@@ -1186,7 +1186,7 @@ for _a in _ACC:
     for _l in ["ink", "light", "dark"]:
         t = _eff(_a, _l)
         _surfs = [("a card", t["surface"]), ("the page", t["bg"]), ("the rail", t["rail-bg"]), ("a second surface", t["surface-2"]),
-                  ("a slate-50 table head", t["surface-2"] if _l == "dark" else "#F8FAFC"), ("a selected row", "#FFF4E6" if _a == "orange-shades" and _l != "dark" else _BLUE["50"] if _l != "dark" else _over("rgba(91,143,240,.14)" if _a.startswith("blue") else "rgba(138,180,248,.12)", t["surface"]))]   # NARROWED 24 Nov 2026 (own look, stage 3): a selected row IS .bg-blue-50 — light the page's #F0F4F9, Dark its remap (the 16 % --navy-soft is a chosen control's tint, measured below)
+                  ("a slate-50 table head", t["surface-2"] if _l == "dark" else "#F8FAFC"), ("a selected row", "#FFF4E6" if _a == "orange-shades" and _l != "dark" else _BLUE["50"] if _l != "dark" else _over("rgba(91,143,240,.14)" if _a.startswith("blue") else "rgba(131,167,218,.12)", t["surface"]))]   # NARROWED 24 Nov 2026 (own look, stage 3): a selected row IS .bg-blue-50 — light the page's #F0F4F9, Dark its remap (the 16 % --navy-soft is a chosen control's tint, measured below)
         for name in _TXT:
             for where, bgc in _surfs:
                 r = _cr(t[name], bgc)
@@ -1344,7 +1344,7 @@ ok("UI fix 4 (decision 2): the status WORDS read the text-grade colours — In f
    # NARROWED 26 Nov 2026 (John, "As recommended" to the Look-ahead batch page, Q2): 34 -> 33, the diesel cell's "Index unavailable" leaves amber
    # NARROWED 26 Nov 2026 (the Look-ahead batch with main e20c6f4 taken in): main's 32 + the batch's 3 = 35, measured on the merged page
    # NARROWED 27 Nov 2026 (the Routes Group C batch, C4's All figures diamond on main e42e33e): 35 -> 36, measured on the merged page
-   _fe_wo.count("var(--warn-text)") == 34   # (L4 T33 G5: 35 -> 34; L4 T33: 33 -> 35, see above) NARROWED 30 Nov 2026 (L4 T32): 34 -> 33, the Stockpiles status sentence is RowStatus; NARROWED 30 Nov 2026 (G1 cards A8): 36 -> 34, see above; NARROWED 26 Nov 2026 (claude/route-options-schedule, merged after the own look): 30 -> 32, the schedule's warning mark, its diamond and its words; NARROWED 26 Nov 2026 (own look B1, the five amber words): 35 -> 31, Diverted, busy hours paused (Routes, Zones) and "Route again" are RowStatus; the no-way-round box reads it from .st-line (net -4); NARROWED 24 Nov 2026 (own look, B1 item 5): 36 -> 35, the Routes vehicle chips are RowStatus; NARROWED 23 Nov 2026 (claude/working-list): +2, the Light look's Working chip; both together, merged 24 Nov: 34 + 2 = 36; NARROWED 24 Nov 2026 (own look, B1 stage 3): 33 -> 34, the half-routed vehicle tag is --warn-text (was #8a6d00, unreadable in Dark as a plain word); NARROWED 11 Nov 2026 (CLOCS B-F2): 32 -> 33, the Routes bar's "No reason typed" words
+   _fe_wo.count("var(--warn-text)") == 35   # NARROWED 2 Dec 2026 (claude/la-gate-draft with main e0813e5 taken in): main's 34 + the gate time's 1 (Q7) = 35, measured on the merged page; (L4 T33 G5: 35 -> 34; L4 T33: 33 -> 35, see above) NARROWED 30 Nov 2026 (L4 T32): 34 -> 33, the Stockpiles status sentence is RowStatus; NARROWED 30 Nov 2026 (G1 cards A8): 36 -> 34, see above; NARROWED 26 Nov 2026 (claude/route-options-schedule, merged after the own look): 30 -> 32, the schedule's warning mark, its diamond and its words; NARROWED 26 Nov 2026 (own look B1, the five amber words): 35 -> 31, Diverted, busy hours paused (Routes, Zones) and "Route again" are RowStatus; the no-way-round box reads it from .st-line (net -4); NARROWED 24 Nov 2026 (own look, B1 item 5): 36 -> 35, the Routes vehicle chips are RowStatus; NARROWED 23 Nov 2026 (claude/working-list): +2, the Light look's Working chip; both together, merged 24 Nov: 34 + 2 = 36; NARROWED 24 Nov 2026 (own look, B1 stage 3): 33 -> 34, the half-routed vehicle tag is --warn-text (was #8a6d00, unreadable in Dark as a plain word); NARROWED 11 Nov 2026 (CLOCS B-F2): 32 -> 33, the Routes bar's "No reason typed" words
      # NARROWED 10 Nov 2026 (wave 2, card 12): 25 -> 26, the status chip's warning word
    and ".sim-pp-flag{color:var(--bad-text);" in fe
    # NARROWED 30 Nov 2026 (G1 cards A1, A15): the Weeks ahead short and month-changed words are the amber status chip (no red words)
@@ -1533,9 +1533,9 @@ ok("...the figures: the shade #E7EEFB (Ink and Light, Orange and Blue), heading 
    and round(_cr("#475569", "#E7EEFB"), 2) == 6.50 and round(_cr("#64748B", "#E7EEFB"), 2) == 4.08
    and round(_cr("#D5D8DE", "#3B2D1F"), 2) == 9.30 and round(_cr("#D5D8DE", "#202632"), 2) == 10.62
    # NARROWED 23 Nov 2026 (own look, stage 2): Dark's second text is the neutral #C9CACE (was #D5D8DE)
-   # NARROWED 24 Nov 2026 (own look, stage 3): Dark's text-blue-700 is the light sign blue #8AB4F8 (was #FFB454)
+   # NARROWED 24 Nov 2026 (own look, stage 3): Dark's text-blue-700 is the light sign blue #83A7DA (was #FFB454)
    # NARROWED 24 Nov 2026 (the own look, Group A, stage 5): the accent picker is gone: Orange shades' and the dark blue accents' remaps went with it
-   and _b700 == {"os": None, "dark": "#8AB4F8", "dark-blue": None} and _s600_dark == "#C9CACE")
+   and _b700 == {"os": None, "dark": "#83A7DA", "dark-blue": None} and _s600_dark == "#C9CACE")
 ok("...var(--navy-deep) passes too (13.97:1 in Ink, 12.07 in Dark) but it is the ink colour, not the darker blue the mockup offered and the user said yes to, so the heading takes the remapped text-blue-700",
    round(_cr(_ROOT["navy-deep"], "#E7EEFB"), 2) == 13.97 and round(_cr(_DARK["navy-deep"], "#3B2D1F"), 2) == 12.07   # the 10 Nov shades, history
    and '<div className={"font-semibold " + (role === "commit" ? "text-blue-700" : "text-slate-600")}>' in fe)
@@ -1558,26 +1558,26 @@ _blueGrey = [h for h in ["#64748B", "#475569", "#94A3B8", "#CBD5E1", "#E2E8F0", 
 ok("OWN LOOK 2: no slate, blue-tinted or warm grey is left in the :root or Dark token blocks (the demo bar's three, #F1F5F9 / #E2E8F0 / #94A3B8, are unchanged by decision and the status chip's none tint is Group B's)",
    not _blueGrey, str(_blueGrey))
 # 24 Nov 2026 (the own look, Group A, stage 3): the sign blue and the selection tints, measured
-ok("OWN LOOK 3: the sign blue tokens — --navy and --blue #0B4EA2, --navy-soft its 10 % tint (a chosen thing), --navy-soft-col its 6 % tint (a table column); Dark #8AB4F8, 16 % and 10 %, with --control-fg #141518; the page's blue utilities are the sign blue ramp (50 #F0F4F9, 200 #C2D3E8, 300 #9DB8DA, 700 #0B4EA2, 800 #083A79)",
+ok("OWN LOOK 3: the sign blue tokens — --navy and --blue #0B4EA2, --navy-soft its 10 % tint (a chosen thing), --navy-soft-col its 6 % tint (a table column); Dark #83A7DA, 16 % and 10 %, with --control-fg #141518; the page's blue utilities are the sign blue ramp (50 #F0F4F9, 200 #C2D3E8, 300 #9DB8DA, 700 #0B4EA2, 800 #083A79)",
    _ROOT["navy"] == "#0B4EA2" and _ROOT["blue"] == "#0B4EA2" and _ROOT["navy-soft"] == "rgba(11,78,162,.10)" and _ROOT["navy-soft-col"] == "rgba(11,78,162,.06)"
-   and _DARK["navy"] == "#8AB4F8" and _DARK["blue"] == "#8AB4F8" and _DARK["navy-soft"] == "rgba(138,180,248,.16)" and _DARK["navy-soft-col"] == "rgba(138,180,248,.10)"
+   and _DARK["navy"] == "#83A7DA" and _DARK["blue"] == "#83A7DA" and _DARK["navy-soft"] == "rgba(131,167,218,.16)" and _DARK["navy-soft-col"] == "rgba(131,167,218,.10)"
    and _DARK["control-fg"] == "#141518" and _BLUE == {"50": "#F0F4F9", "200": "#C2D3E8", "300": "#9DB8DA", "700": "#0B4EA2", "800": "#083A79"}
-   and 'html[data-theme="dark"] .bg-blue-50{background-color:rgba(138,180,248,.12)}' in _dark and 'html[data-theme="dark"] .text-blue-700{color:#8AB4F8}' in _dark
+   and 'html[data-theme="dark"] .bg-blue-50{background-color:rgba(131,167,218,.12)}' in _dark and 'html[data-theme="dark"] .text-blue-700{color:#83A7DA}' in _dark
    and 'html[data-theme="dark"] .text-blue-800{color:#A9C8FA}' in _dark and "255,140,20" not in _dark.split("/* DARK-REMAP-END */")[0].split("/* DARK-REMAP-START")[1])
-ok("OWN LOOK 3: the measured pairs — the sign blue on white 8.00, on a selected row (#F0F4F9) 7.24, on the rail's 10 % tint 6.26, on a chosen control's 10 % tint 6.80; text-blue-800 on a selected row 10.05; white on the sign blue 8.00; Dark #8AB4F8 on #1F2024 7.72, on the page 8.66, on its 16 % tint 5.60; #141518 on #8AB4F8 8.66; Dark text-blue-800 on its row 7.56",
+ok("OWN LOOK 3: the measured pairs — the sign blue on white 8.00, on a selected row (#F0F4F9) 7.24, on the rail's 10 % tint 6.26, on a chosen control's 10 % tint 6.80; text-blue-800 on a selected row 10.05; white on the sign blue 8.00; Dark #83A7DA on #1F2024 6.59, on the page 7.39, on its 16 % tint 4.93; #141518 on #83A7DA 7.39; Dark text-blue-800 on its row 7.77",
    round(_cr("#0B4EA2", "#FFFFFF"), 2) == 8.00 and round(_cr("#0B4EA2", "#F0F4F9"), 2) == 7.24
    and round(_cr("#0B4EA2", _over("rgba(11,78,162,.10)", "#F5F5F6")), 2) == 6.26 and round(_cr("#0B4EA2", _over("rgba(11,78,162,.10)", "#FFFFFF")), 2) == 6.80
-   and round(_cr("#083A79", "#F0F4F9"), 2) == 10.05 and round(_cr("#8AB4F8", "#1F2024"), 2) == 7.72 and round(_cr("#8AB4F8", "#141518"), 2) == 8.66
-   and round(_cr("#8AB4F8", _over("rgba(138,180,248,.16)", "#1F2024")), 2) == 5.60 and round(_cr("#141518", "#8AB4F8"), 2) == 8.66
-   and round(_cr("#A9C8FA", _over("rgba(138,180,248,.12)", "#1F2024")), 2) == 7.56)
+   and round(_cr("#083A79", "#F0F4F9"), 2) == 10.05 and round(_cr("#83A7DA", "#1F2024"), 2) == 6.59 and round(_cr("#83A7DA", "#141518"), 2) == 7.39
+   and round(_cr("#83A7DA", _over("rgba(131,167,218,.16)", "#1F2024")), 2) == 4.93 and round(_cr("#141518", "#83A7DA"), 2) == 7.39
+   and round(_cr("#A9C8FA", _over("rgba(131,167,218,.12)", "#1F2024")), 2) == 7.77)
 # a FINDING, not a fault on the page: the 16 % Dark tint (and the 10 % light one) is too strong for a status word or a caption
-# — Dark bad-text 4.27 and --muted 4.44, light warn-text 4.27 — so a chosen control's tint carries ONLY its own sign blue
+# — Dark bad-text 4.40 (--muted is 4.59 since T52 and passes), light warn-text 4.27 — so a chosen control's tint carries ONLY its own sign blue
 # words (or the ink): every inline --navy-soft background names --navy as its colour, and every CSS rule on --navy-soft
 # reads --navy or the ink (the Config read-only note)
 _nsInline = [m for m in re.findall(r'\{[^{}]*background: "var\(--navy-soft\)"[^{}]*\}', _fe_wo)]
 _nsCss = re.findall(r'\n  [^\n{]*\{[^}]*background:var\(--navy-soft\);[^}]*\}', fe.split("</style>")[0])
-ok("OWN LOOK 3: a chosen control's tint carries only sign blue words or the ink — status words and captions fall short on it (Dark bad-text 4.27, --muted 4.44 on the 16 % tint; light warn-text 4.27 on the 10 %), so none sits on it: every inline --navy-soft fill names --navy, every --navy-soft rule reads --navy or --ink",
-   round(_cr("#F87171", _over("rgba(138,180,248,.16)", "#1F2024")), 2) == 4.27 and round(_cr("#9C9FA4", _over("rgba(138,180,248,.16)", "#1F2024")), 2) == 4.44
+ok("OWN LOOK 3: a chosen control's tint carries only sign blue words or the ink — status words fall short on it (Dark bad-text 4.40 on the 16 % tint; light warn-text 4.27 on the 10 %; --muted passes there since T52, 4.59, and is kept off it anyway), so none sits on it: every inline --navy-soft fill names --navy, every --navy-soft rule reads --navy or --ink",
+   round(_cr("#F87171", _over("rgba(131,167,218,.16)", "#1F2024")), 2) == 4.40 and round(_cr("#9C9FA4", _over("rgba(131,167,218,.16)", "#1F2024")), 2) == 4.59
    and round(_cr("#B45309", _over("rgba(11,78,162,.10)", "#FFFFFF")), 2) == 4.27
    # NARROWED 24 Nov 2026 (own look, B1 stage 3): CSS 10 -> 8: the lorry plan's badge and the CLP organisation are plain words now
    # NARROWED 25 Nov 2026 (the Look-ahead rethink, B1, Q17): 9 -> 8, the Look-ahead's week switch is gone (the weeks are tabs)
