@@ -374,6 +374,20 @@ _MAP_UNCONFIGURED_PAGE = """<!doctype html><html lang="en"><meta charset="utf-8"
 </div></html>""" % (_GATE_HEAD, _GATE_CSS, _GATE_LOGO)
 
 
+# 2 Dec 2026 (T56, John's yes to T30 card 6): the "page not found" page, made from the gate pages' own parts, with the
+# markup of the "map closed" page. Three texts only. It answers an unmatched PAGE address (a browser asking for HTML);
+# /api, /tools' own 404 and a missing picture or script keep their short JSON answer.
+_NOT_FOUND_PAGE = """<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wayscope — page not found</title>%s<style>%s</style>
+%s
+<div class="box">
+  <h1>This page is not here</h1>
+  <p>The address may be old, or typed wrong.</p>
+  <div class="foot"><a href="/">Go to the main page</a></div>
+</div></html>""" % (_GATE_HEAD, _GATE_CSS, _GATE_LOGO)
+
+
 # ------------------------------------------------------------------ access (Task F)
 # The X-Access-Code header is resolved ONCE per request into a contextvar, the same
 # shape the tenant uses, so no endpoint takes a code argument — each one asks
@@ -8131,6 +8145,25 @@ def frontend_index():
     # the build and the commit were all correct.
     return FileResponse(str(ROOT / "frontend" / "index.html"),
                         headers={"Cache-Control": "no-cache"})
+
+
+# 2 Dec 2026 (T56): an address no route answers (Starlette's own "Not Found", capital N; this app's own 404s say "not found"
+# or a sentence) from a browser asking for a page gets the page above, status 404. /api keeps its JSON.
+# Registered by status number so no Starlette import is needed; the stand-in apps of the stubbed harnesses have no
+# exception_handler, so it is skipped there.
+async def _page_not_found(request, exc):
+    path = request.url.path
+    if (exc.status_code == 404 and exc.detail == "Not Found" and request.method in ("GET", "HEAD")
+            and not (path == "/api" or path.startswith("/api/"))
+            and "text/html" in (request.headers.get("accept") or "")):
+        return Response(content=_NOT_FOUND_PAGE, status_code=404, media_type="text/html",
+                        headers={"Cache-Control": "no-cache"})
+    from fastapi.exception_handlers import http_exception_handler
+    return await http_exception_handler(request, exc)
+
+
+if hasattr(app, "exception_handler"):
+    app.exception_handler(404)(_page_not_found)
 
 
 if __name__ == "__main__":

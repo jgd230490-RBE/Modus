@@ -229,6 +229,12 @@ def _iso(d):
     return d.isoformat() if isinstance(d, datetime.date) else None
 
 
+def day_words(d):
+    """3 Mar 2027: a date in a line a person reads, the page's own form (1 Dec 2026, L4 finding 11: the lines said
+    2027-03-03 beside the row's "3 Mar 2027"). The returned fields (notify_by, apply_by, …) stay ISO."""
+    return f"{d.day} {d:%b} {d.year}"
+
+
 def spacings_of(v):
     """A typed list of axle spacings in metres ('1.36, 1.36, 1.8' or a list) as floats; [] when none typed."""
     if v in (None, ""):
@@ -544,18 +550,19 @@ def advice(f, date_from=None, date_to=None, time_band="day", escort_planned=None
     nb = min([x for x in (police_by, rba_by) if x], default=None)
     if police_days:
         lines.append(f"Police notice: {police_days} clear working days to every force on the route ({'; '.join(police_triggers)})"
-                     + (f"; receive by {police_by.isoformat()}" if police_by else "") + ".")
+                     + (f"; receive by {day_words(police_by)}" if police_by else "") + ".")
     if rba_days:
         why_rba = "a Special Order case" if so else f"gross over {ABNORMAL_GROSS_T:g} t or an axle over the normal limit, STGO art 17"
         lines.append(f"Road and bridge authorities: {rba_days} clear days' notice with an indemnity to every authority on the "
-                     f"route ({why_rba})" + (f"; receive by {rba_by.isoformat()}" if rba_by else "") + ".")
+                     f"route ({why_rba})" + (f"; receive by {day_words(rba_by)}" if rba_by else "") + ".")
         nr_days = NR_DAYS_OVER_80 if (gross is not None and gross > RBA_WEIGHT_STEP_T) else NR_DAYS_UP_TO_80
         lines.append(f"Network Rail, if the route crosses one of its bridges: {nr_days} clear working days with an indemnity.")
     if not police_days and not rba_days and reasons:
         lines.append("No police or road-authority notice from the typed figures alone (weight at or under 80 t needs none "
                      "for weight; width and length below the notice bands). Check with the haulier.")
     if nb:
-        lines.append(f"Notify by {nb.isoformat()} ({CALENDAR_WORDS[calendar]}).")
+        # 1 Dec 2026: the calendar's words after a comma, not in a bracket round their own "(… art 3(3))"
+        lines.append(f"Notify by {day_words(nb)}, counted in {CALENDAR_WORDS[calendar]}.")
 
     # ---- attendant, markers, speeds, escort, height
     att = []
