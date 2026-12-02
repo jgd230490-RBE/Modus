@@ -219,7 +219,7 @@ const cells = (el) => [...el.querySelectorAll(".lp-kpi")].map(e => ({ l: norm(e.
   const looks = { list: Array.from(F.LP_SITE_HEX), light: tokHex(rootBlk), dark: tokHex(darkBlk) };
   for (const [look, hexes] of Object.entries(looks)) {
     const bad = hexes.filter(h => !h || (hue(h) != null && hue(h) >= 15 && hue(h) <= 45) || contrast(F.lpDeep(h)) < 4.5
-      || ["#0B4EA2", "#8AB4F8", "#E8590C"].includes(h.toUpperCase()));
+      || ["#0B4EA2", "#8AB4F8", "#83A7DA", "#E8590C"].includes(h.toUpperCase()));
     ok(`⭐ C1: the site colours (${look}): 8, no hue 15–45°, not the sign blue or the chart orange, white words 4.5 : 1 or better`, hexes.length === 8 && !bad.length,
        hexes.map(h => `${h} ${h && hue(h) != null ? hue(h).toFixed(0) : "-"}° ${h ? contrast(F.lpDeep(h)).toFixed(2) : ""}`).join(", "));
   }
