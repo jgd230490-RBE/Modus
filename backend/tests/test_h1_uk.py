@@ -376,12 +376,18 @@ ok("H2: two geofences — a closure that re-routes (Tilton) and an advisory work
        ("Z038", "closure", 1, "2027-12-01", "2027-12-31"),
        ("Z039", "closure", 0, "2028-12-01", "2028-12-31"),
        # NARROWED 11 Nov 2026 (card M-F1): + the B6047 traffic limit drawn on live, last, undated, never routing
-       ("Z041", "traffic_limit", 0, None, None)]
+       ("Z041", "traffic_limit", 0, None, None),
+       # NARROWED 1 Dec 2026 (L4 G2 T10; John's X9 (b), 30 Nov): + the Little Dalby routing zone saved on live, last, undated
+       ("Z042", "weight_limit", 1, None, None)]
    # NARROWED 11 Nov 2026 (card M-F1): the traffic limit carries no note, as saved on live (a refresh keeps live's row)
-   and all("(fictional)" in (z["note"] or "") for z in _T["zones"] if z["kind"] not in ("haul_road", "traffic_limit"))
+   # NARROWED 1 Dec 2026 (L4 G2 T10): nor does Z042, saved on live with no note
+   and all("(fictional)" in (z["note"] or "") for z in _T["zones"] if z["kind"] not in ("haul_road", "traffic_limit") and z["id"] != "Z042")
+   and [z["note"] for z in _T["zones"] if z["id"] == "Z042"] == [None]
    and [z["note"] for z in _T["zones"] if z["kind"] == "traffic_limit"] == [None]
    # REVERSED 12 Nov 2026: no Z004 and no weight-limit zone at all; the Burrough words stay on the routes (R016, R018)
-   and not [z for z in _T["zones"] if z["id"] == "Z004" or z["kind"] == "weight_limit" or "Burrough" in (z["name"] or "")]
+   # NARROWED 1 Dec 2026 (L4 G2 T10): the one weight-limit zone is Z042 (Little Dalby, not Burrough)
+   and not [z for z in _T["zones"] if z["id"] == "Z004" or (z["kind"] == "weight_limit" and z["id"] != "Z042") or "Burrough" in (z["name"] or "")]
+   and [z["id"] for z in _T["zones"] if z["kind"] == "weight_limit"] == ["Z042"]
    and [z for z in _T["zones"] if z["id"] == "Z003"][0]["name"] == "A47 at the new Tilton junction: HGV diversion while the junction is built")
 def _bbox(g):
     xs = [c[0] for c in g["coordinates"][0]]; ys = [c[1] for c in g["coordinates"][0]]

@@ -141,7 +141,9 @@ def ok(label, cond, extra=""):
 
 PKG = json.load(open(os.path.join(ROOT, "demo", "uk-corridor.package.json"), encoding="utf-8"))
 ZS = PKG["tables"]["zones"]
-Z = ZS[-1] if ZS else {}
+# NARROWED 1 Dec 2026 (L4 G2 T10): Z041 is no longer the last zone (Z042, the Little Dalby routing zone, follows it): by id
+Z = next((z for z in ZS if z.get("id") == "Z041"), {})
+Z42 = next((z for z in ZS if z.get("id") == "Z042"), {})
 
 
 def geom_of(z):
@@ -153,9 +155,10 @@ def geom_of(z):
 #  1. The package                                                             #
 # =========================================================================== #
 # NARROWED 12 Nov 2026 (John, 15:34 UTC: "Meant, keep it gone"): Z004 (the Burrough 7.5 t limit) retired, its id burnt
-ok("1. ⭐ the package's last zone is Z041, the B6047 limit, and no zone id moved (Z001-Z041 in order, without Z004)",
-   [z["id"] for z in ZS] == [f"Z{n:03d}" for n in range(1, 42) if n != 4]
-   and Z.get("name") == "B6047 Melton Road, Cold Newton turn to Tilton on the Hill",
+# NARROWED 1 Dec 2026 (L4 G2 T10): Z042 (the Little Dalby routing zone) now follows it; Z041 is second to last
+ok("1. ⭐ the package's zone before the last is Z041, the B6047 limit, and no zone id moved (Z001-Z042 in order, without Z004)",
+   [z["id"] for z in ZS] == [f"Z{n:03d}" for n in range(1, 43) if n != 4]
+   and ZS[-2].get("id") == "Z041" and Z.get("name") == "B6047 Melton Road, Cold Newton turn to Tilton on the Hill",
    str([z["id"] for z in ZS[-3:]]))
 ok("1. Z041 is a traffic limit as drawn on live: routing off, no dates, active, no note",
    (Z.get("kind"), bool(Z.get("affects_routing")), Z.get("starts_on"), Z.get("ends_on"), bool(Z.get("active")),
@@ -321,6 +324,55 @@ for label, fn in (("without Z041 (live before 11 Nov)", _drop_41), ("with Z041 d
                   ("that still holds Z004 (live before 12 Nov 14:54 UTC)", _back_04)):
     _o, _e = refresh(live_export(fn))
     ok(f"3. a live export {label} is still refused (zones differ)", _o is None and "zones differ" in (_e or ""), _e or "")
+
+# =========================================================================== #
+#  4. Z042, the Little Dalby routing zone (1 Dec 2026, L4 G2 T10)             #
+# =========================================================================== #
+# Saved on live 30 Nov 2026 13:14 UTC at John's X9 (b): a box across the 7.5 t loading-only road between the A606 and
+# Little Dalby (OSM way 4217688), which the router neither avoids nor gives notice for. Asserted as the row on live.
+ok("4. ⭐ Z042 is the package's LAST zone: the Little Dalby road 7.5 t limit (loading only)",
+   bool(ZS) and ZS[-1].get("id") == "Z042" and Z42.get("name") == "Little Dalby road 7.5 t limit (loading only)",
+   str([z["id"] for z in ZS[-2:]]))
+ok("4. Z042 as saved on live: a weight limit that steers routing, no dates, active, no note, no traffic-limit fields",
+   (Z42.get("kind"), bool(Z42.get("affects_routing")), Z42.get("starts_on"), Z42.get("ends_on"), bool(Z42.get("active")),
+    Z42.get("note"), Z42.get("limit_value"), Z42.get("limit_counts"), Z42.get("limit_basis"), Z42.get("limit_public"),
+    Z42.get("location_id"), Z42.get("haul_mode"))
+   == ("weight_limit", True, None, None, True, None, None, None, None, None, None, None),
+   str({k: Z42.get(k) for k in ("kind", "affects_routing", "starts_on", "note")}))
+ok("4. Z042's box: live's five corners (68 m x 56 m), stored as live stores it, word for word",
+   geom_of(Z42) == {"type": "Polygon", "coordinates": [[[-0.846, 52.7219], [-0.845, 52.7219], [-0.845, 52.7224],
+                                                         [-0.846, 52.7224], [-0.846, 52.7219]]]}
+   and Z42.get("geometry") == '{"type": "Polygon", "coordinates": [[[-0.846, 52.7219], [-0.845, 52.7219], '
+                              '[-0.845, 52.7224], [-0.846, 52.7224], [-0.846, 52.7219]]]}', str(Z42.get("geometry")))
+ok("4. the generator makes it LAST (after Z041's assert) and says why (John's X9 (b), the router's silence on the road)",
+   _gen.index('assert z.get("id") == "Z041", z') < _gen.index('assert z.get("id") == "Z042", z')
+   and _gen.index('assert z.get("id") == "Z042", z') < _gen.index("# --- D75 (22 Oct 2026, abnormal loads phase 3)")
+   and "X9 (b)" in _gen and "4217688" in _gen and "LITTLE_DALBY_ZONE" in _gen)
+_o, _e = refresh(live_export())
+ok("4. a live export holding Z042 as on live (since 30 Nov 13:14 UTC) is NOT refused", _o is not None, _e or "")
+ok("4. ...and the refreshed package keeps Z042 as the package's own row",
+   _o is not None and _z(_o["tables"], "Z042") == Z42)
+
+
+def _drop_42(t):
+    t["zones"] = [z for z in t["zones"] if z["id"] != "Z042"]
+
+
+def _route_off_42(t):
+    if _z(t, "Z042"):
+        _z(t, "Z042")["affects_routing"] = False
+
+
+def _move_42(t):
+    if _z(t, "Z042"):
+        _z(t, "Z042")["geometry"] = json.dumps({"type": "Polygon", "coordinates": [[[-0.847, 52.7219], [-0.845, 52.7219],
+                                                [-0.845, 52.7224], [-0.847, 52.7224], [-0.847, 52.7219]]]})
+
+
+for label, fn in (("without Z042 (live before 30 Nov 13:14 UTC)", _drop_42), ("with Z042 not steering routing", _route_off_42),
+                  ("with Z042's box moved", _move_42)):
+    _o, _e = refresh(live_export(fn))
+    ok(f"4. a live export {label} is refused (zones differ)", _o is None and "zones differ" in (_e or ""), _e or "")
 
 print()
 for f_ in FAIL:
