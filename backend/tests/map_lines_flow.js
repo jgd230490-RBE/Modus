@@ -115,10 +115,13 @@ try {
   F = new Function("map", "document", "a1_data", "modeRoutesPassing", "councilFocus", "mapModeMonth", "forecastWindow", "rlEsc", "monthLabel",
     "stepRanges", "VOLUME_STOPS", "ROUTE_VOLUME_STOPS", "CONFIG", "FORECAST_LINE_WIDTH", "FORECAST_CASING_WIDTH", "raiseMarks",
     "heatMode", "CARBON_RAMP", "LINE_BAND_WIDTHS", "LINE_BAND_PAD", "requestAnimationFrame",
+    // 28 Nov 2026 (build S1): the key's samples follow the ground (helpers outside the flow block)
+    "netDark", "heatEdgeColour", "rlMonthBlue",
     fblk + "\nreturn { FLOW, FLOW_MARK_GAP, FLOW_MARK_SPEED, FLOW_MARK_SIDE, FLOW_MARK_MARGIN, FLOW_MARK_MAX, FLOW_MARK_IMG, flowMarkPoints, mercX, mercY, setFlowMarks, flowMarksOnMove, ensureFlowLayer, renderFlowLegend, flowMarkSample, flowMarkImage, drawFlow, get clock(){ return _flowClock; } };")(
     fmap, document, a1_data, () => ({}), () => focus, () => 16, () => [9, 12], t => String(t), i => "Apr 2027",
     s => [], [10, 25, 50, 100], [10, 25, 50, 100], { FORECAST_UNIT: "vehicles", COLORS: { forecast: "#0B4EA2", forecastCasing: "#FFFFFF" } }, 5, 7.6, () => {},
-    () => "volume", RAMP, [3, 4.5, 6, 8, 10], 2.4, fn => { raf.push(fn); return raf.length; });
+    () => "volume", RAMP, [3, 4.5, 6, 8, 10], 2.4, fn => { raf.push(fn); return raf.length; },
+    () => false, () => "#FFFFFF", () => "#0051C4");
 } catch (e) { err = e.message; }
 ok("B0 the flow block runs against a stub map", !!F, err);
 
@@ -232,7 +235,8 @@ if (F) {
   ok("F7 a move asks for one placing a frame, and the next frame places them for the new view", raf.length === 1 && after > 0 && after < before, [raf.length, before, after]);
   ok("F8 the council views still hide the flow (COUNCIL_QUIET_LAYERS holds the marks' layer) and set them again on the way out",
      // NARROWED 26 Nov 2026 (claude/map-lines-diversions, card 5): + the usual road's three layers
-     html.includes("const COUNCIL_QUIET_LAYERS = ['forecast-casing', 'forecast-flow-light', 'forecast-cap-badge', 'div-usual-casing', 'div-usual', 'div-usual-x'];")
+     // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED"): + its end bars and the closure plate
+     html.includes("const COUNCIL_QUIET_LAYERS = ['forecast-casing', 'forecast-flow-light', 'forecast-cap-badge', 'div-usual-casing', 'div-usual', 'div-usual-x', 'div-usual-ends', 'div-plate'];")
      && /COUNCIL_QUIET_LAYERS\.forEach\([^\n]*\n\s*if \(typeof setFlowMarks === 'function'\) setFlowMarks\(_flowClock\);/.test(html));
   ok("F9 a month step, a filter or a basemap switch sets them at once (drawFlow sets them), and a diversion change rebuilds the lanes (DIV.rev)",
      /FLOW\.count = feats\.length;\s*setFlowMarks\(_flowClock\);\s*renderFlowLegend\(\);/.test(fnSrc("drawFlow")) && /DIV\.rev/.test(fnSrc("flowLanes")));
@@ -248,7 +252,9 @@ if (F) {
   const poly = (box.match(/<polygon points="([^"]+)"/g) || []).map(s => s.match(/points="([^"]+)"/)[1].split(" ").map(p => p.split(",").map(Number)));
   ok("G2 the sample: the Off line on its white casing, an arrowhead each way on its own side (the upper one points right, the lower left), at the closure sample's scale",
      poly.length === 2 && poly[0][1][0] > poly[0][0][0] && poly[0][1][1] < 6 && poly[1][1][0] < poly[1][0][0] && poly[1][1][1] > 6
-     && box.includes('<svg class="fl-sw"') && box.includes('stroke="#0B4EA2" stroke-width="5"') && box.includes('stroke="#FFFFFF" stroke-width="7.6"')
+     // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED"): the Off line is the route blue on the ground's edge (rlMonthBlue, heatEdgeColour; stubbed here)
+     && box.includes('<svg class="fl-sw"') && box.includes('stroke="#0051C4" stroke-width="5"') && box.includes('stroke="#FFFFFF" stroke-width="7.6"')
+     && fnSrc("flowMarkSample").includes("rlMonthBlue()") && fnSrc("flowMarkSample").includes("heatEdgeColour(true)")
      && box.includes('fill="#ffffff" stroke="#00215B" stroke-width="0.8"'), poly);
   const info = (box.match(/<div class="info-pop" id="info-flow"[^>]*><p>([\s\S]*?)<\/p>/) || [, ""])[1];
   const words = info.split(/\s+/).filter(Boolean).length, sentences = (info.match(/[.!?](\s|$)/g) || []).length;
@@ -269,7 +275,9 @@ const divSrc = fnSrc("divEdgeSample");
 // line with its two amber rails, and its row is "The way round a closure" among the usual road's and the busy-hours rows
 // (divLegendRows), drawn after the arrowheads' row in the same box: the b3bafdc hash and words no longer hold
 ok("H1 kept: divEdgeSample draws the line with the two amber rails at the key's scale (NARROWED 26 Nov 2026, card 5)",
-   divSrc.includes("DIV_EDGE.colour") && divSrc.includes("FORECAST_LINE_WIDTH + 2 * DIV_EDGE.rail") && divSrc.includes("flowKeySvg("), divSrc.length);
+   // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED"): the amber by ground (divAmber: DIV_EDGE's colour, a lighter one on a dark ground)
+   divSrc.includes("divAmber()") && html.includes("function divAmber(){ return netDark() ? RLSP.way_round.color_dark : RLSP.way_round.color; }")
+   && divSrc.includes("FORECAST_LINE_WIDTH + 2 * DIV_EDGE.rail") && divSrc.includes("flowKeySvg("), divSrc.length);
 ok("H2 kept: the '#div-legend' row (now \"The way round a closure\") inside the same box, after the arrowheads' row (NARROWED 26 Nov 2026, card 5)",
    html.includes(`(edge ? '<div class="ml-row" id="div-legend">' + divEdgeSample() + 'The way round a closure</div>' : '')`)
    && html.includes('<div class="mode-legend" id="flow-legend" hidden></div>'));

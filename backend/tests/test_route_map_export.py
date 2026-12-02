@@ -575,7 +575,8 @@ ok("⭐ ...each leg drawn: its laden leg ('Inbound Highway') dark blue and its e
    # NARROWED 27 Nov 2026 (claude/route-line-spec): the key's dots read the route-line table's custom properties, today's pinned
    and '<span class="color-dot" style="background:var(--rl-public-map-loaded-leg-color);"></span>' in read("map/index.html")
    and '<span class="color-dot" style="background:var(--rl-public-map-empty-leg-color);"></span>' in read("map/index.html")
-   and "--rl-public-map-loaded-leg-color:#3A3C41;" in read("map/index.html") and "--rl-public-map-empty-leg-color:#8E9197;" in read("map/index.html"))
+   # NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128): the public map's key is the route blue, full and hollow
+   and "--rl-public-map-loaded-leg-color:#0051C4;" in read("map/index.html") and "--rl-public-map-empty-leg-color:#0051C4;" in read("map/index.html"))
 ok("...no movement figures: no Volume legend, the key titled Routes, the words say no month and approved lines only",
    SN["volume_legend"] == [] and SN["map_legend_title"] == "Routes"
    and SN["filter_words"] == "2 routes · All teams · approved routes, no month · approved lines only"

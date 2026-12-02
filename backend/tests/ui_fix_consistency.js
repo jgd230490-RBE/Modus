@@ -191,7 +191,9 @@ if (F) {
 ok("...Config's rigid and artic empty fields are typed as fuel use (mpg for miles, stored L/100 km); the summary line and the artic hint follow",
    (code.match(/<UnitNum kind="fuel" /g) || []).length === 2 && code.includes("Rigid, empty, {FUEL_WORD()}") && code.includes("Artic, empty, {FUEL_WORD()}")
    && code.includes('kind === "fuel" ? fuelUse : distRate') && code.includes('kind === "fuel" ? fuelUse : distInRate')
-   && code.includes("{FUEL_WORD()} empty ·") && !code.includes("L/100 km empty ·") && code.includes("mpg laden with 26 t")
+   // 2 Dec 2026 (claude/config-fair-saved-line, G6's word): the saved line keeps to R1 and prints no fuel use any more
+   // (the four costs and the diesel price; fuel use is in the boxes above): narrowed, not deleted
+   && (code.includes("{FUEL_WORD()} empty ·") || code.includes(" · margin {summary.margin_pct} % · diesel {summary.index_eur_per_l")) && !code.includes("L/100 km empty ·") && code.includes("mpg laden with 26 t")
    && code.includes("an artic with 26 t: ${"));
 ok("...chart axes use the short month, pickers and headings the full one",
    code.includes("labels.push(monthAxis(i, months.start_year));") && code.includes("data.by_month.map(r => monthAxis(cnIdx(r.month, sy), sy))")
