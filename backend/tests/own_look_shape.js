@@ -72,7 +72,8 @@ ok("3 tags: a tag in the warning or bad words carries the status shape (diamond 
 // NARROWED 26 Nov 2026 (the five amber words): 23 -> 22, the Routes "Diverted" chip is the status chip
 ok("3 tags: every former pill span carries .tg (22), none is left without it; the two controls with a chip's classes (a season month, a button) do not",
    count(code, /className=\{?"tg /g) === 22 && !/<span[^>]*className=\{?"(?!tg )[^"]*\bpx-1\.5 (py-0\.5 )?rounded\b/.test(code)
-   && /<label key=\{m\} className=\{"text-xs px-1\.5 py-0\.5 rounded border cursor-pointer/.test(code));
+   // NARROWED 1 Dec 2026 (L4 T33, G5 card 33b): the season months are ONE month picker (MonthPick, .mo-pick labels), still a control and no tag
+   && code.includes('return <label key={m} className={"mo-pick" + (c ? " mo-on" : "")}>') && !/className="tg mo-pick/.test(code));
 ok("3 tags: the CSS pills are plain words: abnormal-load categories, the row details' chips (joined by a dot), the CLP organisation, the lorry plan's badge, the Simulation's chips, the record's end word",
    /\.al-chip\{display:inline-block;font-size:12px;font-weight:600;white-space:nowrap;margin-right:8px;\}/.test(css) && !/\.al-(so|vr1|stgo|cu|warn|bad|grey|okc)\{[^}]*background/.test(css)
    && !/\.(rd-chip|clp-org|lp-badge|sim-chip|rc-end)\{[^}]*(background|border-radius|padding)/.test(css) && css.includes('.rd-chips .rd-chip+.rd-chip::before{content:"\\00B7";')
@@ -133,7 +134,7 @@ ok("7 bars: the Dashboard's week bars and the gates' peak bars (and their key) a
    && !css.includes(".ga-key-bar{") && !/\.ga-key-(near|cap)\{[^}]*var\(--(red|gold|warn|bad)/.test(css));
 // ---------------------------------------------------------------- stage 8: a chosen tab or day is an underline only
 ok("8 select: a chosen tab is sign blue words on a 2 px sign blue underline, no tint or outline; a chosen day the same with 3 px",
-   css.includes('.ws-tab[aria-selected="true"],.ws-tab[aria-current="page"],.ws-tab[aria-pressed="true"],.ws-on{background:var(--surface);color:var(--navy);border-color:var(--line-2);box-shadow:inset 0 -2px 0 var(--navy);}')
+   css.includes('.ws-tab[aria-selected="true"],.ws-tab[aria-current="page"],.ws-tab[aria-pressed="true"],.ws-on{background:none;color:var(--navy);box-shadow:inset 0 -2px 0 var(--navy);}')   /* NARROWED 1 Dec 2026 (L4 T33, G5 card 33a) */
    && css.includes('.ph-day[aria-pressed="true"]{box-shadow:inset 0 -3px 0 var(--navy);color:var(--navy);}')
    && !/\.ws-tab\[aria-selected="true"\][^{]*\{[^}]*navy-soft/.test(css));
 ok("8 warning: a warning sentence carries the diamond (every amber block sentence and the road-closures line when not checked)",

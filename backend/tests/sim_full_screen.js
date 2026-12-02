@@ -235,7 +235,7 @@ if (HAS) {
        !!bar && player().firstElementChild === bar && ($("[data-sim-full-demo]") || {}).textContent === "DEMOFictional scheme"
        && ($("[data-sim-full-head]") || {}).textContent === headTxt && headTxt.length > 10
        && ($("[data-sim-full-sub]") || {}).textContent === "Sep 2026 · an average working day · 312 loads · 646 arrivals" && leadTxt.startsWith($("[data-sim-full-sub]").textContent)
-       && bar.querySelector(".sim-tag").textContent === "Planning view, not a record" && ($("[data-sim-full-leave]") || {}).textContent === "Leave full screen", headTxt + " | " + leadTxt);
+       && bar.querySelector(".sim-tag").textContent === "Planning view · not a record"   /* NARROWED 1 Dec 2026 (L4 T33, G5 card 33d) */ && ($("[data-sim-full-leave]") || {}).textContent === "Leave full screen", headTxt + " | " + leadTxt);
     ok("⭐ FULL 2: the page behind is inert (the header and the parts around the page), the player itself is not; focus is on Play",
        inertOf(fullBtn()) && inertOf($("#before")) && inertOf($("#after")) && !inertOf(player()) && w.document.activeElement === $("[data-sim-play]"));
     ok("FULL 2: Chrome's own full screen asked once (a stub here)", fsCalls.ask === 1 && fsEl === w.document.documentElement);
