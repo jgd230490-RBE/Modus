@@ -48,9 +48,12 @@ ok("A2 kept: no second ramp for dark grounds",
    && Object.keys(RLSP).filter(r => Array.isArray(RLSP[r].bands)).length === 1);
 
 console.log("B. A pale edge on a dark ground");
-ok("B1 HEAT_EDGE_DARK is a pale colour that parts from the dark ground and from the darkest band (≥ 3:1 each)",
-   EDGE && contrast(EDGE, DARK_GROUND) >= 3 && contrast(EDGE, RAMP[4]) >= 3 && contrast(EDGE, RAMP[3]) >= 3,
-   EDGE && [contrast(EDGE, DARK_GROUND).toFixed(2), contrast(EDGE, RAMP[4]).toFixed(2)]);
+// REVERSED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128), Q1 / Q6: on a dark ground the lines take the measured Dark list (bands_dark, palest = busiest)
+// and the edge is the near-black #141518 (it was a pale edge round the paper list): it parts every Dark blue by ≥ 3:1
+const BD = RLSP.month_line.bands_dark || [];
+ok("B1 HEAT_EDGE_DARK is the near-black edge; every blue of the Dark list parts from it (≥ 3:1) and from the dark ground",
+   EDGE === "#141518" && BD.length === 5 && BD.every(c => contrast(EDGE, c) >= 3 && contrast(c, DARK_GROUND) >= 3),
+   EDGE && BD.map(c => [contrast(EDGE, c).toFixed(2), contrast(c, DARK_GROUND).toFixed(2)]));
 // sandbox: heatEdgeColour / restyleHeatEdge with a stub map (heatEdgeColour's slice carries the `let HEAT_LINES_ON` after it)
 // NARROWED 24 Nov 2026 (John, the route lines rethink, card 2): the light ground's edge is the map config's own
 // forecastCasing, now WHITE (it was the near-black ink); read from map/config.js, not assumed
@@ -60,6 +63,10 @@ const LIGHT_EDGE = !/forecastCasing/.test(CFG.replace(/\/\/[^\n]*/g, "")) ? RLSP
 const sb = { RLSP, DARK: false, set: [],
              map: { getLayer: () => true, setPaintProperty: (l, p, v) => sb.set.push([l, p, v]) } };
 sb.labelsDark = () => sb.DARK;
+// 28 Nov 2026 (build S1): the edge asks netDark (a dark ground, the photo aside); the restyle also repaints the month's
+// lines and the pick's look (stubbed here)
+sb.netDark = () => sb.DARK; sb.councilFocus = () => false; sb.rlMonthPaint = () => "#0051C4"; sb.applyPickLook = () => {};
+sb.renderModeLegends = () => {}; sb.mapModeMonth = () => null;
 vm.createContext(sb);
 try {
   vm.runInContext("const HEAT_EDGE_DARK = RLSP.month_line.casing_dark;\n" + fnSrc("heatEdgeColour") + "\n" + fnSrc("restyleHeatEdge")

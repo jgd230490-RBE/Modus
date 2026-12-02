@@ -190,8 +190,11 @@ const cfg = between(code, "function ConfigPage(", "\nfunction ");
 const veh = between(cfg, '{tab === "vehicles" && (', '{tab === "materials" && (');
 ok("⭐ 7: on a desk the vehicle's name column is held while the rest scrolls, and a fade says there is more (FadeScroll, data-more)",
    veh.includes('<FadeScroll className="cfg-veh-fade" data-cfg-veh-scroll="1">') && veh.includes('<table className="tbl cfg-veh" data-cfg-veh-table="1">')
-   && veh.includes('<td className="cfg-veh-name"><div className="font-medium text-slate-800 leading-tight" data-cfg-vehname>{nm}</div>')
-   && css.includes(".tbl.cfg-veh th:first-child,.tbl.cfg-veh td.cfg-veh-name{position:sticky;left:0;z-index:2;background:var(--surface);")
+   // NARROWED 1 Dec 2026 (L4 T33, T26 card 2, Q-F10): the held first column is the name, read (a reader) or typed (an editor)
+   && veh.includes('<td className="cfg-veh-name" data-label="Vehicle">{ro ? <div className="font-medium text-slate-800 leading-tight" data-cfg-vehname>{nm}</div>')
+   && veh.includes(': <input className={inp + " font-medium"} data-cfg-vehname value={(lab.en && lab.en !== k) ? lab.en : ""}')
+   // NARROWED 30 Nov 2026 (L4 T33, T26 card 3): the held column takes the page's ground, as every table head now does (no grey band)
+   && css.includes(".tbl.cfg-veh th:first-child,.tbl.cfg-veh td.cfg-veh-name{position:sticky;left:0;z-index:2;background:var(--bg);")
    && css.includes('.fade-scroll[data-more="1"]::after{opacity:1;}'));
 ok("...FadeScroll measures the scroller itself (on scroll, after a render, on a resize); no new ResizeObserver (the page counts them)",
    /function FadeScroll\(\{ className, children, \.\.\.rest \}\)\{/.test(code)
@@ -207,7 +210,8 @@ ok("⭐ 7: at 768–1024 each vehicle is a card, two a row, each box with its la
    && vb.includes(".tbl.cfg-veh>tbody>tr>td.cfg-veh-name,.tbl.cfg-veh>tbody>tr>td.cfg-veh-wide,.tbl.cfg-veh>tbody>tr>td.cfg-veh-span{grid-column:1 / -1;}")
    && vb.includes(".tbl.cfg-veh>tbody>tr>td.cfg-veh-name{position:static;box-shadow:none;}")   // the desk's held column draws no edge in a card
    && veh.includes('<td className={"num w-28" + (v.fuel === "electric" ? " cfg-veh-span" : "")}')   // a reader's "derived: kWh × UK grid" spans the card
-   && ["Payload t", "GVW t", "Load min", "Unload min", "Euro class", "Planning", "English name"].every(l => veh.includes(`data-label="${l}"`))
+   // NARROWED 1 Dec 2026 (L4 T33, T26 card 2, Q-F10): "English name" -> "Vehicle", the name's box is the first column's
+   && ["Vehicle", "Payload t", "GVW t", "Load min", "Unload min", "Euro class", "Planning"].every(l => veh.includes(`data-label="${l}"`)) && !veh.includes('data-label="English name"')
    && veh.includes("data-label={`kg CO₂e / ${PER_DIST()}`}"));
 
 // ---------------------------------------------------------------- card 8: the maps

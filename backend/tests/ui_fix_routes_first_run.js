@@ -126,7 +126,7 @@ ok("⭐ 17: a deployment with no forecast line at all (the unfiltered read is em
    // NARROWED 24 Nov 2026 (the Dashboard rethink, A1): the strip opens with its size container, a comment above it
    && /\{!firstRun && <>\n(\s*\{\/\*[\s\S]*?\*\/\}\n)?\s*<div className="dash-cards-box"><div className="dash-cards" data-guide="dash-figures">/.test(code));
 ok("...on its first steps the header drops the date kicker, the filters, the coverage line and the 'plan lines in view' count",
-   code.includes("kicker={firstRun ? undefined : `${rangeLabel} ·") && /* NARROWED 25 Nov 2026 (the Dashboard rethink, B; Q14): the row carries dash-filt (its own gaps) */ code.includes("actions={firstRun ? null : <div className=\"flex flex-wrap items-center dash-filt\">")
+   code.includes("kicker={firstRun ? undefined : `${rangeLabel} ·") && /* NARROWED 25 Nov 2026 (the Dashboard rethink, B; Q14): the row carries dash-filt (its own gaps) */ /* NARROWED 30 Nov 2026 (L4 T33, T26 card 9b): the words sit over the controls, so the row aligns their feet */ code.includes("actions={firstRun ? null : <div className=\"flex flex-wrap items-end dash-filt\">")
    && code.includes("{!firstRun && <div className=\"text-xs text-slate-500 mt-2 flex flex-wrap gap-x-3 gap-y-1\">")
    // NARROWED 25 Nov 2026 (the Dashboard rethink, B; Q14): nor while no filter chip shows
    && code.includes("count={firstRun || !applied.length ? null :"));

@@ -1086,12 +1086,52 @@ def site_allowed(line, matches):
     return {(L.get("source"), L.get("ext_id"), L.get("kind")) for L in done}
 
 
+def sign_text(kind, value, signed=None):
+    """A limit's figure as headline() prints it: '4.0 m (13'0")', '4.4 m (14'5")', '7.5 t'."""
+    v = fmt_value(kind, value)
+    if kind in ("height", "width"):
+        v += f" ({signed or imperial_text(float(value))})"
+    return v
+
+
 def headline(limit):
-    v = fmt_value(limit["kind"], limit["value"])
-    if limit["kind"] in ("height", "width"):
-        v += f" ({limit.get('signed') or imperial_text(float(limit['value']))})"
+    v = sign_text(limit["kind"], limit["value"], limit.get("signed"))
     where = limit.get("name") or limit.get("ref")
     return f"{KINDS[limit['kind']]['label']} {v}" + (f" · {where}" if where else "")
+
+
+def gap_ref(kind, value, signed=None):
+    """(figure, words) an abnormal load's gap to a limit is measured from.
+
+    1 Dec 2026 (L4 finding 1, John's choice under the one-hour rule: the stricter): a height or width sign carried
+    in feet and inches is measured from the imperial figure EXACTLY (13'0" = 3.96 m), not from the rounded metric
+    the sign shows beside it (4.0 m, signed_metric(), which a LORRY's check keeps: 13 Oct 2026). The words are the
+    sign's own imperial text as headline() prints it, else the metric figure: '13'0"', '4.4 m', '18 t'."""
+    if kind in ("height", "width") and signed and is_imperial(signed):
+        m = parse_length(signed)
+        if m is not None:
+            return m, str(signed).strip()
+    if kind in KINDS:
+        return float(value), fmt_value(kind, value)
+    return float(value), f"{float(value):g} m"
+
+
+def gap_words(kind, have, value, signed=None, unit=None):
+    """How far a load's figure is from a limit, said one way on every abnormal-load line: '6 cm under 13'0"',
+    '20 cm over 4.0 m', 'exactly at 13'0"', '2 t under 80 t', '1.2 m under 18 m'. `unit` for a kind limits does not
+    hold (an abnormal load's length: 'm')."""
+    ref, words = gap_ref(kind, value, signed)
+    d = round(float(have) - ref, 2)
+    if abs(d) < 0.005:
+        return f"exactly at {words}"
+    side = "over" if d > 0 else "under"
+    a = abs(d)
+    u = (KINDS[kind]["unit"] if kind in KINDS else unit) or "m"
+    if u == "m":
+        amount = f"{int(round(a * 100))} cm" if a < 1 else f"{a:.2f}".rstrip("0").rstrip(".") + " m"
+    else:
+        amount = f"{a:g} {u}"
+    return f"{amount} {side} {words}"
 
 
 def check_route(route_id, _limits=None):
@@ -1231,11 +1271,29 @@ def assess_dims(limit, dims):
     have = (dims or {}).get(dim) if dim else None
     if have is None:
         return {"verdict": "unknown", "vehicle": None, "margin": None, "note": f"no {kind} figure is typed for this load, so no comparison is made"}
-    lim = float(limit["value"])
+    # 1 Dec 2026: an imperial height or width sign is measured from its imperial figure exactly (gap_ref)
+    lim = gap_ref(kind, limit["value"], limit.get("signed"))[0]
     if abs(float(have) - lim) < 0.005:
         return {"verdict": "at_limit", "vehicle": float(have), "margin": 0.0,
                 "note": "exactly at the signed limit: legal, but check the load's real figure and the sign"}
     return {"verdict": "exceeds" if float(have) > lim else "within", "vehicle": float(have), "margin": round(lim - float(have), 2), "note": None}
+
+
+def load_gap(hit):
+    """A stored abnormal-load hit read again by today's rule (assess_dims) with its gap in words (gap_words): a hit
+    saved before 1 Dec 2026 was judged against the rounded metric of an imperial sign, so the page and the flags read
+    it the new way without a re-check. A copy; the saved row is untouched."""
+    h = dict(hit or {})
+    have, kind = h.get("vehicle_value"), h.get("kind")
+    if have is None or kind not in KINDS or h.get("limit") is None:
+        return h
+    a = assess_dims({"kind": kind, "value": h["limit"], "signed": h.get("signed")}, {KINDS[kind]["dimension"] or "axle_t": have})
+    if a["verdict"] != h.get("verdict") and h.get("note"):
+        n = str(h["note"]).replace("exactly at the signed limit: legal, but check the load's real figure and the sign", "")
+        h["note"] = "; ".join(p for p in (x.strip() for x in n.split("; ")) if p) or None
+    h["verdict"], h["margin"] = a["verdict"], a["margin"]
+    h["gap"] = gap_words(kind, have, h["limit"], h.get("signed"))
+    return h
 
 
 def check_line(line, dims, leg="loaded", label="the load", _limits=None):
@@ -1261,6 +1319,7 @@ def check_line(line, dims, leg="loaded", label="the load", _limits=None):
             "name": L.get("name"), "ref": L.get("ref"), "exceptions": L.get("exceptions"), "point": point,
             "along_m": round(along, 1) if along is not None else None,
             "verdict": a["verdict"], "vehicle_value": a["vehicle"], "margin": a["margin"], "note": note,
+            "gap": gap_words(L["kind"], a["vehicle"], L["value"], L.get("signed")) if a["vehicle"] is not None else None,
             "anchor": [L["anchor_lon"], L["anchor_lat"]],
         })
     order = {"exceeds": 0, "at_limit": 1, "unknown": 2, "within": 3}

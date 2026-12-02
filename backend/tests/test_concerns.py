@@ -448,8 +448,27 @@ concerns.close("C-0001", "action", "P")
 ok("a forgotten one cannot be reopened", refused(lambda: concerns.reopen("C-0001", "P"), 409) is not None)
 cid = concerns.add_by_staff({"kind": "noise", "words": "Phoned in: reversing alarms at 06:30.", "happened_on": TODAY,
                              "route_id": "R001", "source": "phone"}, "Planner", now=NOW)
+# REVERSED 1 Dec 2026 (L4 T37, L1): the history says "added by phone" (was "added from phone"; "added from in person" read wrong)
 ok("staff add one that came in by phone", concerns.one(cid)["source_text"] == "phone"
-   and concerns.one(cid)["history"][0]["what"] == "added from phone")
+   and concerns.one(cid)["history"][0]["what"] == "added by phone")
+# 1 Dec 2026 (L4 T37, L1): one phrase a source, made for a sentence, used by the panel's line and the history
+ok("🔴 L1: each source has a phrase for a sentence: from the public map, by email, by phone, in person",
+   concerns.SOURCE_HOW == {"map": "from the public map", "email": "by email", "phone": "by phone", "person": "in person"})
+ok("L1: a concern's row carries its phrase", concerns.one(cid)["source_how"] == "by phone")
+_pid = concerns.add_by_staff({"kind": "noise", "words": "At the gate: reversing alarms.", "happened_on": TODAY,
+                              "route_id": "R001", "source": "person"}, "Planner", now=NOW)
+ok("🔴 L1: an In person concern's history reads 'added in person', never 'added from in person'",
+   concerns.one(_pid)["history"][0]["what"] == "added in person" and concerns.one(_pid)["source_how"] == "in person")
+_old = json.loads(db.query("SELECT history_json FROM concerns WHERE tenant_id = ? AND id = ?", (db.current_tenant(), _pid))[0]["history_json"])
+_old[0]["what"] = "added from in person"
+db.execute("UPDATE concerns SET history_json = ? WHERE tenant_id = ? AND id = ?", (json.dumps(_old), db.current_tenant(), _pid))
+ok("🔴 L1: a history line stored in the older words is read in today's ('added from in person' reads 'added in person')",
+   concerns.one(_pid)["history"][0]["what"] == "added in person"
+   and "added from in person" in db.query("SELECT history_json FROM concerns WHERE tenant_id = ? AND id = ?", (db.current_tenant(), _pid))[0]["history_json"])
+_old[0]["what"] = "added from email"
+db.execute("UPDATE concerns SET history_json = ? WHERE tenant_id = ? AND id = ?", (json.dumps(_old), db.current_tenant(), _pid))
+ok("L1: ...and 'added from email' reads 'added by email'", concerns.one(_pid)["history"][0]["what"] == "added by email")
+db.execute("DELETE FROM concerns WHERE tenant_id = ? AND id = ?", (db.current_tenant(), _pid))
 ok("staff must say how it came in", refused(lambda: concerns.add_by_staff(form(source="map"), "P"), 422, "how it came in"))
 _n = db.query("SELECT COUNT(*) AS n FROM audit_log WHERE tenant_id = ? AND path LIKE '/api/concerns/%'", (db.current_tenant(),))
 main.concern_close(cid, main.ConcernCloseIn(outcome="no_action"))

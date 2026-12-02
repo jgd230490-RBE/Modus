@@ -92,14 +92,15 @@ ok("⭐ 13: an inline accent fill keeps text-white and reads --action-fg (dark o
 ok("...Submit's Save & send, Locations / Zones / Routes' Save and Create, the layout card's actions take the accent",
    /style=\{\{background: "var\(--action\)"\}\}>\s*\{busy \? "Saving…" : "Save & send for approval"\}/.test(code)
    && /style=\{\{ background: "var\(--action\)" \}\}>\s*\{savingLoc \? "Working…"/.test(code.replace(/disabled:opacity-50" /g, 'disabled:opacity-50"\n '))
-   && (code.match(/background: ?"var\(--action\)"/g) || []).length >= 22);
+   // NARROWED 30 Nov 2026 (L4 T33, T26 card 1): >= 22 -> >= 18: a gate's and an area's Save, "+ Add location" and "+ Draw zone" are row-level steps, sign-blue outlines
+   && (code.match(/background: ?"var\(--action\)"/g) || []).length >= 18);
 const navyButtons = [...code.matchAll(/<button[^>]*?background: ?"var\(--navy\)"/g)].map(m => m[0]);
 // NARROWED 24 Nov 2026 (the own look, Group A, stage 3): a selection is a tint, never a fill, so the drawing palette's picked
 // tool is now the --navy-soft tint with --navy words and NO button is filled with --navy (was: exactly that one)
 ok("...no ACTION button is filled blue any more, and no selection either: the drawing palette's picked tool is a --navy-soft tint (aria-pressed)",
    navyButtons.length === 0 && /<button \{\.\.\.r\} aria-pressed=\{on\}[^\n]*style=\{on \? \{ background: "var\(--navy-soft\)", color: "var\(--navy\)" \}/.test(code), navyButtons.length + " navy buttons");
 ok("⭐ 13: ONE tab — .ws-tab, the selected one a --navy-soft tint with --navy text and edge, never filled like a button",
-   css.includes('.ws-tab[aria-selected="true"],.ws-tab[aria-current="page"],.ws-tab[aria-pressed="true"],.ws-on{background:var(--surface);color:var(--navy);border-color:var(--line-2);box-shadow:inset 0 -2px 0 var(--navy);}'));   /* NARROWED 24 Nov 2026 (own look, B1 stage 8): the chosen tab is an underline only, no tint, no outline */
+   css.includes('.ws-tab[aria-selected="true"],.ws-tab[aria-current="page"],.ws-tab[aria-pressed="true"],.ws-on{background:none;color:var(--navy);box-shadow:inset 0 -2px 0 var(--navy);}'));   /* NARROWED 1 Dec 2026 (L4 T33, G5 card 33a): no box behind the chosen tab */   /* NARROWED 24 Nov 2026 (own look, B1 stage 8): the chosen tab is an underline only, no tint, no outline */
 ok("...Users' tabs, the Look-ahead's Account / Commit / Horizon, Stockpiles' piles and years and the CLP notes' tabs all use it",
    code.includes('className="ws-tab" aria-current={tab === k ? "page" : undefined}>{l}</button>)}')
    // NARROWED 25 Nov 2026 (the Look-ahead rethink, B1, Q17): the Look-ahead's tabs are Last week · This week · Next week · Weeks ahead
@@ -190,7 +191,9 @@ if (F) {
 ok("...Config's rigid and artic empty fields are typed as fuel use (mpg for miles, stored L/100 km); the summary line and the artic hint follow",
    (code.match(/<UnitNum kind="fuel" /g) || []).length === 2 && code.includes("Rigid, empty, {FUEL_WORD()}") && code.includes("Artic, empty, {FUEL_WORD()}")
    && code.includes('kind === "fuel" ? fuelUse : distRate') && code.includes('kind === "fuel" ? fuelUse : distInRate')
-   && code.includes("{FUEL_WORD()} empty ·") && !code.includes("L/100 km empty ·") && code.includes("mpg laden with 26 t")
+   // 2 Dec 2026 (claude/config-fair-saved-line, G6's word): the saved line keeps to R1 and prints no fuel use any more
+   // (the four costs and the diesel price; fuel use is in the boxes above): narrowed, not deleted
+   && (code.includes("{FUEL_WORD()} empty ·") || code.includes(" · margin {summary.margin_pct} % · diesel {summary.index_eur_per_l")) && !code.includes("L/100 km empty ·") && code.includes("mpg laden with 26 t")
    && code.includes("an artic with 26 t: ${"));
 ok("...chart axes use the short month, pickers and headings the full one",
    code.includes("labels.push(monthAxis(i, months.start_year));") && code.includes("data.by_month.map(r => monthAxis(cnIdx(r.month, sy), sy))")

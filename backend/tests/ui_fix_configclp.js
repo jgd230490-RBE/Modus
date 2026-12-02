@@ -97,9 +97,8 @@ async function configReadOnly(){
     }
     ok(`⭐ CONFIG RO: ${who} — on every section the fields sit in a DISABLED fieldset (data-cfg-fields="read"), and no control a person could change is left outside it`,
        sections.every(([k, n, all, lo, inside]) => n >= 1 && all && lo === 0 && (inside > 0 || k === "seasonal")), JSON.stringify(sections));
-    await tab(m, "Everything \\(JSON\\)");
-    const ta = m.el.querySelector(".cfg-main textarea");
-    ok(`CONFIG RO: ${who} — Everything (JSON) is read only`, !!ta && ta.readOnly === true);
+    // REVERSED 30 Nov 2026 (L4 T33, T26 card 2): a reader is never shown the raw settings: no Everything (JSON) tab (was: read only)
+    ok(`CONFIG RO: ${who} — no Everything (JSON) tab (admins only)`, !btnT(m.el, /^Everything \(JSON\)$/) && !m.el.querySelector(".cfg-main textarea"));
     ok(`CONFIG RO: ${who} — no Organisation file tab (admins only)`, !btnT(m.el, /^Organisation file$/));
     ok(`CONFIG RO (CSS): a reader's table values size to their words (field-sizing: content), not to a typing box`,
        /\.cfg-ro \.tbl input:not\(\[type=checkbox\]\):not\(\[type=radio\]\),\.cfg-ro \.tbl select\{field-sizing:content;width:auto;/.test(html));
@@ -146,7 +145,9 @@ async function configReadOnly(){
        !m.el.querySelector("[data-cfg-readonly]") && fs_(m).every(x => !x.disabled && x.dataset.cfgFields === "edit") && !!m.el.querySelector("[data-cfg-savebar]")
        && !!m.el.querySelector("[data-cfg-more]") && /Changes apply on save/.test(m.el.textContent));
     const th = [...m.el.querySelectorAll(".cfg-main table.tbl thead th")].map(x => x.textContent.trim().replace(/(English|min|class)i$/, "$1"));  // NARROWED 10 Nov 2026 (U5): a header i button adds an i
-    ok("CONFIG EDIT: Vehicles keep the English column for an admin", th.includes("English"));
+    // NARROWED 1 Dec 2026 (L4 T33, T26 card 2, Q-F10): an admin types a vehicle's name in its first column (a box), so there is no separate English column
+    ok("CONFIG EDIT: an admin types a vehicle's name in its first column (no separate English column)",
+       th[0] === "Vehicle" && !th.includes("English") && !!m.el.querySelector('.cfg-main td.cfg-veh-name input[data-cfg-vehname]'), th.join("|"));
     ok("CONFIG EDIT: an admin has no reader's scroll box (no extra Tab stop: its fields are the stops)",
        !m.el.querySelector(".cfg-main .cfg-ro-box") && !m.el.querySelector(".cfg-main [tabindex='0'][role=region]"));
     await tab(m, "Materials");
@@ -183,7 +184,7 @@ function sourceRules(){
      src.includes('{tab !== "orgfile" && canSave && (') && !src.includes("Only an admin can save the configuration."));
   ok("CONFIG RO (source): the planner's own actions stay outside the fieldset — the community and collision fetches and the fuel settings",
      /<\/CfgFields>\n[^\n]*\n?[\s\S]{0,400}<CommunityPanel access=\{access\} \/>/.test(src)
-     && /<\/div><\/CfgFields>\n\s*\{\/\* 9 Nov 2026 \(card 10\): the fuel settings[^\n]*\*\/\}\n\s*<div>\n[^\n]*\n\s*<FuelWidget mode="config"/.test(src));
+     && /<\/div><\/CfgFields>\n\s*\{\/\* 9 Nov 2026 \(card 10\): the fuel settings[^\n]*\*\/\}\n\s*<div>\n[^\n]*\n(?:\s*\{ro && access && access\.can_approve && <p[^\n]*\n)?\s*<FuelWidget mode="config"/.test(src));   // 1 Dec 2026 (T38): room for the planner's one line
   ok("⭐ CONFIG RO (CSS): the read-only look — fields as text, ticks as ✓ / –, the chosen radio only, buttons hidden, examples hidden",
      html.includes(".cfg-fs{border:0;margin:0;padding:0;min-width:0;}") && html.includes(".cfg-ro-note{")
      && /\.cfg-ro button,\s*\.cfg-ro \[data-ro-hide\]\{display:none;\}/.test(html)
@@ -250,7 +251,7 @@ async function clpList(){
      && f2.getAttribute("aria-expanded") === "true" && groups[1].querySelectorAll("[data-clp-child][hidden]").length === 0, f1.textContent + " | " + f2.textContent);
   ok("⭐ CLP LIST: the next step — 'Fill in the cover (3 of 11)' while the cover is short, 'Approve as Issue 1…' once it is whole; a team CLP under its site offers no main button but its cover count",
      prim(p.el, "auto-L001-all").textContent === "Fill in the cover (3 of 11)" && prim(p.el, "auto-L001-all").className === "btn-sec"
-     && prim(p.el, "auto-L019-all").textContent === "Approve as Issue 1…" && prim(p.el, "auto-L019-all").className === "btn-pri"
+     && prim(p.el, "auto-L019-all").textContent === "Approve as Issue 1…" && prim(p.el, "auto-L019-all").className === "btn-out"   /* NARROWED 30 Nov 2026 (L4 T33, T26 card 1): a row's next step is a sign-blue outline */
      && !prim(p.el, "auto-L001-IPT1") && p.el.querySelector('[data-clp-row="auto-L001-IPT1"] [data-clp-cover-left]').textContent === "Cover 0 of 11"
      && !prim(p.el, "auto-L001-IPT2") && !p.el.querySelector('[data-clp-row="auto-L001-IPT2"] [data-clp-cover-left]'));
   ok("CLP LIST: the main button is never Download; each row's ⋯ starts with Download draft",

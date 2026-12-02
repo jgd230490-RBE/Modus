@@ -376,12 +376,18 @@ ok("H2: two geofences — a closure that re-routes (Tilton) and an advisory work
        ("Z038", "closure", 1, "2027-12-01", "2027-12-31"),
        ("Z039", "closure", 0, "2028-12-01", "2028-12-31"),
        # NARROWED 11 Nov 2026 (card M-F1): + the B6047 traffic limit drawn on live, last, undated, never routing
-       ("Z041", "traffic_limit", 0, None, None)]
+       ("Z041", "traffic_limit", 0, None, None),
+       # NARROWED 1 Dec 2026 (L4 G2 T10; John's X9 (b), 30 Nov): + the Little Dalby routing zone saved on live, last, undated
+       ("Z042", "weight_limit", 1, None, None)]
    # NARROWED 11 Nov 2026 (card M-F1): the traffic limit carries no note, as saved on live (a refresh keeps live's row)
-   and all("(fictional)" in (z["note"] or "") for z in _T["zones"] if z["kind"] not in ("haul_road", "traffic_limit"))
+   # NARROWED 1 Dec 2026 (L4 G2 T10): nor does Z042, saved on live with no note
+   and all("(fictional)" in (z["note"] or "") for z in _T["zones"] if z["kind"] not in ("haul_road", "traffic_limit") and z["id"] != "Z042")
+   and [z["note"] for z in _T["zones"] if z["id"] == "Z042"] == [None]
    and [z["note"] for z in _T["zones"] if z["kind"] == "traffic_limit"] == [None]
    # REVERSED 12 Nov 2026: no Z004 and no weight-limit zone at all; the Burrough words stay on the routes (R016, R018)
-   and not [z for z in _T["zones"] if z["id"] == "Z004" or z["kind"] == "weight_limit" or "Burrough" in (z["name"] or "")]
+   # NARROWED 1 Dec 2026 (L4 G2 T10): the one weight-limit zone is Z042 (Little Dalby, not Burrough)
+   and not [z for z in _T["zones"] if z["id"] == "Z004" or (z["kind"] == "weight_limit" and z["id"] != "Z042") or "Burrough" in (z["name"] or "")]
+   and [z["id"] for z in _T["zones"] if z["kind"] == "weight_limit"] == ["Z042"]
    and [z for z in _T["zones"] if z["id"] == "Z003"][0]["name"] == "A47 at the new Tilton junction: HGV diversion while the junction is built")
 def _bbox(g):
     xs = [c[0] for c in g["coordinates"][0]]; ys = [c[1] for c in g["coordinates"][0]]
@@ -727,7 +733,10 @@ def _esc(u):
 _fe_wo = fe.replace(_dark, "")          # the utilities in the app markup, not the remap block itself
 _uncovered = sorted({u for u in set(_PAL.findall(_fe_wo)) if not _SKIP.match(u) and ("." + _esc(u)) not in _dark})
 ok("🔴 APPEARANCE: every Tailwind colour utility the app uses has a dark remap (generated block, html[data-theme=\"dark\"])",
-   not _uncovered and _dark.count('html[data-theme="dark"]') >= 40, str(_uncovered)[:300])
+   # NARROWED 30 Nov 2026 (L4 T33, T26 cards 6 and 7): >= 40 -> >= 39: the amber / rose boxes became margin lines and the haul fills outlines,
+   # so their remaps went with their last use (the stale-remap check below)
+   # NARROWED 1 Dec 2026 (L4 T33, G5 card 33b): >= 39 -> >= 37, the two slate-800 remaps went with the season months' fill
+   not _uncovered and _dark.count('html[data-theme="dark"]') >= 37, str(_uncovered)[:300])
 # NARROWED 24 Nov 2026 (own look, stage 3): Dark's selection and link colour is the light sign blue #8AB4F8 (was orange)
 ok("APPEARANCE: three looks as tokens — ink on :root, light = header tokens only, dark = a full palette with the light sign blue for selections and links and color-scheme dark",
    '--hdr-logo:url("/brand/logo-header-on-dark.svg")' in fe and 'html[data-theme="light"]{' in fe and '--hdr-logo:url("/brand/logo-header-on-light.svg")' in fe
@@ -784,7 +793,8 @@ ok("🔴 the route form's rate help names no country and reads the tenant's unit
 # NARROWED 9 Nov 2026 (UI critique card 10): the same filter also leaves the English typing column out for a reader
 # (`&& !(ro && h === "English")`); the Estonian half is unchanged.
 ok("🔴 Config → Vehicles shows the Estonian label column to an Estonian tenant only",
-   '.filter(h => (h !== "Estonian" || vehLangEditable("ee")) && !(ro && h === "English"))' in fe and '{vehLangEditable("ee") && <td' in fe
+   # NARROWED 1 Dec 2026 (L4 T33, T26 card 2, Q-F10): no English column for anyone: an editor types the name in the first column
+   '.filter(h => (h !== "Estonian" || vehLangEditable("ee")) && h !== "English")' in fe and '{vehLangEditable("ee") && <td' in fe
    and 'const vehLangEditable = (k) => k === "en" || (k === "ee" && String(TENANT.country || "").toUpperCase() === "EE");' in fe
    and 'h !== "Estonian" || vehLangShown("ee")' not in fe and '{vehLangShown("ee") && <td' not in fe)
 ok("🔴 the Submit form never defaults to a hidden vehicle (first SHOWN of the category's list)",
@@ -1116,16 +1126,24 @@ ok("UI fix 2 (#1): every text-white in the markup sits on a known fill — 13 on
    # NARROWED 11 Nov 2026 (CLOCS B-F6): 23 -> 22, Route all is a line in the Routing menu, no longer a filled button
    # NARROWED 11 Nov 2026 (CLOCS card C-F6): action +1, the site layout's "Show it" (the public tick asks first)
    # 12 Nov 2026 (batch 4 merge, both kept): 23 - 1 (B-F6) + 1 (C-F6) = 23
-   len(_sites.get("action", [])) == 23 and ".text-white[style*=\"var(--action)\"]{color:var(--action-fg);}" in fe
+   # NARROWED 30 Nov 2026 (L4 T33, T26 card 1): 23 -> 19: a gate's and an area's Save, "+ Add location" and "+ Draw zone" are row-level steps,
+   # sign-blue outlines (.btn-out) with no text-white
+   len(_sites.get("action", [])) == 19 and ".text-white[style*=\"var(--action)\"]{color:var(--action-fg);}" in fe
    # NARROWED 24 Nov 2026 (own look, stage 3): navy 2 -> 1 and blue 3 -> 0: the drawing palette's picked tool and the three
    # "Place on map" toggles are selections, now a --navy-soft tint with --navy words; the Submit strip stays (Group B's strip)
    # NARROWED 24 Nov 2026 (own look, B1 stage 4): navy 1 -> 0, the Submit strip is a ruled strip with ink figures
-   and not _sites.get("navy") and not _sites.get("blue") and len(_sites.get("slate-800", [])) == 2
+   # NARROWED 1 Dec 2026 (L4 T33, G5 card 33b): slate-800 2 -> 0, the season months' fill is the month picker's tint (.mo-pick.mo-on), no text-white
+   and not _sites.get("navy") and not _sites.get("blue") and not _sites.get("slate-800")
    # NARROWED 24 Nov 2026 (own look, B1 stage 3): the team pill is a plain word now, so no text-white on the team palette
-   and not _sites.get("team palette") and len(_sites.get("haul text", [])) == 4 and not _sites.get("zone colour")
+   # NARROWED 30 Nov 2026 (L4 T33, T26 card 6): the four haul buttons are outlines with a dashed haul sample (haul text 4 -> 0); the one
+   # text-white left on a fixed zone colour is a ROUTING zone's "Stop placing" on ZONE_ROUTING #DC2626 (white on it 4.83:1, every look)
+   and not _sites.get("team palette") and not _sites.get("haul text") and len(_sites.get("zone colour", [])) == 1
+   and "background: ZONE_ROUTING" in _sites.get("zone colour", [""])[0]
    and not _sites.get("green") and not _sites.get("ok-btn") and not _sites.get("unknown"), str({k: len(v) for k, v in _sites.items()}))
 ok("...the one text-white on var(--red) is the Locations form's Delete button (white on #F87171 is 2.77:1 in Dark — found 17 Oct, not in the audit's stops; its own fix)",
-   len(_sites.get("red", [])) == 1 and ">Delete</button>" in _sites.get("red", [""])[0])
+   # REVERSED 30 Nov 2026 (L4 T33, T26 card 8): no text-white on var(--red) is left: the Locations form's Delete is red WORDS on an
+   # outline button (btn-sec, var(--red) 4.83:1 on white, #F87171 5.88:1 on Dark's surface), never a red fill
+   not _sites.get("red") and 'className="ml-auto btn-sec" style={{ color: "var(--red)" }}' in fe)
 ok("...every inline navy / blue fill is written `background: \"var(--navy)\"` / `\"var(--blue)\"` (the form React writes as `background: var(--navy);`, which the rule's [style*=] matches), and the rule reads --control-fg",
    'html[data-theme="dark"] .text-white[style*="var(--navy)"],html[data-theme="dark"] .text-white[style*="var(--blue)"]{color:var(--control-fg)}' in _dark
    and ".bg-\\[color\\:var\\(--navy\\)\\]" not in fe
@@ -1134,7 +1152,7 @@ ok("...every inline navy / blue fill is written `background: \"var(--navy)\"` / 
    # NARROWED 24 Nov 2026 (own look, stage 3): one navy fill (the Submit strip) and no blue fill; a selection is a tint
    # NARROWED 24 Nov 2026 (own look, B1 stage 4): no navy fill left (the Submit strip is ruled); the dark rule stays for any later one
    and _fe_wo.count('background: "var(--navy)"') + _fe_wo.count('background:"var(--navy)"') == 0 and _fe_wo.count('background: "var(--blue)"') == 0
-   and _fe_wo.count('background: "var(--action)"') >= 22   # NARROWED 11 Nov 2026 (CLOCS B-F6): Route all in the menu
+   and _fe_wo.count('background: "var(--action)"') >= 18   # NARROWED 11 Nov 2026 (CLOCS B-F6): Route all in the menu; NARROWED 30 Nov 2026 (L4 T33, T26 card 1): four row-level steps are outlines
    and "backgroundColor: \"var(--navy)\"" not in _fe_wo and "backgroundColor: \"var(--blue)\"" not in _fe_wo)
 _bad1 = []
 for _a in _ACC:
@@ -1301,7 +1319,11 @@ ok("UI fix 4 (decision 2): the status WORDS read the text-grade colours — In f
    # NARROWED 30 Nov 2026 (G1 cards A1, A3, A8, A15): bad-text 63 -> 56, the Look-ahead's two rose error boxes (one line by the
    # status square now), the stockpile's two red Remaining figures and "over from" (the chip), the Weeks ahead short and
    # month-changed words (the amber chip); warn-text 36 -> 34, the Difference's amber words and "runs out" (both the chip)
-   and _fe_wo.count("var(--ok-text)") >= 25 and _fe_wo.count("var(--bad-text)") == 55 and  # NARROWED 30 Nov 2026 (L4 T32): 56 -> 55, the Stockpiles status sentence is RowStatus (its CSS reads the colour); NARROWED 26 Nov 2026 (own look B1, the five amber words): 64 -> 63, Routes' "Not diverted" is RowStatus; NARROWED 24 Nov 2026 (own look, B1 item 5): 65 -> 64, the Routes vehicle chips are RowStatus (its CSS reads the colour); NARROWED 24 Nov 2026 (own look, B1 stage 3): 62 -> 63, "Avoided" is the plain word in --bad-text (was #B91C1C on pink); NARROWED 24 Nov 2026 (own look, B1 stage 2): 63 -> 62, the status square is --red (a shape, not a word), the chip lost its glyph; NARROWED 17 Nov 2026 (best option step 3): 62 -> 63, the route choices record's .rc-more (what a choice adds, red); NARROWED 10 Nov 2026 (wave 3, item 33): 60 -> 61, the gates list's "n % of N" on a gate over capacity
+   # NARROWED 30 Nov 2026 (L4 T33, T26 card 7): bad-text 55 -> 56, warn-text 33 -> 35: the route restrictions box's head reads the status's
+   # words colour (no tinted ground), and a warning margin line (.note-line.warn-line) is amber words
+   # NARROWED 1 Dec 2026 (L4 T33, G5 card 33d): bad-text 56 -> 55, warn-text 35 -> 34: the Simulation's traffic limit state is RowStatus (its CSS reads the colour)
+   # (merged with main a3fb69d: T33's +1 and -1 net 0 on main's base, so main's 53 stands)
+   and _fe_wo.count("var(--ok-text)") >= 25 and _fe_wo.count("var(--bad-text)") == 53 and  # NARROWED 1 Dec 2026 (L4 T37): 55 -> 53, the reviewer's "Return with comments…" is a plain secondary button and its History's Returned is RowStatus; NARROWED 30 Nov 2026 (L4 T32): 56 -> 55, the Stockpiles status sentence is RowStatus (its CSS reads the colour); NARROWED 26 Nov 2026 (own look B1, the five amber words): 64 -> 63, Routes' "Not diverted" is RowStatus; NARROWED 24 Nov 2026 (own look, B1 item 5): 65 -> 64, the Routes vehicle chips are RowStatus (its CSS reads the colour); NARROWED 24 Nov 2026 (own look, B1 stage 3): 62 -> 63, "Avoided" is the plain word in --bad-text (was #B91C1C on pink); NARROWED 24 Nov 2026 (own look, B1 stage 2): 63 -> 62, the status square is --red (a shape, not a word), the chip lost its glyph; NARROWED 17 Nov 2026 (best option step 3): 62 -> 63, the route choices record's .rc-more (what a choice adds, red); NARROWED 10 Nov 2026 (wave 3, item 33): 60 -> 61, the gates list's "n % of N" on a gate over capacity
      # NARROWED 10 Nov 2026 (wave 3, finding 5): 59 -> 58, the Account's red variance figure is words now (amber when flagged)
     # NARROWED 10 Nov 2026 (wave 3, item 24): 58 -> 60, the Account's Fuel card: "Update failed: showing the last price" and a failed save
       # NARROWED 10 Nov 2026 (wave 2, card 12): 57 -> 59, the status chip's bad word and icon
@@ -1322,7 +1344,7 @@ ok("UI fix 4 (decision 2): the status WORDS read the text-grade colours — In f
    # NARROWED 26 Nov 2026 (John, "As recommended" to the Look-ahead batch page, Q2): 34 -> 33, the diesel cell's "Index unavailable" leaves amber
    # NARROWED 26 Nov 2026 (the Look-ahead batch with main e20c6f4 taken in): main's 32 + the batch's 3 = 35, measured on the merged page
    # NARROWED 27 Nov 2026 (the Routes Group C batch, C4's All figures diamond on main e42e33e): 35 -> 36, measured on the merged page
-   _fe_wo.count("var(--warn-text)") == 34   # NARROWED 2 Dec 2026 (claude/la-gate-draft with main b404e74 taken in): main's 33 + the gate time's 1 (Q7) = 34, measured on the merged page; NARROWED 30 Nov 2026 (L4 T32): 34 -> 33, the Stockpiles status sentence is RowStatus; NARROWED 30 Nov 2026 (G1 cards A8): 36 -> 34, see above; NARROWED 26 Nov 2026 (claude/route-options-schedule, merged after the own look): 30 -> 32, the schedule's warning mark, its diamond and its words; NARROWED 26 Nov 2026 (own look B1, the five amber words): 35 -> 31, Diverted, busy hours paused (Routes, Zones) and "Route again" are RowStatus; the no-way-round box reads it from .st-line (net -4); NARROWED 24 Nov 2026 (own look, B1 item 5): 36 -> 35, the Routes vehicle chips are RowStatus; NARROWED 23 Nov 2026 (claude/working-list): +2, the Light look's Working chip; both together, merged 24 Nov: 34 + 2 = 36; NARROWED 24 Nov 2026 (own look, B1 stage 3): 33 -> 34, the half-routed vehicle tag is --warn-text (was #8a6d00, unreadable in Dark as a plain word); NARROWED 11 Nov 2026 (CLOCS B-F2): 32 -> 33, the Routes bar's "No reason typed" words
+   _fe_wo.count("var(--warn-text)") == 35   # NARROWED 2 Dec 2026 (claude/la-gate-draft with main e0813e5 taken in): main's 34 + the gate time's 1 (Q7) = 35, measured on the merged page; (L4 T33 G5: 35 -> 34; L4 T33: 33 -> 35, see above) NARROWED 30 Nov 2026 (L4 T32): 34 -> 33, the Stockpiles status sentence is RowStatus; NARROWED 30 Nov 2026 (G1 cards A8): 36 -> 34, see above; NARROWED 26 Nov 2026 (claude/route-options-schedule, merged after the own look): 30 -> 32, the schedule's warning mark, its diamond and its words; NARROWED 26 Nov 2026 (own look B1, the five amber words): 35 -> 31, Diverted, busy hours paused (Routes, Zones) and "Route again" are RowStatus; the no-way-round box reads it from .st-line (net -4); NARROWED 24 Nov 2026 (own look, B1 item 5): 36 -> 35, the Routes vehicle chips are RowStatus; NARROWED 23 Nov 2026 (claude/working-list): +2, the Light look's Working chip; both together, merged 24 Nov: 34 + 2 = 36; NARROWED 24 Nov 2026 (own look, B1 stage 3): 33 -> 34, the half-routed vehicle tag is --warn-text (was #8a6d00, unreadable in Dark as a plain word); NARROWED 11 Nov 2026 (CLOCS B-F2): 32 -> 33, the Routes bar's "No reason typed" words
      # NARROWED 10 Nov 2026 (wave 2, card 12): 25 -> 26, the status chip's warning word
    and ".sim-pp-flag{color:var(--bad-text);" in fe
    # NARROWED 30 Nov 2026 (G1 cards A1, A15): the Weeks ahead short and month-changed words are the amber status chip (no red words)
@@ -1417,7 +1439,9 @@ ok("UI fix 2: every selector in the DARK-REMAP block has a use in the markup —
    # NARROWED 17 Nov 2026 (routes-card-room): 48 -> 47. The open route is a panel of its own, no longer a grey table row
    # (bg-slate-50/70), so that row's remap had no use left and went with it, as this check asks of a stale remap
    # NARROWED 24 Nov 2026 (own look, stage 5): 47 -> 46, border-blue-200's only use was the Orange shades accent block
-   not _dead and _dark.count('html[data-theme="dark"]') >= 46 and "bg-slate-50\\/70" not in _dark and "bg-slate-200{" not in _dark and "text-slate-900" not in _dark, str(_dead)[:300])
+   # NARROWED 30 Nov 2026 (L4 T33, T26 cards 6 and 7): >= 46 -> >= 39, six stale remaps and the haul fills' dark rule gone with their last use
+   # NARROWED 1 Dec 2026 (L4 T33, G5 card 33b): >= 39 -> >= 37, bg-slate-800 and border-slate-800 went with the season months' fill
+   not _dead and _dark.count('html[data-theme="dark"]') >= 37 and "bg-slate-50\\/70" not in _dark and "bg-slate-200{" not in _dark and "text-slate-900" not in _dark, str(_dead)[:300])
 
 # --- 22 Oct 2026: UI fix 6 (claude/ui-fix-layout) — the approved mockup notes/ui-fix-layout-mockup-1022/ (the user: "i agree to
 # all apart from 4"): the contrast of cards 2, 3, 5 and 6 and of the two extras the user said yes to (the Horizon's commit-week
@@ -1464,10 +1488,13 @@ ok("...and why: the map line's #C2790B failed as text and fill (white on it 3.48
    round(_cr("#FFFFFF", "#C2790B"), 2) == 3.48 and round(_cr("#C2790B", _over("rgba(194,121,11,.12)", "#FFFFFF")), 2) == 3.06
    and round(_cr("#C2790B", _over("rgba(194,121,11,.12)", "#EFF6FF")), 2) == 2.82 and round(_cr("#9A5F08", _over("rgba(194,121,11,.12)", "#EFF6FF")), 2) == 4.24
    and round(_cr("#FFFFFF", "#F0A838"), 2) == 2.03 and 'const ZONE_HAUL = "#C2790B";' in fe)
-ok("UI fix 6 card 6: the dark rule maps text-white on an inline var(--haul-text) to --control-fg (the navy / blue rule kept verbatim above it); the three fills are written background: \"var(--haul-text)\" and Stop placing takes it only for a haul road (a routing zone keeps ZONE_ROUTING #DC2626, white on it 4.83:1)",
-   'html[data-theme="dark"] .text-white[style*="var(--haul-text)"]{color:var(--control-fg)}' in _dark
-   and _dark.index('.text-white[style*="var(--blue)"]{color:var(--control-fg)}') < _dark.index('.text-white[style*="var(--haul-text)"]')
-   and _fe_wo.count('background: "var(--haul-text)"') == 3 and 'style={zoneDraw ? { background: isHaul(zoneForm) ? "var(--haul-text)" : ZONE_ROUTING } : undefined}>' in fe
+# REVERSED 30 Nov 2026 (L4 T33, T26 card 6): the haul buttons are sign-blue outlines with a dashed haul sample, so no fill reads
+# var(--haul-text) and its dark rule is gone; Stop placing takes the outline only for a haul road (a routing zone keeps ZONE_ROUTING
+# #DC2626, white on it 4.83:1). Was: the dark rule maps text-white on var(--haul-text) to --control-fg.
+ok("UI fix 6 card 6 (reversed by L4 T33): no text-white sits on var(--haul-text) and its dark rule is gone; the haul buttons are .btn-out .btn-haul, Stop placing an outline only for a haul road (a routing zone keeps ZONE_ROUTING #DC2626, white on it 4.83:1)",
+   '.text-white[style*="var(--haul-text)"]' not in _dark and 'background: "var(--haul-text)"' not in _fe_wo
+   and _fe_wo.count("btn-out btn-xs btn-haul") == 3 and "btn-out btn-sm btn-haul" in _fe_wo
+   and "style={zoneDraw && !isHaul(zoneForm) ? { background: ZONE_ROUTING } : undefined}>" in _fe_wo
    and 'const ZONE_ROUTING = "#DC2626";' in fe and round(_cr("#FFFFFF", "#DC2626"), 2) == 4.83 and "(finding 7, open)" not in fe)
 ok("UI fix 6 (the user's extra): the 'Avoided' chip is #B91C1C on its pink #FDE8EE, 5.53:1 (was #DC2626, 4.13:1), a fixed pair the same in every look — var(--bad-text) is #F87171 in the dark look and would read 2.36:1 on the pink",
    # REVERSED 24 Nov 2026 (own look, B1 stage 3): no pink; the plain word in --bad-text, no shape (.tg-ns)
