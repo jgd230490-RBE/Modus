@@ -185,7 +185,7 @@ const M = (blocks, primaries) => ({ words: 50, blocks, primaries: primaries || [
 // number when claude/ui-fix-long-sentences (or any fix) takes a block away; never raise it.
 const PINNED_MAX = 21;   // 12 Nov 2026 (batch 5, main merged in): PR #257 cut four Q10 sentences (Busiest hour, route legs, Vehicles, shared codes) and C-X2 the Look-ahead gates note (11 Nov): 26 -> 21
 ok(`A1b: the pinned long blocks may only shrink (${R.LONG_PROSE_PINNED.length} pinned, at most ${PINNED_MAX})`,
-   R.LONG_PROSE_PINNED.length <= PINNED_MAX && R.LONG_PROSE_PINNED.every(p => p.starts && p.starts.split(" ").length >= 4 && p.where));
+   R.LONG_PROSE_PINNED.length <= PINNED_MAX && R.LONG_PROSE_PINNED.every(p => p.starts && p.starts.split(" ").length >= (p.data ? 3 : 4) && p.where));
 ok("the limits are John's (decision U5, 10 Nov 2026): 25 words, 10 % or 25 words, 1 filled primary, 25 % and 1 s",
    R.LIMITS.blockWords === 25 && R.LIMITS.wordsGrowPct === 10 && R.LIMITS.wordsGrowAbs === 25 && R.LIMITS.primaries === 1 && R.LIMITS.readySlowerPct === 25 && R.LIMITS.readyFloorMs === 1000);
 const fnSrc = (name) => { const i = audit.indexOf("function " + name + "("); const j = audit.indexOf("\nfunction ", i + 10), k = audit.indexOf("\nasync function ", i + 10);
@@ -222,6 +222,24 @@ ok("wiring: the compare splits first-measured findings out, adds words-grew / re
    && fnSrc("compareRuns").includes('id: "ready-slower"') && fnSrc("findingKeys").includes("RULES.COMPARE_IDS.includes(w.id)"));
 ok("wiring: summary.md opens with the PR lines and carries the per-stop measures and the long blocks",
    fnSrc("writeSummaryMd").includes('"## For the PR", "", ...RULES.prLines(REPORT)') && fnSrc("writeSummaryMd").includes("## Rule measures (FR1") && fnSrc("writeSummaryMd").includes("## Long blocks (A1b"));
+// 30 Nov 2026 (G1 T3, the L4 critique's audit gaps)
+ok("G1 T3: the CLP note's pin is matched by its START: the decisions that follow come in the data's own order (Light reached the note with 'Recycled content' first, an Ink run with 'Receiving site')",
+   !!R.pinOf("The agreed decisions: Recycled content 30% — Large aggregate / ballast; Receiving site: X", R.LONG_PROSE_PINNED)
+   && !!R.pinOf("The agreed decisions: Receiving site: Wolds Link Soil Recycling Hub (fictional) (route R020)", R.LONG_PROSE_PINNED)
+   && !R.pinOf("The agreed plan: something else entirely and long", R.LONG_PROSE_PINNED));
+{
+  const ms = fnSrc("mapStates"), os = fnSrc("openedStates"), wp = fnSrc("walkPortal"), wl = fnSrc("walkLogin"), of = fnSrc("openAllFolds");
+  ok("G1 T3: the route drawer's stop OPENS the drawer (openRouteAnalysis, then the Forecast detail tab), checks it is open, and closes it again; selectRoute alone only picks the route",
+     ms.includes("openRouteAnalysis(") && ms.includes("#route-drawer.open") && ms.includes("openForecastDetail()") && ms.includes("closeDrawer()") && !ms.includes("`selectRoute("));
+  ok("G1 T3: every fold is opened once (a <details> that is not a row menu, nested ones in a second pass), on every portal page at the desk width in EVERY look, and on the map's sidebar",
+     of.includes('details:not([open])') && of.includes("row-menu") && of.includes("pass < 4") && wp.includes("openedStates(page, store, meta, id, w)") && /OPT\.deep && w === DESK_W && id !== "map"/.test(wp) && ms.includes("openAllFolds(page)"));
+  ok("G1 T3: the opened states take a row menu, the folds and the zone card; a stop presses an attribute or a role, never a word",
+     os.includes('details.row-menu > summary') && os.includes("[data-zone-open]") && !/clickText\(|hasText|has-text|getByText/.test(os));
+  ok("G1 T3: the admin pass walks Config, Routes, Zones, Locations, Look-ahead, Concerns, Abnormal loads and Carbon as an admin LOGIN, with their deep stops and opened states",
+     ["config", "routes", "zones", "locations", "lookahead", "concerns", "abnormal", "carbon"].every(k => wl.includes('"' + k + '"')) && wl.includes('"admin+"') && wl.includes("deepStops(page, store, am, id, w)") && wl.includes("openedStates(page, store, am, id, w)"));
+  ok("G1 T3: a document that times out (the bulletin) is a NOTE and the walk goes on to the pages after it",
+     wp.includes("timeout: 120000") && wp.includes("document stop NOT taken") && /document stop NOT taken[\s\S]{0,260}about:blank/.test(wp));
+}
 ok("wiring: a pin no stop showed is named in the run's notes for removal", audit.includes("long-prose pin not seen in this run"));
 const PW = "play" + "wright" + '")';   // test_modus.py's sign of a browser harness, spelt so this file does not carry it
 ok("the helper is in backend/tests/lib (not run as a harness) and needs no browser; this harness needs no Playwright",

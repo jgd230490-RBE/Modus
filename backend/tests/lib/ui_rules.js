@@ -57,7 +57,10 @@ const LONG_PROSE_PINNED = [
   { starts: "Injury collisions reported to the police, five years", where: "config-map-and-bulletin, 38 words" },
   { starts: "£/trip = fuel + cycle hours", where: "config-costing-fuel, 34 words" },
   { starts: "These figures are for your team's lines only", where: "team-carbon, 33 words" },
-  { starts: "The agreed decisions: Receiving site", where: "dashboard+open, dashboard+row (a CLP note built from the data), 32 words" },
+  // 30 Nov 2026 (G1 T3): matched by its START, "The agreed decisions:", because the decisions that follow are the data's and come in
+  // another order in another run ("Receiving site" first in an Ink run, "Recycled content 30%" first in a Light one: the Light run
+  // reached the note and the pin did not match). `data: true` lets a start of three words stand (ui_audit_rules.js)
+  { starts: "The agreed decisions:", data: true, where: "dashboard+open, dashboard+row (a CLP note built from the data, its decisions in the data's own order), 32 words" },
   { starts: "One page: the approved plan beside the alternative", where: "carbon+open, 32 words" },
   { starts: "Optional. Puts a value on the lorry-days", where: "config-costing-fuel, 32 words" },
   { starts: "Schools, hospitals, stations, bus stops, homes", where: "config-map-and-bulletin, 31 words" },

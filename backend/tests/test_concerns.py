@@ -403,8 +403,13 @@ ok("the Open filter and the kind filter", len(main.concern_list(status="open")["
    and all(c["kind"] == "driving" for c in main.concern_list(kind="driving")["concerns"])
    and len(main.concern_list(kind="driving")["concerns"]) == 1)
 ok("the route filter", all(c["route_id"] == "R002" for c in main.concern_list(route="R002")["concerns"]))
-ok("the month filter", len(main.concern_list(month="2026-11")["concerns"]) == mine
-   and main.concern_list(month="2026-10")["concerns"] == [])
+# Most concerns were sent at the fixed NOW (Nov 2026), the public form's one at the real clock: count each by its own
+# month (a fixed "2026-11" failed from 1 Dec 2026, once the form's concern fell in December).
+_all = main.concern_list()["concerns"]
+_months = sorted({c["received_at"][:7] for c in _all})
+ok("the month filter", sum(len(main.concern_list(month=m)["concerns"]) for m in _months) == mine
+   and all(all(c["received_at"].startswith(m) for c in main.concern_list(month=m)["concerns"]) for m in _months)
+   and "2026-11" in _months and main.concern_list(month="2026-10")["concerns"] == [], str(_months))
 
 # =========================================================================== #
 #  8. Staff steps                                                              #

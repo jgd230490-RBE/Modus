@@ -828,6 +828,39 @@ async function openFolded(page) {
   // the folded sections only (details.dash-more), not the row menus — those are their own stops
   return page.evaluate(() => { let n = 0; document.querySelectorAll("details.dash-more:not([open])").forEach(d => { d.open = true; n++; }); return n; });
 }
+// 30 Nov 2026 (G1 T3, the L4 critique's audit gaps): EVERY fold a person can open (a <details> that is not a row menu: those
+// are their own stop), once. A <details> inside a shut one has no box until its parent opens, so the pass repeats. Returns
+// how many were opened.
+async function openAllFolds(page) {
+  return page.evaluate(() => {
+    let total = 0;
+    for (let pass = 0; pass < 4; pass++) {
+      let n = 0;
+      document.querySelectorAll("details:not([open])").forEach(d => {
+        if (d.classList.contains("row-menu") || d.closest("details.row-menu")) return;
+        const r = d.getBoundingClientRect(); if (!(r.width || r.height)) return;
+        d.open = true; n++;
+      });
+      total += n; if (!n) break;
+    }
+    return total;
+  });
+}
+// the opened states of a screen, at the desk width in EVERY look (Dark too: the deep stops run in the first look only): a row
+// menu open, every fold open, the zone card. axe, the targets and the words are measured on the open state, which a shut
+// page hides (an axe violation inside a shut <details> or a menu is not seen: 29 Nov 2026, the L4 critique)
+async function openedStates(page, store, meta, id, w) {
+  if (id !== "dashboard" && id !== "map") {   // the Dashboard's menus are the dashboard+filters and dashboard+bulletin-menu stops
+    if (await tryClick(page, "main details.row-menu > summary:visible")) {
+      await page.waitForTimeout(400);
+      await audit(page, store, meta(id + "+menu", w, { portal: true, page: id }));
+      await page.keyboard.press("Escape");
+      await page.evaluate(() => document.querySelectorAll("details.row-menu[open]").forEach(d => { d.open = false; }));
+    }
+  }
+  if (id !== "map" && await openAllFolds(page)) { await page.waitForTimeout(500); await audit(page, store, meta(id + "+folds", w, { portal: true, page: id })); }
+  if (id === "zones" && await tryClick(page, "[data-zone-open]")) { await page.waitForTimeout(700); await audit(page, store, meta("zones+card", w, { portal: true, page: id })); }
+}
 async function alertText(page) { return page.locator('[role="alert"]').first().textContent({ timeout: 1000 }).catch(() => ""); }
 
 // the sign-in screens: the public view → Staff sign in → (the code form) → the portal. Returns how it signed in.
@@ -991,6 +1024,8 @@ async function walkPortal(browser, base, look, first, widths) {
       if (first && w === DESK_W) switches.push({ page: id, headerMs: switched });
       // the deep stops: once, at the desk width, in the first look; one that fails is noted, not fatal
       if (OPT.deep && w === DESK_W && first) { try { await deepStops(page, store, meta, id, w); } catch (e) { note(`deep stops on ${id}: ${String(e.message || e).split("\n")[0].slice(0, 160)}`); await leaveFullscreen(page); drain(store); } }
+      // 30 Nov 2026 (G1 T3): the opened states, at the desk width in every look (after the deep stops, which run in the first look only)
+      if (OPT.deep && w === DESK_W && id !== "map") { try { await openedStates(page, store, meta, id, w); } catch (e) { note(`opened states on ${id} (${look}): ${String(e.message || e).split("\n")[0].slice(0, 160)}`); drain(store); } }
       // the phone's More sheet, once, at the narrowest width (a sheet over the page: not grown, the controls under it not counted)
       if (w === PHONE_W && w < 768 && id === "dashboard" && first) {
         if (await clickText(page, ".phone-tabs button", "More")) { await audit(page, store, meta("phone-more", w, { fixed: true })); await page.keyboard.press("Escape"); await page.waitForTimeout(300); }
@@ -1043,9 +1078,17 @@ async function walkPortal(browser, base, look, first, widths) {
                     ...TOOL_PAGES.map(n => ["tools-" + n, "/tools/" + n])];
       await ctx.route(/^https:\/\/(app\.)?wayscope\.co\.uk\//, r => r.abort());   // the landing page's links never leave this machine
       for (const [name, url] of docs) {
-        await page.goto(base + url, { waitUntil: "domcontentloaded" });
-        await audit(page, store, meta(name, w));
-        if (OPT.deep && w === DESK_W) await keyboardPass(page, meta(name, w));
+        // 30 Nov 2026 (G1 T3): a document that is slow (the bulletin builds a map picture: 18 s on a rested server, more under
+        // load) no longer ends the walk at goto's 30 s. It gets 120 s; if it still fails the stop is a NOTE and every later
+        // page is audited
+        try {
+          await page.goto(base + url, { waitUntil: "domcontentloaded", timeout: 120000 });
+          await audit(page, store, meta(name, w));
+          if (OPT.deep && w === DESK_W) await keyboardPass(page, meta(name, w));
+        } catch (e) {
+          note(`document stop NOT taken: ${name} @${w} — ${String(e.message || e).split("\n")[0].slice(0, 140)}; the walk goes on with the next page`);
+          drain(store); await page.goto("about:blank").catch(() => {});
+        }
       }
       await ctx.unroute(/^https:\/\/(app\.)?wayscope\.co\.uk\//);
     }
@@ -1180,7 +1223,19 @@ async function mapStates(page, store, meta, w, phone) {
     if (await box.count()) { await box.check({ force: true }).catch(() => {}); await page.waitForTimeout(900); await mapStop(page, store, meta("map-page+" + name, w)); await box.uncheck({ force: true }).catch(() => {}); }
   }
   const rid = await firstRoute(page, store);
-  if (rid && await evalCall(page, `selectRoute(${JSON.stringify(rid)})`)) { await page.waitForTimeout(800); await mapStop(page, store, meta("map-page+route-drawer", w)); }
+  // 30 Nov 2026 (G1 T3): selectRoute only PICKS the route (it draws the line and dims the rest); the drawer is opened by
+  // openRouteAnalysis ("This route") and openForecastDetail (the "Forecast detail" tab), which are what a click on a route's
+  // button calls. Until now this stop was the map with a route picked and the drawer shut (its #route-drawer had no .open)
+  if (rid && await evalCall(page, `openRouteAnalysis(${JSON.stringify(rid)})`)) {
+    await page.waitForSelector("#route-drawer.open", { timeout: 5000 }).catch(() => {}); await page.waitForTimeout(1500);
+    const opened = await page.evaluate(() => !!document.querySelector("#route-drawer.open"));
+    await mapStop(page, store, meta("map-page+route-drawer", w, { drawerOpen: opened }));
+    if (!opened) note("map-page+route-drawer: #route-drawer did not open");
+    if (await evalCall(page, "openForecastDetail()")) { await page.waitForTimeout(1500); await mapStop(page, store, meta("map-page+route-drawer-detail", w)); }
+    await evalCall(page, "closeDrawer()"); await page.waitForTimeout(300);
+  }
+  // the sidebar's folds (By council, What's moving, More layers: basemap, closures, limits), every one opened once
+  if (await openAllFolds(page)) { await page.waitForTimeout(500); await mapStop(page, store, meta("map-page+folds", w)); }
   for (const [name, fn] of [["share", "openSharePanel()"], ["export", "openRouteExport()"], ["conditions", "toggleConditions()"]]) {
     if (await evalCall(page, fn)) { await page.waitForTimeout(500); await mapStop(page, store, meta("map-page+" + name, w)); await page.keyboard.press("Escape"); await page.waitForTimeout(200); }
   }
@@ -1302,6 +1357,23 @@ async function walkLogin(browser, base) {
       if (id === "users") await page.waitForSelector("table, [data-empty]", { timeout: 15000 }).catch(() => {});
       await audit(page, store, meta("login-user-" + id, { portal: true, page: id }));
       if (OPT.deep && id === "users") await keyboardPass(page, meta("login-user-users"));
+    }
+    // 30 Nov 2026 (G1 T3, the L4 critique): the ADMIN pass. The default run signs in with a planner CODE, which sees the admin pages
+    // read-only (Config's fields are one disabled fieldset; no Save, no Users) and none of an admin LOGIN's own controls. The
+    // screens an admin login changes are walked here as that login, each with its deep stops and its opened states, named
+    // "admin+<stop>". Dark is not walked (one two-step set-up a run): the planner walk's opened states cover Dark
+    if (OPT.deep) {
+      for (const id of ["config", "routes", "zones", "locations", "lookahead", "concerns", "abnormal", "carbon"]) {
+        try {
+          await gotoPage(page, id);
+          if (PAGE_TITLE[id]) await page.waitForFunction((t) => { const h = document.querySelector('[data-guide="page-header"] h2'); return h && h.textContent.trim() === t; }, PAGE_TITLE[id], { timeout: 20000 }).catch(() => {});
+          await audit(page, store, meta("admin+" + id, { portal: true, page: id }));
+          const am = (name, ww, extra) => meta("admin+" + name, extra);
+          await deepStops(page, store, am, id, w);
+          await openedStates(page, store, am, id, w);
+        } catch (e) { note(`admin pass on ${id}: ${String(e.message || e).split("\n")[0].slice(0, 160)}`); drain(store); }
+      }
+      await gotoPage(page, "forecasts");   // the reload stop below resumes on the page the hash names: put it back where the walk left it
     }
     // a reload while signed in: "Signing you back in…" then the portal
     await page.reload({ waitUntil: "domcontentloaded" });

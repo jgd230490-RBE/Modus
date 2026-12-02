@@ -176,8 +176,9 @@ try {
   ok("DESK: under a site of two teams, each line names its team (never an id)",
      linesUnder(hA).map(x => norm(x.querySelector(".la-lm").textContent)).join(" | ") === "Small aggregate · WS1 · Harborough approach · Team 1 | Small aggregate · WS1 · Harborough approach · Team 2"
      && !/\bIPT ?\d\b/.test(el.textContent) && !/\bL00\d\b/.test(norm(el.querySelector('[data-rd-table="lookahead"]').textContent)));
+  // NARROWED 30 Nov 2026 (G1 card A15): the flag's words in full, "Days do not add up to the week"
   ok("⭐ DESK: ONE status a heading: the site's worst flag (laStatus over its lines' flags); a shortage never takes it, it is the second line",
-     norm(hA.querySelector("td.rd-status .row-st").textContent).startsWith("Days ≠ week") && norm(hA.querySelector("td.rd-status").textContent).includes("Short 100 t last week")
+     norm(hA.querySelector("td.rd-status .row-st").textContent).startsWith("Days do not add up to the week") && norm(hA.querySelector("td.rd-status").textContent).includes("Short 100 t last week")
      && norm(hC.querySelector("td.rd-status .row-st").textContent).startsWith("Not routed"), norm(hC.querySelector("td.rd-status").textContent));
   ok("DESK: \"n t out\" under a site's figures when it sends some out (a day and the week)",
      [...hC.querySelectorAll("td.la-site-n .la-sub")].map(x => norm(x.textContent)).join("|") === "80 t out|80 t out|80 t out|80 t out|80 t out|400 t out");
@@ -219,7 +220,8 @@ try {
   const kindTxt = (code) => norm(String((fl.querySelector(`[data-la-flag="${code}"]`) || {}).textContent || "").replace(/·/g, " · "));
   ok("FLAGS LINE: a dated flag says its day; an undated one does not",
      kindTxt("POUR_BAND").startsWith("Mixers in a no-delivery time, " + F.dayName(WD[3])) && kindTxt("POUR_BAND").includes("Tilton Viaduct site")
-     && kindTxt("DAYS_NE_WEEK") === "Days ≠ week · Harborough Compound", kindTxt("POUR_BAND") + " || " + kindTxt("DAYS_NE_WEEK"));
+     // NARROWED 30 Nov 2026 (G1 card A15): the flag's words in full
+     && kindTxt("DAYS_NE_WEEK") === "Days do not add up to the week · Harborough Compound", kindTxt("POUR_BAND") + " || " + kindTxt("DAYS_NE_WEEK"));
   ok("⭐ FLAGS LINE: the lines short last week come last and apart (\"Short last week · 1 line\"), never as a site's status",
      kindTxt("SHORTAGE") === "Short last week · 1 line" && [...fl.querySelectorAll("[data-la-flag]")].pop().getAttribute("data-la-flag") === "SHORTAGE", kindTxt("SHORTAGE"));
   w.__scrolled = [];
@@ -278,12 +280,17 @@ try {
   ok("⭐ PHONE: the day's figures, the fourth the day's SITES", figs.length === 4 && figs[3] === "3sites"
      && norm(pel.querySelector('[data-ph-fig="sites"] b').textContent) === "3", figs.join("|"));
   const pss = [...pel.querySelectorAll("[data-ph-site]")];
+  // NARROWED 30 Nov 2026 (L4 T35, T27 card 2, Q-F18): the FLAGGED sites first (L001 days do not add up, L003 not routed), then
+  // the rest (L002), each part in the server's order, under "Flagged first" and "The rest, in route order"
   ok("⭐ PHONE: the day is its sites in the server's order, each folded to start (no line drawn)",
-     pss.map(x => x.getAttribute("data-ph-site")).join("|") === "L001|L002|L003" && !pel.querySelector(".ph-line")
+     pss.map(x => x.getAttribute("data-ph-site")).join("|") === "L001|L003|L002" && !pel.querySelector(".ph-line")
+     && [...pel.querySelectorAll("[data-ph-grp]")].map(x => norm(x.textContent)).join("|") === "Flagged first|The rest, in route order"
+     && pel.querySelector('[data-ph-grp="rest"]').compareDocumentPosition(pss[2]) === 4 && pss[1].compareDocumentPosition(pel.querySelector('[data-ph-grp="rest"]')) === 4
      && pss.every(x => x.querySelector(".ph-site-b").getAttribute("aria-expanded") === "false"));
   ok("PHONE: a site row: its name and the day's tonnes; its status; loads · lines · \"t out\"",
-     norm(pss[2].querySelector(".ph-sn").textContent) === "Tilton Viaduct site" && norm(pss[2].querySelector(".ph-sf").textContent) === "170 t"
-     && norm(pss[2].querySelector(".ph-sm").textContent) === "9 loads · 3 lines · 80 t out", norm(pss[2].querySelector(".ph-sm").textContent));
+     // NARROWED 30 Nov 2026 (L4 T35): Tilton Viaduct site is flagged (not routed), so it is second now
+     norm(pss[1].querySelector(".ph-sn").textContent) === "Tilton Viaduct site" && norm(pss[1].querySelector(".ph-sf").textContent) === "170 t"
+     && norm(pss[1].querySelector(".ph-sm").textContent) === "9 loads · 3 lines · 80 t out", norm(pss[1].querySelector(".ph-sm").textContent));
   ok("PHONE: \"1 load\", never \"1 loads\"", !/\b1 loads\b/.test(pel.textContent));
   // NARROWED 26 Nov 2026 (John, "As recommended" to the Look-ahead batch page, Q3): ONE line as card c1 drew it: the week's state, then the SITES flagged; no short-lines count
   ok("⭐ PHONE: the note is the week's state, then the SITES flagged that day (no lines-short count)",
@@ -296,6 +303,10 @@ try {
      pel.querySelectorAll(".ph-line").length === 2 && norm(pel.querySelector(".ph-line .ph-l > span").textContent) === "From Kilby Ridge Quarry"
      && !!pel.querySelector(".ph-line dl.rd-dl"));
   ok("PHONE: one load on a line reads \"1 load\"", [...pel.querySelectorAll(".ph-line .ph-r small")].some(s => s.textContent === "1 load"));
+  // 30 Nov 2026 (L4 T35, T27 card 2): each line is a card carrying its own status (a shape and a word) outside its details
+  ok("🔴 (T35 card 2) PHONE: an opened site's lines are cards, each with its status shown before its details are opened",
+     [...pel.querySelectorAll(".ph-line")].every(c => c.classList.contains("ph-lcard") && !!c.querySelector(".ph-lst .row-st i") && c.querySelector("dl.rd-dl").hidden)
+     && norm(pel.querySelector(".ph-line .ph-lst").textContent).length > 0 && ![...pel.querySelectorAll(".ph-line dl.rd-dl dt")].some(d => norm(d.textContent) === "Status"));
   ph.done();
   const ph2 = mount(w.PhoneLookAhead, { meta: META, initialPage: pageOf({ flags: () => [], teamOnly: "North Team" }) });
   ok("PHONE: a team's page says \"North Team's lines only\" in the note", norm(ph2.el.querySelector("[data-ph-note]").textContent).startsWith("North Team's lines only"));
@@ -327,8 +338,9 @@ try {
      && dd.el.querySelectorAll("[data-la-daysum]").length === 1, norm([...dA.querySelectorAll("td.la-site-n")].pop().textContent));
   // the figure cells only: a line's details (the "By day" table, the "Days and week disagree" sentence) keep one decimal
   ok("⭐ CARD c1: a line's figures are WHOLE tonnes (170 … 160, 850 t; 5 … 25 t), never \"170.0\"",
-     [...dLines[0].querySelectorAll("td.num")].map(x => norm(x.childNodes[0] && x.textContent).replace(/days add to.*/, "").replace(/✎/g, "").trim()).join("|") === "170|170|170|170|160|850 t"
-     && [...dLines[1].querySelectorAll("td.num")].map(x => norm(x.textContent)).join("|") === "5|5|5|5|5|25 t"
+     // NARROWED 30 Nov 2026 (G1 card A16): every tonnes cell carries its unit (a day read "170" beside the week's "850 t")
+     [...dLines[0].querySelectorAll("td.num")].map(x => norm(x.childNodes[0] && x.textContent).replace(/days add to.*/, "").replace(/✎/g, "").trim()).join("|") === "170 t|170 t|170 t|170 t|160 t|850 t"
+     && [...dLines[1].querySelectorAll("td.num")].map(x => norm(x.textContent)).join("|") === "5 t|5 t|5 t|5 t|5 t|25 t"
      && !/\d\.0\b/.test([...dd.el.querySelectorAll('[data-rd-table="lookahead"] tbody td.num')].map(x => norm(x.textContent)).join(" | ").replace(/days add to [\d,.]+/g, "")),
      [...dLines[0].querySelectorAll("td.num")].map(x => norm(x.textContent)).join("|") );
   pressUnit(dd.el, "Loads");

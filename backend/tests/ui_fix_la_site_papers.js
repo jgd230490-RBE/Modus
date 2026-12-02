@@ -130,9 +130,10 @@ try {
      norm(hA.querySelector(".la-sn").textContent) === "Harborough Compound" && norm(hA.textContent).includes("Compound · 2 lines")
      && norm(hC.querySelector("[data-la-acct-site]").textContent).startsWith("2 of 3 delivered"), norm(hC.textContent));
   ok("⭐ LAST WEEK: \"n t short\" AMBER only where a row is past the share (short_flag); grey under it",
-     hA.querySelector("[data-la-acct-site]").getAttribute("data-la-acct-site") === "short" && !!hA.querySelector(".la-acct-short")
-     && norm(hA.querySelector(".la-acct-short").textContent) === "120 t short"
-     && hC.querySelector("[data-la-acct-site]").getAttribute("data-la-acct-site") === "quiet" && !hC.querySelector(".la-acct-short")
+     // NARROWED 30 Nov 2026 (G1 card A8): past the share it is the status chip (the warning's shape and its word), not amber words
+     hA.querySelector("[data-la-acct-site]").getAttribute("data-la-acct-site") === "short" && !!hA.querySelector("[data-la-acct-site] .row-st.rs-warn")
+     && norm(hA.querySelector("[data-la-acct-site] .row-st.rs-warn").textContent) === "120 t short"
+     && hC.querySelector("[data-la-acct-site]").getAttribute("data-la-acct-site") === "quiet" && !hC.querySelector("[data-la-acct-site] .row-st")
      && norm(hC.querySelector("[data-la-acct-site]").textContent).includes("20 t short"));
   ok("LAST WEEK: a site with nothing short says only \"n of m delivered\"",
      hB.querySelector("[data-la-acct-site]").getAttribute("data-la-acct-site") === "ok" && norm(hB.querySelector("[data-la-acct-site]").textContent) === "0 of 1 delivered");
@@ -146,8 +147,9 @@ try {
      hA.querySelector(".la-fold").getAttribute("aria-expanded") === "true" && hA.querySelector(".la-fold").getAttribute("aria-label") === "Fold Harborough Compound");
   ok("LAST WEEK: a heading of several rows keeps the pinned Action column (an empty .la-pin cell, so the pin stays opaque)",
      !!hA.querySelector("td.la-pin") && norm(hA.querySelector("td.la-pin").textContent) === "");
+  // REVERSED 30 Nov 2026 (L4 T35, T27 card 1, Q-A6): no row wash; the short row is marked for code only (data-la-short)
   ok("KEPT: the short row's amber wash; the Tonnes | Cost switch beside \"Open all · Fold all\"",
-     under(hA)[0].getAttribute("style").includes("rgba(217, 119, 6, 0.06)") || under(hA)[0].getAttribute("style").includes("rgba(217,119,6,.06)"));
+     under(hA)[0].getAttribute("data-la-short") === "1" && !/rgba\(217, ?119, ?6/.test(under(hA)[0].getAttribute("style") || ""));
   ok("KEPT: the Show switch and the folds on one bar", !!el.querySelector(".la-xbar [data-acct-show]") && !!el.querySelector('.la-xbar [data-la-folds="account"]'));
   ok("KEPT: an unreported actual's box is still there for the one-row site", !!hB.querySelector("input"));
   // fold one, then Fold all / Open all
