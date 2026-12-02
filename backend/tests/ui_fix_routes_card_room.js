@@ -96,7 +96,8 @@ ok("⭐ SRC: card 4: the haul road picker may shrink to its box and cuts a long 
    haul.includes('className="ro-pick border border-slate-200 rounded-lg px-2 py-1 text-[13px] bg-white disabled:opacity-40"')
    && html.includes(".ro-pick{min-width:0;flex:0 1 auto;max-width:100%;text-overflow:ellipsis;}")
    && haul.includes('<div className="flex items-center gap-2" style={{ minWidth: 0 }} data-haul-pick="1">')
-   && haul.includes('style={{ background: "var(--haul-text)", flex: "none" }}>Attach</button>'));
+   // NARROWED 30 Nov 2026 (L4 T33, T26 card 6): Attach is the sign-blue outline with the dashed haul sample; it still never shrinks
+   && haul.includes('className="btn-out btn-sm btn-haul" style={{ flex: "none" }}>Attach</button>'));
 ok("⭐ SRC: the settings' own tables scroll inside their boxes (a haul road attached, the closures list), never the column",
    haul.includes('<div className="overflow-x-auto mb-2" data-haul-table="1">')
    && /\{open && \(\s*\/\/[^\n]*\n\s*<div className="overflow-x-auto">\s*<table className="text-\[13px\] w-full mt-2">/.test(fnSrc("RouteRestrictions"))

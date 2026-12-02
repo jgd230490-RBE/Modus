@@ -648,7 +648,7 @@ async function simDom(){
      simCalls().length === 1 && simCalls()[0].url === `/api/sim/day?month=${thisMonth}&legs=1` && simCalls()[0].method === "GET"
      && !m.el.querySelector("details[data-sim]") && !!m.el.querySelector('[data-page="simulation"][data-sim="1"]'), JSON.stringify(calls));
   ok("SIM DOM: the page's header, the one tag and the i box (no chips)",
-     (m.el.querySelector('[data-guide="page-header"] h2') || {}).textContent === "Simulation" && (m.el.querySelector('[data-sim-tag]') || {}).textContent === "Planning view, not a record"
+     (m.el.querySelector('[data-guide="page-header"] h2') || {}).textContent === "Simulation" && (m.el.querySelector('[data-sim-tag]') || {}).textContent === "Planning view · not a record"   /* NARROWED 1 Dec 2026 (L4 T33, G5 card 33d) */
      && !!m.el.querySelector('button[aria-label="About: Simulation"]') && !m.el.querySelector(".sim-chip"));
   const lead = (m.el.querySelector("[data-sim-lead]") || {}).textContent || "";
   ok("⭐ SIM DOM: the day is drawn from the reply: the figures line, eleven gate rows, the three checks all ticked on one line",
@@ -1314,8 +1314,9 @@ async function configEstonianColumn(){
      // NARROWED 14 Oct 2026: the first column is "Vehicle" (the name), no longer "Vehicle (id)"
      ee.th.includes("Vehicle") && !ee.th.includes("Vehicle (id)") && ee.th.includes("Estonian") && ee.inputs === 2, JSON.stringify(ee));
   const gb = await mount("GB");
-  ok("CONFIG (11 Oct 2026 review): ...a GB tenant does not (the country rule stands), English column only",
-     gb.th.includes("English") && !gb.th.includes("Estonian") && gb.inputs === 1, JSON.stringify(gb));
+  // NARROWED 1 Dec 2026 (L4 T33, T26 card 2, Q-F10): the English name is typed in the first column ("Vehicle"), so no "English" header; still one name box
+  ok("CONFIG (11 Oct 2026 review): ...a GB tenant does not (the country rule stands), the name typed in the first column only",
+     gb.th[0] === "Vehicle" && !gb.th.includes("English") && !gb.th.includes("Estonian") && gb.inputs === 1, JSON.stringify(gb));
   const gbRead = await mount("GB", plannerAcc);
   ok("CONFIG (9 Nov 2026, card 10): ...a planner reads the table — the English column (a typing column) is left out",
      gbRead.th.includes("Vehicle") && !gbRead.th.includes("English") && gbRead.inputs === 0, JSON.stringify(gbRead));
@@ -2005,8 +2006,9 @@ async function abnormalDom(){
   // NARROWED 27 Oct 2026 (the final UI pass, card 1): one filled button for the forward step, the rest in the row's "⋯"; REVERSED: no ESDAL sheet
   const menuOf = (row) => [...row.querySelectorAll(".row-menu-list button")].map(b => b.textContent).join("|");
   ok("⭐ AL DOM: a planner's actions follow the server's transitions — the filled button is the forward step (Approve on a pending movement, Mark notified on an approved one), the menu holds Edit, Draw, the other steps, then Withdraw… and Delete…",
-     rowOf(p.el, "AL002").querySelector(".btn-pri").textContent === "Approve" && menuOf(rowOf(p.el, "AL002")) === "Edit|Draw the route|Withdraw…|Delete…"
-     && rowOf(p.el, "AL001").querySelector(".btn-pri").textContent === "Mark notified" && menuOf(rowOf(p.el, "AL001")) === "Edit|Draw the route again|Mark moved|Reopen|Withdraw…|Delete…"
+     // NARROWED 30 Nov 2026 (L4 T33, T26 card 1): a row's next step is a sign-blue OUTLINE (.btn-out), the one fill is the page's own
+     !rowOf(p.el, "AL002").querySelector(".btn-pri") && rowOf(p.el, "AL002").querySelector(".btn-out").textContent === "Approve" && menuOf(rowOf(p.el, "AL002")) === "Edit|Draw the route|Withdraw…|Delete…"
+     && rowOf(p.el, "AL001").querySelector(".btn-out").textContent === "Mark notified" && menuOf(rowOf(p.el, "AL001")) === "Edit|Draw the route again|Mark moved|Reopen|Withdraw…|Delete…"
      && !rowOf(p.el, "AL001").querySelector("button.link-btn") && rowOf(p.el, "AL001").querySelector(".row-menu summary").getAttribute("aria-label") === "More actions for Modular office units (4.6 m wide)"
      && !rowOf(p.el, "AL001").querySelector(".row-menu-note"), menuOf(rowOf(p.el, "AL001")));   // the fixture types no planner, so the menu has no note
   await act(async () => { rowOf(p.el, "AL002").querySelector("button.al-tri").dispatchEvent(new w.MouseEvent("click", { bubbles: true })); });
@@ -2105,7 +2107,7 @@ async function abnormalDom(){
   const t = await mount(TEAM_N);
   ok("⭐ AL DOM: a team login sees its own movement only, no Approve or Reopen (the planner's), Delete only while pending; its Settings card has no Fetch and no Add",
      !!rowOf(t.el, "AL002") && !rowOf(t.el, "AL001")
-     && !rowOf(t.el, "AL002").querySelector(".btn-pri") && menuOf(rowOf(t.el, "AL002")) === "Edit|Withdraw…|Delete…"   // NARROWED 27 Oct 2026: no forward step for a team login; the menu holds Edit, Withdraw…, Delete…
+     && !rowOf(t.el, "AL002").querySelector(".btn-pri") && !rowOf(t.el, "AL002").querySelector(".btn-out") && menuOf(rowOf(t.el, "AL002")) === "Edit|Withdraw…|Delete…"   // NARROWED 27 Oct 2026: no forward step for a team login; the menu holds Edit, Withdraw…, Delete…
      && !btns(t.el).includes("Update the bank holidays") && !btns(t.el).includes("Fetch now from gov.uk"));
   await act(async () => { byText(t.el, "button", "Plan an abnormal load").dispatchEvent(new w.MouseEvent("click", { bubbles: true })); });
   ok("AL DOM: a team login's form has the team locked to its own", t.el.querySelector('select[aria-label="Team"]').disabled && t.el.querySelector('select[aria-label="Team"]').value === "IPT1");

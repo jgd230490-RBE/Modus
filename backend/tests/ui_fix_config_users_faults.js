@@ -87,15 +87,17 @@ async function config(){
   for (const [who, acc, reader] of [["a planner", PLANNER, true], ["an admin login", ADMIN_LOGIN, false]]) {
     const m = await mount(w.ConfigPage, { meta: {}, who: "tester", access: acc });
     await tab(m, /^Costing · fuel$/);
-    const wm = m.el.querySelector('[data-ro-months="winter_months"]');
-    const chips = [...m.el.querySelectorAll("[data-fair-price-section] label")].filter(l => /bg-slate-800/.test(l.className));
+    // 2 Dec 2026: T33 (PR #365) drew the months through MonthPick, which says them as words for a reader (data-month-words):
+    // the same fault, fixed there too; this branch's own words gave way to it at the merge
+    const wm = m.el.querySelector('[data-months-box="winter_months"] [data-month-words]');
+    const chips = [...m.el.querySelectorAll("[data-fair-price-section] label.mo-pick")];
     if (reader) {
       ok("⭐ C(a): a reader reads the winter and thaw months as words, no month chips", !!wm && wm.textContent === "Jan, Feb, Dec"
-         && (m.el.querySelector('[data-ro-months="thaw_months"]') || {}).textContent === "Feb, Mar" && chips.length === 0, wm && wm.textContent);
+         && (m.el.querySelector('[data-months-box="thaw_months"] [data-month-words]') || {}).textContent === "Feb, Mar" && chips.length === 0, wm && wm.textContent);
       const pn = m.el.querySelector("[data-fuel-planner-note]");
       ok("⭐ C(b): a reader who can change the two fuel boxes is told so, in one line", !!pn && pn.textContent === "You can change these two. Each saves when you leave its box.");
     } else {
-      ok("C(a): an admin keeps the month chips to tick", !wm && chips.length === 5);
+      ok("C(a): an admin keeps the month chips to tick", !wm && chips.length === 24);
       ok("C(b): an admin gets no planner's line", !m.el.querySelector("[data-fuel-planner-note]"));
     }
     const vat = m.el.querySelector('[data-fuel-vat="inc"]');
@@ -117,7 +119,7 @@ async function config(){
   DOC.seasonal_restrictions = [{ name: "Thaw", months: [2, 3], restricted_vehicles: [], message: "x" }];
   const m = await mount(w.ConfigPage, { meta: {}, who: "tester", access: PLANNER });
   await tab(m, /^Seasonal restrictions$/);
-  const wm = m.el.querySelector('[data-ro-months="window"]');
+  const wm = m.el.querySelector('[data-month-words]');
   ok("⭐ C(a): a reader reads a window's months as words", !!wm && wm.textContent === "Feb, Mar" && !m.el.querySelector("[data-seasonal-none]"));
   await m.done();
 }
