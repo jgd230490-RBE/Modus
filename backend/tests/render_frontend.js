@@ -760,9 +760,12 @@ if (loaded) {
       ok("a field outside the contract is ignored: the same two note rows, nothing of it on the page",
         // 13 Oct 2026 (W6, narrowed): the note rows are details lines
         (gaSeg(uOut).match(/<dt>Waiting for approval<\/dt>/g) || []).length === 2 && !gaSeg(uOut).includes("not baked yet") && !gP.includes("unbaked"));
-      ok("🔴 without initialGates the panel renders nothing (the Dashboard's other render tests keep their shape); the footnote still names the read",
+      ok("🔴 without initialGates the panel renders only its loading frame (title, Month box, loading line: no table, no dials); the footnote still names the read",
         // 13 Oct 2026 (W3, narrowed): the footnote no longer names the read (the technical guide does; parse_frontend pins it)
-        !dSet.includes("data-gate-arrivals") && !dSet.includes("About: Gate arrivals") && !dNone.includes("data-gate-arrivals") && !dNone.includes("ga-table")
+        // NARROWED 2 Dec 2026 (L4 card T19 · 1): while the first read is out the panel draws its title row and a loading line at once
+        !dSet.includes('data-gate-arrivals="set"') && !dSet.includes('data-gate-arrivals="none"') && dSet.includes('data-gate-arrivals="loading"')
+        // (its title keeps its "i", as the card draws it: "About: Gate arrivals" is in the loading frame now)
+        && dSet.includes("gate arrivals…") && dSet.includes("About: Gate arrivals") && !dNone.includes('data-gate-arrivals="set"') && !dNone.includes("ga-table") && !dSet.includes("ga-dials")
         && !dSet.includes("<code>/api/gates/arrivals</code>") && dSet.includes("technical guide</a>"));
     }
     // ---- 14 Oct 2026 (bundle G, W7): CLP monitoring, from fixtures/clp_monitoring.json (test_clp.py writes it: Oct 2026, every
