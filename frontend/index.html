@@ -11488,11 +11488,14 @@ function cfgNotesOut(o){
   if(!o || typeof o !== "object") return o;
   const n = {}; Object.keys(o).forEach(k => { if(!cfgIsNote(k, o[k])) n[k] = cfgNotesOut(o[k]); }); return n;
 }
+// 2 Dec 2026: the keys keep the saved settings' ORDER (a note goes back where it sat, a new key after them) and a list's rows get
+// their notes back row by row: the page compares JSON text, so a moved key read as "unsaved changes" with nothing changed.
 function cfgNotesBack(edited, from){
+  if(Array.isArray(edited) && Array.isArray(from)) return edited.map((x, i) => cfgNotesBack(x, from[i]));
   if(!edited || typeof edited !== "object" || Array.isArray(edited) || !from || typeof from !== "object" || Array.isArray(from)) return edited;
   const n = {};
-  Object.keys(from).forEach(k => { if(cfgIsNote(k, from[k]) && !(k in edited)) n[k] = from[k]; });
-  Object.keys(edited).forEach(k => { n[k] = cfgNotesBack(edited[k], from[k]); });
+  Object.keys(from).forEach(k => { if(k in edited) n[k] = cfgNotesBack(edited[k], from[k]); else if(cfgIsNote(k, from[k])) n[k] = from[k]; });
+  Object.keys(edited).forEach(k => { if(!(k in n)) n[k] = cfgNotesBack(edited[k], from[k]); });
   return n;
 }
 const cfgScroll = (ro, name) => ro ? { className: "cfg-ro-box kb-scroll", tabIndex: 0, role: "region", "aria-label": name } : {};

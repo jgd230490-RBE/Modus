@@ -73,6 +73,13 @@ ok("🔴 2: the raw view leaves out the developers' notes ('_' keys holding word
      !!out && !("_note" in out) && !("_README" in out) && !!out.vehicles._default && out.vehicles._default.kg === 2 && !("_emissions_basis" in out.vehicles) && !("_note" in out.list[0])
      && !!back && back._note === "for developers" && back._README.length === 2 && back.vehicles._emissions_basis === "DESNZ" && back.vehicles.tipper.kg === 5,
      JSON.stringify(out));
+  // 2 Dec 2026 (l4-g5's question): the raw view typed into with nothing changed must give back the settings exactly, key for key in
+  // their order, a note inside a list's row included: the page compares JSON text, so a re-ordered key read as "unsaved changes"
+  const same = out ? JSON.parse(JSON.stringify(out)) : null;
+  const round = h && same ? h.cfgNotesBack(same, doc) : null;
+  ok("🔴 2: ...run: the raw view typed into with nothing changed gives back the settings exactly (the notes in their place, a list row's note kept), so no 'unsaved changes'",
+     !!round && JSON.stringify(round) === JSON.stringify(doc) && !!back && Object.keys(back.vehicles).join() === "_default,_emissions_basis,tipper" && back.list[0]._note === "x",
+     JSON.stringify(round));
 }
 ok("🔴 2/7: a note is a margin line — a 2 px rule at its left, no ground; a warning one is amber WORDS",
    css.includes(".note-line{border-left:2px solid var(--line-2);padding:2px 0 2px 10px;font-size:14px;color:var(--ink);margin:0 0 12px;}")
