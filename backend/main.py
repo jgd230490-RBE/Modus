@@ -25,6 +25,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 import conversions
+import fairprice   # 2 Dec 2026: /api/costing's summary.fair
 import counting    # 9 Nov 2026 (v2.1 2.1-11b): the organisation's movement count
 import db
 import route_compare  # 29 Oct 2026: the route options compared (a study read, admin)
@@ -2611,8 +2612,12 @@ def _costing_payload():
     s = costing.settings(use_cache=False)
     country = fuel.norm_country(s["fuel"].get("country"))
     idx = fuel.get_index(country)
-    out = {"target": s["target"], "fuel": s["fuel"], "index": fuel.state(country),
-           "summary": costing.summary(idx)}
+    summ = costing.summary(idx)
+    # 2 Dec 2026 (found in passing in T38): Config's "In use now (saved)" line reads summary.fair, which this read never
+    # carried, so the line never showed: the fair price's saved coefficients and the price it is worked from
+    summ["fair"] = fairprice.summary(fairprice.params(conversions.load_factors()), fairprice.fair_index(summ),
+                                     ex_vat=summ.get("fair_index_ex_vat"))
+    out = {"target": s["target"], "fuel": s["fuel"], "index": fuel.state(country), "summary": summ}
     return out
 
 
