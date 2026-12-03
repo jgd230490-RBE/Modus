@@ -1037,10 +1037,18 @@ _main_src = open(os.path.join(BACKEND, "main.py"), encoding="utf-8").read()
 # NARROWED 31 Oct 2026 (task 4c PR 3, the approved pictures mockup): the two files the server takes are the site layout's
 # drawing (/api/site-layouts/read) and a pinned picture (/api/locations/{id}/site-layout/pictures), each the raw body,
 # each read in a stream capped at 10 MB — still no form and no multipart.
+# NARROWED 3 Dec 2026 (CLP builder T2, John's yes to the signed-copy mockup): a THIRD file, a CLP issue's signed copy
+# (/api/clp/documents/{clp_id}/issues/{issue_no}/signed), the raw body, read in a stream capped at clp_files.MAX_BYTES
+# (10 MB) — still no form and no multipart; the first two stay pinned as before.
 _s1 = _main_src.find("request.stream()")
 _s2 = _main_src.find("request.stream()", _s1 + 1)
-ok("⭐ ...the only files the server takes are a site layout's drawing and a pinned picture, each the raw body, capped at 10 MB",
-   _main_src.count("request.stream()") == 2 and '@app.post("/api/site-layouts/read")' in _main_src
+_s3 = _main_src.find("request.stream()", _s2 + 1)
+ok("⭐ ...the only files the server takes are a site layout's drawing, a pinned picture and a CLP's signed copy, each the raw body, capped at 10 MB",
+   _main_src.count("request.stream()") == 3
+   and '@app.post("/api/clp/documents/{clp_id}/issues/{issue_no}/signed")' in _main_src
+   and _s3 > _main_src.index('@app.post("/api/clp/documents/{clp_id}/issues/{issue_no}/signed")')
+   and "if len(buf) > clp_files.MAX_BYTES:" in _main_src
+   and _main_src.count("request.stream()") == 3 and '@app.post("/api/site-layouts/read")' in _main_src
    and '@app.post("/api/locations/{location_id}/site-layout/pictures")' in _main_src
    and _s1 > _main_src.index('@app.post("/api/site-layouts/read")')
    and _s2 > _main_src.index('@app.post("/api/locations/{location_id}/site-layout/pictures")')
