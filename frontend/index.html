@@ -419,6 +419,18 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .sl-demo-on-map{position:absolute;top:10px;left:10px;z-index:3;}
   .row-menu-list{position:absolute;right:0;top:32px;z-index:20;min-width:220px;background:var(--popover-bg);color:var(--popover-fg);border:1px solid var(--popover-line);border-radius:6px;padding:6px;box-shadow:var(--float-shadow);text-align:left;white-space:nowrap;}
   .row-menu-list button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--popover-fg);font:inherit;font-size:14px;padding:7px 10px;border-radius:6px;cursor:pointer;}
+  /* 3 Dec 2026 (CLP builder T2): the signed copy's line under an issue in the Document history (own look: an outline for
+     the row's next step, a link for the file, a margin line for a refusal, no box and no tint) */
+  [data-clp-history] tr.sc-main td{border-bottom:0 !important;}
+  [data-clp-history] tr.sc-sub td{padding-top:0 !important;font-size:13px;}
+  [data-clp-history] td.sc-acts{white-space:nowrap;}
+  [data-clp-history] td.sc-acts .row-menu{display:inline-block;margin-left:6px;vertical-align:middle;}
+  .sc-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;}
+  .sc-cap{color:var(--muted);}
+  [data-clp-history] tr.sc-sub .link-btn{font-size:13px;min-height:24px;}
+  .sc-ring{display:inline-block;width:9px;height:9px;border:2px solid var(--muted);border-radius:50%;box-sizing:border-box;}
+  .sc-err{border-left:2px solid var(--bad-text);padding:2px 0 2px 10px;margin-top:6px;display:flex;gap:8px;align-items:baseline;}
+  .sc-err i{display:inline-block;width:8px;height:8px;background:var(--bad-text);flex:none;transform:translateY(-1px);}
   .row-menu-list button:hover{background:rgba(255,255,255,.06);} .row-menu-list button:disabled{opacity:.5;}
   .row-menu-list [style*="var(--red)"],.row-menu-list .text-\[color\:var\(--red\)\]{color:var(--popover-red) !important;}   /* 30 Nov 2026 (L4 T32, T26 card 9a): the ink panel's red items (Reject, Withdraw, Delete) in the panel's own red, 5.9 : 1 on the ink panel in every look; the page red was 3.37 : 1 there */
   /* 8 Nov 2026 (task 2.1-10): the Look-ahead's Supplier orders list — one row a supplier, PDF and XLSX at the right */
@@ -7220,6 +7232,12 @@ function ClpPage({ access }){
   const [note, setNote] = useState(null);
   const [folds, setFolds] = useState({});        // 9 Nov 2026 (card 11): a place's team CLPs opened or folded by hand
   const headRef = useRef(null);
+  // 3 Dec 2026 (CLP builder T2, mockup notes/clp-signed-copy-mockup-1202, John: "Yes, as recommended"): the signed copy
+  // kept beside an issue, in the Document history. Planners and admins only (a team's history carries no `signed`)
+  const [scBusy, setScBusy] = useState(null);     // the issue whose signed copy is being added
+  const [scErr, setScErr] = useState(null);       // { no, text }: the last refusal, under its own issue
+  const scFile = useRef(null);                    // the one hidden file box
+  const scFor = useRef(null);                     // the issue the file box was opened for
   useEffect(() => {
     let live = true;
     fetch(`${API}/clp/documents`).then(okJSON).then(d => { if(live){ setData(d); setErr(""); } })
@@ -7299,9 +7317,41 @@ function ClpPage({ access }){
       + ((rs.skipped || []).length ? ` ${(rs.skipped || []).map(x => x.group_name).join(" and ")} already had it.` : "");
   };
   const openHistory = (c) => {
-    setPanel({ kind: "history", clp: c }); setPv(null);
+    setPanel({ kind: "history", clp: c }); setPv(null); setScErr(null);
     fetch(`${API}/clp/documents/${encodeURIComponent(c.id)}/history`).then(okJSON).then(setPv)
       .catch(e => setPv({ problem: errSay("The history did not load.", e) }));
+  };
+  // T2: add (or replace, Q4: no ask) the signed copy. The ask comes after the file is picked, and only when the issue has
+  // gone to a client group (Q2): they see it at once and it stays
+  const scMB = (n) => `${Math.max(0.1, Math.round((n || 0) / 104857.6) / 10).toFixed(1)} MB`;
+  const scPick = (no) => {
+    setScErr(null); scFor.current = no;
+    if(scFile.current){ scFile.current.value = ""; scFile.current.click(); }
+  };
+  const scUpload = async (file) => {
+    const c = panel && panel.clp, no = scFor.current;
+    if(!file || !c || !no) return;
+    if(pv && pv.file_max && file.size > pv.file_max){ setScErr({ no, text: "The signed copy was not added. It is over 10 MB." }); return; }
+    const sentTo = (pv && pv.sent && pv.sent[String(no)]) || [];
+    if(sentTo.length && !window.confirm(`Add the signed copy of Issue ${no}?\n\n${sentTo.join(" and ")} ${sentTo.length === 1 ? "has" : "have"} Issue ${no}. They see this file at once, and it cannot be replaced or removed.`)) return;
+    setScBusy(no); setScErr(null);
+    try {
+      const r = await fetch(`${API}/clp/documents/${encodeURIComponent(c.id)}/issues/${no}/signed?name=${encodeURIComponent(file.name)}`,
+        { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: file });
+      if(!r.ok) throw await errFrom(r);
+      setPv(await fetch(`${API}/clp/documents/${encodeURIComponent(c.id)}/history`).then(okJSON));
+    } catch(e){ setScErr({ no, text: errSay("The signed copy was not added.", e) }); }
+    setScBusy(null);
+  };
+  const scRemove = async (no) => {
+    const c = panel && panel.clp;
+    if(!c || !window.confirm(`Remove the signed copy of Issue ${no}?\n\nThe file goes. Issue ${no}'s own file stays.`)) return;
+    setScErr(null);
+    try {
+      const r = await fetch(`${API}/clp/documents/${encodeURIComponent(c.id)}/issues/${no}/signed`, { method: "DELETE" });
+      if(!r.ok) throw await errFrom(r);
+      setPv(await fetch(`${API}/clp/documents/${encodeURIComponent(c.id)}/history`).then(okJSON));
+    } catch(e){ setScErr({ no, text: errSay("The signed copy was not removed.", e) }); }
   };
   const save = () => {
     const c = panel.clp, f = form;
@@ -7472,14 +7522,30 @@ function ClpPage({ access }){
         : !(pv.issues || []).length ? <p className="text-sm text-slate-500">No issue yet.</p> : (
         <div className="overflow-x-auto"><table className="tbl">
           <thead><tr><th scope="col">Issue</th><th scope="col">Date</th><th scope="col">Sent by</th><th scope="col">Approved by</th><th scope="col">What changed</th><th scope="col"><span className="sr-only">Download</span></th></tr></thead>
-          <tbody>{pv.issues.map(i => (
-            <tr key={i.no}><td className="tabular-nums">{i.no}</td><td>{clpDay(i.date)}</td><td>{i.sent_by || "—"}</td><td>{i.approved_by || "—"}</td>
+          <tbody>{pv.issues.map(i => { const sc = pv.signed ? (pv.signed[String(i.no)] || null) : undefined;
+            return <React.Fragment key={i.no}>
+            <tr className={sc !== undefined ? "sc-main" : undefined}><td className="tabular-nums">{i.no}</td><td>{clpDay(i.date)}</td><td>{i.sent_by || "—"}</td><td>{i.approved_by || "—"}</td>
               <td style={{ whiteSpace: "normal", minWidth: 260 }}>{i.words}</td>
-              <td><button type="button" className="btn-sec" style={{ width: "auto", height: "auto", padding: "4px 10px" }} aria-label={`Download Issue ${i.no}`}
-                onClick={() => download(panel.clp, `issues/${i.no}.docx`, "The issue did not download.")}>Download</button></td></tr>))}</tbody>
+              <td className="sc-acts"><button type="button" className="btn-sec" style={{ width: "auto", height: "auto", padding: "4px 10px" }} aria-label={`Download Issue ${i.no}`}
+                onClick={() => download(panel.clp, `issues/${i.no}.docx`, "The issue did not download.")}>Download</button>
+                {sc && !sc.fixed && <RowMenu name={`the signed copy of Issue ${i.no}`}>
+                  <button type="button" onClick={() => scPick(i.no)}>Replace the signed copy…</button>
+                  <button type="button" style={{ color: "var(--red)" }} onClick={() => scRemove(i.no)}>Remove the signed copy…</button></RowMenu>}</td></tr>
+            {sc !== undefined && <tr className="sc-sub" data-clp-signed={i.no}><td></td><td colSpan={5}>
+              {scBusy === i.no ? <span className="sc-line" role="status"><span className="sc-ring" aria-hidden="true"></span><span>Adding the signed copy…</span></span>
+                : sc ? <span className="sc-line"><button type="button" className="link-btn" aria-label={`Download the signed copy of Issue ${i.no} (${sc.type_word})`}
+                    onClick={() => download(panel.clp, `issues/${i.no}/signed`, "The signed copy did not download.")}>Signed copy ({sc.type_word})</button>
+                    <span className="sc-cap">{scMB(sc.size)} · {sc.replaced ? "replaced" : "added"} {clpDay(sc.at)}{sc.by ? ` by ${sc.by}` : ""}{(sc.sent_to || []).length ? ` · sent to ${sc.sent_to.join(" and ")}` : ""}</span></span>
+                : <span className="sc-line"><button type="button" className="btn-out btn-sm" disabled={scBusy !== null} onClick={() => scPick(i.no)}
+                    aria-label={`Add the signed copy of Issue ${i.no}`}>Add the signed copy</button></span>}
+              {scErr && scErr.no === i.no && <div className="sc-err" role="alert"><i aria-hidden="true"></i><span>{scErr.text}</span></div>}
+            </td></tr>}
+            </React.Fragment>; })}</tbody>
         </table></div>
       )}
-      <p className="text-[13px] text-slate-500 mt-2">Download gives back the file exactly as approved.</p>
+      {pv && pv.signed && <input type="file" ref={scFile} hidden data-clp-signed-file="1" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        onChange={e => scUpload(e.target.files && e.target.files[0])} />}
+      <p className="text-[13px] text-slate-500 mt-2">Download gives back the file exactly as approved.{pv && pv.signed && pv.files_used > 0 ? ` Your organisation's files: ${scMB(pv.files_used)} of ${Math.round(pv.files_max / 1048576)} MB.` : ""}</p>
       <button type="button" className="btn-sec mt-2" onClick={close}>Close</button>
     </div>
   );
@@ -8673,18 +8739,19 @@ function ReviewPage({ role }){
       .finally(() => setBusy(false));
   };
   const post = (path, body, what, done) => send("POST", path, body, what, done, true);
-  const download = async (no) => {
+  // 3 Dec 2026 (CLP builder T2, Q1): `signed` downloads the signed copy the contractor kept beside the issue
+  const download = async (no, signed) => {
     setMsg(null);
     try {
-      const r = await fetch(`${API}/review/clps/${encodeURIComponent(open.id)}/issues/${no}.docx`);
+      const r = await fetch(`${API}/review/clps/${encodeURIComponent(open.id)}/issues/${no}${signed ? "/signed" : ".docx"}`);
       if(!r.ok) throw await errFrom(r);
       const blob = await r.blob();
       const fm = (r.headers.get("content-disposition") || "").match(/filename="([^"]+)"/);
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob); a.download = fm ? fm[1] : `CLP Issue ${no}.docx`;
+      a.href = URL.createObjectURL(blob); a.download = fm ? fm[1] : `CLP Issue ${no}${signed ? " signed" : ".docx"}`;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    } catch(e){ setMsg({ ok: false, text: errSay("The issue did not download.", e) }); }
+    } catch(e){ setMsg({ ok: false, text: errSay(signed ? "The signed copy did not download." : "The issue did not download.", e) }); }
   };
   const group = (list && list.group_name) || role.group_name || role.label || "";
   const scheme = rvScheme((list && list.scheme) || TENANT.name) || "the contractor";
@@ -8713,6 +8780,9 @@ function ReviewPage({ role }){
           <button type="button" className="btn-sec" style={{ width: "auto", height: "auto", padding: "6px 12px" }} onClick={() => download(n)} data-review-download={n}>⤓ Download Issue {n} (Word)</button>
           <span className="text-[13px] text-slate-500">Sent {clpDay(L.sent_at)}{L.sent_by ? ` by ${L.sent_by}` : ""}{L.note ? <> · “{L.note}”</> : null}</span>
         </div>
+        {L.signed && <div className="flex flex-wrap items-center gap-2 mb-3 text-[13px]" data-review-signed={n}>
+          <button type="button" className="btn-sec" style={{ width: "auto", height: "auto", padding: "6px 12px" }} onClick={() => download(n, true)}>⤓ Download the signed copy ({L.signed.type_word})</button>
+          <span className="text-slate-500">Added by the contractor after Wayscope issued the plan.</span></div>}
         <div className="card p-4 mb-4 rv-decide" data-review-decision="1">
           <h3 className="clp-h3" style={{ marginTop: 0 }}>Your decision on Issue {n}</h3>
           <p className="mb-3"><RowStatus word={rvDecision(L.state, L.by, L.at)} tone={RV_STATE[L.state] ? RV_STATE[L.state][1] : "none"} more={0} /></p>

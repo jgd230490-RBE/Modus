@@ -868,10 +868,18 @@ for (const banned of ["FormData(", "multipart/form-data"]) {
   const _sd0 = code.indexOf("function SiteLayoutDraw(");
   const _sd1 = code.indexOf("\nfunction ", _sd0 + 10);
   const _sdBody = _sd0 < 0 ? "" : code.slice(_sd0, _sd1);
+  // NARROWED 3 Dec 2026 (CLP builder T2, approved mockup notes/clp-signed-copy-mockup-1202): a FOURTH, the CLP Document
+  // history's "Add the signed copy" (a PDF or a Word file kept beside an issue; planners and admins), sent the same way:
+  // the file itself as the body, no FormData.
+  const _cp0 = code.indexOf("function ClpPage(");
+  const _cp1 = code.indexOf("\nfunction ", _cp0 + 10);
+  const _cpBody = _cp0 < 0 ? "" : code.slice(_cp0, _cp1);
   for (const banned of ['type="file"', ".files["]) {
-    ok(`no upload path: ${banned} appears only in the organisation file chooser, the site layout's drawing chooser and the drawing tools' picture chooser`,
-       code.split(banned).length - 1 === 3 && _ofBody.includes(banned) && _slBody.includes(banned) && _sdBody.includes(banned));
+    ok(`no upload path: ${banned} appears only in the organisation file chooser, the site layout's drawing chooser, the drawing tools' picture chooser and the CLP's signed copy`,
+       code.split(banned).length - 1 === 4 && _ofBody.includes(banned) && _slBody.includes(banned) && _sdBody.includes(banned) && _cpBody.includes(banned));
   }
+  ok("...the signed copy goes as the body to /issues/{n}/signed (no FormData)",
+     _cpBody.includes('/issues/${no}/signed?name=${encodeURIComponent(file.name)}`') && _cpBody.includes('{ method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: file }'));
   ok("...the picture goes as the body to /site-layout/pictures (no FormData)",
      _sdBody.includes("/site-layout/pictures?${q}`") && _sdBody.includes('{ method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: f }')
      && !code.includes("FormData"));
@@ -4902,7 +4910,8 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
   // NARROWED 5 Nov 2026 (group 6): 16 — + each concern's "⋯" (Open, Reopen, Delete the personal details…)
   ok("⭐ 27 Oct: the '⋯' on six tables — Abnormal loads (with its note), Routes, Zones, the gates list, the logins, the demo leads, the teams",
      // NARROWED 30 Nov 2026 (L4 T33, T26 card 8): 16 -> 20, Delete moved into a ⋯: a concern's personal details, a CLP note, a reviewer's task and note
-     menus.length === 20 && src.includes("<RowMenu name={`the personal details of ${one.id}`}>") && src.includes("<RowMenu name={`the note by ${n.by}, ${clpWhen(n.at)}`}>")
+     // NARROWED 3 Dec 2026 (CLP builder T2): 20 -> 21, a signed copy's Replace / Remove (red, last) beside its issue's Download
+     menus.length === 21 && src.includes("<RowMenu name={`the signed copy of Issue ${i.no}`}>") && src.includes("<RowMenu name={`the personal details of ${one.id}`}>") && src.includes("<RowMenu name={`the note by ${n.by}, ${clpWhen(n.at)}`}>")
      && src.includes("<RowMenu name={`the task ${x.words.slice(0, 60)}`}>") && src.includes("<RowMenu name={`your note of ${clpWhen(x.at)}`}>")
      && src.includes("<RowMenu name={c.id}>") && src.includes("<RowMenu name={p.name}>") && src.includes("<RowMenu name={g.name}>") && src.includes("<RowMenu name={x.words.slice(0, 60)}>") && src.includes('<RowMenu name={c.name + " · " + teamWord(c)}>') && src.includes("<RowMenu name={p.place || p.id}>") && src.includes("<RowMenu name={g.routeId} note={`Submitted by ") && src.includes("<RowMenu name={m.name} note={m.created_by ?") && src.includes("<RowMenu name={r.id}>") && src.includes("<RowMenu name={z.name || z.id}>")
      && src.includes("<RowMenu name={g.name || g.id}>") && (src.match(/<RowMenu name=\{u\.name\}>/g) || []).length === 3 && src.includes("<RowMenu name={t.label}>"), String(menus.length));

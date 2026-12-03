@@ -241,7 +241,7 @@ def history_extra(clp_id, acc):
         return {}
     return {"signed": {str(k): v for k, v in signed_for(clp_id).items()},
             "sent": {str(k): v for k, v in sent_issues(clp_id).items()},
-            "files_used": used_bytes(), "files_max": LIMITS["org_bytes"]}
+            "files_used": used_bytes(), "files_max": LIMITS["org_bytes"], "file_max": LIMITS["file_bytes"]}
 
 
 # --------------------------------------------------------------------------- #

@@ -656,7 +656,9 @@ REV = open(os.path.join(BACKEND, "clp_reviews.py"), encoding="utf-8").read().spl
 REV = "\n".join(l for l in REV.splitlines() if not l.strip().startswith("#"))
 _review_eps = re.findall(r'@app\.(?:get|post|patch|delete)\("/api/review/[^"]*"\)\ndef (\w+)\(([^)]*)\):\n((?:    .*\n|\n)+?)(?=\n\S|\Z)', MAIN)
 # NARROWED 31 Oct 2026 (PR 3d): + the reviewer's task add / change / delete and their own note's delete
-ok("11. nine review endpoints", len(_review_eps) == 9, str([e[0] for e in _review_eps]))
+# NARROWED 3 Dec 2026 (CLP builder T2, Q1): + the signed copy of an issue sent to the group (one read) — ten
+ok("11. ten review endpoints", len(_review_eps) == 10 and "review_clp_signed" in [e[0] for e in _review_eps],
+   str([e[0] for e in _review_eps]))
 ok("11. 🔴 every review endpoint takes the reviewer and never the staff access",
    all("_require_reviewer()" in body and "_require_access" not in body and "access.current" not in body
        for _n, _a, body in _review_eps))
