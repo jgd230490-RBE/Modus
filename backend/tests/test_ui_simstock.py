@@ -222,10 +222,14 @@ ok("2. a failed read opens on this month as before", ".catch(() => { if(live) se
 # template literal the full-screen bar shares), so the same sentence may read "${peak.name}"; the words are unchanged.
 ok("2. the headline comes first, from the reply's own peak, in the sentence the card drew",
    "simPeak(D, site)" in sim_page and ("waiting at {peak.name} at {simHM(peak.at)}" in sim_page
-                                      or ("waiting at ${peak.name} at ${simHM(peak.at)}" in sim_page and "<b>{headWords}</b>" in sim_page))
+                                      or ("waiting at ${peak.name} at ${simHM(peak.at)}" in sim_page and "<b>{headWords}</b>" in sim_page)
+                                      # NARROWED 2 Dec 2026 (L4 T40 finding 2): a picked site's name may follow the peak's
+                                      or ("waiting at ${peak.name}${peakAt} at ${simHM(peak.at)}" in sim_page and "<b>{headWords}</b>" in sim_page))
    and "the busiest point of this day." in sim_page
    and sim_page.index('data-sim-head="queue"') < sim_page.index('data-sim-lead="1"'))
-ok("2. no queue: one line says so and offers the busiest day", 'data-sim-head="none"' in sim_page and "Nothing queues on this day (" in sim_page
+# NARROWED 2 Dec 2026 (L4 T40 finding 2): the words name a picked site ("Nothing queues at <site> on this day (")
+ok("2. no queue: one line says so and offers the busiest day", 'data-sim-head="none"' in sim_page
+   and ("Nothing queues on this day (" in sim_page or ("`Nothing queues${siteIn} on this day (${D.label}).`" in sim_page and 'data-sim-head="none">{noneWords}' in sim_page))
    and "Show the busiest day (" in sim_page and 'data-sim-busiest="1"' in sim_page)
 ok("2. the clock opens at the busiest point", "startAt={peak ? peak.at : null}" in sim_page and "useState(() => (startAt != null" in html)
 ok("2. the scale and the period are named apart", ">Scale</span>" in sim_page and "Which month <select" in sim_page and "Which week <select" in sim_page and "Which day <select" in sim_page)
@@ -250,7 +254,8 @@ stock = html[st0:st1]
 ok("4. Stockpiles opens on the pile with the earliest problem", "firstProblem" in stock and "stockProblem(a).from < stockProblem(b).from" in stock and "|| firstProblem || stockList[0]" in stock)
 # NARROWED 1 Dec 2026 (L4 T33, G5 card 33a): the dot became the one status chip (RowStatus, a square or a diamond and a word); the sp-dot rules went
 ok("4. each tab with a problem carries a status shape and a word", 'data-stock-tab-flag={pr.kind}' in stock and '"Over" : "Runs out"' in stock and '<RowStatus tone={bad ? "bad" : "warn"} word={word} />' in stock and "sp-dot-bad" not in stock and "sp-dot-warn" not in stock)
-ok("4. the headline names how long it stays over", "Goes over capacity in the week of" in stock and "and stays over for" in stock and "stockOverWeeks(sp)" in stock)
+# NARROWED 2 Dec 2026 (L4 T40 finding 3): one run "stays over", more than one "is over … in all" (every week counted)
+ok("4. the headline names how long it stays over", "Goes over capacity in the week of" in stock and ("and stays over for" in stock or '" and stays over"' in stock) and "stockOverWeeks(sp)" in stock)
 ok("4. one number format: boxes show 11 000, typing is read with the spaces out",
    "const stockTxt =" in html and "const stockNum = (v) => numOr(String(v == null ? \"\" : v).replace(/\\s+/g, \"\"), NaN);" in html
    and "value={draft[k] ?? stockTxt(v)}" in stock and "defaultValue={stockTxt(v)}" in stock and "String(Math.round(v * 10) / 10)" not in stock)

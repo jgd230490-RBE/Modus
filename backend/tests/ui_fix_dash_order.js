@@ -92,17 +92,20 @@ ok("🔴 the old layout's named areas are gone (no 'demand progress top')", !/gr
 ok("⭐ THIS MONTH: a plugin draws a dashed hairline through this month's column; fitChartConfig adds it and inks the month's label",
    /\nconst NOW_MARK = \{ id: "nowMark", afterDatasetsDraw\(chart, _args, opts\)\{/.test(code) && code.includes("function fitChartConfig(config, vw, light){")
    && code.includes("config = { ...config, plugins: [...(config.plugins || []), NOW_MARK] };"));
-ok("⭐ ...on the three key charts of the working view only: never on the big screen, never on Cost over time",
+// REVERSED 2 Dec 2026 (L4 card T19 · 10, John's Q-F26 "as recommended"): Cost over time is marked too (one rule for every
+// monthly chart of the working view); still never on the big screen
+ok("⭐ ...on the three key charts and Cost over time in the working view: never on the big screen",
    code.includes("const keyMark = wall ? {} : { nowMark: { i: dcCur } };")
-   && (dash.match(/\.\.\.keyMark \}/g) || []).length === 3 && at("const costCfg") > 0
-   && !dash.slice(at("const costCfg"), dash.indexOf("\n  const ", at("const costCfg") + 10)).includes("keyMark") && !/function WallSection[\s\S]{0,4000}keyMark/.test(code));
+   && (dash.match(/\.\.\.keyMark \}/g) || []).length === 4 && at("const costCfg") > 0
+   && dash.slice(at("const costCfg"), dash.indexOf("\n  const ", at("const costCfg") + 10)).includes("...named, ...keyMark }") && !/function WallSection[\s\S]{0,4000}keyMark/.test(code));
 ok("...this month is worked out ONCE for the charts and the figures (dcNow, dcCur), before the charts",
    (dash.match(/const dcNow = /g) || []).length === 1 && (dash.match(/const dcCur = /g) || []).length === 1 && at("const dcCur = ") < at("const demandCfg"));
 ok("...the copied / downloaded picture draws the mark in its own light ink (drawChartLight asks fitChartConfig for light)",
    /function drawChartLight\(config, w, h\)\{[\s\S]{0,800}fitChartConfig\(config, [\s\S]{0,120}?, true\);/.test(code));
 ok("⭐ SERIES NAMES: the three key charts name their series at the right on the big screen only (a third of the line is too narrow); Cost keeps its names",
    code.includes("const keyNamed = wall ? named : {};") && (dash.match(/\.\.\.keyNamed, \.\.\.keyMark \}/g) || []).length === 2
-   && (dash.match(/\.\.\.named \}/g) || []).length === 1);
+   // NARROWED 2 Dec 2026 (L4 card T19 · 10): Cost keeps its names, now followed by this month's mark
+   && (dash.match(/\.\.\.named, \.\.\.keyMark \}/g) || []).length === 1);
 ok("THE BIG SCREEN is not this task's: DASH_SECTIONS, WallSection and the wall's figures are still there",
    /\nconst DASH_SECTIONS = /.test(code) && /\nfunction WallSection\(/.test(code) && /\nfunction CarbonTargetLine\(/.test(code) && code.includes("function ctCellsTarget("));
 

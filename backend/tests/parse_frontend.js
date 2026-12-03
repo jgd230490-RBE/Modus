@@ -988,9 +988,12 @@ ok("a blank speed is sent as null, not zero", code.includes('? Math.round(Number
 // NARROWED 22 Oct 2026 (UI fix 7, the user: "i dont want to much wording. and no info about api or backend stuff"): one line each on the screen, the HERE reasoning in the technical guide
 ok("the speed field explains that HERE will not take a custom speed",
   src.includes("Time on this road = its length ÷ this speed. Blank = not set.") && !src.includes("will not accept a custom speed") && _tg.includes("HERE's own timing stands"));
+// REVERSED 2 Dec 2026 (L4 T42, data pages finding 9): the mode in plain words ("splice" / "via" are the router's terms; the stored values stay)
 ok("the mode field says which failure mode is invisible",
-  src.includes("Splice if the road is not on the map yet; Via if it is. Not sure: Splice.") && !src.includes("wrong without warning") && _tg.includes("wrong without warning"));
-ok("splice is named as the default", src.includes("Default (splice)"));
+  src.includes("Follow the drawing if the road is not on the map yet; follow the map if it is. Not sure: the drawing.") && !src.includes("Not sure: Splice.") && !src.includes("wrong without warning") && _tg.includes("wrong without warning"));
+ok("splice is named as the default, in plain words", src.includes("Default (follow the drawing)") && !src.includes("Default (splice)")
+   && src.includes('const HAUL_MODE_WORD = { splice: "Follow the drawing", via: "Follow the map" };')
+   && src.includes('(HAUL_MODE_WORD[z.haul_mode || "splice"] || HAUL_MODE_WORD.splice)') && !src.includes('(z.haul_mode || "splice")}'));
 
 // NARROWED 22 Oct 2026 (UI fix 7, the user: "i dont want to much wording. and no info about api or backend stuff")
 ok("the panel says a haul road does nothing until it is attached",
@@ -1399,7 +1402,20 @@ ok("🔴 no KPI figure is truncated: no `truncate` on a Fig, the value is nowrap
 ok("millions print compact (bigNum) with the exact figure in the info box",
   /const bigNum = /.test(src) && _dbBody.includes("bigNum(K.totT)") && _dbBody.includes("value: `Exactly ${grp(K.totT)} t`"));
 ok("the four KPI groups: Delivered to date · Volume · Cost · Carbon",
-  ['title="Delivered to date"', 'title="Volume"', 'title="Cost"', 'title="Carbon"'].every(t => _dbBody.includes(t)));
+  // NARROWED 2 Dec 2026 (L4 card T19 · 2): the Delivered group's title carries the cut's date ("to 22 Nov"), so it is a node
+  ['title={<>Delivered to date{K.deliveredPct != null && <span className="fig-group-d"> to {K.cutWords}</span>}</>}', 'title="Volume"', 'title="Cost"', 'title="Carbon"'].every(t => _dbBody.includes(t)));
+// 2 Dec 2026 (L4 cards T19 · 2 and 5): Delivered to date on ONE dated basis, the third share set apart, figures in ink
+ok("⭐ L4 T19 · 2: tonnes moved count to the same cut as the share beside them (actualToCut, 'reported to <cut>'); the reported-months share sits apart under 'On another basis: reported months only', in the Dashboard fold and on the big screen",
+  (_dbBody.match(/bigNum\(K\.deliveredPct != null \? K\.actualToCut : K\.actualT\)/g) || []).length === 2
+  && (_dbBody.match(/`reported to \$\{K\.cutWords\}`/g) || []).length === 2
+  && (_dbBody.match(/<div className="fig-apart-cap">On another basis: reported months only<\/div>/g) || []).length === 2
+  && (_dbBody.match(/label="of plan, reported months"/g) || []).length === 2 && !_dbBody.includes('label="on reported months"')
+  && /\.fig-apart\{grid-column:1\/-1;border-top:1px solid var\(--line\);/.test(html));
+ok("🔴 L4 T19 · 2: a route row's detail reads the dated pair, then the whole plan (the cell is already to the cut)",
+  _dbBody.includes("`${grp(r.actualCut)} t reported of ${grp(r.tCut)} t planned to ${K.cutWords} · ${grp(r.t)} t planned in all`"));
+ok("⭐ L4 T19 · 5: no figure and no group title in the 'All the figures' groups is green: Delivered to date and Carbon in ink, the route table's Delivered % in ink",
+  !_dbBody.includes('tone="var(--ok-text)"') && (_dbBody.match(/<Group title="Carbon" tone="var\(--ink\)">/g) || []).length === 2
+  && !_dbBody.includes('<span style={{ color: "var(--ok-text)" }}>{r.deliveredPct.toFixed(0)} %</span>') && _dbBody.includes("<span>{r.deliveredPct.toFixed(0)} %</span>"));
 ok("🔴 delivered to date is the SERVER's actual_tonnes summed — never a share of the forecast, None until reported",
   _dbBody.includes("if(r.actual_tonnes != null){ T.actualT = (T.actualT || 0) + r.actual_tonnes;") && _dbBody.includes('K.actualT == null ? "—"')
   && !_dbBody.includes("actual_qty *") );
@@ -2545,7 +2561,13 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
     // NARROWED 24 Nov 2026 (the Dashboard rethink, A1): + initialLimits
     && code.includes("function Dashboard({ meta, initialData, initialWeek, initialTarget, initialGates, initialClp, initialLocations, initialQueue, initialLimits, onWall, onOpen, phone, canApprove })")
     // NARROWED 25 Nov 2026 (the Dashboard rethink, B): the button is made once (`btn`) and drawn in the title row of every state
-    && ctc.includes('const btn = onOpen && <button type="button" className="btn-sec" onClick={() => onOpen("carbon")}>Open the Carbon planner</button>;'));
+    // NARROWED 2 Dec 2026 (L4 card T19 · 7): the button is .ct-plan-btn, with the phone's line beside it (CSS shows one)
+    && ctc.includes('const btn = onOpen && <><button type="button" className="btn-sec ct-plan-btn" onClick={() => onOpen("carbon")}>Open the Carbon planner</button>'));
+  ok("⭐ L4 T19 · 7: below 768 px no 'Open the Carbon planner' button, one plain line 'The Carbon planner opens on a computer or a tablet.' in its place; a computer and a tablet keep the button",
+    ctc.includes('<span className="ct-plan-phone" data-ct-plan-phone="1">The Carbon planner opens on a computer or a tablet.</span></>;')
+    && html.includes(".ct-plan-phone{display:none;}")
+    && html.includes("@media (max-width:767px){[data-carbon-target] .ct-plan-btn{display:none;} [data-carbon-target] .ct-plan-phone{display:block;")
+    && !html.includes("[data-carbon-target] .btn-sec{min-height:44px;}"));
   ok("...the big screen's Carbon group gains ONE target figure in the group's own pattern (a Fig with a title); the working view's group is unchanged",
     // 13 Oct 2026 (W3, narrowed): the Fig's words ride in its info box (value) instead of a title
     (_dbWl.match(/<Fig value=\{ctW\.value\} label="tCO2e target, all-in" sub=\{ctW\.sub\} info=\{\{ id: "dash\.target", value: ctW\.title \}\} \/>/g) || []).length === 1
@@ -2598,7 +2620,8 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
     _mxc.includes("{ct && ctOk(ct) && ct.status.invalid && <div className=\"w-full ct-note\">{ct.status.invalid}</div>}"));
   ok("...the Dashboard's strip offers the Carbon planner whether a target is set or not",
     // NARROWED 25 Nov 2026 (the Dashboard rethink, B)): ONE button, in the title row the strip draws in every state (none set, not loaded, set)
-    ctc.includes('const btn = onOpen && <button type="button" className="btn-sec" onClick={() => onOpen("carbon")}>Open the Carbon planner</button>;')
+    // NARROWED 2 Dec 2026 (L4 card T19 · 7): the button carries .ct-plan-btn, and a phone line rides beside it
+    ctc.includes('const btn = onOpen && <><button type="button" className="btn-sec ct-plan-btn" onClick={() => onOpen("carbon")}>Open the Carbon planner</button>')
     && (ctc.match(/\{btn\}/g) || []).length === 1 && (ctc.match(/\{head\(/g) || []).length === 2);
   ok("🔴 the Dashboard's subtitle names a team, never its id (it printed the raw id; on main too)",
     code.includes('(ipt === "none" ? "no " + TEAM().toLowerCase() : teamText(ipt))') && !code.includes('(ipt === "none" ? "no " + TEAM().toLowerCase() : ipt)'));
@@ -2720,8 +2743,13 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
     gac.includes("monthLabelAbs(i, startYear)") && gac.includes("Math.max(1, Math.min(n,") && gac.includes('aria-label="Month"')
     && gac.includes("onChange={e => onMonth(+e.target.value)}"));
   ok("the states are data attributes the DOM and render harnesses read: error / none / set, each root a guide anchor",
+    // NARROWED 2 Dec 2026 (L4 card T19 · 1): a fourth state, "loading", while the first read is out: a third root, a guide anchor too
     gac.includes('data-gate-arrivals="error"') && gac.includes('data-gate-arrivals={state}') && gac.includes('const state = gates.length === 0 ? "none" : "set";')
-    && (gac.match(/data-guide="dash-gates"/g) || []).length === 2 && gac.includes('if(!ga) return err'));
+    && gac.includes('data-gate-arrivals="loading"') && (gac.match(/data-guide="dash-gates"/g) || []).length === 3 && gac.includes('if(!ga) return err'));
+  ok("⭐ L4 T19 · 1: while the first read is out Gate arrivals draws its title, its Month box and a loading line at once, and keeps the dials' room (no jump when it lands)",
+    gac.includes("`Loading ${monthLabelAbs(month, startYear)}'s gate arrivals…`") && /\.ga-first\{min-height:250px;\}/.test(html)
+    && /@media \(max-width:767px\)\{\.ga-first\{min-height:520px;\}\}/.test(html)
+    && gac.indexOf('<h3 className="ct-h">Gate arrivals<InfoTip id="dash.gates" /></h3>') > 0 && gac.indexOf('<h3 className="ct-h">Gate arrivals<InfoTip id="dash.gates" /></h3>') < gac.indexOf("const gates = ga.gates || [];"));
   ok("the empty state is the EmptyState family (kind none) and the error line copies the carbon strip's shape",
     gac.includes('<EmptyState kind="none" title={sited ? `No gates at these sites in ${ga.label}` : `No approved lines in ${ga.label}`}')
     && gac.includes('<div className="ct-strip ga-strip" data-gate-arrivals="error" data-guide="dash-gates"><span className="ct-line">The gate arrivals did not load.</span></div>'));
@@ -2843,7 +2871,10 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
     && simSrc.includes("`waits from ${simHM(g.queue_start)}, none over ${+g.limit} min`") && !simSrc.includes("min {g.word}")
     && simSrc.includes('word: "check-in"') && simSrc.includes('word: "minutes a lorry"'));
   ok("⭐ S7 (D81): lorries are dots (one circle layer, laden filled, empty hollow, mixers orange, waiting red); no icons",
-    mapSrc.includes('m.addLayer({ id: "sim-lorries", type: "circle", source: "sim-lorries"') && !/icon-image|loadImage|addImage/.test(mapSrc)
+    mapSrc.includes('m.addLayer({ id: "sim-lorries", type: "circle", source: "sim-lorries"')
+    // NARROWED 2 Dec 2026 (L4 T40 finding 5): the one image allowed is the gate keep-out box, empty and never drawn
+    // (ui_fix_sim_stock_faults.js pins it); no lorry is an icon
+    && !/icon-image|loadImage|addImage/.test(mapSrc.split('m.addImage(SIM_GATE_BOX, { width: 16, height: 16, data: new Uint8Array(16 * 16 * 4) })').join("").split('"icon-image": SIM_GATE_BOX').join(""))
     // REVERSED 28 Nov 2026 (S3, Q10, Q14): the lorries carry the route blue from the route-line table (simulation_lorry), not
     // the stock #2563EB / #5B8FF0; a mixer keeps its orange
     && mapSrc.includes('"laden", dk ? LY.color_dark : LY.color, "pour", tok("--sim-mixer", "#E8590C")')
@@ -3381,7 +3412,8 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
     // NARROWED 28 Nov 2026 (the L4 critique's ratchet, each to the box's own count on main e1175d4): dash.delivered 38 -> 37, la.commit 37 -> 36
     "la.lorryplan": 36, "la.commit": 36, "routes.return": 35, "units": 35, "la.gates": 34, "la.spread": 34,
     // NARROWED 30 Nov 2026 (the L4 critique, G1 card A13): map.commit.week 33 -> 28 words, so it leaves the list
-    "map.commit.today": 33, "dash.stock": 33, "dash.vehicles": 32, "la.cost_quote": 32, "clp.euro_class": 31, "clp.carbon_rate": 31 };
+    // NARROWED 2 Dec 2026 (L4 G3 task T20): map.commit.today 33 -> 32 ("full out, hollow back": the small maps' lines, no colour)
+    "map.commit.today": 32, "dash.stock": 33, "dash.vehicles": 32, "la.cost_quote": 32, "clp.euro_class": 31, "clp.carbon_rate": 31 };
   const INFO_PINNED_MAX = 18;   // 30 Nov 2026 (G1 card A13): 19 -> 18, map.commit.week brought within 30 words
   // (was 19) 24 Nov 2026 (the Dashboard rethink): 21 -> 19, dash.deliveries (A1) and dash.gates (A2) each brought within 30 words and left the list
   const over30 = (dict) => Object.keys(dict).filter(k => words(dict[k].text) > 30);
@@ -3601,7 +3633,8 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
      && /if\(plugins\.seriesLabels && plugins\.seriesLabels\.on && vw >= 768\)\{/.test(src)
      // NARROWED 25 Nov 2026 (the Dashboard rethink, B)): the three key charts share one line on the working view, a third too narrow for names at
      // the right (the key under each names every series): `keyNamed` gives them the names on the big screen only; Cost keeps them
-     && (src.match(/\.\.\.named \}/g) || []).length === 1 && (src.match(/\.\.\.keyNamed, \.\.\.keyMark \}/g) || []).length === 2
+     // NARROWED 2 Dec 2026 (L4 card T19 · 10, John's Q-F26): Cost over time takes this month's mark too, after its names
+     && (src.match(/\.\.\.named, \.\.\.keyMark \}/g) || []).length === 1 && (src.match(/\.\.\.keyNamed, \.\.\.keyMark \}/g) || []).length === 2
      && src.includes("const keyNamed = wall ? named : {};") && /borderWidth: \{ top: 2 \}, borderColor: SURF, borderSkipped: "start"/.test(src)
      // NARROWED 23 Nov 2026 (own look, stage 2): the fallback ink is #1F2024
      && /ctx\.fillStyle = tok\("--ink", "#1F2024"\);/.test(src));
@@ -4244,7 +4277,8 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
      !code.includes("text-[color:var(--gold)]") && code.includes('<div className="text-lg font-bold tabular-nums text-[color:var(--navy-deep)]">{value}</div>') /* NARROWED 24 Nov 2026 (own look, B1 stage 4): the strip's figure colour, no longer the fill's white */ && code.includes(".map(([label, value]) => (") && !code.includes('"peak"]'));
   ok("decision 2: the green status WORDS read --ok-text, never --green — In force, Delivered %, the CatChips 'in' chip, the Routes vehicle chips, the set / held / routed tags, the simulation's checks; the red chip words read --bad-text; the stale chip --warn-text",
      code.includes('<span className="font-semibold" style={{ color: "var(--ok-text)" }}>In force</span>') && !code.includes("text-emerald-600")
-     && code.includes('<span style={{ color: "var(--ok-text)" }}>{r.deliveredPct.toFixed(0)} %</span>')
+     /* REVERSED 2 Dec 2026 (L4 card T19 · 5): the route table's Delivered % is a figure with no status, so ink (it was green at ANY value) */
+     && code.includes('<span>{r.deliveredPct.toFixed(0)} %</span>') && !code.includes('<span style={{ color: "var(--ok-text)" }}>{r.deliveredPct.toFixed(0)} %</span>')
      && _cat.includes('const fg = dir === "in" ? "var(--ok-text)" : "var(--navy)";')
      /* NARROWED 24 Nov 2026 (own look, B1): the Routes vehicle chips are the one status chip (RowStatus: --ok-text / --bad-text
         words through .row-st), no tint pairs left */
@@ -4607,8 +4641,8 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
   ok("⭐ UI FIX 7 (the user's rule): the provider / back-end sentences are gone from the Data pages and the route row (" + _gone.length + " checked)",
      _gone.every(t => !src.includes(t)), _gone.filter(t => src.includes(t)).join(" | "));
   const _new = ["Rates are added together. Blank = the target rate from Config, marked \"target\".", "Printed on the route sheet and on the public map's route card.",
-    "Splice — not on the map yet (default)", "Via — already on the map", "Order = the outbound direction; the return leg uses them in reverse.",
-    "A one-way gate serves its own direction only. After changing a gate, press Route before reading the distances.",
+    "Follow the drawing: not on the map yet (default)", "Follow the map: already on it", "Order = the outbound direction; the return leg uses them in reverse.",   // REVERSED 2 Dec 2026 (L4 T42, data pages finding 9): plain words
+    "A one-way gate serves its own direction only. After changing a gate, press Route again (in the row's ⋯) before reading the distances.",   // REVERSED 2 Dec 2026 (L4 T42, data pages finding 9): the control's own name
     "† haul road at its set speed",   // REVERSED 26 Nov 2026 (C3): the legend is short
     "Click a marker to edit it, or drag it to move it. Deleting a location deletes its routes.",
     "Blank = not known. Opening stock = what was there at the start. Over capacity is flagged, never blocked.",
@@ -5580,10 +5614,13 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      && cd.includes('data-concern-kinds="1"') && cd.includes('data-concern-routes="1"') && cd.includes('Per 1,000 planned lorry {per === 2 ? "movements" : "visits"}')
      && !cd.includes("two-way"));
   // NARROWED 9 Nov 2026 (v2.1 2.1-11b): the deliveries × the organisation's count (pv from the Dashboard's meta), not a literal 2
-  ok("CONCERNS DASH: the per-1,000 line is over the whole range on screen (the range's received ÷ its planned movements), never the last month alone",
-     cd.includes("const moves = per * tripsM.reduce((a, t) => a + (t || 0), 0);") && cd.includes("const per = pv === 1 ? 1 : 2;")
-     && code.includes("tripsM={D.tripsM} pv={countPV(meta)} onOpen={onOpen} />") && cd.includes("rate = { v: data.received * 1000 / moves, m: range };")
-     && cd.includes("maximumFractionDigits: 2 })} over {rate.m}.") && !cd.includes("tripsM[tripsM.length - 1]"));
+  // REVERSED 2 Dec 2026 (L4 card T19 · 4): the whole range counted months still to come (a third of the rate to date). The
+  // rate now divides by the movements planned up to the top strip's cut and names the cut; never the last month alone either
+  ok("⭐ CONCERNS DASH: the per-1,000 line divides by the movements planned to the strip's cut and names it ('to 22 Nov'), never by months still to come, never the last month alone",
+     cd.includes("const moves = per * toCut.trips;") && cd.includes("const per = pv === 1 ? 1 : 2;") && !cd.includes("tripsM.reduce(")
+     && code.includes("toCut={K.cutWords ? { trips: K.tripsToCut, when: K.cutWords } : null} />") && cd.includes("rate = { v: data.received * 1000 / moves, m: toCut.when };")
+     && cd.includes('Per 1,000 planned lorry {per === 2 ? "movements" : "visits"} to {rate.m}: {') && !cd.includes("over {rate.m}.") && !cd.includes("tripsM[tripsM.length - 1]")
+     && code.includes("if(r.tonnes > 0 && r.planned_to_cut_t) T.tripsCut += r.trips * Math.min(1, r.planned_to_cut_t / r.tonnes);"));
   ok("🔴 CONCERNS DASH: counts only — the section never prints a concern's words, name, email or place",
      !/\.(words|name|email|phone|lat|lon|registration)\b/.test(cd.replace(/r\.words|k\.kind_text/g, "")));
 }
@@ -5663,7 +5700,7 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      cardc.includes('const SRC = "dm-works-preview";') && cardc.includes('"line-dasharray": [3, 2]') && cardc.includes('m.on("style.load", add);')
      && cardc.includes('return () => { try { m.off("style.load", add); } catch(e){} drop(); };'));
   ok("⭐ WORKS AREA: the phase row says which works area it made; 'layout changed since' / 'changed on Zones' + Update (Q5: nothing moves by itself)",
-     card.includes("Works area: <a href=\"#zones\"") && card.includes('p.works_area.state === "layout_changed"') && card.includes("layout changed since")
+     card.includes("Works area: <a href=\"#zones\"") && card.includes('p.works_area.state === "layout_changed"') && card.includes('<RowStatus tone="warn" word="Layout changed since the works area was made" />') && !card.includes(">layout changed since<")
      && card.includes('p.works_area.state === "zone_changed"') && card.includes("changed on Zones")
      && card.includes('{p.works_area.state !== "same" && canWorks && !edit && !imp && <> · <button type="button" onClick={() => openWorks(p)}'));
   ok("WORKS AREA: the Zones table says 'From the <site> site layout' under the name; the card reloads Zones after a save",
@@ -5707,6 +5744,15 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      !code.includes("dark dot = origin · red dot = destination") && cm.includes('data-commit-key={today ? "today" : "week"}')
      && ["Today, out (loaded)", "Today, back (empty)", "Later this week", "Gate (zoom in)", "Today's load", "This week's load"].every(w => cm.includes(w))
      && code.includes('"map.commit.today": {') && code.includes('"map.commit.week": {'));
+  // 2 Dec 2026 (L4 G3 task T20, card #g3-la-1): the small maps' route lines are drawn by ONE table (route_line_styles) and
+  // changed colour twice (green and amber, ink and grey, now blue): the week map's two "i" boxes say what a line IS, never its
+  // colour. The Today box read "ink out and grey back" after PR #367 made those lines blue, full out and hollow back.
+  {
+    const cmI = ["map.commit.today", "map.commit.week"].map(k => { const m = code.match(new RegExp('"' + k.replace(/\./g, "\.") + '": \{ title: "[^"]*", text: "([^"]*)"')); return m ? m[1] : null; });
+    ok("⭐ L4 T20: no commit-map 'i' names a colour (green, amber, ink, blue, grey as a line's colour); Today's says full out, hollow back",
+       cmI.every(t => t != null) && cmI.every(t => !/(green|amber|ink|blue|red|orange|purple|black)/i.test(t) && !/grey (out|back)/i.test(t))
+       && cmI[0].startsWith("Bold: today's lines, full out, hollow back. Faded grey: later this week."), JSON.stringify(cmI));
+  }
   ok("🔴 2.1-13: the map still prints no cost, no team id (the team through teamText) and no word-rule word",
      !/€|\beur\b|_eur|fair|rate_|\brates?\b/i.test(cm) && !/IPT[1-6]/.test(cm) && !/\b(geometry|server|endpoint|token)\b/.test(cm.slice(cm.indexOf("return (\n"))));
   // REVERSED 26 Nov 2026 (lines-prints Q1, Q2): the swatches in ink, grey and the line grey (was green, amber and #9CA3AF)
@@ -6076,6 +6122,21 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
   const retired = lits.filter(t => /Look-ahead → (Account|Commit|Horizon)\b|\b[Oo]n (Account|Commit|Horizon)\b|\b(Commit|Account|Horizon) (shows|tab|view)\b|\bcommit week\b/.test(t));
   ok("🔴 (A20) GUARD: no screen string names a retired Look-ahead tab (Account, Commit, Horizon, 'the commit week')",
      retired.length === 0, retired.slice(0, 6).join(" | "));
+}
+// 2 Dec 2026 (the L4 critique, data pages finding 9; L4 T42): a person never reads a zone id. A zone is named by its name
+// alone and a nameless zone by its kind (zoneName); the haul roads on a route, a gate's access road, the delete box and
+// its sentence once printed "Z001" beside or instead of the name.
+{
+  ok("🔴 ZONE IDS: zoneName names a zone by its name, a nameless one by its kind (never the id)",
+     code.includes('function zoneName(z){') && code.includes('return n || ((ZONE_KINDS.find(k => k[0] === (z && z.kind)) || [null, "Zone"])[1]);'));
+  ok("🔴 ZONE IDS: no zone id is printed on a screen: the route's haul roads, a gate's access road, Delete and Deleted",
+     !code.includes('<span className="text-slate-400"> {l.zone_id}</span>') && !code.includes("{roadPlates(z.name) || l.zone_id}")
+     && !code.includes("|| g.access_zone_id}</span>") && !code.includes("`Delete zone ${z.id}") && !code.includes("`Deleted ${z.id}.`")
+     && code.includes("{roadPlates(z.name) || zoneName({ kind: HAUL_KIND, ...z })}") && code.includes("`Deleted \u201c${zoneName(z)}\u201d.`"));
+  // GUARD: no string literal or JSX text prints a zone's id field beside words
+  const zid = (code.match(/`[^`]*\$\{\s*(?:z|zone|l|g)\.(?:id|zone_id|access_zone_id)\s*\}[^`]*`/g) || [])
+    .filter(t => /[A-Za-z]{3,}/.test(t.replace(/\$\{[^}]*\}/g, "")) && !/\/(?:api|admin)|\$\{API\}|data-|\[data|zones\/|sel:/.test(t));
+  ok("🔴 ZONE IDS GUARD: no sentence template prints a zone's id", zid.length === 0, zid.slice(0, 4).join(" | "));
 }
 console.log();
 for (const f of fail) console.log("  FAIL:", f);
