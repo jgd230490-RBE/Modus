@@ -472,7 +472,9 @@ import openpyxl  # noqa: E402
 ws = openpyxl.load_workbook(io.BytesIO(xl)).active
 hdr = [c.value for c in ws[5]]
 ok("4: the XLSX: the header row, one row a trip or break, numbers as numbers",
-   hdr[:6] == ["Yard", "Lorry type", "Lorry", "Order", "About", "Route"] and ws.max_row > 6
+   # NARROWED 27 Nov 2026 (Q7 of the Look-ahead batch, John: "Yes, as recommended"): "About" became "Leave", then the
+   # gate's time and word (section 9 pins the whole row)
+   hdr[:8] == ["Yard", "Lorry type", "Lorry", "Order", "Leave", "At the gate", "Gate", "Route"] and ws.max_row > 6
    and all(isinstance(ws.cell(row=i, column=3).value, int) for i in range(6, ws.max_row + 1)), str(hdr))
 ok("4: the XLSX says 'compressed' and the rule", "compressed" in str(ws.cell(row=1, column=1).value) and lp.RULE_WORDS in str(ws.cell(row=2, column=1).value))
 ok("4: file stems", lp.file_stem(D, "chained", DAY) == f"lorry-plan-{DAY}-chained")
@@ -853,6 +855,232 @@ ok("8: the screen (source): draggable trips with a menu, the drop targets, Reset
    'data-lp-trip={b.line_key}' in APP and 'data-lp-reset="1"' in APP and '<span className="lp-badge"' in APP and "function LpTrip({" in APP
    and "drag a trip" in UG.lower() and "lorry_plan_moves" in TECH and "/api/forecast-weeks/lorry-plan/move" in TECH)
 ok("8: no 'movement' or 'compliant' in the new words", not re.search(r"movement|compliant", lp.ARRANGED_WORDS + lp.CHANGED_WORDS + lp.SAME_DAY_WORDS, re.I))
+
+# --------------------------------------------------------------------------- 9. gate times and a stamp a lorry (27 Nov 2026)
+# Q7 and Q8 of the Look-ahead batch (mockup notes/la-gate-draft-mockup-1127; John: "Yes, as recommended"): each trip's
+# time at its delivery gate and the gate's word (gate_time.py), and the Driver sheet's stamp following the lorry's own lines.
+import gate_time as gt  # noqa: E402
+
+GATE = {"open_from": "07:30", "open_to": "18:00", "open_days": "1111100", "shut_windows": None}
+F9 = copy.deepcopy(conversions.load_factors())
+F9.setdefault("planning", {})["peak_bands"] = [{"from": "08:00", "to": "09:00"}, {"from": "15:00", "to": "16:00"}]
+
+
+def _W(hm, g=GATE, wd=3):
+    return gt.word_at(gt._mins(hm), g, F9, wd)
+
+
+ok("9 (Q7): the gate's word: before it opens and at or after it shuts 'gate shut'; in a no-delivery time 'no deliveries'; else none",
+   [_W("06:01"), _W("07:29"), _W("07:30"), _W("07:56"), _W("08:00"), _W("08:18"), _W("09:00"), _W("15:15"), _W("17:59"), _W("18:00"), _W("23:10")]
+   == ["gate shut", "gate shut", None, None, "no deliveries", "no deliveries", None, "no deliveries", None, "gate shut", "gate shut"])
+ok("9 (Q7): a day the gate is closed reads 'gate shut' all day; untyped open days are every day",
+   _W("10:00", wd=5) == "gate shut" and _W("10:00", dict(GATE, open_days=None), 6) is None)
+_SW = '[{"from": "12:00", "to": "12:30"}]'
+ok("9 (Q7): the gate's own shut window reads 'gate shut'",
+   _W("12:10", dict(GATE, shut_windows=_SW)) == "gate shut" and _W("12:40", dict(GATE, shut_windows=_SW)) is None)
+_F0 = conversions.load_factors()
+ok("9 (Q7): a site with no gate typed is read on the default gate hours (08:00 to 17:00)",
+   gt.word_at(gt._mins("07:45"), None, _F0, 2) == "gate shut" and gt.word_at(gt._mins("10:00"), None, _F0, 2) is None)
+ok("9 (Q7): a window that runs past midnight is open after midnight",
+   gt.word_at(gt._mins("01:00"), {"open_from": "22:00", "open_to": "06:00"}, _F0) is None)
+ok("9 (Q8): the stamp's three states, and the screen's words for them",
+   [gt.stamp(4, 4), gt.stamp(0, 4), gt.stamp(3, 4)] == ["CONFIRMED", "DRAFT · not confirmed", "DRAFT · 3 of 4 trips confirmed"]
+   and [gt.status(4, 4), gt.status(0, 4)["words"], gt.status(3, 4)] == [{"tone": "ok", "words": "Confirmed"}, "Draft · not confirmed",
+                                                                         {"tone": "draft", "words": "Draft · 3 of 4 trips confirmed"}])
+ok("9: the module's words: no 'compliant', 'movement', no instruction", not re.search(r"compliant|movement|must|should|do not", " ".join(gt.WORDS), re.I))
+
+# the stored loaded legs: every route a driving time of its own (stand-in figures, as the cycles above), so the rule's
+# times can be worked out here exactly
+_routes = db.query("SELECT id, dest_id FROM routes WHERE tenant_id = ?", (db.current_tenant(),))
+_profiles = sorted({blk["vehicle"] for d in DAYS for blk in C["days"][d]})
+LEG = {r["id"]: 0.25 + (int(r["id"][1:]) % 9) * 0.05 for r in _routes if r["id"][1:].isdigit()}
+for _rid, _h in LEG.items():
+    for _pf in _profiles:
+        db.execute("INSERT INTO route_geometry (tenant_id, route_id, vehicle_profile, leg, alt_index, geometry, distance_km, duration_hr) "
+                   "VALUES (?, ?, ?, ?, ?, ?, ?, ?)", (db.current_tenant(), _rid, _pf, "loaded", 0, "[[-1.2,52.5],[-1.1,52.6]]", 20.0, _h))
+# the package's holding area (Billesdon Lane, for Tilton) has no check minutes typed on its gate: give it 6 here
+db.execute("UPDATE location_gates SET safety_minutes = ? WHERE tenant_id = ? AND location_id = ?", (6.0, db.current_tenant(), "L020"))
+import holding as _holding  # noqa: E402
+_hloc = db.query("SELECT * FROM locations WHERE tenant_id = ? AND id = ?", (db.current_tenant(), "L020"))[0]
+_exempt = set(_holding.exempt_for(_hloc, F9))
+D9 = lp.plan(PG, factors=F9, acc=PLANNER)
+C9, X9 = D9["chained"], D9["compressed"]
+_trips9 = [(d, blk, r, b) for d in DAYS for blk in C9["days"][d] for r in blk["lorries"] for b in r["blocks"] if b["kind"] == "trip"]
+_rd = {r["id"]: r for r in _routes}
+_rd = {r["id"]: r for r in db.query("SELECT * FROM routes WHERE tenant_id = ?", (db.current_tenant(),))}
+_hold = {rid for rid, r in _rd.items() if r.get("dest_id") in ("L007", "L019") and not r.get("skip_holding")}
+_R = gt.Reads(factors=F9)
+
+
+def _want(blk, b):
+    return gt._hm(gt._mins(b["start"]) + LEG[b["route_id"]] * 60 + _R.holding(b["route_id"], blk["vehicle"]))
+
+
+ok("9 (Q7): every chained trip carries its gate time = leaving + the stored loaded leg (+ a holding area's check minutes)",
+   _trips9 and all(b["gate_at"] == _want(blk, b) for d, blk, r, b in _trips9),
+   str([(b["route_id"], b["start"], b["gate_at"], _want(blk, b)) for d, blk, r, b in _trips9 if b["gate_at"] != _want(blk, b)][:4]))
+_h9 = [(d, blk, b) for d, blk, r, b in _trips9 if b["route_id"] in _hold and blk["vehicle"] not in _exempt]
+ok("9 (Q7): a trip calling off at the holding area (Tilton) is later by the area's 6 check minutes, and only such a trip",
+   bool(_h9) and all(_R.holding(b["route_id"], blk["vehicle"]) == 6.0 for d, blk, b in _h9)
+   and all(_R.holding(b["route_id"], blk["vehicle"]) == 0 for d, blk, r, b in _trips9
+           if b["route_id"] not in _hold or blk["vehicle"] in _exempt),
+   str([(b["route_id"], _R.holding(b["route_id"], blk["vehicle"])) for d, blk, b in _h9][:3]))
+_words9 = {b["gate_word"] for d, blk, r, b in _trips9}
+ok("9 (Q7): each trip's word is gate_time.word_at of its delivery gate at its gate time; both words occur this week",
+   all(b["gate_word"] == gt.word_at(gt._mins(b["gate_at"]), _R.gate(b["route_id"]), F9, datetime.date.fromisoformat(d).weekday())
+       for d, blk, r, b in _trips9) and {"gate shut", "no deliveries", None} <= _words9, str(_words9))
+ok("9 (Q7): each lorry counts its trips outside delivery hours",
+   all(r["outside"] == sum(1 for b in r["blocks"] if b["kind"] == "trip" and b["gate_word"]) for d in DAYS for blk in C9["days"][d] for r in blk["lorries"]))
+ok("9 (Q7): the compressed view carries gate times too",
+   all(b.get("gate_at") for d in DAYS for blk in X9["days"][d] for r in blk["lorries"] for b in r["blocks"] if b["kind"] == "trip"))
+# another option on one route's loaded leg on one day (a dated diversion or a busy-hours line): its own stored line gives the time
+_div = next(b["route_id"] for d, blk, r, b in _trips9 if b["route_id"] not in _hold)
+_dpf = next(blk["vehicle"] for d, blk, r, b in _trips9 if b["route_id"] == _div)
+db.execute("INSERT INTO route_geometry (tenant_id, route_id, vehicle_profile, leg, alt_index, geometry, distance_km, duration_hr) "
+           "VALUES (?, ?, ?, ?, ?, ?, ?, ?)", (db.current_tenant(), _div, _dpf, "loaded", 1, "[[-1.2,52.5],[-1.0,52.7]]", 31.0, LEG[_div] + 0.5))
+import route_choice as _rc  # noqa: E402
+_rc_real = _rc.busy_alt_at
+_rc.busy_alt_at = lambda rid, pf, leg, day, minute, rows=None: (1 if (rid == _div and leg == "loaded" and day == DAYS[2])
+                                                                 else _rc_real(rid, pf, leg, day, minute, rows=rows))
+D9d = lp.plan(PG, factors=F9, acc=PLANNER)
+_rc.busy_alt_at = _rc_real
+_dv = [(d, b) for d in DAYS for blk in D9d["chained"]["days"][d] for r in blk["lorries"] for b in r["blocks"]
+       if b["kind"] == "trip" and b["route_id"] == _div and blk["vehicle"] == _dpf]
+ok("9 (Q7): on a day the leg takes another option its own stored line gives the time; other days the main line",
+   any(d == DAYS[2] for d, b in _dv)
+   and all(b["gate_at"] == gt._hm(gt._mins(b["start"]) + (LEG[_div] + (0.5 if d == DAYS[2] else 0)) * 60) for d, b in _dv), str(_dv[:3]))
+ok("9 (Q7): no stored line, no gate time (nothing guessed): the plan read before the legs were stored",
+   all(b.get("gate_at") is None and b.get("gate_word") is None
+       for d in DAYS for blk in D["chained"]["days"][d] for r in blk["lorries"] for b in r["blocks"] if b["kind"] == "trip"))
+
+# Q8: confirmed a trip, the stamp a lorry; a mixed lorry made on purpose (one of its lines left a draft)
+_status = {lp.line_key(l): (l.get("week") or {}).get("status") for l in PG["commit"]["lines"]}
+ok("9 (Q8): a chained trip is confirmed exactly when its line's week is",
+   all(b["confirmed"] == (_status.get(b["line_key"]) == "confirmed") for d, blk, r, b in _trips9))
+_mix_lorry = next(((d, blk, r) for d in DAYS for blk in C9["days"][d] for r in blk["lorries"]
+                   if len({b["line_key"] for b in r["blocks"] if b["kind"] == "trip"}) > 1), None)
+ok("9 (Q8): the week has a lorry with trips of two or more lines (to make a mixed one)", _mix_lorry is not None)
+PGM = copy.deepcopy(PG)
+_lk_draft = next(b["line_key"] for b in _mix_lorry[2]["blocks"] if b["kind"] == "trip")
+for l in PGM["commit"]["lines"]:
+    l["week"] = dict(l.get("week") or {}, status=("draft" if lp.line_key(l) == _lk_draft else "confirmed"))
+DM = lp.plan(PGM, factors=F9, acc=PLANNER)
+_md, _mblk = _mix_lorry[0], _mix_lorry[1]
+_mr = next(r for blk in DM["chained"]["days"][_md] if blk["yard_id"] == _mblk["yard_id"] and blk["vehicle"] == _mblk["vehicle"]
+           for r in blk["lorries"] if r["n"] == _mix_lorry[2]["n"])
+_n = sum(1 for b in _mr["blocks"] if b["kind"] == "trip")
+_k = sum(1 for b in _mr["blocks"] if b["kind"] == "trip" and b["line_key"] != _lk_draft)
+ok("9 (Q8): a lorry with some trips confirmed is 'DRAFT · n of m trips confirmed'",
+   0 < _k < _n and _mr["trips_ok"] == _k and _mr["stamp"] == f"DRAFT · {_k} of {_n} trips confirmed" and _mr["status"]["tone"] == "draft",
+   str((_mr.get("stamp"), _k, _n)))
+_all_ok = [r for d in DAYS for blk in DM["chained"]["days"][d] for r in blk["lorries"]
+           if all(b["line_key"] != _lk_draft for b in r["blocks"] if b["kind"] == "trip")]
+ok("9 (Q8): every other lorry of that week reads CONFIRMED (the stamp follows the lorry's own lines, not the week)",
+   _all_ok and all(r["stamp"] == "CONFIRMED" and r["status"] == {"tone": "ok", "words": "Confirmed"} for r in _all_ok) and DM["week_confirmed"] is False)
+ok("9 (Q8): in Week compressed a trip laid on another day than booked is not confirmed, one on its own day is",
+   all(b["confirmed"] == (b["line_key"] != _lk_draft and b["day"] == d) for d in DAYS for blk in DM["compressed"]["days"][d]
+       for r in blk["lorries"] for b in r["blocks"] if b["kind"] == "trip")
+   and any(b["day"] != d for d in DAYS for blk in DM["compressed"]["days"][d] for r in blk["lorries"] for b in r["blocks"] if b["kind"] == "trip"))
+
+# the sheet: its rows, its pages, the PDF and the XLSX
+SM = lp.driver_pages(DM, "chained", _md, yard=_mblk["yard_id"], vehicle=_mblk["vehicle"], lorry=_mr["n"])
+_pg = SM["pages"][0]
+_tr = [x for x in _pg["rows"] if x["kind"] == "trip"]
+_mt = [b for b in _mr["blocks"] if b["kind"] == "trip"]
+ok("9 (Q7 / Q8): the sheet's trip rows carry the gate time, its word, confirmed, and 'not confirmed' only on a mixed lorry's draft trips",
+   [x["gate_at"] for x in _tr] == [b["gate_at"] for b in _mt] and [x["gate_word"] for x in _tr] == [b["gate_word"] for b in _mt]
+   and [x["not_confirmed"] for x in _tr] == [not b["confirmed"] for b in _mt]
+   and _pg["stamp"] == _mr["stamp"] and _pg["status"] == _mr["status"] and _pg["outside"] == _mr["outside"] and SM["stamp"] == _mr["stamp"])
+PGD = copy.deepcopy(PG)
+for l in PGD["commit"]["lines"]:
+    l["week"] = dict(l.get("week") or {}, status="draft")
+SD = lp.driver_pages(lp.plan(PGD, factors=F9, acc=PLANNER), "chained", _md)
+ok("9 (Q8): an all-draft lorry's rows do not repeat 'not confirmed' (the stamp says it once)",
+   all(pg["stamp"] == "DRAFT · not confirmed" and pg["status"]["tone"] == "draft" and not any(x.get("not_confirmed") for x in pg["rows"])
+       for pg in SD["pages"]) and SD["stamp"] == "DRAFT · not confirmed")
+SALL = lp.driver_pages(DM, "chained", _md)
+_stamps = [pg["stamp"] for pg in SALL["pages"]]
+_pdfm = lp.build_pdf(DM, "chained", _md, sheet=SALL)
+_pages = [re.sub(r"\s+", " ", x) for x in pdf_text(_pdfm, raw=True).split("\f") if x.strip()]
+ok("9 (Q8): the PDF: each page prints its own lorry's stamp, a confirmed lorry 'CONFIRMED' though the week is not",
+   len(_pages) >= len(SALL["pages"]) and "CONFIRMED" in _stamps and any(x.startswith("DRAFT · ") for x in _stamps)
+   and all(any(pg["head"] in x and pg["stamp"] in x for x in _pages) for pg in SALL["pages"]), str(_stamps))
+ok("9 (Q8): ...and a confirmed lorry's page prints no DRAFT",
+   all("DRAFT" not in x for x in _pages for pg in SALL["pages"] if pg["head"] in x and pg["stamp"] == "CONFIRMED"))
+_allp = " ".join(_pages)
+ok("9 (Q7): the PDF's first column reads 'Leave' / 'at the gate' (was 'About'), and the gates' words are printed",
+   "Leave" in _pages[0] and "at the gate" in _pages[0] and not re.search(r"\bAbout\b", _allp)
+   and all(w in _allp for w in {x["gate_word"] for pg in SALL["pages"] for x in pg["rows"] if x.get("gate_word")}))
+
+
+def diamond_count(pdf):
+    """27 Nov 2026 (Q7): how many times a page sets the warning amber (#D97706) as its fill (one a diamond)."""
+    import base64
+    import zlib
+    n = 0
+    for m in re.finditer(rb"stream\r?\n(.*?)endstream", pdf, re.S):
+        raw, s_ = m.group(1).strip(), None
+        for dec in (lambda x: zlib.decompress(x), lambda x: zlib.decompress(base64.a85decode(x.replace(b"~>", b""), adobe=False))):
+            try:
+                s_ = dec(raw)
+                break
+            except Exception:
+                continue
+        n += len(re.findall(rb"0?\.85098\d* 0?\.46666\d* 0?\.02352\d* rg", s_ if s_ is not None else raw))
+    return n
+
+
+_n_out = sum(1 for pg in SALL["pages"] for x in pg["rows"] if x.get("gate_word"))
+ok("9 (Q7): the PDF draws one warning diamond a trip outside delivery hours, as a shape, and none on a sheet with none",
+   _n_out > 0 and diamond_count(_pdfm) == _n_out and diamond_count(lp.build_pdf(D, "chained", DAY)) == 0, str((diamond_count(_pdfm), _n_out)))
+
+
+def stamp_fills(pdf):
+    """30 Nov 2026 (Q-P7): each stamp a PDF prints (CONFIRMED / DRAFT · …) with the fill colour set last before it, as
+    (word, (r, g, b)) rounded to 3 places, read from the page streams (zlib or plain)."""
+    import zlib
+    out = []
+    for m in re.finditer(rb"stream\r?\n(.*?)endstream", pdf, re.S):
+        raw = m.group(1).strip()
+        try:
+            s_ = zlib.decompress(raw)
+        except Exception:
+            s_ = raw
+        for t in re.finditer(rb"\(((?:DRAFT|CONFIRMED)[^)]*)\) Tj", s_):
+            fills = re.findall(rb"([\d.]+) ([\d.]+) ([\d.]+) rg", s_[:t.start()])
+            if fills:
+                out.append((t.group(1).decode("latin-1"), tuple(round(float(x), 3) for x in fills[-1])))
+    return out
+
+
+_RED3 = tuple(round(x, 3) for x in export.RED_RGB)
+_NAVY3 = tuple(round(x, 3) for x in export.NAVY_RGB)
+_sf = stamp_fills(_pdfm)
+ok("⭐ Q-P7 (30 Nov 2026, John's 'Yes, as recommended'): the driver sheets' draft stamp is RED (it was ink), CONFIRMED stays navy",
+   any(w.startswith("DRAFT ") and ("not confirmed" in w or "trips confirmed" in w) for w, _ in _sf) and any(w == "CONFIRMED" for w, _ in _sf)
+   and all(c == _RED3 for w, c in _sf if w.startswith("DRAFT")) and all(c == _NAVY3 for w, c in _sf if w == "CONFIRMED"), str(_sf))
+_wbr = openpyxl.load_workbook(io.BytesIO(lp.build_xlsx(DM, "chained", _md)), rich_text=True).active.cell(row=1, column=1).value
+_red_runs = [b_.text for b_ in _wbr if hasattr(b_, "font") and b_.font.color is not None and str(b_.font.color.rgb).upper().endswith("DC2626")] \
+    if not isinstance(_wbr, str) else []
+ok("⭐ Q-P7: the lorry plan's XLSX title prints its draft stamp in red ('DRAFT · …'), the rest of the title as before",
+   len(_red_runs) == 1 and _red_runs[0].startswith("DRAFT · ")
+   and str(_wbr).endswith(_red_runs[0]) and " · lorry plan · " in str(_wbr), str((_wbr, _red_runs)))
+_wb9 = openpyxl.load_workbook(io.BytesIO(lp.build_xlsx(DM, "chained", _md))).active
+_h9x = [c.value for c in _wb9[5]]
+_rows9 = [[c.value for c in r_] for r_ in _wb9.iter_rows(min_row=6)]
+_ok9, _n9 = gt.day_count(DM["chained"]["days"][_md])
+ok("9 (Q7 / Q8): the XLSX: 'Leave', 'At the gate', 'Gate' and 'Confirmed' columns, one value a trip; the title says the day's count",
+   _h9x == ["Yard", "Lorry type", "Lorry", "Order", "Leave", "At the gate", "Gate", "Route", "To", "Load", "Unit", "Round trip (min)",
+            "Free (min)", "Confirmed"]
+   and all(re.match(r"^\d\d:\d\d$", str(x[5])) and x[13] in ("yes", "no") for x in _rows9 if x[7] != "Break")
+   and all(x[5] is None and x[13] is None for x in _rows9 if x[7] == "Break")
+   and sum(1 for x in _rows9 if x[13] == "yes") == _ok9
+   and f"DRAFT · {_ok9} of {_n9} trips confirmed" in str(_wb9.cell(row=1, column=1).value) and 0 < _ok9 < _n9   # NARROWED 30 Nov 2026 (Q-P7): a middle dot, was a comma
+   and "DRAFT," not in str(_wb9.cell(row=1, column=1).value),
+   str((_h9x, _wb9.cell(row=1, column=1).value)))
+ok("9 (Q7 / Q8): plan() still leaves its page unchanged", PG == PG_COPY)
+db.execute("DELETE FROM route_geometry WHERE tenant_id = ?", (db.current_tenant(),))
+db.execute("UPDATE location_gates SET safety_minutes = NULL WHERE tenant_id = ? AND location_id = ?", (db.current_tenant(), "L020"))
 
 print(f"\ntest_lorry_plan.py: {PASS} passed, {len(FAIL)} failed")
 for f in FAIL:
