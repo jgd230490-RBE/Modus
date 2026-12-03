@@ -952,10 +952,10 @@ def offer_words(o, period, short=False):
     bands = [f"{b['alt']} against {b['route']} ({b['from']}–{b['to']})" for b in o["bands"]]
     joined = bands[0] if len(bands) == 1 else ", ".join(bands[:-1]) + " and " + bands[-1]
     if short:
-        return f"{o['label']} had fewer collisions on it in the busy hours: {joined}, weekdays {period}."
+        return f"{o['label']} had fewer collisions on it in the peak hours: {joined}, weekdays {period}."
     mid = o["midday"]
     rest = (f" Between {mid['from']} and {mid['to']}: {mid['alt']} against {mid['route']}." if mid else "")
-    return f"{o['label']} had fewer in the busy hours: {joined}, weekdays {period}.{rest}"
+    return f"{o['label']} had fewer in the peak hours: {joined}, weekdays {period}.{rest}"
 
 
 def gate_span(route_row, factors=None):

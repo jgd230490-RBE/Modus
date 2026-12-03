@@ -64,7 +64,7 @@ def render(D, d, A):
     if "A" in A:
         a = A["A"]
         head("A", "The routes, their distances and lorries are in section 4. This adds, for each route, why it was chosen, "
-                  "what a driver may do instead, and the drive time at busy hours.")
+                  "what a driver may do instead, and the drive time at peak hours.")
         times = a["has_times"]
         hdr = ["Route", "Why this route", "Permitted deviations"] + (
             [f"Cycle {h} (min)" for h in a["hours"]] + ["Quicker option"] if times else [])
@@ -226,14 +226,14 @@ def render(D, d, A):
     # ---- H
     if "H" in A:
         h = A["H"]
-        head("H", "The five-year counts by route are in 2.4.2. This adds the weekday busy hours (07:00–10:00 and 16:00–19:00).")
+        head("H", "The five-year counts by route are in 2.4.2. This adds the weekday peak hours (07:00–10:00 and 16:00–19:00).")
         if h["busy"]:
-            D.p("A stored alternative had clearly fewer collisions on it in the busy hours on:")
+            D.p("A stored alternative had clearly fewer collisions on it in the peak hours on:")
             for b in h["busy"]:
                 D.p(f"{b['route_id']}: " + " ".join(b["offers"]), size=10)
             D.src("Offered only; nothing is switched. Each route's collision evidence sheet has the counts by hour.")
         else:
-            D.p("No stored alternative had clearly fewer collisions in the busy hours on these routes.")
+            D.p("No stored alternative had clearly fewer collisions in the peak hours on these routes.")
             D.src("Each route's collision evidence sheet has the counts by hour.")
         # 5 Nov 2026 (task 0d-2, Q17): the offers a planner put in use, one sentence each
         for u in h.get("in_use") or []:
@@ -322,7 +322,7 @@ def render(D, d, A):
         "working days and each day's over the gate's open hours, less the no-delivery bands and shut times. It is a plan, "
         "not a count of lorries.",
         "Routes are drawn for each lorry's size and weight. Distances and drive times come from those drawn routes; a drive "
-        "time at a busy hour is for a weekday set off at that hour.",
+        "time at a peak hour is for a weekday set off at that hour.",
         "Lorries needed follow the UK drivers' hours rules: a driver's day less the required breaks, driving at most nine hours.",
         "Carbon uses the UK Government's published conversion factors and the Carbon planner's method, with the materials "
         "and disposal on the same lines.",

@@ -166,7 +166,7 @@ with TestClient(main.app, base_url="https://testserver") as c:
        and c.get("/api/routes/R016/collision-evidence.pdf").status_code == 401
        and c.get("/api/routes/R016/collision-evidence.xlsx").status_code == 401)
     # 28 Oct 2026 (task 0d): the Routes page's busy-hours line is staff only too
-    ok("🔴 COLLISION HISTORY: a route's busy-hours line without a credential — 401",
+    ok("🔴 COLLISION HISTORY: a route's peak-hour line without a credential — 401",
        c.get("/api/routes/R016/collision-hours").status_code == 401)
     # 13 Oct 2026 (D43): the one-page leaflet, page and PDF, the bulletin's staff rule
     r = c.get("/bulletin/leaflet/?month=10")
@@ -1873,7 +1873,7 @@ with TestClient(main.app, base_url="https://testserver") as c:
     # a route that does not exist 404
     _bh = c.get("/api/routes/R016/collision-hours", headers=PLAN)
     _bhj = _bh.json() if _bh.status_code == 200 else {}
-    ok("⭐ …a route's busy-hours line: 401 on the map cookie; a planner 200, nothing shown or offered before any fetch; 404 for no route",
+    ok("⭐ …a route's peak-hour line: 401 on the map cookie; a planner 200, nothing shown or offered before any fetch; 404 for no route",
        c.get("/api/routes/R016/collision-hours").status_code == 401 and _bh.status_code == 200
        and _bhj.get("shown") is False and _bhj.get("offers") == []
        and c.get("/api/routes/NOPE/collision-hours", headers=PLAN).status_code == 404, _bh.text[:200])

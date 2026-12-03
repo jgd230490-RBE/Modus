@@ -457,13 +457,13 @@ ok("⭐ 6. the Routes table: a column a screen hour, the rule's shape before a m
    and "green and bold" not in open("frontend/help/index.html", encoding="utf-8").read())
 ok("6. a cell is marked only for the card's lorry, from the rule's own row for that option",
    "r.profile !== best.route.lorry" in _ra and "o.rows.map(x => [x.key, x.mark])" in _ra)
-ok("⭐ 6. 0d's busy-hours line gains the time difference at 08:00 and 17:00 (the tipper's)",
+ok("⭐ 6. 0d's peak-hour line gains the time difference at 08:00 and 17:00 (the tipper's)",
    "{busyGap(o.alt)}" in _ra and "a round trip at 08:00 and at 17:00." in _ra)
 _dm = _fe.split("const hourBake = async")[1].split("const bulkBake = async")[0]
 # NARROWED 16 Nov 2026 (claude/busy-hours-redo-stale, John's yes to the mockup): the whole run's count is on the line only
 # when nothing is due ("Busy-hour times again"); otherwise the line shows what is due. The clear is kept for that whole run.
 ok("⭐ 6. the button: admins only, its call count on it and in the question, clear then batches until none are left",
-   "`Busy-hour times again · ${hourPlan.here_calls} calls`" in _fe and "if(!canEdit) return;" in _fe
+   "`Peak-hour times again · ${hourPlan.here_calls} calls`" in _fe and "if(!canEdit) return;" in _fe
    and "routing calls. ` +" in _dm and "The plan's figures do not change." in _dm
    # NARROWED 23 Nov 2026 (claude/working-list): each batch carries the run's row in the "Working" list (job)
    and "admin/hour-times/clear" in _dm and 'postRouteBatch(new URLSearchParams({ limit: "30", job: job.id }), setRouteMsg, "hour-times/bake")' in _dm
@@ -474,7 +474,7 @@ ok("6. the header's buttons wrap as whole buttons; the new one keeps its words o
    and 'data-hour-bake style={{ whiteSpace: "nowrap" }}' in _fe and "<RoutingMenu busy={routeBusy}>" in _fe)
 _shown = (re.findall(r"setRouteMsg\(`([^`]*)`\)", _dm) + re.findall(r"confirm\(`([^`]*)`", _dm)
           + re.findall(r"` It takes [^`]*`", _ra)
-          + ["Busy-hour times · calls"])   # the hour note left the screen (26 Nov 2026, C3)
+          + ["Peak-hour times · calls"])   # the hour note left the screen (26 Nov 2026, C3)
 # NARROWED 23 Nov 2026 (claude/working-list): the run's own line while it runs ("Busy-hour times: 240 of 854 worked out")
 # is made on the server now (working.line; its words are checked in test_working.py §11), so one message fewer is a
 # template here: 5 -> 4
@@ -491,7 +491,7 @@ ok("6. the evidence PDF draws the block after By time of day, and the XLSX puts 
 _ug, _tg = read("frontend/help/index.html"), read("frontend/help/technical/index.html")
 ok("6. the user guide says it in plain words; the technical guide has the detail",
    # NARROWED 11 Nov 2026 (CLOCS B-F6): beside Route all, both now in the Routing menu
-   "<strong>Busy-hour times</strong> (admins, in <strong>Routing &#9662;</strong>)" in _ug and "The plan's own figures do not change." in _ug
+   "<strong>Peak-hour times</strong> (admins, in <strong>Routing &#9662;</strong>)" in _ug and "The plan's own figures do not change." in _ug
    and 'id="t2-hour-times"' in _tg and "route_hour_times" in _tg)
 
 # 29 Oct 2026 (John: "please ensure full outline of this is in user and tech guide. try and include how here exactly ranks")
@@ -500,7 +500,7 @@ ok("⭐ 7. the user guide says why the Primary is not always the quickest, in pl
    # REVERSED 24 Nov 2026 (the Routes page rethink, Q7 to Q9; John: "Yes, as recommended"): "Use Alt 1 as the main route" (it read "Make primary")
    "it prefers main roads" in _why and "That is a preference, not a restriction" in _why and "Use Alt 1 as the main route" in _why
    and "nothing re-ranks the options by time or distance" in _why and not re.search(r"\bHERE\b", _why))
-ok("7. ...and what a — in a busy-hour column means", "means that road was not one of its options at that hour" in _ug)
+ok("7. ...and what a — in a peak-hour column means", "means that road was not one of its options at that hour" in _ug)
 _rk = _tg.split('<li id="t2-ranking">')[1].split("</li>")[0] if 'id="t2-ranking"' in _tg else ""
 ok("⭐ 7. the technical guide explains how HERE ranks a lorry route, sourced, and says what HERE does not publish",
    "routing-v8-truck-routing.md" in _rk and "routing-api-v8-calculateroutes.md" in _rk and "uses its default, <code>fast</code>" in _rk
@@ -515,20 +515,20 @@ ok("8. (16 Nov 2026) the technical guide says a run redoes only rows no longer t
 _dm2 = _fe.split("const hourBake = async")[1].split("const bulkBake = async")[0]
 ok("⭐ 9. (16 Nov, the mockup's card 1) the menu line shows the calls still due, or the whole run again when none are",
    "var hourDue = (p) => (p && p.to_do && p.to_do.leg_hours > 0) ? p.to_do : null;" in _fe
-   and "{hourDue(hourPlan) ? `Busy-hour times · ${hourDue(hourPlan).here_calls} calls`" in _fe
-   and ": `Busy-hour times again · ${hourPlan.here_calls} calls`}" in _fe)
+   and "{hourDue(hourPlan) ? `Peak-hour times · ${hourDue(hourPlan).here_calls} calls`" in _fe
+   and ": `Peak-hour times again · ${hourPlan.here_calls} calls`}" in _fe)
 ok("⭐ 9. (card 2) with routes due the run does NOT clear; the clear runs only for the whole run, and each asks first",
    # NARROWED 23 Nov 2026 (claude/working-list): "Carry on" (c) runs the rest of a stopped run: no question, never a clear
    "if(!due && !c){" in _dm2 and _dm2.index("if(!due && !c){") < _dm2.index("admin/hour-times/clear")
    and _dm2.index("confirm(due") < _dm2.index("if(!due && !c){") and "if(!c && !confirm(due" in _dm2
    and "The other routes keep theirs." in _dm2 and "Every route's times are replaced." in _dm2
-   and "Work out the busy-hour times again for all ${all} routes?" in _dm2 and " routed again" in _dm2)
+   and "Work out the peak-hour times again for all ${all} routes?" in _dm2 and " routed again" in _dm2)
 ok("9. (card 3) the end line says how many were worked out and how many kept theirs",
-   "the other ${p.routes - due.routes} kept theirs." in _dm2 and "`Busy-hour times worked out for ${p.routes} routes.`" in _dm2)
+   "the other ${p.routes - due.routes} kept theirs." in _dm2 and "`Peak-hour times worked out for ${p.routes} routes.`" in _dm2)
 ok("9. (card 4) the user guide's one sentence",
    "After a route is routed again, the button works out only the routes routed since; when none are, it offers every route again."
    in _ug)
-_shown2 = re.findall(r"`([^`]*)`", _dm2) + ["Busy-hour times again · calls"]
+_shown2 = re.findall(r"`([^`]*)`", _dm2) + ["Peak-hour times again · calls"]
 ok("9. the new words name no supplier and no back end",
    not re.search(r"\bHERE\b|\bAPI\b|endpoint|server|token|\bbak(e|ed|ing)\b",
                  " ".join(x for x in _shown2 if "${API}" not in x)), str(_shown2))
