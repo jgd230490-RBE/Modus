@@ -880,7 +880,7 @@ if (loaded) {
       // RE-PINNED 29 Oct 2026 (card 9): ten columns, read-only; the laden / empty / pour split in the Lorries cell's title
       ok("⭐ SIM: eleven gate rows of ten read-only cells; Harborough's carries the server's figures (101, 79 · 0 · 22 in the title, 84 %, the bottleneck, 12 at 12:38, 1776, longest 56)",
         (sP.match(/<tr data-sim-gate="/g) || []).length === 11 && hbR.includes(">101<") && hbR.includes("79 laden · 0 empty · 22 pour") && hbR.includes(">84 %<")
-        && hbR.includes(`bottleneck ${hm(g7.bottleneck_at)}`) && !hbR.includes("first wait") && hbR.includes("at 12:38") && hbR.includes(">1776")
+        && hbR.includes(`bottleneck ${hm(g7.bottleneck_at)}`) && !hbR.includes("first wait") && hbR.includes("at 12:38") && hbR.includes(">1,776") /* NARROWED 2 Dec 2026 (L4 T40 finding 7): through grp */
         && hbR.includes("longest 56") && hbR.includes("Spacing holds") && !hbR.includes("<input") && (hbR.match(/<td/g) || []).length === 10, hbR.slice(0, 400));
       ok("SIM: the timeline marks the bottleneck at Harborough only (the one gate where a lorry waits), in words",
         (sP.match(/data-sim-tl-gate="/g) || []).length === 1 && seg(sP, 'data-sim-tl-gate="G007"', "</g>").includes(`bottleneck from ${hm(g7.bottleneck_at)} · up to 12 waiting`));
