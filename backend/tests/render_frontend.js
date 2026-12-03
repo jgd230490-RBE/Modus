@@ -861,12 +861,13 @@ if (loaded) {
       const dOut = render("the Dashboard renders its one Simulation line", h(Dashboard, { meta: ctMeta, initialData: cl, initialTarget: CT, onOpen(){} }));
       ok("⭐ SIM: its own page (data-page=simulation) with the header, the subtitle, ONE tag and the i box; the Dashboard holds one line with a button and no section",
         sP.startsWith('<div class="max-w-7xl mx-auto p-6 pb-2" data-page="simulation" data-sim="1">')
-        && sP.includes(">Simulation</h2>") && sP.includes("An average working day, lorry by lorry, at every gate and on site. Staff only.")
+        && sP.includes(">Simulation</h2>") && sP.includes("An average working day, lorry by lorry, at every gate and on site.<") && !sP.includes("on site. Staff only.")   /* NARROWED 3 Dec 2026 (L4 G8 card 62a) */
+        && sP.includes(">Plan</div>")
         && sP.includes('data-sim-tag="1">Planning view · not a record<')   /* NARROWED 1 Dec 2026 (L4 T33, G5 card 33d) */ && !sP.includes("sim-chip") && sP.includes('aria-label="About: Simulation"')
         && dOut.includes("data-sim-dash=") && dOut.includes(">Open the Simulation</button>") && !dOut.includes('data-sim="1"')
         && dOut.indexOf("data-sim-dash=") > dOut.indexOf("data-gate-arrivals") && dOut.indexOf("data-sim-dash=") < dOut.indexOf("<summary>This week and today"));
       ok("⭐ SIM: the figures line, the controls row (scale, month, Play, Restart, speed, the clock), the Now card's jump slider, the scenario band and the map's key as a row",
-        sTxt.includes("Sep 2026 · an average working day · 312 loads · 646 arrivals, 22 of them mixers · spread evenly")
+        sTxt.includes("Sep 2026 · an average working day · 312 loads, 22 of them mixers")   /* NARROWED 3 Dec 2026 (L4 G8 card 62a) */ && !sTxt.includes("646 arrivals") && sP.includes('data-info="sim.day"')
         && sP.includes('data-sim-controls="1"') && sP.includes('aria-label="Simulation month"') && sP.includes('data-sim-clock="1">12:38<')
         /* RE-PINNED 9 Nov 2026 (finding 9): the clock opens at the busiest point, and the headline names it */
         && sTxt.includes("12 lorries waiting at Harborough Compound at 12:38 — the busiest point of this day.")
@@ -933,8 +934,11 @@ if (loaded) {
         + render("the Simulation page renders on a phone with its day", h(SimulationPage, { meta: ctMeta, months: ctMeta.months, initial: SIMD, phone: true }));
       // RE-PINNED 29 Oct 2026 (card 12): one card a gate, the one-line note, the small gates folded under "more gates"
       ok("⭐ SIM: on a phone, one card a gate (eleven), the one-line note, no player, no map, nothing to type; the small gates folded",
-        (pP.match(/<li class="sim-pcard" data-sim-gate="/g) || []).length === 11 && pP.includes('data-sim-phone="1">The plan&#x27;s day, read-only here.<')
-        && !pP.includes("data-sim-player") && !pP.includes("sim-map") && !pP.includes("<input") && seg(pP, 'data-sim-gate="G007"', "</li>").includes("16 at 10:00")
+        // NARROWED 3 Dec 2026 (L4 G8 card 62b): the caveat once at the foot; the strip from the head's gate; "up to N at HH:MM" on the card
+        (pP.match(/<li class="sim-pcard" data-sim-gate="/g) || []).length === 11 && pP.includes('data-sim-phone="1">A planning view, not a record.<')
+        && !pP.includes("read-only here") && pP.includes('data-sim-pstrip="1"') && pP.includes(">Busiest hour<") && pP.includes(">Waiting past a check-in<")
+        && !pP.includes("data-sim-player") && !pP.includes("sim-map") && !pP.includes("<input") && seg(pP, 'data-sim-gate="G007"', "</li>").includes("up to 12 at 12:38")
+        && !seg(pP, 'data-sim-gate="G007"', "</li>").includes("data-sim-busy")
         // the fold shows only when a gate has fewer than 5 lorries a day (none in the fixture)
         && pP.includes('<details class="sim-pmore">') === SIMF.gates.some(g => g.arrivals < 5));
       const zS = render("the Simulation page renders before its day arrives", h(SimulationPage, { meta: ctMeta, months: ctMeta.months }));
