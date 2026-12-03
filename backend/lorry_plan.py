@@ -234,6 +234,256 @@ def free_words(free_min, room):
     return w
 
 
+# ----------------------------------------------------------------------------------------------- the gate-hours rule
+# 2 Dec 2026 (T23 · 3, "the hold", plan C; mockup notes/lorry-plan-gate-hours-mockup-1128, John: "Yes, as recommended"
+# to G1-G7, order "start the gate-hours hold"). THE RULE, the mockup's own (how/sim.py, "THE MOCKUP RULE"), built here
+# once and read by the plan, the moves, the sheets and the spreadsheet; never worked out a second way:
+#   * a lorry's trips are laid in time order, longest round trip first (pack()'s order); a trip leaves at the lorry's
+#     clock unless its gate time (gate_time.gate_at) would fall when the gate is shut or in a no-delivery time
+#     (gate_time.word_at): then it leaves at the first minute whose gate time the gate takes. The minutes between are a
+#     WAIT, before loading, at the yard: counted in the lorry's day, never the driver's break (G3);
+#   * a lorry's day starts when its first trip leaves (never before the yard's own gate opens), so its first load reaches
+#     its gate as the gate opens (G2: it bends 8 Nov's "all of a yard's lorries leave at its gate's opening");
+#   * a trip goes on the first lorry it fits: driving at most 9 h, the work, the waits and the break inside the shift
+#     from the lorry's own start, and a gate time the gate takes before it shuts; else a new lorry. A trip with no minute
+#     its gate takes that day (a closed day) is laid as before on a lorry of its own and keeps Q7's warning (G6);
+#   * the break is drivers_hours' own, placed before the trip that would pass 4½ h of driving or 6 h of work (10 Nov, F7);
+#     where a longer break falls due later in the day the break is placed once at its full length where it falls, if the
+#     day still holds (else the rest at the day's end, as the mockup drew it);
+#   * a lorry's loads run in the order the gates allow (G4: it bends F7's "same destination together"), and "room for
+#     n more" adds the lorry's shortest trip by the same rule. Move trips and Week compressed follow it (G5).
+WAIT_SHOWN_MIN = 5                   # a wait under five minutes is a gap on the bar, not a row (the mockup's own cut)
+_PLACED = ("leave", "at", "wait", "brk", "why")
+
+
+def _order(t):
+    """pack()'s order: longest round trip first, then the route."""
+    return (-_f(t.get("cyc")), str(t.get("route_id")))
+
+
+class GateClock:
+    """One yard's day under the gate rule: the gate reads, the lorry type, the day and its weekday, the earliest a
+    lorry may leave (the yard's own gate opening) and the shift. With no stored line a trip has no gate time and leaves
+    at once (nothing is guessed), so a bare page packs by the drivers' hours alone."""
+
+    def __init__(self, reads, profile, day, yard_open, shift_min):
+        self.reads, self.profile, self.day = reads, profile, day
+        self.yard_open, self.shift_min = float(yard_open), float(shift_min)
+        try:
+            self.wd = datetime.date.fromisoformat(day).weekday()
+        except (TypeError, ValueError):
+            self.wd = None
+        cache = getattr(reads, "_gate_cache", None) if reads is not None else None
+        if reads is not None and cache is None:
+            cache = {}
+            try:
+                reads._gate_cache = cache
+            except AttributeError:
+                cache = {}
+        self._cache = cache if cache is not None else {}
+
+    def at(self, route_id, leave):
+        """The gate time of a trip leaving at minute `leave`, or None (no stored line)."""
+        if self.reads is None or leave is None:
+            return None
+        k = (route_id, self.profile, self.day, int(round(leave)))
+        if k not in self._cache:
+            import gate_time
+            self._cache[k] = gate_time.gate_at(self.reads, route_id, self.profile, self.day, int(round(leave)))
+        return self._cache[k]
+
+    def word(self, route_id, at):
+        if at is None or self.reads is None:
+            return None
+        g = self.reads.gate(route_id)
+        k = ("w", (g or {}).get("id"), route_id if g is None else None, self.wd, int(round(at)))
+        if k not in self._cache:                   # gate_time.word_at, once a gate, weekday and minute
+            import gate_time
+            self._cache[k] = gate_time.word_at(at, g, self.reads.factors, self.wd)
+        return self._cache[k]
+
+    def first_ok(self, route_id, leave):
+        """(leave, gate time): the first leaving minute at or after `leave` whose gate time the gate takes; (None, None)
+        when the gate takes no minute of the day after it."""
+        m = int(math.ceil(leave - EPS))
+        while m < 1440:
+            t = self.at(route_id, m)
+            if t is None:
+                return m, None
+            if t >= 1440:
+                return None, None
+            if self.word(route_id, t) is None:
+                return m, t
+            m += 1
+        return None, None
+
+
+def _new_lorry(clk):
+    return {"trips": [], "start": None, "clock": clk.yard_open, "drive": 0.0, "work": 0.0, "wait": 0.0, "brk": 0.0,
+            "forced": 0}
+
+
+def _add(clk, L, t, force=False, brk_len=None, check_shift=True):
+    """Trip `t` laid at the end of lorry `L` (None = a new lorry) by the rule: the new lorry state, or None when it does
+    not fit. `force` lays it anyway (a planner's arrangement saved before the rule, a closed day): at the clock, no wait,
+    Q7's warning says the rest. `brk_len` places the break at that length (the day's full break, once)."""
+    L = L or _new_lorry(clk)
+    d, o, cyc = _f(t.get("drive")), _f(t.get("other")), _f(t.get("cyc"))
+    n_dr, n_wk = L["drive"] + d, L["work"] + d + o
+    if not force and n_dr > dh.DRIVING_MAX_MIN + EPS:
+        return None
+    brk = 0.0
+    clock = math.ceil(L["clock"] - EPS)
+    if not L["brk"] and L["trips"] and (n_dr > dh.DRIVING_BEFORE_BREAK_MIN + EPS or n_wk > dh.WORK_SHORT_BREAK_AFTER_MIN + EPS):
+        brk = dh.break_minutes(n_dr, n_wk)          # before the trip that would pass the limit (F7)
+        if brk_len:
+            brk = max(brk, float(brk_len))
+    leave0 = clock + brk
+    leave, at = clk.first_ok(t.get("route_id"), leave0)
+    if leave is None:
+        if not force:
+            return None
+        leave, at = leave0, clk.at(t.get("route_id"), leave0)
+    wait = (leave - leave0) if L["trips"] else 0.0  # a lorry's first trip: its day starts later, no wait
+    why = clk.word(t.get("route_id"), clk.at(t.get("route_id"), leave0)) if wait > EPS else None
+    start = L["start"] if L["start"] is not None else leave
+    need = dh.break_minutes(n_dr, n_wk)
+    extra = max(0.0, need - (L["brk"] or brk))     # a longer break than the one placed: at the day's end
+    end = leave + cyc
+    if not force and check_shift and end + extra - start > clk.shift_min + EPS:
+        return None
+    base = {k: v for k, v in t.items() if k not in _PLACED}
+    return {"trips": L["trips"] + [dict(base, leave=leave, at=at, wait=wait, brk=brk, why=why)], "start": start,
+            "clock": end, "drive": n_dr, "work": n_wk, "wait": L["wait"] + wait, "brk": (L["brk"] or brk),
+            "forced": L.get("forced", 0) + (1 if force else 0)}
+
+
+def _time(clk, trips, strict=True, brk_len=None):
+    """A lorry's trips timed by the rule in the order the gates allow (longest round trip first). strict: None when one
+    does not fit; else a trip that does not fit is laid anyway (`force`) and the lorry counts it in `forced`."""
+    L = None
+    for t in sorted(trips, key=_order):
+        S = _add(clk, L, t, brk_len=brk_len)
+        if S is None:
+            if strict:
+                return None
+            S = _add(clk, L, t, force=True, brk_len=brk_len)
+        L = S
+    return L
+
+
+def _room(clk, L):
+    """"Room for n more": the lorry's shortest trip added again by the same rule (the mockup's count, at most 12)."""
+    if not L or not L["trips"]:
+        return 0
+    short = {k: v for k, v in min(L["trips"], key=lambda x: _f(x.get("cyc"))).items() if k not in _PLACED}
+    k, S = 0, L
+    while k < 12:
+        S2 = _add(clk, S, short)
+        if S2 is None:
+            break
+        S, k = S2, k + 1
+    return k
+
+
+def _finish(clk, L):
+    """The day's break placed once at its full length where it falls, if the day still holds; the end, the free
+    minutes and the room."""
+    need = dh.break_minutes(L["drive"], L["work"])
+    if L["brk"] and need > L["brk"] + EPS and not L.get("forced"):
+        S = _time(clk, L["trips"], strict=True, brk_len=need)
+        if S is not None and S["brk"] >= need - EPS:
+            L = S
+    L["break"] = max(need, L["brk"])
+    L["tail"] = max(0.0, need - L["brk"])           # the rest of a longer break, at the day's end (it did not fit once)
+    L["end"] = L["clock"] + L["tail"]
+    L["room"] = 0 if L.get("forced") else _room(clk, L)
+    return L
+
+
+def pack_gates(trips, clk):
+    """First fit, longest round trip first, by the gate rule: the lorries, each timed (see the section's head)."""
+    lorries = []
+    for t in sorted(trips, key=_order):
+        for i, L in enumerate(lorries):
+            S = _add(clk, L, t)
+            if S is not None:
+                lorries[i] = S
+                break
+        else:
+            S = _add(clk, None, t)
+            if S is None:                               # no minute its gate takes that day: laid as before (G6)
+                S = _add(clk, None, t, force=True)
+            lorries.append(S)
+    return [_finish(clk, L) for L in lorries]
+
+
+def wait_words(minutes, until, why):
+    """The wait's row on the sheet (card 3): "Wait before loading, 48 min. No deliveries until 09:00." """
+    m = int(round(_f(minutes)))
+    import gate_time
+    if why == gate_time.NO_DELIVERIES:
+        return f"Wait before loading, {m} min. No deliveries until {until}."
+    return f"Wait before loading, {m} min. The gate opens at {until}."
+
+
+def _gate_rows(lorries, clk):
+    """Each timed lorry as the panel's row: its trips in the order the gates allow, the break before the trip that
+    passes the limit, a wait before loading (WAIT_SHOWN_MIN or more) before the trip it holds; times from the lorry's
+    own start. The same keys as _lorry_rows, and `wait_minutes`."""
+    rows = []
+    shift_min = clk.shift_min
+    for i, L in enumerate(lorries, 1):
+        blocks = []
+        for p in L["trips"]:
+            lv = p["leave"]
+            if p["brk"]:
+                blocks.append({"kind": "break", "start": _hm(lv - p["wait"] - p["brk"]), "minutes": p["brk"]})
+            if p["wait"] >= WAIT_SHOWN_MIN - EPS:
+                until = _hm(p["at"]) if p.get("at") is not None else _hm(lv)
+                blocks.append({"kind": "wait", "start": _hm(lv - p["wait"]), "minutes": int(round(p["wait"])),
+                               "until": until, "why": p.get("why"), "text": wait_words(p["wait"], until, p.get("why"))})
+            blocks.append({"kind": "trip", "route_id": p["route_id"], "dest_id": p.get("dest_id"),
+                           "dest_name": p.get("dest_name"), "line_key": p["line_key"], "start": _hm(lv),
+                           "minutes": round(_f(p["cyc"]), 1), "qty": p.get("qty"), "unit": p.get("unit"),
+                           "material": p.get("material"), "day": p.get("day"),
+                           "drive": round(_f(p["drive"]), 1), "other": round(_f(p["other"]), 1)})
+        if L.get("tail"):
+            blocks.append({"kind": "break", "start": _hm(L["clock"]), "minutes": L["tail"]})
+        span = L["end"] - L["start"]
+        free = max(0.0, shift_min - span)
+        places = []
+        for p in L["trips"]:
+            if p.get("dest_name") not in places:
+                places.append(p.get("dest_name"))
+        rows.append({"n": i, "trips": len(L["trips"]), "places": places, "blocks": blocks, "start": _hm(L["start"]),
+                     "end": _hm(L["end"]), "driving_minutes": round(L["drive"], 1), "work_minutes": round(L["work"], 1),
+                     "break_minutes": L["break"], "wait_minutes": int(round(L["wait"])), "free_minutes": int(round(free)),
+                     "room_for": L["room"], "used_pct": int(round(100.0 * span / shift_min)) if shift_min > 0 else 0,
+                     "free_words": free_words(free, L["room"])})
+    return rows
+
+
+def _gate_refusal(clk, trips, t):
+    """Why `t` does not go on a lorry already holding `trips`, in the page's words ("would pass the 10 h shift by 14
+    min", the waits counted); "" when it fits."""
+    if _time(clk, list(trips) + [t], strict=True) is not None:
+        return ""
+    L = None
+    for x in sorted(list(trips) + [t], key=_order):
+        S = _add(clk, L, x, check_shift=False)
+        if S is None:
+            S = _add(clk, L, x, force=True)
+            if S["drive"] <= dh.DRIVING_MAX_MIN + EPS:
+                return "its gate takes no load that late in the day"
+        L = S
+    if L["drive"] > dh.DRIVING_MAX_MIN + EPS:
+        return f"would pass 9 h of driving by {int(round(L['drive'] - dh.DRIVING_MAX_MIN))} min"
+    need = dh.break_minutes(L["drive"], L["work"])
+    over = L["clock"] + max(0.0, need - L["brk"]) - L["start"] - clk.shift_min
+    return f"would pass the {clk.shift_min / 60.0:g} h shift by {max(1, int(round(over)))} min"
+
+
 # ----------------------------------------------------------------------------------------------- the plan
 def _yard_start(oid, origin_gate_id, locs, gbl, factors):
     """Minutes after midnight the yard's lorries leave: its exit gate's opening time, else the default gate hours."""
@@ -309,8 +559,9 @@ def _collect(page, factors):
     return yards, line_info
 
 
-def _yard_block(y, lorries, shift_min, start_min, gate_name, day, key=None, arranged=None):
-    rows = _lorry_rows(lorries, shift_min, start_min)
+def _yard_block(y, lorries, shift_min, start_min, gate_name, day, key=None, arranged=None, clk=None):
+    # 2 Dec 2026 (T23 · 3): with a GateClock the lorries are timed by the gate rule (each its own start, waits)
+    rows = _gate_rows(lorries, clk) if clk is not None else _lorry_rows(lorries, shift_min, start_min)
     loads = sum(r["trips"] for r in rows)
     return {"origin_id": y["origin_id"], "yard_id": (key or (y["origin_id"], y["vehicle"]))[0],
             "name": y["name"], "vehicle": y["vehicle"], "vehicle_short": y["vehicle_short"],
@@ -383,13 +634,19 @@ def _rebuild(trips, refs_by_lorry):
     return lorries
 
 
-def _yard_lorries(y, view, shift_min, days_, saved=None):
+def _yard_lorries(y, view, shift_min, days_, saved=None, clock_for=None):
     """
     {day: [lorry…]} for one yard in one view, and which days are the saved arrangement's.
     Chained packs each day on its own; a saved day is used in place of pack() while its own fingerprint matches.
     Compressed packs the week's pool and lays the lorries over the weekdays round-robin, busiest first; the saved
     arrangement is used while the week's fingerprint matches. Returns (per_day, {day: True} of the days arranged).
+    2 Dec 2026 (T23 · 3): with `clock_for` (day -> GateClock) every lorry is packed and timed by the gate rule
+    (pack_gates); Week compressed packs the pool on the week's first day, as the mockup did, then times each lorry
+    again on the day it is laid (kept as packed if that day does not hold it); a planner's arrangement is timed by
+    the same rule, a trip that no longer fits laid anyway with Q7's warning (G6).
     """
+    if clock_for is not None:
+        return _yard_lorries_gates(y, view, days_, saved, clock_for)
     per_day, arranged = {d: [] for d in days_}, {}
     if view == "compressed":
         pool = [t for d in days_ for t in (y["days"].get(d) or [])]
@@ -424,6 +681,73 @@ def _yard_lorries(y, view, shift_min, days_, saved=None):
                 continue
         per_day[d] = pack(trips, shift_min) if trips else []
     return per_day, arranged
+
+
+def _yard_lorries_gates(y, view, days_, saved, clock_for):
+    per_day, arranged = {d: [] for d in days_}, {}
+
+    def timed(d, lorries):
+        clk = clock_for(d)
+        return [_finish(clk, _time(clk, L["trips"], strict=False)) for L in lorries if L["trips"]]
+    if view == "compressed":
+        pool = [t for d in days_ for t in (y["days"].get(d) or [])]
+        if saved and saved.get("pool_fp") == pool_fp(pool) and set((saved.get("days") or {}).keys()) <= set(days_):
+            refs = {d: (saved["days"].get(d) or {}).get("lorries") or [] for d in days_}
+            built = _rebuild(pool, [L for d in days_ for L in refs[d]])
+            if built is not None:
+                j = 0
+                for d in days_:
+                    got = []
+                    for lorry_refs in refs[d]:
+                        if lorry_refs:
+                            got.append(built[j])
+                            j += 1
+                    per_day[d] = timed(d, got)
+                    if per_day[d]:
+                        arranged[d] = True
+                return per_day, arranged
+        packed = sorted(pack_gates(pool, clock_for(days_[0])), key=lambda L: -L["work"]) if pool and days_ else []
+        for i, L in enumerate(packed):
+            d = days_[i % len(days_)]
+            clk = clock_for(d)
+            S = _time(clk, L["trips"], strict=True) if d != days_[0] else None
+            per_day[d].append(_finish(clk, S) if S is not None else L)
+        return per_day, arranged
+    for d in days_:
+        trips = y["days"].get(d) or []
+        sd = ((saved or {}).get("days") or {}).get(d)
+        if trips and sd and sd.get("fp") == pool_fp(trips):
+            built = _rebuild(trips, sd.get("lorries") or [])
+            if built is not None:
+                per_day[d] = timed(d, built)
+                arranged[d] = True
+                continue
+        per_day[d] = pack_gates(trips, clock_for(d)) if trips else []
+    return per_day, arranged
+
+
+def _takes(per_day, y, view, days_, clock_for):
+    """G5: each lorry's answer to a dropped trip of each of the yard's lines, written on its row (`takes`: line key ->
+    "" when it fits, else the reason in the page's words): the page does not hold the roads' stored minutes, so the plan's
+    read carries the answers. Chained: the lines with trips that day; compressed: the yard's week."""
+    tmpl = {}
+    for d in days_:
+        for t in y["days"].get(d) or []:
+            tmpl.setdefault(t["line_key"], {}).setdefault(d, t)
+    out = {}
+    for d in days_:
+        clk = clock_for(d)
+        rows = []
+        for L in per_day.get(d) or []:
+            ans = {}
+            for lk, by_day in tmpl.items():
+                if view == "chained" and d not in by_day:
+                    continue
+                t = by_day.get(d) or next(iter(by_day.values()))
+                ans[lk] = _gate_refusal(clk, L["trips"], t)
+            rows.append(ans)
+        out[d] = rows
+    return out
 
 
 def _refs(per_day, days_, view, y, only=None):
@@ -479,7 +803,9 @@ def move(page, body, by=None, now=None, factors=None):
     if view == "chained" and td != fd:
         raise PlanError(SAME_DAY_WORDS)
     saved = _saved_rows(week_from)
-    per_day, _arr = _yard_lorries(y, view, shift_min, days_, saved.get((view,) + key))
+    # 2 Dec 2026 (T23 · 3, G5): a moved load is timed by the gate rule, as the plan's read times it
+    clock_for = _clocks_for(y, shift_min, factors)
+    per_day, _arr = _yard_lorries(y, view, shift_min, days_, saved.get((view,) + key), clock_for)
     try:
         src = per_day[fd][int(body.get("from_lorry")) - 1] if int(body.get("from_lorry")) >= 1 else None
     except (TypeError, ValueError, IndexError):
@@ -500,13 +826,15 @@ def move(page, body, by=None, now=None, factors=None):
         tgt = per_day[td][to_l - 1]
         if tgt is src:
             raise PlanError("The trip is already on that lorry.")
-        if not _fits(tgt["drive"], tgt["work"], _f(t["drive"]), _f(t["other"]), shift_min):
-            raise PlanError(_refusal(tgt, t, shift_min))
+        why = _gate_refusal(clock_for(td), tgt["trips"], t)
+        if why:
+            raise PlanError(why[0].upper() + why[1:] + ".")
     else:
-        tgt = next((L for L in per_day[td] if L is not src and _fits(L["drive"], L["work"], _f(t["drive"]), _f(t["other"]), shift_min)), None)
+        tgt = next((L for L in per_day[td] if L is not src and not _gate_refusal(clock_for(td), L["trips"], t)), None)
         if tgt is None:
-            if not _fits(0.0, 0.0, _f(t["drive"]), _f(t["other"]), shift_min):
-                raise PlanError(_refusal({"drive": 0.0, "work": 0.0}, t, shift_min))
+            why = _gate_refusal(clock_for(td), [], t)
+            if why:
+                raise PlanError(why[0].upper() + why[1:] + ".")
             tgt = {"trips": [], "drive": 0.0, "work": 0.0}
             per_day[td].append(tgt)
     src["trips"].remove(t)
@@ -520,6 +848,32 @@ def move(page, body, by=None, now=None, factors=None):
     _save(week_from, view, key, y, per_day, days_, by, now, only=(set(_arr) | {fd, td}) if view == "chained" else None)
     return {"ok": True, "view": view, "day": td, "lorry": per_day[td].index(tgt) + 1,
             "lorries": {d: len(per_day[d]) for d in days_}}
+
+
+def _clocks_for(y, shift_min, factors):
+    """day -> GateClock for one yard, as plan() makes them (the gate reads once)."""
+    import gate_time
+    try:
+        import db
+        import gates
+        tenant = db.current_tenant()
+        locs = {l["id"]: l for l in db.query("SELECT * FROM locations WHERE tenant_id = ?", (tenant,))}
+        routes = {r["id"]: r for r in db.query("SELECT id, origin_gate_id FROM routes WHERE tenant_id = ?", (tenant,))}
+        gbl = gates.gates_by_location(include_inactive=True)
+    except Exception:                                            # noqa: BLE001 — a bare page with no tables
+        locs, routes, gbl = {}, {}, {}
+    og = None
+    for li in y["lines"].values():
+        og = og or (routes.get(li["route_id"]) or {}).get("origin_gate_id")
+    start_min, _g = _yard_start(y["origin_id"], og, locs, gbl, factors)
+    reads = gate_time.Reads(locs=locs, gbl=gbl, factors=factors)
+    clocks = {}
+
+    def clock_for(d):
+        if d not in clocks:
+            clocks[d] = GateClock(reads, y["vehicle"], d, start_min, shift_min)
+        return clocks[d]
+    return clock_for
 
 
 def _save(week_from, view, key, y, per_day, days_, by, now, only=None):
@@ -588,6 +942,9 @@ def plan(page, factors=None, acc=None, now=None):
     saved_by_vehicle = {"chained": {}, "compressed": {}}
     saved = _saved_rows(cw.get("from"))                          # PR 2: the planners' own arrangements for the week
     arranged_yards = {"chained": [], "compressed": []}
+    # 2 Dec 2026 (T23 · 3): the gate reads once for the whole plan; each yard's lorries packed and timed by the gate rule
+    import gate_time
+    reads = gate_time.Reads(locs=locs, gbl=gbl, factors=factors)
     for key, y in sorted(yards.items(), key=lambda kv: (-sum(len(v) for v in kv[1]["days"].values()), kv[1]["name"])):
         og = None
         for li in y["lines"].values():
@@ -595,8 +952,16 @@ def plan(page, factors=None, acc=None, now=None):
         start_min, gate_name = _yard_start(y["origin_id"], og, locs, gbl, factors)
         week_booked = 0
         week_chained = 0
+        clocks = {}
+
+        def clock_for(d, _y=y, _s=start_min, _c=clocks):
+            # the yard's opening is now the EARLIEST a lorry may leave (G2); each lorry's own start is its first trip's
+            if d not in _c:
+                _c[d] = GateClock(reads, _y["vehicle"], d, _s, shift_min)
+            return _c[d]
         # chained: day by day (a saved day in place of pack() while its trips are unchanged)
-        per_c, arr_c = _yard_lorries(y, "chained", shift_min, days_, saved.get(("chained",) + key))
+        per_c, arr_c = _yard_lorries(y, "chained", shift_min, days_, saved.get(("chained",) + key), clock_for)
+        takes_c = _takes(per_c, y, "chained", days_, clock_for)
         if arr_c:
             arranged_yards["chained"].append(y["name"])
         for d in days_:
@@ -605,14 +970,17 @@ def plan(page, factors=None, acc=None, now=None):
             if not per_c[d] and not y["kept"].get(d):
                 continue
             blk = _yard_block(y, per_c[d], shift_min, start_min, gate_name, d, key,
-                              saved.get(("chained",) + key) if arr_c.get(d) else None)
+                              saved.get(("chained",) + key) if arr_c.get(d) else None, clk=clock_for(d))
+            for r, tk in zip(blk["lorries"], takes_c.get(d) or []):
+                r["takes"] = tk
             chained["days"][d].append(blk)
             chained["by_day"][d] += blk["count"]
             week_chained += blk["count"]
         saved_by_vehicle["chained"][y["vehicle"]] = saved_by_vehicle["chained"].get(y["vehicle"], 0) + week_booked - week_chained
         # compressed: the week's trips pooled, packed, then laid over the weekdays round-robin (busiest lorries first);
         # or the saved arrangement of the week while its trips are unchanged
-        per_day, arr_x = _yard_lorries(y, "compressed", shift_min, days_, saved.get(("compressed",) + key))
+        per_day, arr_x = _yard_lorries(y, "compressed", shift_min, days_, saved.get(("compressed",) + key), clock_for)
+        takes_x = _takes(per_day, y, "compressed", days_, clock_for)
         if arr_x:
             arranged_yards["compressed"].append(y["name"])
         week_comp = 0
@@ -620,7 +988,9 @@ def plan(page, factors=None, acc=None, now=None):
             if not per_day[d] and not y["kept"].get(d):
                 continue
             blk = _yard_block(y, per_day[d], shift_min, start_min, gate_name, d, key,
-                              saved.get(("compressed",) + key) if arr_x.get(d) else None)
+                              saved.get(("compressed",) + key) if arr_x.get(d) else None, clk=clock_for(d))
+            for r, tk in zip(blk["lorries"], takes_x.get(d) or []):
+                r["takes"] = tk
             compressed["days"][d].append(blk)
             compressed["by_day"][d] += blk["count"]
             week_comp += blk["count"]
@@ -672,8 +1042,6 @@ def plan(page, factors=None, acc=None, now=None):
             if f["day"] == m["day"] and m["dest_name"] == f.get("location_name"):
                 m["flags"].append(f["words"])
     # 27 Nov 2026 (Q7 / Q8, gate_time.py): each trip's gate time, its word and whether it is confirmed; each lorry's stamp
-    import gate_time
-    reads = gate_time.Reads(locs=locs, gbl=gbl, factors=factors)
     gate_time.annotate(chained, line_info, reads, "chained")
     gate_time.annotate(compressed, line_info, reads, "compressed")
 
@@ -845,6 +1213,10 @@ def driver_pages(data, view, day, yard=None, vehicle=None, lorry=None, ctx=None)
             for b in r["blocks"]:
                 if b["kind"] == "break":
                     rows.append({"kind": "break", "about": b["start"], "text": break_words(b["minutes"])})
+                    continue
+                if b["kind"] == "wait":                  # 2 Dec 2026 (T23 · 3, card 3): a muted row like the break's
+                    rows.append({"kind": "wait", "about": b["start"], "text": b.get("text") or
+                                 wait_words(b["minutes"], b.get("until"), b.get("why"))})
                     continue
                 rows.append({"kind": "trip", "about": b["start"], "route_id": b["route_id"],
                              "from": short_name(blk["name"]), "to": short_name(b.get("dest_name")),
@@ -1119,7 +1491,7 @@ def build_pdf(data, view, day, yard=None, vehicle=None, lorry=None, sheet=None):
         # 27 Nov 2026 (Q7): "About" became "Leave / at the gate", two times in one cell
         rows = [[Pp("Leave<br/>at the gate", st_h), Pp("Trip", st_h), Pp("Load, average", st_h), Pp("Round trip", st_h)]]
         for b in pg["rows"]:
-            if b["kind"] == "break":
+            if b["kind"] in ("break", "wait"):          # 2 Dec 2026 (T23 · 3): a wait is the break's muted row
                 rows.append([Pp(b["about"]), Pp(f"<i>{E(b['text'])}</i>", st_g), Pp(""), Pp("")])
             else:
                 sub = " · ".join(x for x in [E(b["material"]) if b.get("material") else "",
@@ -1212,8 +1584,9 @@ def build_xlsx(data, view, day, yard=None, vehicle=None, lorry=None):
             k = 0
             for b in r["blocks"]:
                 i += 1
-                if b["kind"] == "break":
-                    vals = [short_name(blk["name"]), _veh(blk["vehicle"]), r["n"], None, b["start"], None, None, "Break", None, None,
+                if b["kind"] in ("break", "wait"):      # 2 Dec 2026 (T23 · 3): a wait before loading, its own row
+                    vals = [short_name(blk["name"]), _veh(blk["vehicle"]), r["n"], None, b["start"], None, None,
+                            "Break" if b["kind"] == "break" else "Wait before loading", None, None,
                             None, int(b["minutes"]), None, None]
                 else:
                     k += 1

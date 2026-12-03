@@ -15,13 +15,18 @@ const ok = (label, cond, extra) => { if (cond) pass++; else fail.push(label + (e
 const ROOT = path.resolve(__dirname, "..", "..");
 const html = fs.readFileSync(path.join(ROOT, "frontend", "index.html"), "utf8").replace(/\r\n?/g, "\n");
 
-const rule = /@media \(max-width:767px\)\{\[data-carbon-target\] \.btn-sec\{min-height:44px;\}\}/;
-ok("🔴 on a phone a button in the carbon target strip is at least 44 px tall", rule.test(html));
-ok("...in one phone-only rule (never at a desk)",
-   (html.match(/\[data-carbon-target\] \.btn-sec\{/g) || []).length === 1);
+// REVERSED 2 Dec 2026 (L4 card T19 · 7; John's "Yes, as recommended" to the G3 mockup, 30 Nov): below 768 px the strip has NO
+// button to the desk-only Carbon planner, one plain line instead, so the 44 px phone rule has nothing left to size. The
+// button keeps its desk look; the phone line is the only thing the strip shows a phone about the planner.
+ok("🔴 on a phone the carbon target strip hides the planner's button and shows one plain line instead (no 44 px tap to a desk-only page)",
+   html.includes("@media (max-width:767px){[data-carbon-target] .ct-plan-btn{display:none;} [data-carbon-target] .ct-plan-phone{display:block;")
+   && html.includes(".ct-plan-phone{display:none;}"));
+ok("...the old 44 px phone rule is gone (never at a desk either)",
+   (html.match(/\[data-carbon-target\] \.btn-sec\{/g) || []).length === 0);
 const strip = html.slice(html.indexOf("function CarbonTargetStrip("), html.indexOf("function CarbonTargetStrip(") + 3000);
 const stripAll = html.slice(html.indexOf("function CarbonTargetStrip("), html.indexOf("function CarbonTargetLine("));
-const btns = stripAll.match(/<button type="button" className="btn-sec" onClick=\{\(\) => onOpen\("carbon"\)\}>Open the Carbon planner<\/button>/g) || [];
+// NARROWED 2 Dec 2026 (L4 card T19 · 7): the button carries .ct-plan-btn
+const btns = stripAll.match(/<button type="button" className="btn-sec ct-plan-btn" onClick=\{\(\) => onOpen\("carbon"\)\}>Open the Carbon planner<\/button>/g) || [];
 ok("both 'Open the Carbon planner' buttons are outline buttons inside a data-carbon-target strip",
    // NARROWED 26 Nov 2026 (the Dashboard rethink, B): the strip draws ONE outline button for every state it has (set, none set, did not load)
    btns.length >= 1 && btns.length <= 2 && /data-carbon-target/.test(strip), String(btns.length));
