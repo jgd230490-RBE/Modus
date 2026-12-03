@@ -202,7 +202,8 @@ const cells = (el) => [...el.querySelectorAll(".lp-kpi")].map(e => ({ l: norm(e.
      brk.length > 0 && brk.every(b => b.querySelector(".lp-name.lp-brk") && norm(b.textContent) === "break" && b.getAttribute("aria-hidden") === "true")
      // NARROWED 30 Nov 2026 (G1 card A12): the hatch is shared with the key's swatch, from the look's grey tokens
      && /\.lp-blk\.is-break,\.lp-key i\.lp-key-brk\{background:repeating-linear-gradient/.test(html) && /\.lp-name\.lp-brk\{font-weight:400\}/.test(html)
-     && between("function LorryPlanRow(", "function LorryPlan(").includes("break ${b.minutes} min"), brk.map(b => b.innerHTML).join(" | "));
+     // NARROWED 2 Dec 2026 (T23 · 3, card 3): the row's name says "break" or "wait" from the block's own kind
+     && between("function LorryPlanRow(", "function LorryPlan(").includes("${b.start} ${b.kind} ${b.minutes} min"), brk.map(b => b.innerHTML).join(" | "));
   const colours = new Set([...m.el.querySelectorAll(".lp-blk:not(.is-break)")].map(b => b.style.background));
   ok("C1: one colour a site (three sites, three colours)", colours.size === 3, [...colours].join(" "));
   // a fault found in passing (25 Nov 2026): the key was always empty (the rows gave out the colours after it was drawn)
@@ -428,6 +429,45 @@ const cells = (el) => [...el.querySelectorAll(".lp-kpi")].map(e => ({ l: norm(e.
        !/gate shut|no deliveries/.test(code.slice(code.indexOf("function LpSheet({"), code.indexOf("function LorryPlan({"))));
     ok("Q7: the trip's name wraps; the gate cell keeps its two times on their own lines", /\.lp-sh-tbl td:nth-child\(2\)\{white-space:normal\}/.test(html)
        && /\.lp-sh-gate\{white-space:nowrap;vertical-align:top\}/.test(html));
+  }
+
+  // 2 Dec 2026 (T23 · 3, the plan made round the gate hours, cards 3 and 5): a wait before loading on the bar and the sheet,
+  // and the drop check answered by the plan's read
+  {
+    const D = DAYS[2];
+    PLAN = mkPlan();
+    const L = PLAN.chained.days[D][0].lorries;
+    L[1].blocks = [trip("07:29", "R011", null, D), { kind: "wait", start: "08:11", minutes: 48, until: "09:00", why: "no deliveries", text: "Wait before loading, 48 min. No deliveries until 09:00." },
+                   trip("08:59", "R014", "Tilton Viaduct site", D), trip("10:30", "R018", "Stockpile North", D)];
+    L[0].takes = { "R014|11||": "", "R018|11||": "would pass the 10 h shift by 14 min" };
+    L[1].takes = { "R011|11||": "would pass the 10 h shift by 37 min" };
+    const g = await mount(w.LorryPlan, LP());
+    const wt = [...g.el.querySelectorAll('.lp-blk.is-break[data-lp-kind="wait"]')];
+    ok("⭐ T23·3 (G3): a wait is drawn as the break's hatch with the word 'wait', at its own time on the clock",
+       wt.length === 1 && norm(wt[0].textContent) === "wait" && !!wt[0].querySelector(".lp-name.lp-brk") && wt[0].getAttribute("aria-hidden") === "true"
+       && !wt[0].style.background, wt.map(x => x.outerHTML).join(" | "));
+    const tr2 = g.el.querySelectorAll(".lp-track")[1];
+    ok("T23·3 (G3): the row's name reads the wait with its time and minutes", /08:11 wait 48 min/.test(tr2.getAttribute("aria-label") || ""), tr2.getAttribute("aria-label"));
+    const menuBtns = (rowIx) => [...g.el.querySelectorAll(".lp-row")[rowIx].querySelectorAll(".row-menu-list button")].map(b => [norm(b.textContent), b.disabled]);
+    const m0 = menuBtns(0), m1 = menuBtns(1);
+    ok("⭐ T23·3 (G5): a move is answered from the plan's read: lorry 1's trip offered to lorry 2 is refused with the read's reason (waits counted)",
+       m0.length > 0 && m0.every(([t, dis]) => t === "Move to lorry 2 · would pass the 10 h shift by 37 min" && dis), JSON.stringify(m0));
+    ok("T23·3 (G5): ...and a line the target lorry takes is offered; one it does not take carries its reason",
+       m1.some(([t, dis]) => t === "Move to lorry 1" && !dis) && m1.some(([t, dis]) => t === "Move to lorry 1 · would pass the 10 h shift by 14 min" && dis), JSON.stringify(m1));
+    g.done();
+    GATEPAGE = { title: "Driver sheets", day: D, view: "chained", stamp: "", sub: "", routes: [],
+      pages: [Object.assign(sheetPage(1, ["R011"]), { rows: [{ kind: "trip", about: "07:29", route_id: "R011", from: "Wolds Link Batching Plant", to: "Melton Compound", material: "Ready-mixed concrete", load: "7.2 m³", round_trip: "42 min", gate_at: "07:30" },
+        { kind: "wait", about: "08:11", text: "Wait before loading, 48 min. No deliveries until 09:00." },
+        { kind: "trip", about: "08:59", route_id: "R011", from: "Wolds Link Batching Plant", to: "Melton Compound", material: "Ready-mixed concrete", load: "7.2 m³", round_trip: "42 min", gate_at: "09:00" }] })] };
+    const g2 = await mount(w.LorryPlan, LP());
+    await click(g2.el.querySelector('[data-lp-open="1"]'));
+    const wr = [...g2.el.querySelectorAll("[data-lp-sheet] tbody tr.is-break")];
+    ok("⭐ T23·3 (G3): the sheet gives the wait the break's muted row, in the read's words",
+       wr.length === 1 && norm(wr[0].textContent) === "08:11Wait before loading, 48 min. No deliveries until 09:00." && wr[0].querySelectorAll("td").length === 2,
+       wr.map(x => x.outerHTML).join(" | "));
+    g2.done();
+    GATEPAGE = null;
+    PLAN = mkPlan();
   }
 
   // 28 Nov 2026 (two faults found walking the CLOCS routine on live at 1,150 px): the sheet's trips table (511 px) ran over its Take care block in an 870 px sheet

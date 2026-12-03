@@ -13299,6 +13299,9 @@ function lpDayWords(iso){ return iso ? `${dayName(iso)} ${dayNum(iso)}` : ""; }
 const LP_RULE = { driveMax: 540, driveBreak: 270, breakLong: 45, workShort: 360, workLong: 540, breakShort: 30 };
 function lpBreak(dr, wk){ return dr > LP_RULE.driveBreak || wk > LP_RULE.workLong ? LP_RULE.breakLong : (wk > LP_RULE.workShort ? LP_RULE.breakShort : 0); }
 function lpFits(row, b, shiftMin){
+  // 2 Dec 2026 (T23 · 3, G5): the gate rule times a moved load, and the page does not hold the roads' stored minutes: the
+  // plan's read carries each lorry's answer for each line (row.takes: "" = it fits, else the reason, waits counted)
+  if(row && row.takes && b && b.lk in row.takes) return row.takes[b.lk] ? { ok: false, words: row.takes[b.lk] } : { ok: true, words: "" };
   const dr = row.driving_minutes + (b.drive || 0), wk = row.work_minutes + (b.drive || 0) + (b.other || 0);
   if(dr > LP_RULE.driveMax) return { ok: false, words: `would pass 9 h of driving by ${Math.round(dr - LP_RULE.driveMax)} min` };
   const over = wk + lpBreak(dr, wk) - shiftMin;
@@ -13449,7 +13452,7 @@ function LpSheet({ id, bucket, view, day, yard, n, rev, onClose, phone }){
             <div className="lp-sh-print-h">{pg.head} · {pg.day_words}</div>
             <table className="tbl compact lp-sh-tbl">
               <thead><tr><th>Leave<span className="lp-sh-th2">at the gate</span></th><th>Trip</th><th className="num">Load</th>{!phone && <th className="num">Round trip</th>}</tr></thead>
-              <tbody>{(pg.rows || []).map((b, i) => b.kind === "break" ? (
+              <tbody>{(pg.rows || []).map((b, i) => b.kind === "break" || b.kind === "wait" ? (
                 <tr key={i} className="is-break"><td>{b.about}</td><td colSpan={phone ? 2 : 3}>{b.text}</td></tr>
               ) : (
                 <tr key={i}><td className="lp-sh-gate" data-lp-gate={b.gate_word || (b.gate_at ? "open" : "")}>{b.about}{b.gate_at && (b.gate_word
@@ -13515,7 +13518,8 @@ function LorryPlanRow({ r, yard, colour, dnd, open, btnId, sheetId, onOpen }){
     const ro = new ResizeObserver(fit); ro.observe(el);
     return () => ro.disconnect();
   });
-  const title = r.blocks.map(b => b.kind === "break" ? `${b.start} break ${b.minutes} min` : `${b.start} ${b.route_id} → ${lpShort(b.dest_name)}, ${b.qty} ${unitLbl(b.unit)}${lpGateSay(b)}`).join(" · ");
+  // 2 Dec 2026 (T23 · 3, card 3): a wait before loading is the break's hatch with the word "wait"
+  const title = r.blocks.map(b => b.kind === "break" || b.kind === "wait" ? `${b.start} ${b.kind} ${b.minutes} min` : `${b.start} ${b.route_id} → ${lpShort(b.dest_name)}, ${b.qty} ${unitLbl(b.unit)}${lpGateSay(b)}`).join(" · ");
   const can = !!(dnd && dnd.can);
   const over = can && dnd.over && dnd.over.day === yard.day && dnd.over.yard === yard.yard_id && dnd.over.lorry === r.n ? dnd.over : null;
   const refused = can && dnd.refused && dnd.refused.day === yard.day && dnd.refused.yard === yard.yard_id && dnd.refused.lorry === r.n ? dnd.refused : null;
@@ -13530,8 +13534,9 @@ function LorryPlanRow({ r, yard, colour, dnd, open, btnId, sheetId, onOpen }){
           const left = Math.max(0, (st - LP_DAY_FROM) / span * 100), width = Math.max(0.6, b.minutes / span * 100);
           const style = { left: `${left}%`, width: `${Math.min(width, 100 - left)}%` };
           if(can && b.kind === "trip") return <LpTrip key={i} b={b} r={r} yard={yard} style={style} colour={colour} dnd={dnd} label={`${b.start} ${b.route_id} → ${lpShort(b.dest_name)}, lorry ${r.n}${lpGateSay(b)}`} />;
-          return <div key={i} className={"lp-blk" + (b.kind === "break" ? " is-break" : "")} aria-hidden="true" title={b.kind === "break" ? undefined : `${b.start} ${b.route_id} → ${lpShort(b.dest_name)}${lpGateSay(b)}`}
-            style={{ ...style, background: b.kind === "break" ? undefined : colour(b.dest_name) }}>{b.kind === "break" ? <span className="lp-name lp-brk">break</span> : <span className="lp-name">{lpSiteName(b.dest_name)}</span>}</div>;
+          const hatch = b.kind === "break" || b.kind === "wait";
+          return <div key={i} className={"lp-blk" + (hatch ? " is-break" : "")} aria-hidden="true" title={hatch ? undefined : `${b.start} ${b.route_id} → ${lpShort(b.dest_name)}${lpGateSay(b)}`} data-lp-kind={b.kind}
+            style={{ ...style, background: hatch ? undefined : colour(b.dest_name) }}>{hatch ? <span className="lp-name lp-brk">{b.kind}</span> : <span className="lp-name">{lpSiteName(b.dest_name)}</span>}</div>;
         })}
       </div>
       <div className="lp-free" data-lp-free={r.free_minutes}>{r.free_words}</div>
