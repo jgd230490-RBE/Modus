@@ -1683,6 +1683,15 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
     /* 25 Nov 2026 (found by task A): the rule above made a status chip (td>span.row-st) inline-block, so its shape's <i>
        lost its size and a grey ring drew as a thin bar on every tablet card with a "none" status: the chip keeps its flex */
     .tab-cards>tbody>tr>td>span.row-st{display:inline-flex;}
+    /* 3 Dec 2026 (L4 T21 · 1, John's "Yes, as recommended" to G3's card): a flex line stays flex in a card cell, so its parts
+       keep their gaps and wrap inside their column (the rule above made it inline-block: "Dec 2027haul ×1", "Inert
+       LandfillComes back empty" on Routes, a location's Supplies over its Receives) */
+    .tab-cards>tbody>tr>td>span.flex{display:flex;max-width:100%;min-width:0;white-space:normal;}
+    .tab-cards>tbody>tr>td>span.inline-flex{display:inline-flex;max-width:100%;min-width:0;white-space:normal;}
+    .tab-cards>tbody>tr>td>span.flex>*,.tab-cards>tbody>tr>td>span.inline-flex>*{max-width:100%;min-width:0;white-space:normal;}
+    /* the Routes list's box grows at 768–1024 (Q-G3a): a card is taller than a row, and at 40vh the open route's panel
+       cut the last card in view */
+    .rt-list-box{max-height:70vh !important;}
   }
   .tc-only{display:none !important;}
   .al-det-btn{background:none;border:0;padding:0 2px;min-height:24px;font:inherit;font-size:14px;color:var(--navy);text-decoration:underline;cursor:pointer;}
@@ -18415,6 +18424,8 @@ const vehWord = (v) => String(v == null ? "" : v).replace(/^\s*truck\s+mixer\b/i
 const vehLabel = (v, lang) => { const l = (VEH.labels[v] || {})[lang || VEH.lang]; return (l && l !== v) ? l : vehWord(v || ""); };
 const vehIsFallback = (v, lang) => ((VEH.fallbacks[v] || []).includes(lang || VEH.lang));
 // short form for tables: the label, minus the leading 'Artic'/'Rigid' of the trade names
+// 3 Dec 2026 (L4 T21 · 4): a count of vehicles says its own word ("1 vehicle", "3 vehicles"), never "vehicle(s)"
+const nVeh = (n) => `${n} vehicle${+n === 1 ? "" : "s"}`;
 const vehShort = (v) => vehLabel(v).replace(/^(Artic|Rigid)\s+/, "");
 
 // Which vehicle profiles a route is baked for, and how that went.
@@ -18778,21 +18789,23 @@ function RouteRestrictions({ routeId }){
     setData(null); setErr("");
     fetch(`${API}/routes/${encodeURIComponent(routeId)}/restrictions`)
       .then(okJSON)
-      .then(j => { if(!live) return; j.error ? setErr(errSentence(j.error)) : setData(j); })
-      .catch(e => { if(live) setErr(errMsg(e)); });
+      // 3 Dec 2026 (L4 T21 · 3): a failure speaks through errSay like every other one; the server's own words (which
+      // name the source) go to the console, never the screen
+      .then(j => { if(!live) return; if(j.error){ errLog("restrictions", 200, j.error); setErr(true); } else setData(j); })
+      .catch(e => { if(live) setErr(e || true); });
     return () => { live = false; };
   }, [routeId]);
 
   const prov = (TENANT.restrictions && TENANT.restrictions.short) || "the road authority";
   if(!TENANT.restrictions) return null;          // no provider for this tenant's country
+  const dated = !!(TENANT.restrictions && TENANT.restrictions.dated);
   if(err) return (
-    <p className="text-[13px] text-slate-400 mb-3">
-      Road restrictions unavailable — {prov} could not be reached ({err}).
+    <p className="text-[13px] text-slate-400 mb-3" data-restrictions-failed="1">
+      {errSay(dated ? "Planned closures could not be checked." : "Road restrictions could not be checked.", err === true ? null : err)}
     </p>
   );
   if(!data) return <p className="text-[13px] text-slate-400 mb-3">Checking road restrictions…</p>;
   if(!data.baked) return null;
-  const dated = !!(TENANT.restrictions && TENANT.restrictions.dated);
 
   const hits = data.hits || [];
   const breaches = hits.filter(h => h.severity === "breach");
@@ -18803,8 +18816,9 @@ function RouteRestrictions({ routeId }){
 
   if(!hits.length) return (
     <p className="text-[13px] text-slate-400 mb-3">
-      {dated ? `No ${prov} planned closures within ${data.match_m} m of this route.`
-             : `No ${prov} restrictions within ${data.match_m} m of this route.`}{incomplete}
+      {/* 3 Dec 2026 (L4 T21 · 3): the line names no source (it read "No National Highways planned closures …") */}
+      {dated ? `No planned closures within ${data.match_m} m of this route.`
+             : `No restrictions within ${data.match_m} m of this route.`}{incomplete}
     </p>
   );
 
@@ -18995,7 +19009,8 @@ function RouteGates({ routeId, originId, destId, token, blockers, onChanged }){
 // (route_community.py: the stored community considerations within 250 m of the drawn line, both legs; bus stops and homes
 // 100 m): the same numbers the collision evidence prints. 16 Nov 2026 (step 1b; John's Q1, "Yes to Q1"): the box's
 // closing "counts only" sentence is gone: the best option card above the options table now suggests.
-const NEAR_CHIPS = [["schools", ["school", "schools"]], ["health", ["health", "health"]], ["bus_stops", ["bus stop", "bus stops"]]];
+// 3 Dec 2026 (L4 T21 · 5): the chip names what it counts ("1 health" had no noun)
+const NEAR_CHIPS = [["schools", ["school", "schools"]], ["health", ["hospital or health centre", "hospitals and health centres"]], ["bus_stops", ["bus stop", "bus stops"]]];
 function nearChipCounts(c){
   return NEAR_CHIPS.map(([k, w]) => {
     const n = k === "health" ? (c.hospitals || 0) + (c.health || 0) : (c[k] || 0);
@@ -19011,7 +19026,7 @@ function NearCell({ data, id }){
   const chips = nearChipCounts(c);
   if(!chips.length) return <span className="text-slate-500">None of these</span>;
   return <span className="inline-flex flex-wrap gap-1">{chips.map(x => (
-    <span key={x.k} className="text-[12px] px-2 py-0.5 rounded border border-slate-200 bg-slate-50 text-slate-700 whitespace-nowrap"><b>{x.n}</b> {x.w}</span>))}</span>;
+    <span key={x.k} className="text-[12px] px-2 py-0.5 rounded border border-slate-200 bg-slate-50 text-slate-700 whitespace-nowrap"><b>{x.n}</b>{"\u00a0"}{x.w}</span>))}</span>;
 }
 // 17 Nov 2026 (routes-card-room): a box in the open route's panel (it was a row of the Routes list's table)
 function NearDetails({ data, id }){
@@ -19020,10 +19035,10 @@ function NearDetails({ data, id }){
   const when = new Date(data.fetched_at.length > 10 ? data.fetched_at : data.fetched_at + "T12:00:00Z");
   const near = data.near_m || {};
   return (
-    <div data-route-near={id} className="mb-3">
+    <div data-route-near={id} className="mb-3" style={{ minWidth: 0 }}>
       <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
         <p className="text-[13px] font-semibold text-slate-700 mb-1">Near {id}: within {near.schools || 250} m of its drawn line, both legs</p>
-        <div className="grid gap-x-6 gap-y-0.5 text-[13px] text-slate-700" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))" }}>
+        <div className="grid gap-x-6 gap-y-0.5 text-[13px] text-slate-700" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(220px, 100%), 1fr))" }} data-near-grid="1">
           {(data.kinds || []).map(k => (
             <span key={k.key} className="flex justify-between border-b border-dotted border-slate-300">
               <span>{k.label}</span><b className={c[k.key] ? "" : "text-slate-500"}>{c[k.key] || 0}</b></span>))}
@@ -19515,6 +19530,18 @@ function RouteAnalysis({ routeId, active, onFocus, onShow, onPromote, promoting,
     const m = (figMarks[r.alt_index] || {})[key];
     return m === "ok" || m === "warn" ? m : null;
   };
+  // 3 Dec 2026 (L4 T21 · 4, John's "Yes, as recommended" to G3's card): All figures keeps the number rules. Every hour
+  // figure in a row at two decimals (the cycle came as the server's 2.355 beside 2.42); "†" only on a route with a linked
+  // haul road (an access road timed at its speed set it on nearly every route, beside "haul roads: None"); "‡" keyed
+  // from the parts the server adds (gate check-in, gate to face)
+  const figHr = (v) => (v == null || isNaN(+v)) ? "—" : `${(Math.round(+v * 100 + 1e-6) / 100).toFixed(2)}\u00a0h`;
+  const haulMark = (r) => !!(r && r.haul_speed_applied && (haulRoads || []).length);
+  const figGate = (r) => { const tp = (r && r.turnaround_parts) || {}; return !!(tp.safety_minutes || tp.internal_travel_minutes); };
+  const gateKey = (() => {
+    const rows = (data && data.rows) || [];
+    const chk = rows.some(r => ((r.turnaround_parts || {}).safety_minutes)), face = rows.some(r => ((r.turnaround_parts || {}).internal_travel_minutes));
+    return chk && face ? "gate check-in and gate-to-face" : chk ? "gate check-in" : face ? "gate-to-face" : "";
+  })();
   const figShow = (mk, inner, hr) => mk ? (
     <span className={"bo-fm bo-fm-" + mk + (hr ? " bo-fm-hr" : "")} data-fig-mark={mk}>
       <i aria-hidden="true" /><span className="sr-only">{mk === "ok" ? "Better: " : "Worse: "}</span>{inner}
@@ -19627,29 +19654,29 @@ function RouteAnalysis({ routeId, active, onFocus, onShow, onPromote, promoting,
                                     ? ` (the ${tp.internal_travel_flat_available} min flat figure is deliberately not added on top)` : ""));
                       return bits.join(" · ");
                     })()}>
-                      {Math.round((r.turnaround_hr || 0) * 60)}m
-                      {(r.turnaround_parts && (r.turnaround_parts.safety_minutes
-                        || r.turnaround_parts.internal_travel_minutes)) ? "‡" : ""}
+                      {/* 3 Dec 2026 (L4 T21 · 4): "min", not "m" (which reads as metres); "‡" is keyed under the table */}
+                      {Math.round((r.turnaround_hr || 0) * 60)}{"\u00a0"}min
+                      {figGate(r) ? "‡" : ""}
                     </td>
                     {/* 22 Oct 2026 (UI fix 6, card 6): the dagger reads var(--haul-text) */}
                     <td className={cell}
-                      title={r.haul_speed_applied
+                      title={haulMark(r)
                         ? `Includes an assigned haul speed over ${fmtDist(r.haul_km, 1)} ${DU()} (${(r.haul_zones || []).join(", ")}). Without it this cycle would be ${r.cycle_hr_here} h.`
                         : undefined}>
-                      {figShow(figMark(r, "round_trip"), <>{r.cycle_hr} h</>)}{r.haul_speed_applied ? <span style={{ color: "var(--haul-text)" }}>†</span> : null}
+                      {figShow(figMark(r, "round_trip"), <>{figHr(r.cycle_hr)}</>)}{haulMark(r) ? <span style={{ color: "var(--haul-text)" }}>†</span> : null}
                     </td>
                     {hourCols.map(h => {
                       const v = r.hours ? r.hours[h] : null;
                       const q = figMark(r, "busy_" + h);
                       return (
                         <td key={h} className={cell} data-hour={h} data-fig-mark={q || undefined}>
-                          {v == null ? <span className="text-slate-500">—</span> : figShow(q, `${v.toFixed(2)} h`, true)}
+                          {v == null ? <span className="text-slate-500">—</span> : figShow(q, figHr(v), true)}
                         </td>
                       );
                     })}
                     <td className={cell} title={(r.lorry_day && r.lorry_day.words) || undefined} data-trips-limit={(r.lorry_day && r.lorry_day.limited_by) || undefined}>{figShow(figMark(r, "trips"), <>{r.trips_per_day || <span className="text-slate-500">0</span>}</>)}{r.lorry_day && r.trips_per_day < r.lorry_day.trips_without_rules ? <span className="text-slate-500">§</span> : null}</td>
-                    <td className={cell}>{r.tonnes_per_day}</td>
-                    <td className={cell}>{r.tonnes_per_month}</td>
+                    <td className={cell}>{grp(r.tonnes_per_day, 1)}</td>
+                    <td className={cell}>{grp(r.tonnes_per_month, 1)}</td>
                     <td className={cell}>{figShow(figMark(r, "carbon"), <>{r.co2_kg_per_trip}</>)}</td>
                     <td className="px-2 py-1 text-right whitespace-nowrap">
                       {r.alt_index !== 0 && onPromote && (
@@ -19675,7 +19702,7 @@ function RouteAnalysis({ routeId, active, onFocus, onShow, onPromote, promoting,
               <InfoTip id="ro.figures" />
             </p>
             <p className="text-[13px] text-slate-400 mt-1" data-fig-marks="1">
-              {data.rows.some(r => r.haul_speed_applied) && <span style={{ color: "var(--haul-text)" }}>† haul road at its set speed · </span>}§ fewer trips than the shift allows
+              {data.rows.some(haulMark) && <span style={{ color: "var(--haul-text)" }}>† haul road at its set speed · </span>}{gateKey ? `‡ includes ${gateKey} time · ` : ""}§ fewer trips than the shift allows
               {data.rows.some(r => r.return_estimated) ? " · * return leg assumed to mirror the outbound" : ""}
             </p>
             <p className="text-[13px] text-slate-400 mt-1">Click a row to show it on the map.</p>
@@ -20909,7 +20936,7 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
       } catch(e){}
     }
     setRouteMsg(failed.length ? `${routeId}: ${failed.join(" · ")}`
-                              : `${routeId} re-routed for ${profs.length} vehicle(s).`);
+                              : `${routeId} re-routed for ${nVeh(profs.length)}.`);
     setBakeBusy("");
   };
 
@@ -21408,7 +21435,7 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
       setSubTab("routes");
       setRouteMsg(
         failed.length ? `Route ${newId} created — ${rVehicles.length - failed.length}/${rVehicles.length} routed. ${failed.join(" · ")}`
-        : rVehicles.length ? `Route ${newId} created and routed for ${rVehicles.length} vehicle(s).`
+        : rVehicles.length ? `Route ${newId} created and routed for ${nVeh(rVehicles.length)}.`
         : `Route ${newId} created — no vehicles ticked, so it has no route yet.`
       );
       setRDest(""); setRIpt(""); setRIdTouched(false);   // next id repopulates
@@ -21511,7 +21538,7 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
           const dr = await fetch(`${API}/admin/clear-geometry?${p}`, { method: "POST" });
           if(!dr.ok){ await errFrom(dr); notes.push(`${vehShort(prof)} not removed`); }
         }
-        if(drop.length) notes.push(`removed ${drop.length} vehicle(s)`);
+        if(drop.length) notes.push(`removed ${nVeh(drop.length)}`);
       }
       if(toBake.length){
         let n = 0;
@@ -21520,7 +21547,7 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
           const failed = await bakeOneRoute(editingRoute, [prof]);
           if(failed.length) notes.push(failed.join(" · "));
         }
-        notes.push(`${moved ? "re-baked" : "routed"} ${toBake.length} vehicle(s)`);
+        notes.push(`${moved ? "re-baked" : "routed"} ${nVeh(toBake.length)}`);
       } else if(moved){
         notes.push("no vehicles ticked — route left cleared");
       }
@@ -23169,13 +23196,13 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
                     const bits = [];
                     if(nAdd) bits.push(`+${nAdd}`);
                     if(nDrop) bits.push(`−${nDrop}`);
-                    return bits.length ? `Save changes · ${bits.join(" ")} vehicle(s)` : "Save changes";
+                    return bits.length ? `Save changes · ${bits.join(" ")} vehicle${(nAdd || nDrop) === 1 && !(nAdd && nDrop) ? "" : "s"}` : "Save changes";
                   })()}
                 </button>
               ) : (
               <button onClick={createRoute} disabled={routeBusy || !rOrigin || !rDest || !destValid(rDest)}
                 className="w-full py-2 rounded-lg text-white font-semibold text-sm disabled:opacity-50" style={{ background: "var(--action)" }}>
-                {routeBusy ? "Working…" : (rVehicles.length ? `Create & route · ${rVehicles.length} vehicle(s)` : "Create route (not routed)")}
+                {routeBusy ? "Working…" : (rVehicles.length ? `Create & route · ${nVeh(rVehicles.length)}` : "Create route (not routed)")}
               </button>
               )}
               {routeMsg && <p className="text-xs text-slate-500">{routeMsg}</p>}
@@ -23240,7 +23267,7 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
         </div>
         <div className="overflow-auto kb-scroll" style={{ maxHeight: "40vh" }} tabIndex={0} role="region" aria-label="Locations table">
           <table className="w-full text-sm tab-cards" data-tab-cards="locations">
-            <thead className="bg-slate-50 text-slate-500 text-xs sticky top-0">
+            <thead className="bg-slate-50 text-slate-500 text-xs sticky top-0" style={{ zIndex: 3 }} data-sticky-head="locations">
               <tr>
                 <th className={th}>Location</th>
                 <th className={th}>Type</th>
@@ -23317,7 +23344,7 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
               title={rVehicles.length
                 ? `Route the whole network for ${rVehicles.map(vehShort).join(", ")} — ticked on the Create route panel`
                 : `No vehicles ticked on the Create route panel — will use ${vehShort(showProfile)}`}>
-              {`Route all · ${(rVehicles.length || 1)} vehicle(s)`}
+              {`Route all · ${nVeh(rVehicles.length || 1)}`}
             </button>
             {hourPlan && hourPlan.legs > 0 && (
               <button type="button" onClick={hourBake} disabled={routeBusy || !!work.busy.hour_times} data-hour-bake style={{ whiteSpace: "nowrap" }}>
@@ -23337,9 +23364,10 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
         {routeMsg && (
           <div className="px-4 py-2 border-b border-slate-100 text-xs text-slate-600 bg-slate-50">{routeMsg}</div>
         )}
-        <div className="overflow-auto" style={{ maxHeight: "40vh" }}>
+        <div className="overflow-auto rt-list-box" style={{ maxHeight: "40vh" }}>
           <table className="w-full text-sm tab-cards" data-tab-cards="routes">
-            <thead className="bg-slate-50 text-slate-500 text-xs sticky top-0">
+            {/* 3 Dec 2026 (L4 T21 · 6): the sticky head paints over what scrolls under it (a row's "⋯" and diamond did not) */}
+            <thead className="bg-slate-50 text-slate-500 text-xs sticky top-0" style={{ zIndex: 3 }} data-sticky-head="routes">
               <tr>
                 <th className="px-2 py-2 w-6"></th>
                 <th className={th}>Route</th>
@@ -23417,7 +23445,7 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
                       {(() => {
                         // 8 Nov 2026 (v2.1): the return journey the route's carbon charges; muted while it is the guess
                         const typed = !!r.return_mode, mode = r.return_mode || r.return_default || "empty";
-                        const words = mode === "part" ? `Part return · ${r.return_part_pct ?? 43} %` : RETURN_WORDS[mode];
+                        const words = mode === "part" ? `Part return · ${r.return_part_pct ?? 43}\u00a0%` : RETURN_WORDS[mode];   // 3 Dec 2026 (L4 T21 · 1): a no-break space keeps the figure with its unit
                         // the guessed chip takes the house grey pair (bg-slate-100 text-slate-600, as the "target" chip): --muted on the
                         // tint read 4.09:1 in the audit
                         return <span data-route-return={mode} data-route-return-typed={typed ? "1" : "0"}
@@ -23444,7 +23472,7 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
                         <span title={`Routed through ${(r.haul_roads || []).length} temporary haul road(s): ${(r.haul_roads || []).join(", ")}. Expand the row to edit.`}
                           className="tg text-xs font-semibold px-1.5 py-0.5 rounded whitespace-nowrap"
                           style={{ background: "var(--haul-soft)", color: "var(--haul-text)" }}>
-                          haul ×{(r.haul_roads || []).length}
+                          {"haul\u00a0×"}{(r.haul_roads || []).length}
                         </span>
                       )}
                       </span>
@@ -23555,7 +23583,7 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
         </div>
         <div className="overflow-auto" style={{ maxHeight: "40vh" }}>
           <table className="w-full text-sm tab-cards" data-tab-cards="zones">
-            <thead className="bg-slate-50 text-slate-500 text-xs sticky top-0">
+            <thead className="bg-slate-50 text-slate-500 text-xs sticky top-0" style={{ zIndex: 3 }} data-sticky-head="zones">
               <tr>
                 <th className={th}>Name</th><th className={th}>Kind</th>
                 <th className={th}>Routing</th><th className={th}>From</th><th className={th}>To</th>
