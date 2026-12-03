@@ -10032,12 +10032,18 @@ function Portal({ role, who, meta, metaErr, vehLang, onPage }){
   // 3 Dec 2026 (L4 T41, rail-picked-in-view): on a window too short for the whole rail, bring the page you are on into the
   // rail's own scroll box (nearest edge, the rail's list only; nothing else moves) on load and on every page change
   useEffect(() => {
-    const on = document.querySelector('[data-guide="rail"] .rail-item.is-on');
-    const box = on && on.parentElement && on.closest(".overflow-y-auto");
-    if(!on || !box) return;
-    const b = box.getBoundingClientRect(), r = on.getBoundingClientRect();
-    if(r.bottom > b.bottom) box.scrollTop += r.bottom - b.bottom + 8;
-    else if(r.top < b.top) box.scrollTop -= b.top - r.top + 8;
+    // the rail may not be drawn, or its window not settled, at the first look: look again over the first seconds
+    const bring = () => {
+      const on = document.querySelector('[data-guide="rail"] .rail-item.is-on');
+      const box = on && on.closest(".overflow-y-auto");
+      if(!on || !box) return;
+      const b = box.getBoundingClientRect(), r = on.getBoundingClientRect();
+      if(r.bottom > b.bottom) box.scrollTop += r.bottom - b.bottom + 8;
+      else if(r.top < b.top) box.scrollTop -= b.top - r.top + 8;
+    };
+    bring();
+    const ts = [250, 800, 2000, 4000].map(ms => setTimeout(bring, ms));
+    return () => ts.forEach(clearTimeout);
   }, [page, railShown, narrow]);
   const toggleRail = () => {
     if(tablet){ const v = !railOver; setRailOver(v); setRailTip(null); if(v) setTimeout(() => navRef.current && navRef.current.focus(), 0); return; }
