@@ -325,7 +325,7 @@ for hour, lo, rt in (("06:00", 50, 41), ("08:00", 60, 45), ("09:00", 55, 44), ("
                    "duration_hr) VALUES ('R1', ?, ?, ?, 0, 0, ?, ?)", (MIX, leg, hour, gc[leg], mins / 60.0))
 read_cache.clear() if hasattr(read_cache, "clear") else None
 d1h = pours.decorate([pours.get_pour("P001")], FAC)[0]
-ok("⭐ busy-hour times: the mixers set off 06:30-10:15, so 06:00 / 08:00 / 09:00 (nearest); the worst is 08:00 (60 + 45)",
+ok("⭐ peak-hour times: the mixers set off 06:30-10:15, so 06:00 / 08:00 / 09:00 (nearest); the worst is 08:00 (60 + 45)",
    d1h["basis"] == "hours" and d1h["figures"]["parts"]["there"] == 60.0 and d1h["figures"]["parts"]["back"] == 45.0
    and set(d1h["basis_hours"]) == {"06:00", "08:00", "09:00"}, str((d1h["basis"], d1h.get("basis_hours"), d1h["figures"]["parts"])))
 there, back, basis, hrs = pours.drive_times("R1", MIX, MAR27, [12 * 60])

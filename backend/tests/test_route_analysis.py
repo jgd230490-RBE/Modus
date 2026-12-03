@@ -335,7 +335,7 @@ ok("2 C: the route collision evidence itself, fetched", R["evidence"]["route_id"
 ok("2 D: the cycle and left-turn figures from the evidence's own pass", R["cycle"]["turn_min"] == cl.TURN_MIN_DEG
    and R["cycle"]["columns"] == R["evidence"]["headline"])
 E = R["hours"]
-ok("2 E: the stored busy-hour times per option, at 08:00 and 12:00 (Q11)",
+ok("2 E: the stored peak-hour times per option, at 08:00 and 12:00 (Q11)",
    E["worked_out"] and [r_["alt"] for r_ in E["rows"]] == [0, 1] and E["rows"][0]["at"]["08:00"] is not None
    and E["rows"][0]["at"]["08:00"] > E["rows"][0]["at"]["12:00"], str(E["rows"]))
 ok("2 (B-F7): out_m / back_m are the stored leg distances (3.4 km each), as the screens show; the line's own length only "
@@ -346,7 +346,7 @@ _base = {"loaded": ROUTE, "return": list(reversed(ROUTE)),
                         {"kind": "zone", "when": "Sat 19 Dec 2027 – Sun 3 Jan 2028", "because": ["Christmas trading"],
                          "loaded": BENT, "return": list(reversed(ROUTE)), "loaded_words": "by Gartree Road"}]}
 _F = RA._diversions("R1", _base, cl.index_from_db())
-ok("2 F: a dated diversion is listed, the busy-hours road is not (it is E's, Q12); further by its length",
+ok("2 F: a dated diversion is listed, the peak-hour road is not (it is E's, Q12); further by its length",
    len(_F["items"]) == 1 and _F["items"][0]["because"] == ["Christmas trading"] and _F["items"][0]["out_diverted"]
    and not _F["items"][0]["back_diverted"] and _F["items"][0]["out_more_m"] is not None and _F["items"][0]["out_more_m"] > 0)
 ok("2: the first page's row: out / back, limits below '1 out · 1 back', closures not held, schools · health '1 · 1'",
@@ -379,7 +379,7 @@ if TX:
        "Route analysis" in TX and "In this file" in TX and "not the assessment" in TX
        and "The route at a glance" in TX and "nothing was fetched for this file" in TX, TX[:600])
     ok("4: every ticked section's heading", all(h in TX for h in ("Restrictions and lorry limits", "Community places",
-       "C · Collisions", "Cycle routes and left-hand turns", "Busy-hour times", "For the route risk assessment")), TX[:2000])
+       "C · Collisions", "Cycle routes and left-hand turns", "Peak-hour times", "For the route risk assessment")), TX[:2000])
     ok("4 A: the limits by name and the lorry's position against them", "Station Road" in TX and "Below this lorry" in TX
        and "Above this lorry" in TX and "Except for access" in TX.replace("except for access", "Except for access"))
     ok("4 A: the closures not held, in words; the other lorry's limits differ", "No road closures are set up" in TX
@@ -389,7 +389,7 @@ if TX:
     ok("4 C: the evidence's own pages, its assessor page left to the analysis", "This route and its alternatives" in TX
        and len(re.findall(r"For the route risk assessment\s+\(CLOCS Standard v5, 5\.1a\)", TX)) <= 1
        and "For the CLOCS route risk assessment" not in TX)   # NARROWED 12 Nov 2026 (B-X2): the box title may be two lines
-    ok("4 E: the busy-hour table", "Round trip by the hour it sets off" in TX and "08:00" in TX)
+    ok("4 E: the peak-hour table", "Round trip by the hour it sets off" in TX and "08:00" in TX)
     # 11 Nov 2026 (CLOCS card B-F7): the header's length is the stored (routed) distance, as on the Routes screen and the
     # Route sheet (3.4 km stored for R1's legs = 2.1 mi); section C's page head says "Made", as every other page does
     ok("4 (B-F7): the route's length in the header is the stored distance: 2.1 mi out and back (3.4 km), not the drawn line's",
@@ -408,7 +408,7 @@ if TX:
     _t2 = text(_P2)
     ok("4: two routes: route by route (R2 then R1), only the ticked sections, the others said 'section not in this file'",
        "The routes side by side" in _t2 and _t2.index("R2 ·") < _t2.rindex("R1 ·") and "Community places" not in _t2.split("Not in this file")[0][-400:]
-       and "Busy-hour times: section not in this file" in _t2 and "Round trip by the hour" not in _t2, _t2[:800])
+       and "Peak-hour times: section not in this file" in _t2 and "Round trip by the hour" not in _t2, _t2[:800])
 else:
     ok("4: pdftotext missing: the PDF is at least as long as a page per section", len(PDF) > 20000)
 _Dd = RA.gather(["R1"], sections="cycle,hours,collisions", now=date(2026, 11, 9))
@@ -427,7 +427,7 @@ _names = WB.sheetnames
 ok("5: a sheet per section, the Summary first, the contents second and About last", _names[0] == "Summary"
    and _names[1] == "Contents" and _names[-1] == "About"
    and {"Routes side by side", "A Limits", "A Closures and zones", "B Community places", "D Cycle and left-hand turns",
-        "E Busy-hour times", "F Diversions"} <= set(_names) and any(n.startswith("C ") for n in _names), str(_names))
+        "E Peak-hour times", "F Diversions"} <= set(_names) and any(n.startswith("C ") for n in _names), str(_names))
 ok("5: C is the evidence workbook merged, its cycle sheet left to D when D is ticked",
    "C Collisions" in _names and not any(n.startswith("C Cycle") for n in _names), str(_names))
 ok("5: every section sheet has the route first", all(WB[n].cell(row=1, column=1).value == "Route"
@@ -702,7 +702,7 @@ def _rows(use, opt, label, marks, history="current", counted=True, period="2021�
             and (use.get("busy_min") or {}).get(h) is not None]
     out += [r(f"busy_{h}", f"Setting off at {h}", use["busy_min"][h], opt["busy_min"][h], 1) for h in held]
     if not held:
-        out.append(r("busy", "Busy hours", None, None, none=f"Not compared: no busy-hour times held for {label}."))
+        out.append(r("busy", "Peak hours", None, None, none=f"Not compared: no peak-hour times held for {label}."))
     out += [r("carbon", "Carbon, kg CO₂e a trip", use["co2_kg"], opt["co2_kg"], 1),
             r("limits", "Limits added", None, None, none="None")]
     return out
@@ -796,15 +796,15 @@ if TX:
        route_best.ROW_NOT_COUNTED in _tc and "shown, not counted" in _tc and "17*" not in _tc and "(*)" not in _tc,
        _tc[:900])
     # NARROWED 25 Nov 2026 (Q11): busy hours not compared are said in the rule's own words for the option
-    ok("9 not counted: busy hours not held for the option: said in the rule's words",
-       "Not compared: no busy-hour times held for Alt 1." in _ts, _ts[:900])
+    ok("9 not counted: peak hours not held for the option: said in the rule's words",
+       "Not compared: no peak-hour times held for Alt 1." in _ts, _ts[:900])
     _USEb = _col("In use", _cnt(26, 3, 17, 5, 1.2, 9, 120.0, 40.0, {"08:00": 131.0, "17:00": 135.5}), in_use=True)
     _tb, _ = _page(_sugg(use=_USEb))
     # REVERSED 25 Nov 2026 (Q11): "held for the route in use only" was the panel's; the rule says it for the option
     ok("9 not counted: ...held for the route in use only: the option's cells say so, no busy figure for it",
-       "Not compared: no busy-hour times held for Alt 1." in _tb and "Setting off at 08:00" not in _tb, _tb[:900])
+       "Not compared: no peak-hour times held for Alt 1." in _tb and "Setting off at 08:00" not in _tb, _tb[:900])
     _th, _ = _page(_sugg(use=_USEb, busy_held=True, opt_counts={"busy_min": {"08:00": 128.0, "17:00": 130.0}}))
-    ok("9: busy hours held for every option: drawn by the hour it sets off", "Setting off at 08:00" in _th
+    ok("9: peak hours held for every option: drawn by the hour it sets off", "Setting off at 08:00" in _th
        and "135.5" in _th and "130" in _th and "Not compared: busy-hour" not in _th, _th[-1500:])
     _tm, _ = _page(SUGG, routes=3)
     ok("9: a file of several routes: 'Summary i of n' and where each route's sections start",
@@ -967,7 +967,7 @@ ok("9c page rows: shown and length are figures only, never marked or worded",
    all(not cl["mark"] and not cl["words"] for k in ("shown", "km") for cl in _c1[k]["cells"])
    and _c1["km"]["cells"][0]["text"] == "40" and _c1["shown"]["label"] == RR.SUM_SHOWN_ROW)
 ok("9c a measure no column has: said once across the row (as card 5 draws 'Not compared …', 'None')",
-   _c1["busy"]["span"] == "Not compared: no busy-hour times held for Alt 1." and _c1["limits"]["span"] == "None")
+   _c1["busy"]["span"] == "Not compared: no peak-hour times held for Alt 1." and _c1["limits"]["span"] == "None")
 _SK = RR.schedule(KEEP)
 _ck = {r["key"]: r for r in _SK["rows"]}
 ok("9c ruled out: no rows from the rule, so each ruled-out column keeps its figures from its counts, hatched, never "
@@ -990,8 +990,8 @@ _c2 = {r["key"]: r for r in _S2["rows"]}
 ok("9c two options: the difference sits under each option's figure, the suggested column marked",
    _S2["diff_col"] is False and [c["chosen"] for c in _S2["cols"]] == [False, True, False]
    and _c2["round_trip"]["cells"][2]["words"] == "9 min longer" and _c2["round_trip"]["cells"][2]["mark"] == "warn"
-   and _c2["busy"]["span"] is None and _c2["busy"]["cells"][1]["none"] == "Not compared: no busy-hour times held for Alt 1."
-   and _c2["busy"]["cells"][2]["none"] == "Not compared: no busy-hour times held for Alt 2.")
+   and _c2["busy"]["span"] is None and _c2["busy"]["cells"][1]["none"] == "Not compared: no peak-hour times held for Alt 1."
+   and _c2["busy"]["cells"][2]["none"] == "Not compared: no peak-hour times held for Alt 2.")
 # an option whose roads were not searched while another's were: its own words in its own cell
 _O3 = dict(TRADE["cols"][1], label="Alt 2", traded=False,
            rows=[dict(r) for r in TRADE["cols"][1]["rows"] if r["key"] not in ("collisions", "goods")])
@@ -1070,7 +1070,7 @@ _o_r = {"label": "Alt 1", "ruled_out": [], "searched": True,
         "heads": {"carbon": 0}, "pct": {"left_turns": -29, "cycle_meets": -40, "cycle_beside_km": -33, "places": -56}}
 _rows_r = route_best.option_rows(_o_r, _use_r, types.SimpleNamespace(period="2021–2025", lims=[1]), "current")
 ok("9c the counts the page reads for a ruled-out column are the figures the rule's own rows give (option_rows on a "
-   "typed option: every key, the busy hours included)",
+   "typed option: every key, the peak hours included)",
    len([r for r in _rows_r if r["key"] in RR.SUM_COUNT_OF]) == 11
    and all(RR._sum_count(_o_r, r["key"]) == r["option"] for r in _rows_r if r["key"] in RR.SUM_COUNT_OF)
    and all(RR.SUM_LABELS.get(r["key"], r["label"]) == r["label"] for r in _rows_r),
@@ -1100,7 +1100,7 @@ _Sx = RR.summary_rows(dict(R, best=SUGG))
 ok("9c XLSX: the Summary sheet keeps its rows and gains the differences in the rule's words as its last column",
    RR.SUMMARY_SHEET_HEAD[-1] == "Against the route in use" and len(_Sx) == 2 and len(_Sx[0]) == len(RR.SUMMARY_SHEET_HEAD)
    and _Sx[0][-1] is None and _Sx[1][-1].startswith("Collisions on the road, 2021–2025: more; Left-hand turns: 29 % fewer")
-   and "involving an HGV" not in _Sx[1][-1] and "Busy hours" not in _Sx[1][-1]
+   and "involving an HGV" not in _Sx[1][-1] and "Peak hours" not in _Sx[1][-1]
    and RR.summary_rows(dict(R, best=KEEP))[1][-1] is None and _S[3][-1] == "Against the route in use", str(_Sx[1][-1]))
 
 remove_scratch_db(db, TMP)

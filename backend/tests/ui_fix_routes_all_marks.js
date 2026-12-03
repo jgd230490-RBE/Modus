@@ -129,7 +129,7 @@ const col = (host, text) => [...host.querySelectorAll("table[data-bo-table] thea
     ok("⭐ MARKS: the card's lorry's Alt 1: a diamond before the Cycle, the trips and the carbon figures (the rule's warn)",
        [cCycle, cTrips, cCo2].every(c => TRY(() => mk(tipAlt, c).getAttribute("data-fig-mark") === "warn" && mk(tipAlt, c).classList.contains("bo-fm-warn"))),
        [cCycle, cTrips, cCo2].map(c => tipAlt.children[c].innerHTML.slice(0, 120)).join(" | "));
-    ok("⭐ MARKS: the busy-hour cells take the rule's own marks: a dot at 08:00 (ok), a diamond at 17:00 (warn), the figure in ink",
+    ok("⭐ MARKS: the peak-hour cells take the rule's own marks: a dot at 08:00 (ok), a diamond at 17:00 (warn), the figure in ink",
        TRY(() => mk(tipAlt, c8).getAttribute("data-fig-mark") === "ok" && mk(tipAlt, c17).getAttribute("data-fig-mark") === "warn"
          && mk(tipAlt, c8).classList.contains("bo-fm-hr") && mk(tipAlt, c8).textContent.includes("2.17 h")));
     ok("⭐ SHAPE FIRST: the shape comes before the figure; it is hidden from a reader and a hidden word names it ('Better: ' / 'Worse: ')",
@@ -141,7 +141,7 @@ const col = (host, text) => [...host.querySelectorAll("table[data-bo-table] thea
        [...tb.querySelectorAll("td")].every(td => !td.style.background && !td.style.fontWeight && !td.style.color) && !tb.querySelector(".bo-bar, [data-quick]"));
     ok("⭐ PLAIN: the card's lorry's MAIN row has no mark (the rule marks an option against the route in use)",
        !tipMain.querySelector(".bo-fm"));
-    ok("⭐ OTHER LORRIES: no cell of the Flatbed (main or Alt 1) is marked, nor are its busy-hour times",
+    ok("⭐ OTHER LORRIES: no cell of the Flatbed (main or Alt 1) is marked, nor are its peak-hour times",
        !flMain.querySelector(".bo-fm") && !flAlt.querySelector(".bo-fm") && !flAlt.querySelector("[data-fig-mark]"));
     ok("⭐ ONLY THREE MEASURES: out and back distances and minutes, turnaround, t/day and t/month are never marked",
        [2, 3, 4, 5, 6, cTrips + 1, cTrips + 2].every(c => c < 0 || !tipAlt.children[c].querySelector(".bo-fm")), tipAlt.querySelectorAll(".bo-fm").length);
@@ -166,7 +166,7 @@ const col = (host, text) => [...host.querySelectorAll("table[data-bo-table] thea
        TRY(() => t2.children[col(m2.host, "CO₂ kg/trip")].querySelector(".bo-fm").getAttribute("data-fig-mark") === "ok"
          && t2.children[col(m2.host, "Cycle")].querySelector(".bo-fm").getAttribute("data-fig-mark") === "warn"
          && !t2.children[col(m2.host, "Trips/day")].querySelector(".bo-fm")));
-    ok("⭐ no busy-hour rows held (the rule's 'off' row): the busy-hour cells are plain figures, no green",
+    ok("⭐ no peak-hour rows held (the rule's 'off' row): the peak-hour cells are plain figures, no green",
        TRY(() => !t2.children[col(m2.host, "08:00")].querySelector(".bo-fm") && t2.children[col(m2.host, "08:00")].textContent === "2.17 h"));
     await m2.done();
 
