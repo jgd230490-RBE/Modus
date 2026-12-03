@@ -163,7 +163,7 @@ const dash = (() => { const i = code.indexOf("\nfunction Dashboard("); return co
 // arrivals), so the strip is read up to the empty message that follows it
 const strip = dash.slice(dash.indexOf('<div className="dash-cards-box">'), dash.indexOf("{D.empty && (pendingOnly"));
 const keys = (strip.match(/<Card k="([a-z]+)"/g) || []).map(s => s.slice(9, -1));
-ok("⭐ six figures in this order: Material in view, Lorry movements a day, Vehicles needed, Planned this week, Delivered against plan, Carbon target",
+ok("⭐ six figures in this order: Material in view, Lorry movements a day, Lorries needed, Planned this week, Delivered against plan, Carbon target",
    JSON.stringify(keys) === JSON.stringify(["material", "movements", "vehicles", "week", "delivered", "target"]) && strip.includes('label="Carbon target"'), keys);
 ok("⭐ GONE from the strip: the Transport carbon card, 'each in and out', the old 'of … lines held last week' line, the card's hover title",
    !strip.includes("Transport carbon") && !dash.includes('label="Transport carbon"') && !dash.includes("deliveries, each in and out")

@@ -121,16 +121,16 @@ for (let m = 1; m <= 60; m++) {
     ok("⭐ the story (run), Apr 2027 on the map: the route in words, 'R050 · North Team', the line, 'In Apr 2027', 132 / 11 / 1,909 t with the phone card's labels, and 'Busiest · 132 a day' under Apr 2027 (not a button on its own month)",
        s16.includes('<h3 class="rs-title"><span>Tilton Viaduct site → Wolds Link Inert Landfill</span><small>R050 · North Team</small></h3>')
        && s16.includes('<div class="rs-what">Earthworks / soil · 133,500 t · May 2026 to Aug 2027</div>') && s16.includes('<div class="rs-inm">In Apr 2027</div>')
-       && s16.includes('<b>132</b><span>Lorry movements a day</span>') && s16.includes('<b>11</b><span>Vehicles needed</span>') && s16.includes('<b>1,909 t</b><span>Material a day</span>')
+       && s16.includes('<b>132</b><span>Lorry movements a day</span>') && s16.includes('<b>11</b><span>Lorries needed</span>') && s16.includes('<b>1,909 t</b><span>Material a day</span>')
        && s16.includes('<div class="rs-fig"><b>Apr 2027</b><span>Busiest · 132 a day</span></div>') && !s16.includes("rs-go"), s16.slice(0, 300));
     ok("⭐ the story (run): the team's description is one line, and anything typed in it is escaped", s16.includes('<div class="rs-desc" title="Piling arisings &lt;b&gt;to tip&lt;/b&gt;">Piling arisings &lt;b&gt;to tip&lt;/b&gt;</div>') && !M.rsStoryHTML(st, 16, NAMES, "").includes("rs-desc"));
     const s9 = M.rsStoryHTML(st, 9, NAMES, "");
     ok("⭐ the story (run), Sep 2026 on the map: 5 / 1 / 73 t, and the busiest month is a BUTTON that goes to month 16",
-       s9.includes('<div class="rs-inm">In Sep 2026</div>') && s9.includes('<b>5</b><span>Lorry movements a day</span>') && s9.includes('<b>1</b><span>Vehicles needed</span>') && s9.includes('<b>73 t</b><span>Material a day</span>')
+       s9.includes('<div class="rs-inm">In Sep 2026</div>') && s9.includes('<b>5</b><span>Lorry movements a day</span>') && s9.includes('<b>1</b><span>Lorries needed</span>') && s9.includes('<b>73 t</b><span>Material a day</span>')
        && s9.includes('<button type="button" class="rs-fig rs-go" data-k="go" onclick="rsGoMonth(16)" aria-label="Go to the busiest month, Apr 2027"><b>Apr 2027</b><span>Busiest · 132 a day</span></button>'));
     ok("the story (run): a month with nothing on the route, and no month at all, say so in the phone card's words and keep the busiest-month button",
        M.rsStoryHTML(st, 25, NAMES, "").includes('<div class="rs-inm">Nothing approved on this route in Jan 2028.</div>') && M.rsStoryHTML(st, 25, NAMES, "").includes("rsGoMonth(16)")
-       && M.rsStoryHTML(st, null, NAMES, "").includes('<div class="rs-inm">Pick a month to see this route’s movements a day.</div>') && !M.rsStoryHTML(st, null, NAMES, "").includes("Vehicles needed"));
+       && M.rsStoryHTML(st, null, NAMES, "").includes('<div class="rs-inm">Pick a month to see this route’s movements a day.</div>') && !M.rsStoryHTML(st, null, NAMES, "").includes("Lorries needed"));
     const V = mk(1, CWv);
     ok("⭐ the unit follows the organisation's setting (run): counting visits, Apr 2027 reads 66 under 'Lorry visits a day' and 'Busiest · 66 a day'",
        V.rsStoryHTML(st, 16, NAMES, "").includes('<b>66</b><span>Lorry visits a day</span>') && V.rsStoryHTML(st, 16, NAMES, "").includes("Busiest · 66 a day")

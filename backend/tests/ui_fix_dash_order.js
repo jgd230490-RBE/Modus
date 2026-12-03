@@ -5,7 +5,7 @@
  * never meet at the end of parse_frontend.js).
  *
  * Covers: the working view's order (six figures, the three key charts, Gate arrivals, the carbon target, Cost over time
- * and Top routes, the folds), the charts' rows by their own width, Vehicles needed out of "More charts" and the fold's
+ * and Top routes, the folds), the charts' rows by their own width, Lorries needed out of "More charts" and the fold's
  * name, this month's mark (the plugin, its wiring through fitChartConfig, the copied picture's light ink, the three key
  * charts only and never the big screen), the series names kept on the big screen only, the count line, and the carbon
  * section in every state (set over / under / on, a fixed cap, a team's share, a team with no share, decisions that no
@@ -52,7 +52,7 @@ ok("⭐ ORDER (Q8): the six figures, the three key charts, Gate arrivals, the ca
 const row1 = dash.slice(P.charts1, dash.indexOf("</div></div>}", P.charts1));
 const row2 = dash.slice(P.charts2, dash.indexOf("</div></div>}", P.charts2));
 const ci = (s, c) => s.indexOf(`<div className="card p-4 chart-card ${c}">`);
-ok("⭐ ...the first row is Material demand, Delivered against plan and Vehicles needed, in that order, and nothing else",
+ok("⭐ ...the first row is Material demand, Delivered against plan and Lorries needed, in that order, and nothing else",
    ci(row1, "c-demand") > 0 && ci(row1, "c-demand") < ci(row1, "c-progress") && ci(row1, "c-progress") < ci(row1, "c-fleet")
    && (row1.match(/chart-card c-/g) || []).length === 3 && row1.includes("<ChartCanvas config={fleetCfg}"));
 ok("...the second row is Cost over time and Top routes, after the carbon target",
@@ -62,13 +62,13 @@ ok("...both rows are drawn only with lines in view (the empty message says one t
    && dash.includes('{!D.empty && <div className="dash-charts-box"><div className="dash-charts2" data-dash-charts="2">'));
 const moreAt = dash.lastIndexOf('<details className="dash-more"', at("More charts:"));
 const moreFold = dash.slice(moreAt, dash.indexOf("</details>", moreAt));
-ok("⭐ GONE from 'More charts': Vehicles needed over time (it is a key chart now); the fold's name loses 'vehicles'",
-   !moreFold.includes("fleetCfg") && !moreFold.includes("Vehicles needed") && moreFold.includes("More charts: trips, carbon over time, material split")
+ok("⭐ GONE from 'More charts': Lorries needed over time (it is a key chart now); the fold's name loses 'vehicles'",
+   !moreFold.includes("fleetCfg") && !moreFold.includes("Lorries needed") && moreFold.includes("More charts: trips, carbon over time, material split")
    // NARROWED 25 Nov 2026 (level plots): the moved chart is size "key" now, not "lg"
    && !/More charts:[^<]*vehicles/.test(dash) && (dash.match(/<ChartCanvas config=\{fleetCfg\} size="key" htmlKey/g) || []).length === 1);
 ok("...the moved chart is a key chart in its row (size key, its key out of the canvas), its tools in its title row",
    // NARROWED 25 Nov 2026 (the mother session's "level the three plots"): size "lg" became size "key" + htmlKey
-   /c-fleet">[\s\S]{0,400}<ChartCanvas config=\{fleetCfg\} size="key" htmlKey title=\{"Vehicles needed"\} scope=\{dashScope\} \/>/.test(row1));
+   /c-fleet">[\s\S]{0,400}<ChartCanvas config=\{fleetCfg\} size="key" htmlKey title=\{"Lorries needed"\} scope=\{dashScope\} \/>/.test(row1));
 ok("⭐ LEVEL PLOTS: the three key charts are size 'key' with their key as an HTML line; nothing else on the page is",
    /c-demand">[\s\S]{0,400}<ChartCanvas config=\{demandCfg\} size="key" htmlKey /.test(row1)
    && /c-progress">[\s\S]{0,400}<ChartCanvas config=\{progressCfg\} size="key" htmlKey /.test(row1)
@@ -244,8 +244,8 @@ const S = (over) => ({ ...CTX, status: { ...CTX.status, ...over } });
     ok("⭐ ...the canvas is drawn WITHOUT its key (legend display false), the config it was given left as it was (the picture draws the key)",
        BUILT.length >= 1 && BUILT[BUILT.length - 1].options.plugins.legend.display === false && two.options.plugins.legend.display === undefined);
     kc.done();
-    const nk = mountC({ config: one, size: "key", htmlKey: true, title: "Vehicles needed" });
-    ok("⭐ ...a chart with no key (Vehicles needed) gets no line and no room for one",
+    const nk = mountC({ config: one, size: "key", htmlKey: true, title: "Lorries needed" });
+    ok("⭐ ...a chart with no key (Lorries needed) gets no line and no room for one",
        !nk.el.querySelector('[data-chart-key="1"]') && !!nk.el.querySelector(".chart-box.is-key") && !nk.el.querySelector(".chart-box.is-key").nextElementSibling); nk.done();
     BUILT.length = 0;
     const plain = mountC({ config: two, title: "Cost over time" });
