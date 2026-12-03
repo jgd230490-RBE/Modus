@@ -3406,7 +3406,8 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
     // NARROWED 28 Nov 2026 (the L4 critique's ratchet, each to the box's own count on main e1175d4): dash.delivered 38 -> 37, la.commit 37 -> 36
     "la.lorryplan": 36, "la.commit": 36, "routes.return": 35, "units": 35, "la.gates": 34, "la.spread": 34,
     // NARROWED 30 Nov 2026 (the L4 critique, G1 card A13): map.commit.week 33 -> 28 words, so it leaves the list
-    "map.commit.today": 33, "dash.stock": 33, "dash.vehicles": 32, "la.cost_quote": 32, "clp.euro_class": 31, "clp.carbon_rate": 31 };
+    // NARROWED 2 Dec 2026 (L4 G3 task T20): map.commit.today 33 -> 32 ("full out, hollow back": the small maps' lines, no colour)
+    "map.commit.today": 32, "dash.stock": 33, "dash.vehicles": 32, "la.cost_quote": 32, "clp.euro_class": 31, "clp.carbon_rate": 31 };
   const INFO_PINNED_MAX = 18;   // 30 Nov 2026 (G1 card A13): 19 -> 18, map.commit.week brought within 30 words
   // (was 19) 24 Nov 2026 (the Dashboard rethink): 21 -> 19, dash.deliveries (A1) and dash.gates (A2) each brought within 30 words and left the list
   const over30 = (dict) => Object.keys(dict).filter(k => words(dict[k].text) > 30);
@@ -5733,6 +5734,15 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      !code.includes("dark dot = origin · red dot = destination") && cm.includes('data-commit-key={today ? "today" : "week"}')
      && ["Today, out (loaded)", "Today, back (empty)", "Later this week", "Gate (zoom in)", "Today's load", "This week's load"].every(w => cm.includes(w))
      && code.includes('"map.commit.today": {') && code.includes('"map.commit.week": {'));
+  // 2 Dec 2026 (L4 G3 task T20, card #g3-la-1): the small maps' route lines are drawn by ONE table (route_line_styles) and
+  // changed colour twice (green and amber, ink and grey, now blue): the week map's two "i" boxes say what a line IS, never its
+  // colour. The Today box read "ink out and grey back" after PR #367 made those lines blue, full out and hollow back.
+  {
+    const cmI = ["map.commit.today", "map.commit.week"].map(k => { const m = code.match(new RegExp('"' + k.replace(/\./g, "\.") + '": \{ title: "[^"]*", text: "([^"]*)"')); return m ? m[1] : null; });
+    ok("⭐ L4 T20: no commit-map 'i' names a colour (green, amber, ink, blue, grey as a line's colour); Today's says full out, hollow back",
+       cmI.every(t => t != null) && cmI.every(t => !/(green|amber|ink|blue|red|orange|purple|black)/i.test(t) && !/grey (out|back)/i.test(t))
+       && cmI[0].startsWith("Bold: today's lines, full out, hollow back. Faded grey: later this week."), JSON.stringify(cmI));
+  }
   ok("🔴 2.1-13: the map still prints no cost, no team id (the team through teamText) and no word-rule word",
      !/€|\beur\b|_eur|fair|rate_|\brates?\b/i.test(cm) && !/IPT[1-6]/.test(cm) && !/\b(geometry|server|endpoint|token)\b/.test(cm.slice(cm.indexOf("return (\n"))));
   // REVERSED 26 Nov 2026 (lines-prints Q1, Q2): the swatches in ink, grey and the line grey (was green, amber and #9CA3AF)
