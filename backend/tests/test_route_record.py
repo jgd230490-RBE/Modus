@@ -104,7 +104,10 @@ ok("⭐ one new tenanted table route_choice_record, keyed (tenant_id, id)",
 ok("⭐ ...in the organisation file after route_geometry, and kept by a demo refresh (LIVE_TABLES)",
    "route_choice_record" in tenant_package.ORDER
    and tenant_package.ORDER.index("route_choice_record") > tenant_package.ORDER.index("route_geometry")
-   and '"route_choice_record")' in read("backend/tools/make_demo_tenant.py").split("LIVE_TABLES = (")[1].split("\n\n")[0])
+   # NARROWED 3 Dec 2026 (CLP builder T2): clp_files follows it in the list, so the name is matched as an item, not as the last
+   and any(f'"route_choice_record"{c}' in read("backend/tools/make_demo_tenant.py").split("LIVE_TABLES = (")[1].split("\n\n")[0]
+           for c in ",)")
+   and '"route_choice_record"' in read("backend/tools/make_demo_tenant.py").split("LIVE_TABLES = (")[1].split("\n\n")[0])
 ok("⭐ ...and in the tenant audit's own list", '"route_choice_record",' in read("backend/tests/test_tenant_audit.py"))
 ok("⭐ no REAL column (Postgres REAL is float4) and no BOOLEAN: figures are JSON text, flags are words",
    DDL and " REAL" not in DDL.upper() and "BOOLEAN" not in DDL.upper() and "figures        TEXT NOT NULL" in DDL)

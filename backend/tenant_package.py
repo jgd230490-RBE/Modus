@@ -190,12 +190,20 @@ def is_empty():
     return True
 
 
+# 3 Dec 2026 (CLP builder T2, D1 decided by the group session): columns whose bytes never travel in the organisation
+# file. The rows go (so a CLP's history still says a signed copy was kept) with the column empty; the app treats a row
+# with no bytes as no copy. Up to 200 MB of files would otherwise ride in every export and every demo refresh.
+BYTES_LEFT_OUT = {"clp_files": "file_b64"}
+
+
 def export_tenant(app_version=None):
     """The whole current tenant as a package document."""
     tables = {}
     for t in ORDER:
         try:
             tables[t] = table_rows(t)
+            if t in BYTES_LEFT_OUT:
+                tables[t] = [dict(r, **{BYTES_LEFT_OUT[t]: ""}) for r in tables[t]]
         except Exception as e:
             # a table the schema has not created yet (a cold test database) exports as
             # empty rather than aborting the whole export
@@ -290,6 +298,8 @@ def import_tenant(pkg, replace=False):
             n = 0
             if t == "clp_notes":
                 rows = [db.pre_3d_clp_note(r) for r in rows]   # PR 3d: a file from before the client tabs
+            if t in BYTES_LEFT_OUT:   # D1: a file never comes in through an organisation file (it skipped every check)
+                rows = [dict(r, **{BYTES_LEFT_OUT[t]: ""}) for r in rows if isinstance(r, dict)]
             for r in rows:
                 cols = [c for c in r.keys() if c in live_set and c != "tenant_id"]
                 gone |= {c for c in r.keys() if c not in live_set and c != "tenant_id"}

@@ -2180,6 +2180,15 @@ function errMsg(e){
 }
 // "Not saved." + why
 function errSay(what, e){ return `${what} ${errMsg(e)}`; }
+// T2 review N1 (3 Dec 2026): a download's name from Content-Disposition: filename*=UTF-8''… first (a name with
+// accents or other letters), then filename="…", else the fallback
+function cdName(r, fallback){
+  const cd = (r && r.headers && r.headers.get && r.headers.get("content-disposition")) || "";
+  const star = cd.match(/filename\*\s*=\s*UTF-8''([^;]+)/i);
+  if(star){ try { return decodeURIComponent(star[1].trim()); } catch(e){ /* a bad escape: fall through */ } }
+  const plain = cd.match(/filename="([^"]+)"/);
+  return plain ? plain[1] : fallback;
+}
 
 // ---- The "Working" list (23 Nov 2026, claude/working-list; the mockup notes\working-list-mockup-1121, Option A) ---------
 // One long job at a time for the organisation, and one place that says what is running. The SERVER keeps the record and
@@ -7238,6 +7247,7 @@ function ClpPage({ access }){
   const [scErr, setScErr] = useState(null);       // { no, text }: the last refusal, under its own issue
   const scFile = useRef(null);                    // the one hidden file box
   const scFor = useRef(null);                     // the issue the file box was opened for
+  const scOpen = useRef("");                      // T2 review N2: the history panel open now ("" when none)
   useEffect(() => {
     let live = true;
     fetch(`${API}/clp/documents`).then(okJSON).then(d => { if(live){ setData(d); setErr(""); } })
@@ -7262,6 +7272,7 @@ function ClpPage({ access }){
     && (!fTasks || (fTasks === "open" ? tk(c).open + (tk(c).client_open || 0) > 0 : fTasks === "mine" ? tk(c).mine_open + (tk(c).client_mine_open || 0) > 0
       : tk(c).overdue + (tk(c).client_overdue || 0) > 0))   // PR 3d (Q8): + the client tabs' tasks
     && (!fRev || (c.reviews || []).some(r => r.state === fRev)));
+  scOpen.current = panel && panel.kind === "history" && panel.clp ? panel.clp.id : "";
   const close = () => { setPanel(null); setPv(null); };
   const send = (method, path, body, what, done) => fetch(`${API}${path}`, { method, headers: { "Content-Type": "application/json" },
       body: body ? JSON.stringify(body) : undefined }).then(okJSON)
@@ -7273,9 +7284,8 @@ function ClpPage({ access }){
       const r = await fetch(`${API}/clp/documents/${encodeURIComponent(c.id)}/${path}`);
       if(!r.ok) throw await errFrom(r);
       const blob = await r.blob();
-      const fm = (r.headers.get("content-disposition") || "").match(/filename="([^"]+)"/);
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob); a.download = fm ? fm[1] : "CLP.docx";
+      a.href = URL.createObjectURL(blob); a.download = cdName(r, "CLP.docx");
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     } catch(e){ say(false, errSay(what, e)); }
@@ -7339,19 +7349,21 @@ function ClpPage({ access }){
       const r = await fetch(`${API}/clp/documents/${encodeURIComponent(c.id)}/issues/${no}/signed?name=${encodeURIComponent(file.name)}`,
         { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: file });
       if(!r.ok) throw await errFrom(r);
-      setPv(await fetch(`${API}/clp/documents/${encodeURIComponent(c.id)}/history`).then(okJSON));
-    } catch(e){ setScErr({ no, text: errSay("The signed copy was not added.", e) }); }
+      const h = await fetch(`${API}/clp/documents/${encodeURIComponent(c.id)}/history`).then(okJSON);
+      if(scOpen.current === c.id) setPv(h);           // another panel opened meanwhile: leave it alone
+    } catch(e){ if(scOpen.current === c.id) setScErr({ no, text: errSay("The signed copy was not added.", e) }); }
     setScBusy(null);
   };
   const scRemove = async (no) => {
     const c = panel && panel.clp;
-    if(!c || !window.confirm(`Remove the signed copy of Issue ${no}?\n\nThe file goes. Issue ${no}'s own file stays.`)) return;
+    if(!c || scBusy !== null || !window.confirm(`Remove the signed copy of Issue ${no}?\n\nThe file goes. Issue ${no}'s own file stays.`)) return;
     setScErr(null);
     try {
       const r = await fetch(`${API}/clp/documents/${encodeURIComponent(c.id)}/issues/${no}/signed`, { method: "DELETE" });
       if(!r.ok) throw await errFrom(r);
-      setPv(await fetch(`${API}/clp/documents/${encodeURIComponent(c.id)}/history`).then(okJSON));
-    } catch(e){ setScErr({ no, text: errSay("The signed copy was not removed.", e) }); }
+      const h = await fetch(`${API}/clp/documents/${encodeURIComponent(c.id)}/history`).then(okJSON);
+      if(scOpen.current === c.id) setPv(h);
+    } catch(e){ if(scOpen.current === c.id) setScErr({ no, text: errSay("The signed copy was not removed.", e) }); }
   };
   const save = () => {
     const c = panel.clp, f = form;
@@ -7529,8 +7541,8 @@ function ClpPage({ access }){
               <td className="sc-acts"><button type="button" className="btn-sec" style={{ width: "auto", height: "auto", padding: "4px 10px" }} aria-label={`Download Issue ${i.no}`}
                 onClick={() => download(panel.clp, `issues/${i.no}.docx`, "The issue did not download.")}>Download</button>
                 {sc && !sc.fixed && <RowMenu name={`the signed copy of Issue ${i.no}`}>
-                  <button type="button" onClick={() => scPick(i.no)}>Replace the signed copy…</button>
-                  <button type="button" style={{ color: "var(--red)" }} onClick={() => scRemove(i.no)}>Remove the signed copy…</button></RowMenu>}</td></tr>
+                  <button type="button" disabled={scBusy !== null} onClick={() => scPick(i.no)}>Replace the signed copy…</button>
+                  <button type="button" disabled={scBusy !== null} style={{ color: "var(--red)" }} onClick={() => scRemove(i.no)}>Remove the signed copy…</button></RowMenu>}</td></tr>
             {sc !== undefined && <tr className="sc-sub" data-clp-signed={i.no}><td></td><td colSpan={5}>
               {scBusy === i.no ? <span className="sc-line" role="status"><span className="sc-ring" aria-hidden="true"></span><span>Adding the signed copy…</span></span>
                 : sc ? <span className="sc-line"><button type="button" className="link-btn" aria-label={`Download the signed copy of Issue ${i.no} (${sc.type_word})`}
@@ -8746,9 +8758,8 @@ function ReviewPage({ role }){
       const r = await fetch(`${API}/review/clps/${encodeURIComponent(open.id)}/issues/${no}${signed ? "/signed" : ".docx"}`);
       if(!r.ok) throw await errFrom(r);
       const blob = await r.blob();
-      const fm = (r.headers.get("content-disposition") || "").match(/filename="([^"]+)"/);
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob); a.download = fm ? fm[1] : `CLP Issue ${no}${signed ? " signed" : ".docx"}`;
+      a.href = URL.createObjectURL(blob); a.download = cdName(r, `CLP Issue ${no}${signed ? " signed" : ".docx"}`);
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     } catch(e){ setMsg({ ok: false, text: errSay(signed ? "The signed copy did not download." : "The issue did not download.", e) }); }

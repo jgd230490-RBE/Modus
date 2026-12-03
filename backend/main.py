@@ -9,6 +9,7 @@ Serves three things from one process:
 The Public Route Map reads /api/public/route-forecasts, so the map and the
 forecasting app are always in sync — no CSV files to keep up to date.
 """
+import asyncio
 import hashlib
 import hmac
 import json
@@ -6553,11 +6554,11 @@ def clp_documents_issue(clp_id: str, issue_no: int):
 # (_CLP_FILE_UPLOAD_PATH) so the middleware does not keep the upload a second time.
 def _clp_file_rec(clp_id):
     acc = _require_access()
-    rec = clp_records._record(clp_id, acc)
+    # D2 (the group session, 3 Dec 2026, Q15 "a team sees nothing"): a team gets the same 404 on every signed-copy
+    # route, its own CLP included, as for a CLP it cannot see
+    rec = clp_records._record(clp_id, acc) if clp_records.can_approve(acc) else None
     if not rec:
         raise HTTPException(404, "No such CLP.")
-    if not clp_records.can_approve(acc):
-        raise HTTPException(403, clp_files.WORDS["who"])
     return rec, acc
 
 
@@ -6586,7 +6587,8 @@ async def clp_signed_add(request: Request, clp_id: str, issue_no: int, name: Opt
             raise HTTPException(413, too_big)
     size = len(buf)
     try:
-        out = clp_files.add_signed(rec, issue_no, bytes(buf), name, acc, _by(None))
+        # review F2: the Word file's check and the write run in the thread pool, never on the event loop
+        out = await asyncio.to_thread(clp_files.add_signed, rec, issue_no, bytes(buf), name, acc, _by(None))
     except clp_files.Problem as e:
         raise HTTPException(e.status, str(e))
     finally:

@@ -1066,6 +1066,11 @@ def init_weeks_db():
         _create_tenanted(cur, "clp_reviews")
         # 3 Dec 2026 (CLP builder T2): the files kept beside an issue (the signed copy)
         _create_tenanted(cur, "clp_files")
+        # 3 Dec 2026 (review F3): one signed copy an issue, held by the database (two adds at once leave one row). On
+        # every start, so a database made before the index gets it too; partial (kind 'signed') so later kinds may hold
+        # several files an issue. Postgres and SQLite (3.8+) both take it.
+        cur.execute("CREATE UNIQUE INDEX IF NOT EXISTS ux_clp_files_one ON clp_files (tenant_id, clp_id, issue_no, kind) "
+                    "WHERE kind = 'signed'")
         # 5 Nov 2026 (group 6): the concerns from the public
         _create_tenanted(cur, "concerns")
         # 9 Nov 2026 (v2.1 task 2.1-9b): the Lorry plan's saved arrangements

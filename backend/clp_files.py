@@ -41,6 +41,7 @@ Every SQL literal carries the tenant predicate (test_tenant_audit). No boolean c
 import base64
 import datetime
 import io
+import posixpath
 import re
 import secrets
 import zipfile
@@ -59,6 +60,12 @@ NAME_MAX = 160
 # a .docx's parts that are read: never more than this unpacked (a zip bomb meets this before memory does)
 _PART_MAX = 2 * 1024 * 1024
 _ENTRIES_MAX = 5000
+# 3 Dec 2026 (review F2): what one check may unpack in ALL (an embedded chart file counts too), and how many relationship
+# parts it reads. A plain Word file holds a handful of .rels parts and unpacks well under this.
+_UNPACK_MAX = 24 * 1024 * 1024
+_RELS_MAX = 200
+_REL_ITEMS_MAX = 5000      # relationships in all parts together (a long report holds a few hundred)
+_MACRO_EXT = (".docm", ".dotm", ".xlsm", ".pptm", ".xlsb", ".potm", ".ppsm", ".xltm", ".xlam", ".ppam")
 # relationship types that make a Word file carry or run something besides its own words, pictures and charts
 _BAD_REL = re.compile(r"/(attachedTemplate|oleObject|subDocument|frame|control|activeXControl|activeXControlBinary|"
                       r"vbaProject|wordVbaData|vbaData|externalLinkPath|externalLink)\s*$", re.I)
@@ -114,15 +121,100 @@ def kind_of(data):
     raise Problem("type")
 
 
-def _read_part(z, info):
-    if info.file_size > _PART_MAX:
+class _Budget:
+    """How much a check may unpack in all (3 Dec 2026, review F2: a 10 MB zip of 4,900 relationship parts took 97 s)."""
+    def __init__(self, total):
+        self.left = total
+
+
+def _read_bytes(z, info, budget, cap=None):
+    """One part's bytes, never more than `cap` (default _PART_MAX) nor what is left of the budget: else Problem('type').
+    Counts what is really unpacked, not what the zip says a part holds."""
+    cap = _PART_MAX if cap is None else cap
+    if info.file_size > cap or info.file_size > budget.left:
         raise Problem("type")
     with z.open(info) as f:
-        return f.read(_PART_MAX + 1)[:_PART_MAX].decode("utf-8", "replace")
+        data = f.read(min(cap, budget.left) + 1)
+    if len(data) > cap or len(data) > budget.left:
+        raise Problem("type")
+    budget.left -= len(data)
+    return data
+
+
+def _xml_elements(data):
+    """[(local name, {attribute local name: value})] of an XML part, read by a real parser (review F1: quotes, character
+    references, a namespace prefix and UTF-16 all read as the XML they are). A part with a DOCTYPE, an entity declaration
+    or an external reference is refused outright (no entity is ever expanded): Problem('type')."""
+    from xml.parsers import expat
+    out = []
+
+    def refuse(*_a):
+        raise Problem("type")
+
+    p = expat.ParserCreate(namespace_separator=" ")
+    p.StartDoctypeDeclHandler = refuse
+    p.EntityDeclHandler = refuse
+    p.UnparsedEntityDeclHandler = refuse
+    p.ExternalEntityRefHandler = refuse
+    try:
+        p.SetParamEntityParsing(expat.XML_PARAM_ENTITY_PARSING_NEVER)
+    except AttributeError:
+        pass
+
+    def start(name, attrs):
+        local = name.rsplit(" ", 1)[-1]
+        out.append((local, {k.rsplit(" ", 1)[-1]: v for k, v in attrs.items() if " " not in k}))
+
+    p.StartElementHandler = start
+    try:
+        p.Parse(data, True)
+    except Problem:
+        raise
+    except Exception:
+        raise Problem("type")
+    return out
+
+
+def _rel_target(rels_name, target):
+    """The part a relationship points at, as a name inside the zip ('word/_rels/document.xml.rels' + 'media/x.png' ->
+    'word/media/x.png'; an absolute '/word/x' -> 'word/x')."""
+    t = (target or "").split("#", 1)[0]
+    if t.startswith("/"):
+        return posixpath.normpath(t.lstrip("/"))
+    src_dir = posixpath.dirname(posixpath.dirname(rels_name))      # 'word/_rels/x.rels' -> 'word'
+    return posixpath.normpath(posixpath.join(src_dir, t)).lstrip("/")
+
+
+def _content_types(z, budget):
+    """Every ContentType named in the zip's [Content_Types].xml (Default and Override), lower case."""
+    try:
+        info = z.getinfo("[Content_Types].xml")
+    except KeyError:
+        raise Problem("type")
+    return [a.get("ContentType", "").lower() for local, a in _xml_elements(_read_bytes(z, info, budget))
+            if local in ("Default", "Override")]
+
+
+def _embedded_check(data):
+    """An Office file embedded in the Word file (how Word keeps a chart's figures), opened ONCE and no deeper: it must be
+    a zip whose content types name no macro, holding no macro project. Its own relationships are not followed."""
+    try:
+        z = zipfile.ZipFile(io.BytesIO(data))
+        infos = z.infolist()
+    except (zipfile.BadZipFile, ValueError, OSError, EOFError):
+        raise Problem("macro")
+    if len(infos) > _ENTRIES_MAX:
+        raise Problem("type")
+    if any("vbaproject" in i.filename.lower() or i.filename.lower().endswith(_MACRO_EXT) for i in infos):
+        raise Problem("macro")
+    if any(_MACRO_TYPE.search(t) for t in _content_types(z, _Budget(_PART_MAX))):
+        raise Problem("macro")
 
 
 def _docx_check(data):
-    """A plain Word document or a Problem. Opens the zip and reads only its content types and relationships."""
+    """A plain Word document or a Problem. Opens the zip and reads its content types and relationships with a real XML
+    parser (never more than _UNPACK_MAX unpacked in all, at most _RELS_MAX relationship parts), and an embedded Office file
+    once. A '.bin' part is allowed only as the printer settings Word itself writes (by its relationship type)."""
     try:
         z = zipfile.ZipFile(io.BytesIO(data))
         infos = z.infolist()
@@ -133,33 +225,48 @@ def _docx_check(data):
     names = {i.filename for i in infos}
     if "[Content_Types].xml" not in names or "word/document.xml" not in names:
         raise Problem("type")
-    for i in infos:
-        low = i.filename.lower()
-        if low.endswith(".bin") or "vbaproject" in low or "activex" in low or low.endswith((".docm", ".dotm", ".xlsm", ".pptm", ".xlsb")):
-            raise Problem("macro")
-        if "/embeddings/" in "/" + low and not low.endswith(_OK_EMBED):
-            raise Problem("macro")
+    rels_parts = [i for i in infos if i.filename.lower().endswith(".rels")]
+    if len(rels_parts) > _RELS_MAX:
+        raise Problem("type")
+    budget = _Budget(_UNPACK_MAX)
     try:
-        ct = _read_part(z, z.getinfo("[Content_Types].xml"))
-        if _MACRO_TYPE.search(ct):
+        if any(_MACRO_TYPE.search(t) for t in _content_types(z, budget)):
             raise Problem("macro")
-        for i in infos:
-            if not i.filename.lower().endswith(".rels"):
-                continue
-            rels = _read_part(z, i)
-            for m in re.finditer(r"<Relationship\b[^>]*>", rels, re.I):
-                tag = m.group(0)
-                t = re.search(r'\bType\s*=\s*"([^"]*)"', tag)
-                typ = t.group(1) if t else ""
+        pointed = {}          # part name (lower case) -> the relationship types that point at it
+        items = 0
+        for i in rels_parts:
+            for local, a in _xml_elements(_read_bytes(z, i, budget)):
+                if local != "Relationship":
+                    continue
+                items += 1
+                if items > _REL_ITEMS_MAX:
+                    raise Problem("type")
+                typ = (a.get("Type") or "").strip()
                 if _BAD_REL.search(typ):
                     raise Problem("macro")
+                external = (a.get("TargetMode") or "").strip().lower() == "external"
                 # a link OUT of the file: only an ordinary web link in the text is fine (Q7)
-                if re.search(r'\bTargetMode\s*=\s*"External"', tag, re.I) and not re.search(r"/hyperlink\s*$", typ, re.I):
-                    raise Problem("macro")
-                if re.search(r"/package\s*$", typ, re.I):
-                    g = re.search(r'\bTarget\s*=\s*"([^"]*)"', tag)
-                    if not g or not g.group(1).lower().endswith(_OK_EMBED):
+                if external:
+                    if not re.search(r"/hyperlink$", typ, re.I):
                         raise Problem("macro")
+                    continue
+                target = _rel_target(i.filename, a.get("Target"))
+                pointed.setdefault(target.lower(), set()).add(typ.rsplit("/", 1)[-1].lower())
+                if re.search(r"/package$", typ, re.I) and not target.lower().endswith(_OK_EMBED):
+                    raise Problem("macro")
+        for i in infos:
+            low = i.filename.lower()
+            if "vbaproject" in low or "activex" in low or low.endswith(_MACRO_EXT):
+                raise Problem("macro")
+            if low.endswith(".bin"):
+                # N3: Word's own printer settings are a .bin part; nothing else in a plain .docx is
+                kinds = pointed.get(low)
+                if not kinds or kinds != {"printersettings"}:
+                    raise Problem("macro")
+            if "/embeddings/" in "/" + low:
+                if not low.endswith(_OK_EMBED):
+                    raise Problem("macro")
+                _embedded_check(_read_bytes(z, i, budget, cap=MAX_BYTES))
     except Problem:
         raise
     except Exception:     # a broken part (bad compression, a bad name): not a Word file we pass on
@@ -194,20 +301,25 @@ def disposition(name):
 _META = "id, clp_id, issue_no, kind, file_name, file_type, file_size, added_by, added_at, replaced"
 
 
+# D1 (the group session, 3 Dec 2026): the organisation file carries the rows WITHOUT their bytes (tenant_package
+# BYTES_LEFT_OUT). A row with no bytes holds no file here: every read below leaves it out, and the next add replaces it.
+_HELD = "file_b64 <> ''"
+
+
 def _rows(clp_id, kind="signed"):
-    return db.query(f"SELECT {_META} FROM clp_files WHERE tenant_id = ? AND clp_id = ? AND kind = ? ORDER BY issue_no",
-                    (_tenant(), str(clp_id), kind))
+    return db.query(f"SELECT {_META} FROM clp_files WHERE tenant_id = ? AND clp_id = ? AND kind = ? AND {_HELD} "
+                    "ORDER BY issue_no", (_tenant(), str(clp_id), kind))
 
 
 def _row(clp_id, issue_no, kind="signed"):
-    rows = db.query(f"SELECT {_META} FROM clp_files WHERE tenant_id = ? AND clp_id = ? AND issue_no = ? AND kind = ?",
-                    (_tenant(), str(clp_id), int(issue_no), kind))
+    rows = db.query(f"SELECT {_META} FROM clp_files WHERE tenant_id = ? AND clp_id = ? AND issue_no = ? AND kind = ? "
+                    f"AND {_HELD}", (_tenant(), str(clp_id), int(issue_no), kind))
     return rows[0] if rows else None
 
 
 def used_bytes():
     """Every file kept by the organisation, every kind, in bytes."""
-    rows = db.query("SELECT file_size FROM clp_files WHERE tenant_id = ?", (_tenant(),))
+    rows = db.query(f"SELECT file_size FROM clp_files WHERE tenant_id = ? AND {_HELD}", (_tenant(),))
     return sum(int(r.get("file_size") or 0) for r in rows)
 
 
@@ -276,16 +388,25 @@ def add_signed(rec, issue_no, data, name, acc, by):
         raise Problem("full", 413)
     b64 = base64.b64encode(bytes(data)).decode("ascii")
     at = _now()
-    if old:
-        db.execute("UPDATE clp_files SET file_name = ?, file_type = ?, file_size = ?, file_b64 = ?, added_by = ?, "
-                   "added_at = ?, replaced = ? WHERE tenant_id = ? AND id = ?",
-                   (clean_name(name), ftype, len(data), b64, by, at, 1, _tenant(), old["id"]))
-    else:
-        db.execute("INSERT INTO clp_files (tenant_id, id, clp_id, issue_no, kind, file_name, file_type, file_size, "
-                   "file_b64, added_by, added_at, replaced) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                   (_tenant(), "cf-" + secrets.token_hex(6), rec["id"], no, "signed", clean_name(name), ftype,
-                    len(data), b64, by, at, 0))
-    return meta_out(_row(rec["id"], no), sent)
+    wid = "cf-" + secrets.token_hex(8)
+    # Review F3 (3 Dec 2026): ONE statement on the unique index ux_clp_files_one, so two adds at once leave one row, and
+    # the "not yet sent" rule is read in the same statement as the write: a copy that holds bytes is replaced only while
+    # no client group has the issue (a row with no bytes, from an organisation file, is always replaced). The row's id
+    # is new at every write, so reading it back tells whether THIS write landed.
+    db.execute("INSERT INTO clp_files (tenant_id, id, clp_id, issue_no, kind, file_name, file_type, file_size, file_b64, "
+               "added_by, added_at, replaced) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
+               "ON CONFLICT (tenant_id, clp_id, issue_no, kind) WHERE kind = 'signed' DO UPDATE SET id = excluded.id, "
+               "file_name = excluded.file_name, file_type = excluded.file_type, file_size = excluded.file_size, "
+               "file_b64 = excluded.file_b64, added_by = excluded.added_by, added_at = excluded.added_at, "
+               "replaced = CASE WHEN clp_files.file_b64 <> '' THEN 1 ELSE 0 END "
+               "WHERE clp_files.file_b64 = '' OR NOT EXISTS (SELECT 1 FROM clp_reviews r WHERE r.tenant_id = ? "
+               "AND r.clp_id = clp_files.clp_id AND r.issue_no = clp_files.issue_no AND r.kind = ?)",
+               (_tenant(), wid, rec["id"], no, "signed", clean_name(name), ftype, len(data), b64, by, at, 0,
+                _tenant(), "sent"))
+    got = _row(rec["id"], no)
+    if not got or got["id"] != wid:
+        raise Problem("fixed", 409, no=no)
+    return meta_out(got, sent_issues(rec["id"]).get(no))
 
 
 def remove_signed(rec, issue_no, acc):
@@ -298,7 +419,12 @@ def remove_signed(rec, issue_no, acc):
         raise Problem("none", 404, no=no)
     if sent_issues(rec["id"]).get(no):
         raise Problem("fixed", 409, no=no)
-    db.execute("DELETE FROM clp_files WHERE tenant_id = ? AND id = ?", (_tenant(), old["id"]))
+    # F3: the not-yet-sent rule in the same statement as the delete (a send between the read above and here keeps it)
+    n = db.execute("DELETE FROM clp_files WHERE tenant_id = ? AND id = ? AND NOT EXISTS (SELECT 1 FROM clp_reviews r "
+                   "WHERE r.tenant_id = ? AND r.clp_id = ? AND r.issue_no = ? AND r.kind = ?)",
+                   (_tenant(), old["id"], _tenant(), rec["id"], no, "sent"))
+    if not n:
+        raise Problem("fixed", 409, no=no)
     return {"removed": no}
 
 

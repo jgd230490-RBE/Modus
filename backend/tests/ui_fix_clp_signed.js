@@ -42,7 +42,32 @@ ok("⭐ the download goes to the issue's /signed read with its own failure words
    hist.includes('download(panel.clp, `issues/${i.no}/signed`, "The signed copy did not download.")'));
 ok("⭐ Replace and Remove sit in the row's ⋯ only while the copy is not fixed; Remove red and last (Q4: Replace does not ask)",
    hist.includes("{sc && !sc.fixed && <RowMenu name={`the signed copy of Issue ${i.no}`}>")
-   && /onClick=\{\(\) => scPick\(i\.no\)\}>Replace the signed copy…<\/button>\s*<button type="button" style=\{\{ color: "var\(--red\)" \}\} onClick=\{\(\) => scRemove\(i\.no\)\}>Remove the signed copy…<\/button><\/RowMenu>/.test(hist));
+   && /disabled=\{scBusy !== null\} onClick=\{\(\) => scPick\(i\.no\)\}>Replace the signed copy…<\/button>\s*<button type="button" disabled=\{scBusy !== null\} style=\{\{ color: "var\(--red\)" \}\} onClick=\{\(\) => scRemove\(i\.no\)\}>Remove the signed copy…<\/button><\/RowMenu>/.test(hist));
+ok("🔴 review N2: Replace and Remove wait while an add is going (both disabled, and Remove refuses by itself)",
+   clp.includes("if(!c || scBusy !== null || !window.confirm(`Remove the signed copy of Issue ${no}?"));
+ok("🔴 review N2: a reply lands only on the history panel it was sent from (another panel opened meanwhile is left alone)",
+   clp.includes('scOpen.current = panel && panel.kind === "history" && panel.clp ? panel.clp.id : "";')
+   && (clp.match(/if\(scOpen\.current === c\.id\) setPv\(h\);/g) || []).length === 2
+   && (clp.match(/catch\(e\)\{ if\(scOpen\.current === c\.id\) setScErr\(/g) || []).length === 2
+   && !/setPv\(await fetch\(`\$\{API\}\/clp\/documents\/\$\{encodeURIComponent\(c\.id\)\}\/history`\)/.test(clp));
+const cdn = fn("cdName");
+ok("🔴 review N1: a download's name reads filename* (UTF-8, percent-encoded) first, then filename, then the fallback",
+   cdn.includes("/filename\\*\\s*=\\s*UTF-8''([^;]+)/i") && cdn.includes("decodeURIComponent(star[1].trim())")
+   && cdn.indexOf("filename\\*") < cdn.indexOf('filename="'));
+ok("🔴 review N1: the CLP page's download and the reviewer's both name the file through cdName",
+   clp.includes('a.download = cdName(r, "CLP.docx");')
+   && rev.includes('a.download = cdName(r, `CLP Issue ${no}${signed ? " signed" : ".docx"}`);'));
+{ // N1 run: the helper itself on the header the server sends (clp_files.disposition)
+  const f = new Function(cdn + "\nreturn cdName;")();
+  const hdr = (v) => ({ headers: { get: (k) => k.toLowerCase() === "content-disposition" ? v : null } });
+  ok("🔴 review N1: a name with accents comes back whole from filename*",
+     f(hdr("attachment; filename=\"Ch_teau CLP Issue 2 signed.pdf\"; filename*=UTF-8''Ch%C3%A2teau%20CLP%20Issue%202%20signed.pdf"), "x")
+       === "Château CLP Issue 2 signed.pdf");
+  ok("🔴 review N1: no filename* gives filename; a bad escape falls back to filename; nothing gives the fallback",
+     f(hdr('attachment; filename="a.pdf"'), "x") === "a.pdf"
+     && f(hdr("attachment; filename=\"b.pdf\"; filename*=UTF-8''%E0%A4%A"), "x") === "b.pdf"
+     && f(hdr(""), "fb") === "fb");
+}
 ok("⭐ Remove asks first in the mockup's words",
    clp.includes("window.confirm(`Remove the signed copy of Issue ${no}?\\n\\nThe file goes. Issue ${no}'s own file stays.`)"));
 ok("⭐ Q2: adding after the issue went to a group asks first, naming the groups; then the line says \"sent to\"",
