@@ -660,7 +660,7 @@ async function simDom(){
   // RE-PINNED 29 Oct 2026 (card 9): ten short columns, one figure a cell — "84 %", "longest 56", the bottleneck time; no inputs in the row
   ok("SIM DOM: Harborough's row carries the server's figures: 101 arrivals, 84 %, the bottleneck, 12 waiting at 12:38, 1776 minutes lost, longest 56; read-only",
      !!hb && hb.textContent.includes("101") && hb.textContent.includes("84 %") && hb.textContent.includes(`bottleneck ${hm(g7.bottleneck_at)}`) && hb.textContent.includes("at 12:38")
-     && hb.textContent.includes("1776") && hb.textContent.includes("longest 56") && !hb.querySelector("input") && hb.querySelectorAll("td").length === 10, hb && hb.textContent);
+     && hb.textContent.includes("1,776") /* NARROWED 2 Dec 2026 (L4 T40 finding 7): minutes lost through grp */ && hb.textContent.includes("longest 56") && !hb.querySelector("input") && hb.querySelectorAll("td").length === 10, hb && hb.textContent);
   ok("SIM DOM: the timeline marks Harborough's bottleneck in words", (m.el.querySelector('[data-sim-tl-gate="G007"]') || {}).textContent && m.el.querySelector('[data-sim-tl-gate="G007"]').textContent.includes("bottleneck from"));
   await settle(350);
   ok("SIM DOM: with the day on screen nothing is read again (one read)", simCalls().length === 1, JSON.stringify(simCalls()));
@@ -1575,19 +1575,25 @@ async function rowDetailsDom(){
     const k = `${l.route_id}|${l.discipline || ""}|${l.section_id || ""}`;
     const a = agg[k] || (agg[k] = { l, t: 0, trips: 0, km: 0, co2: 0, peak: null, planned: null, fair: null, source: null, flags: new Set(), actualT: null, bkm: 0 });
     a.t += l.tonnes; a.trips += l.trips; a.km += l.km || 0; a.co2 += l.co2_t || 0; a.bkm += (l.basis_km || 0) * l.trips;
+    // 2 Dec 2026 (L4 card T19 · 2): both sides to the strip's cut, for the row detail's dated pair
+    a.tCut = (a.tCut || 0) + (l.planned_to_cut_t || 0); if (l.actual_to_cut_t != null) a.actualCut = (a.actualCut || 0) + l.actual_to_cut_t;
     if (l.vehicles != null) a.peak = Math.max(a.peak || 0, l.vehicles);
     if (l.planned && l.planned.eur != null) { a.planned = (a.planned || 0) + l.planned.eur; a.source = l.planned.source; }
     if (l.fair && l.fair.eur != null) { a.fair = (a.fair || 0) + l.fair.eur; (l.fair.flags || []).forEach(x => a.flags.add(x)); }
     if (l.actual_tonnes != null) a.actualT = (a.actualT || 0) + l.actual_tonnes;
   });
   const per = (eur, a) => eur == null ? null : { eur, per_t: a.t > 0 ? eur / a.t : null, per_trip: a.trips > 0 ? eur / a.trips : null, per_km: a.bkm > 0 ? eur / a.bkm : null };
+  const cutW = (() => { const m = String(((CL.totals || {}).delivered_to || {}).ends || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? `${+m[3]} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m[2] - 1]}` : null; })();
   const dRows = Object.entries(agg).map(([k, a]) => { const l = a.l;
     const facts = [["route id", l.route_id], ["origin", l.origin_name], ["destination", l.dest_name], ["vehicle (short)", l.vehicle_short || F.vehLabel(l.vehicle_type)],
       ["vehicle (full name)", l.vehicle_type], ["discipline", l.discipline], ["section (old title)", l.section_id], ["team", l.ipt ? F.teamText(l.ipt) : null],
       ["distance a trip", l.km_trip == null ? "Not routed yet for this lorry" : (+F.dist(l.km_trip)).toFixed(1)],
       ["cycle", l.cycle_min == null ? "Needs this line's route worked out" : (l.cycle_min / 60).toFixed(2)], ["tonnes", F.grp(a.t)], ["trips", F.grp(a.trips)],
       ["delivered %", a.actualT != null && a.tNow > 0 ? `${(a.actualT * 100 / a.tNow).toFixed(0)} %` : null],   // NARROWED 10 Nov 2026 (finding 19): planned up to this month
-      ["delivered (old title)", a.actualT == null ? "No week actual reported on this line in the months in view" : `${F.grp(a.actualT)} t reported of ${F.grp(a.t)} t planned`],
+      // NARROWED 2 Dec 2026 (L4 card T19 · 2): the detail reads the dated pair (to the strip's cut), then the whole plan
+      ["delivered (old title)", a.actualT == null ? "No week actual reported on this line in the months in view"
+        : (a.actualCut != null && a.tCut > 0 && cutW) ? `${F.grp(a.actualCut)} t reported of ${F.grp(a.tCut)} t planned to ${cutW} · ${F.grp(a.t)} t planned in all` : `${F.grp(a.actualT)} t reported of ${F.grp(a.t)} t planned`],
       ["lorry-distance", l.baked ? F.grp(F.dist(a.km)) : null], ["tCO₂e", l.baked ? a.co2.toFixed(1) : null], ["peak vehicles", a.peak == null ? null : String(a.peak)],
       ["trips a day per vehicle (old title)", l.cycles_per_vehicle_day ? String(l.cycles_per_vehicle_day) : null],
       ["planned", a.planned == null ? "rate not set" : `${cur}${F.grp(a.planned)}`], ["quote / target tag", a.source === "target" ? "target" : a.source === "route" ? "quote" : null],
