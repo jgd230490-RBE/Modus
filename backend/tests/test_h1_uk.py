@@ -1269,7 +1269,8 @@ ok("...nor var(--gold): the 8 uses left are the gate-arrivals key, the warning t
    not _text_uses("var(--gold)") and _fe_wo.count("var(--gold)") == 11 and "text-[color:var(--gold)]" not in fe and 'color: "var(--gold)"' not in _fe_wo and "color:var(--gold)" not in _fe_wo, str(_text_uses("var(--gold)"))[:300])
 ok("UI fix 4 (decision 2): the status WORDS read the text-grade colours — In force on Zones, Delivered % on the Dashboard, the CatChips 'in' chip, the Routes vehicle chips, the set / held / routed tags, a variance, the simulation's checks and its no-wait line (ok-text); the stale chip (warn-text on a 10 % tint); the 'gate blocked' and vehicle-error chips and the Account's variance figures and the stockpile table's over-capacity figures on a rose-washed row (bad-text: --red is 4.83:1 on white but 4.4–4.5:1 on the wash); since 22 Oct the abnormal loads' .al-bad chip, route-error line and the limits a load is over (bad-text ×3), its .al-notes list, .al-warn chip, route notes and candidate notes (warn-text ×4)",
    '<span className="font-semibold" style={{ color: "var(--ok-text)" }}>In force</span>' in fe
-   and '<span style={{ color: "var(--ok-text)" }}>{r.deliveredPct.toFixed(0)} %</span>' in fe
+   # REVERSED 2 Dec 2026 (L4 card T19 · 5): the Dashboard's Delivered % is a figure with no status, so ink (green at ANY value)
+   and '<span>{r.deliveredPct.toFixed(0)} %</span>' in fe and '<span style={{ color: "var(--ok-text)" }}>{r.deliveredPct.toFixed(0)} %</span>' not in fe
    and 'const fg = dir === "in" ? "var(--ok-text)" : "var(--navy)";' in fe
    # NARROWED 24 Nov 2026 (own look, B1): the Routes vehicle chips are the one status chip (RowStatus), the pairs are gone
    and '<RowStatus word={vehShort(k) + (p.baked && !p.return_baked ? " ↦" : "")} tone={tone} />' in fe and '["rgba(3,158,134,.12)", "var(--ok-text)"]' not in fe
