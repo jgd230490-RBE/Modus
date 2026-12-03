@@ -130,9 +130,10 @@ const PLATED = [
   ["Simulation on-site table, a gate station", 'st.kind === "gate" ? roadPlates(st.name) : st.name}</b>'],
   ["Simulation haul roads table", '<td><b>{roadPlates(h.name)}</b></td>'],
   ["Routes diversions table", '{roadPlates((p.zone_names || []).join(", "))}'],
-  ["Routes zones table", '{roadPlates(z.name) || l.zone_id}'],
+  // NARROWED 3 Dec 2026 (L4 T42, data pages finding 9): the plate stays; a nameless zone reads its kind, never its id
+  ["Routes zones table", '{roadPlates(z.name) || zoneName({ kind: HAUL_KIND, ...z })}'],
   ["Locations gate list", '<span className="font-medium text-slate-700">{roadPlates(g.name)}</span>'],
-  ["Locations gate list, access road", 'access road: {roadPlates(((haulRoadList || []).find(z => z.id === g.access_zone_id) || {}).name) || g.access_zone_id}'],
+  ["Locations gate list, access road", 'access road: {roadPlates(((haulRoadList || []).find(z => z.id === g.access_zone_id) || {}).name) || zoneName({ kind: HAUL_KIND })}'],
   ["Data → Zones table (one span inside the inline-flex button, so the plate sits in the line)", 'openZoneFromKeys(z); }}><span>{roadPlates(z.name)}</span></button>'],
 ];
 for (const [label, s] of PLATED) ok(`⭐ 4 places: ${label} plates the name`, html.includes(s));

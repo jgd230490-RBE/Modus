@@ -114,7 +114,8 @@ ok("17: nothing is drawn on a new deployment, so the key (Legend) is not either:
 const readCard = slice("{!form && readLoc && (", "{form && (");
 ok("⭐ 23: a planner who selects a location gets what it is (type · role), what it supplies and receives, how routes reach it, and the routes that use it",
    readCard.includes("data-read-loc-facts={L.id}") && readCard.includes("ROLE_LABEL[L.role]") && readCard.includes("<CatChips list={L.supplies} />") && readCard.includes('<CatChips list={L.receives} dir="in" />')
-   && readCard.includes("Routes go to its gate") && readCard.includes("Routes go to the marker itself") && readCard.includes("No route uses it yet."));
+   // 2 Dec 2026 (the L4 critique, data pages finding 2): the gate words moved into locGateWords (the place's gate rows first)
+   && readCard.includes("{locGateWords(L, locGates[L.id])}") && code.includes('"Routes go to its gate" : "Routes go to the marker itself"') && readCard.includes("No route uses it yet."));
 ok("...each route listed is a button that selects it and opens the Routes page; five at most, then '+ n more · Open Routes'; the card still ends with the Site layout",
    readCard.includes("onClick={() => { selectRoute(r.id); setSubTab(\"routes\"); }}") && readCard.includes("rs.slice(0, 5)") && readCard.includes("Open Routes")
    && readCard.indexOf("data-read-loc-facts") < readCard.indexOf("<SiteLayoutCard") && !/L\.id\}<\/|\{L\.id\}/.test(readCard.replace("data-read-loc-facts={L.id}", "")));
