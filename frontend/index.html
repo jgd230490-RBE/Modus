@@ -7379,15 +7379,23 @@ function ClpPage({ access }){
     "The CLP was not sent back.", "Sent back to the team.").then(ok => { if(ok) close(); });
   const doApprove = () => {
     const c = panel.clp;
+    // T1 (2 Dec 2026): it asks first when the last file built had parts to complete, and never refuses
+    const g = pv && pv.gaps;
+    if(g && g.count > 0 && !window.confirm(`Issue with ${g.count} part${g.count === 1 ? "" : "s"} to complete?
+
+They print as yellow lines in Issue ${c.next_issue}. Counted in the file built ${clpDay(g.at)}.`)) return;
     setBuilding(c.id);
     fetch(`${API}/clp/documents/${encodeURIComponent(c.id)}/approve`, { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ note: form.note || null, send_to: (form.sendTo || []).length ? form.sendTo : null }) }).then(okJSON)
-      .then(d => { say(true, `Approved as Issue ${c.next_issue}.` + sentWords(d.review_send)); setTick(t => t + 1); close(); })
+      .then(d => { say(true, `Approved as Issue ${c.next_issue}.` + (d.gaps > 0 ? ` ${d.gaps} part${d.gaps === 1 ? "" : "s"} to complete.` : "") + sentWords(d.review_send)); setTick(t => t + 1); close(); })
       .catch(e => say(false, errSay("The CLP was not approved.", e)))
       .finally(() => setBuilding(""));
   };
   const doReview = () => {
     const c = panel.clp;
+    if(pv && pv.gaps > 0 && !window.confirm(`Send Issue ${pv.issue_no} with ${pv.gaps} part${pv.gaps === 1 ? "" : "s"} to complete?
+
+They print as yellow lines in the file the client downloads.`)) return;
     fetch(`${API}/clp/documents/${encodeURIComponent(c.id)}/review-send`, { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ groups: form.sendTo || [], issue_no: pv.issue_no }) }).then(okJSON)
       .then(d => { say(true, `Issue ${pv.issue_no}:` + sentWords(d)); setTick(t => t + 1); close(); })
@@ -7478,6 +7486,8 @@ function ClpPage({ access }){
       <h2 className="text-lg font-semibold text-slate-800 mb-2" tabIndex={-1} ref={headRef}>Approve as Issue {panel.clp.next_issue} · {panel.clp.name} · {teamWord(panel.clp)}</h2>
       {!pv ? <p className="text-sm text-slate-500">Working out what changed…</p> : pv.problem ? <p className="text-sm" style={{ color: "var(--bad-text)" }}>{pv.problem}</p> : (
         <div className="text-sm">
+          {pv.gaps === null && <p className="mb-2" data-clp-gaps="none"><RowStatus word="Parts to complete: not counted yet" tone="none" /><br /><span className="text-slate-500">Download draft counts them.</span></p>}
+          {pv.gaps && pv.gaps.count > 0 && <p className="mb-2" data-clp-gaps={pv.gaps.count}><RowStatus word={`${pv.gaps.count} part${pv.gaps.count === 1 ? "" : "s"} to complete`} tone="warn" /><br />They print as yellow lines. Counted in the file built {clpDay(pv.gaps.at)}.</p>}
           {pv.sent && <p className="mb-2">From {pv.sent_by}, {clpDay(pv.sent_at)}{pv.sent_note ? <>: “{pv.sent_note}”</> : "."}</p>}
           {pv.tasks && pv.tasks.open > 0 && <p className="mb-2" data-clp-approve-tasks="1">
             <b>{pv.tasks.open} task{pv.tasks.open === 1 ? "" : "s"} still open</b>{pv.tasks.overdue ? <>, <span style={{ color: "var(--bad-text)" }}>{pv.tasks.overdue} overdue</span>{pv.tasks.first_overdue ? <>: “{pv.tasks.first_overdue}”</> : null}</> : null}.{" "}
@@ -7510,6 +7520,7 @@ function ClpPage({ access }){
       <h2 className="text-lg font-semibold text-slate-800 mb-2" tabIndex={-1} ref={headRef}>Send {pv && pv.issue_no ? `Issue ${pv.issue_no}` : "the last issue"} to reviewers · {panel.clp.name} · {teamWord(panel.clp)}</h2>
       {!pv ? <p className="text-sm text-slate-500">Loading…</p> : pv.problem ? <p className="text-sm" style={{ color: "var(--bad-text)" }}>{pv.problem}</p> : (
         <>
+          {pv.gaps > 0 && <p className="text-sm mb-2" data-clp-gaps={pv.gaps}><RowStatus word={`Issue ${pv.issue_no} has ${pv.gaps} part${pv.gaps === 1 ? "" : "s"} to complete`} tone="warn" /><br />They print as yellow lines in the file the client downloads.</p>}
           {(pv.groups || []).map(g => (
             <label key={g.id} className="flex items-center gap-1.5 text-sm py-0.5"><input type="checkbox" disabled={g.has_this} checked={g.has_this || (form.sendTo || []).includes(g.id)} onChange={e => tickGroup(g.id, e.target.checked)} />
               {g.name} <span className="text-slate-500">· {g.reviewers} reviewer{g.reviewers === 1 ? "" : "s"}{g.has_this ? ` · has Issue ${pv.issue_no}` : g.had_issue ? ` · had Issue ${g.had_issue}` : ""}</span></label>))}

@@ -448,7 +448,10 @@ def send_options(clp_id, acc, factors=None):
     no = _latest_issue_no(rec["id"])
     if not no:
         return {"error": "Only an approved issue goes to the client's reviewers. Approve this CLP first.", "status": 422}
-    return {"issue_no": no, "groups": groups_for_send(rec["id"], no)}
+    got = clp_records.issue_file(rec["id"], no, acc, factors)
+    # T1 (2 Dec 2026): the parts still to complete in THIS issue's stored file (None when it cannot be read)
+    return {"issue_no": no, "groups": groups_for_send(rec["id"], no),
+            "gaps": clp_records.gaps_in_file(got[1]) if got else None}
 
 
 def send_issue(clp_id, issue_no, group_ids, acc, factors=None):
