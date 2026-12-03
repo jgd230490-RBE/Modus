@@ -80,6 +80,7 @@ import clp_doc  # 30 Oct 2026 (task 4a) — the outline Construction Logistics P
 import clp_records  # 31 Oct 2026 (task 4a, PR 3a) — the CLPs as records: each team's own, the approval step, the issues
 import clp_notes  # 31 Oct 2026 (task 4a, PR 3b) — notes and tasks on each CLP
 import clp_reviews  # 31 Oct 2026 (task 4a, PR 3c) — the client's reviewers: groups, the issues sent, accept / return
+import clp_files  # 3 Dec 2026 (CLP builder T2) — the signed copy kept beside a CLP issue; the organisation's file store
 import re
 import site_areas  # 28 Oct 2026 (simulation v2): the areas inside a site
 import pours  # 29 Oct 2026 (task 3a): concrete pours
@@ -543,8 +544,14 @@ _PICTURE_UPLOAD_PATH = re.compile(r"^/api/locations/[^/]+/site-layout/pictures$"
 _PICTURE_PATH = re.compile(r"^/api/(site-layouts/pictures/[^/]+|locations/[^/]+/site-layout/pictures)$")
 
 
+#: 3 Dec 2026 (CLP builder T2): adding a CLP issue's signed copy (a file of up to 10 MB as the body) writes its OWN audit
+#: row, as a pinned picture does; and the signed copy's writes (add, remove) end no kept read (clp_files is NO_DATA_TABLES)
+_CLP_FILE_UPLOAD_PATH = re.compile(r"^/api/clp/documents/[^/]+/issues/[^/]+/signed$")
+
+
 def _audited(path):
-    return path not in AUDIT_SKIP and not path.startswith(AUDIT_SKIP_PREFIXES) and not _PICTURE_UPLOAD_PATH.match(path)
+    return (path not in AUDIT_SKIP and not path.startswith(AUDIT_SKIP_PREFIXES) and not _PICTURE_UPLOAD_PATH.match(path)
+            and not _CLP_FILE_UPLOAD_PATH.match(path))
 
 
 def _client_ip(request):
@@ -6480,6 +6487,19 @@ def review_clp_issue(clp_id: str, issue_no: int, request: Request = None):
     return _docx_reply(got[1], got[0])
 
 
+@app.get("/api/review/clps/{clp_id}/issues/{issue_no}/signed")
+def review_clp_signed(clp_id: str, issue_no: int, request: Request = None):
+    """3 Dec 2026 (CLP builder T2, Q1): the signed copy of an issue SENT to the reviewer's group, through that group's
+    sends only (the wall); the same 404 as an issue never sent."""
+    rev = _require_reviewer()
+    got = clp_files.signed_for_reviewer(clp_id, issue_no, rev)
+    if not got:
+        raise HTTPException(404, "No such issue.")
+    users.audit("review-download", acc=rev, method="GET", path=f"/api/review/clps/{clp_id}/issues/{issue_no}/signed",
+                target=str(clp_id), status=200, ip=_client_ip(request))
+    return _clp_file_reply(got)
+
+
 @app.post("/api/review/clps/{clp_id}/comments")
 def review_clp_comment(clp_id: str, body: ReviewCommentIn):
     return _review_out(clp_reviews.comment(clp_id, body.words, _require_reviewer()))
@@ -6525,6 +6545,85 @@ def clp_documents_issue(clp_id: str, issue_no: int):
     if not got:
         raise HTTPException(404, "No such issue.")
     return _docx_reply(got[1], got[0])
+
+
+# ---- 3 Dec 2026 (CLP builder T2, clp_files.py): the signed copy beside an issue. Planners and admins only (a team, a
+# reviewer and no sign-in get the same answers as for a CLP they cannot see). The file is the raw body (at most 10 MB),
+# read in chunks and refused past the limit before it is all in memory; the add writes its OWN audit row
+# (_CLP_FILE_UPLOAD_PATH) so the middleware does not keep the upload a second time.
+def _clp_file_rec(clp_id):
+    acc = _require_access()
+    rec = clp_records._record(clp_id, acc)
+    if not rec:
+        raise HTTPException(404, "No such CLP.")
+    if not clp_records.can_approve(acc):
+        raise HTTPException(403, clp_files.WORDS["who"])
+    return rec, acc
+
+
+def _clp_file_reply(got):
+    name, body, mime = got
+    return Response(content=body, media_type=mime, headers={
+        "Content-Disposition": clp_files.disposition(name), "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "private, no-store"})
+
+
+@app.post("/api/clp/documents/{clp_id}/issues/{issue_no}/signed")
+async def clp_signed_add(request: Request, clp_id: str, issue_no: int, name: Optional[str] = None):
+    """Keep the finished or signed copy (a PDF or a plain .docx, the raw body) beside Issue N: adds it, or replaces one
+    the issue has not yet been sent with. Planner or admin."""
+    rec, acc = _clp_file_rec(clp_id)
+    too_big = clp_files.WORDS["size"]
+    try:
+        if int(request.headers.get("content-length") or 0) > clp_files.MAX_BYTES:
+            raise HTTPException(413, too_big)
+    except ValueError:
+        pass
+    buf = bytearray()
+    async for chunk in request.stream():
+        buf.extend(chunk)
+        if len(buf) > clp_files.MAX_BYTES:
+            raise HTTPException(413, too_big)
+    size = len(buf)
+    try:
+        out = clp_files.add_signed(rec, issue_no, bytes(buf), name, acc, _by(None))
+    except clp_files.Problem as e:
+        raise HTTPException(e.status, str(e))
+    finally:
+        del buf
+    try:   # the file's size and name, never the file
+        users.audit("write", acc=acc, method="POST", path=request.url.path, status=200,
+                    detail={"query": dict(request.query_params), "body_bytes": size}, ip=_client_ip(request))
+    except Exception as e:  # noqa: BLE001
+        print(f"audit: POST {request.url.path} not recorded: {e.__class__.__name__}")
+    return {"signed": out, "files_used": clp_files.used_bytes(), "files_max": clp_files.LIMITS["org_bytes"]}
+
+
+@app.delete("/api/clp/documents/{clp_id}/issues/{issue_no}/signed")
+def clp_signed_remove(clp_id: str, issue_no: int, request: Request = None):
+    """Remove an issue's signed copy while the issue has not been sent to a client group. Planner or admin. The path is
+    skipped by the middleware's audit (_CLP_FILE_UPLOAD_PATH), so the row is written here."""
+    rec, acc = _clp_file_rec(clp_id)
+    try:
+        out = clp_files.remove_signed(rec, issue_no, acc)
+    except clp_files.Problem as e:
+        raise HTTPException(e.status, str(e))
+    path = f"/api/clp/documents/{clp_id}/issues/{issue_no}/signed"
+    try:
+        users.audit("write", acc=acc, method="DELETE", path=path, status=200, ip=_client_ip(request))
+    except Exception as e:  # noqa: BLE001
+        print(f"audit: DELETE {path} not recorded: {e.__class__.__name__}")
+    return out
+
+
+@app.get("/api/clp/documents/{clp_id}/issues/{issue_no}/signed")
+def clp_signed_download(clp_id: str, issue_no: int):
+    """An issue's signed copy, named by Wayscope after the issue's own file. Planner or admin."""
+    rec, _acc = _clp_file_rec(clp_id)
+    got = clp_files.signed_file(rec["id"], issue_no)
+    if not got:
+        raise HTTPException(404, "No signed copy.")
+    return _clp_file_reply(got)
 
 
 @app.post("/api/admin/gates")

@@ -79,6 +79,9 @@ TENANTED_TABLES = {
     # 31 Oct 2026 (task 4a, PR 3c): the client's reviewer groups (one per client organisation) and each issue sent to a
     # group with the group's decision on it. Per tenant, in the package, same rule, same edit.
     "clp_review_groups", "clp_reviews",
+    # 3 Dec 2026 (CLP builder T2, clp_files.py): files kept beside a CLP's issue, the signed copy first. Per tenant, in
+    # the package, same rule, same edit.
+    "clp_files",
     # 2.5b, 2026-09-03. The editable copy of factors.json. Per tenant: two clients
     # will not share a payload table.
     "config",
@@ -387,9 +390,11 @@ def _run(sql, params, fetch):
 # reports would otherwise make every heavy read rebuild); the concern figures are read fresh.
 # 23 Nov 2026 (the "Working" list): + working_jobs, the record of what long job is running (working.py). It is written at
 # every batch of a Route all: bumping would empty every kept read at each one. No figure is built from it.
+# 3 Dec 2026 (CLP builder T2): + clp_files, the files kept beside an issue (the signed copy). No figure and no kept read
+# is built from them (a CLP draft never prints one), and adding a 10 MB file must not throw away the kept CLP drafts.
 NO_DATA_TABLES = frozenset({"audit_log", "auth_attempts", "auth_tokens", "user_sessions", "users",
                             "demo_requests", "clp_notes", "clp_review_groups", "clp_reviews",
-                            "site_layout_pictures", "concerns", "tool_leads", "working_jobs"})
+                            "site_layout_pictures", "concerns", "tool_leads", "working_jobs", "clp_files"})
 _DATA_VERSION = [0]
 _WRITE_TABLE_RE = None
 
@@ -1059,6 +1064,8 @@ def init_weeks_db():
         # 31 Oct 2026 (task 4a, PR 3c): the client's reviewer groups and the issues sent to them
         _create_tenanted(cur, "clp_review_groups")
         _create_tenanted(cur, "clp_reviews")
+        # 3 Dec 2026 (CLP builder T2): the files kept beside an issue (the signed copy)
+        _create_tenanted(cur, "clp_files")
         # 5 Nov 2026 (group 6): the concerns from the public
         _create_tenanted(cur, "concerns")
         # 9 Nov 2026 (v2.1 task 2.1-9b): the Lorry plan's saved arrangements
@@ -2490,6 +2497,27 @@ _TENANT_DDL = {
             PRIMARY KEY (tenant_id, id)
         )
     """,
+    # 3 Dec 2026 (CLP builder T2, clp_files.py). A file kept beside one issue of a CLP: `kind` 'signed' (the finished or
+    # signed copy, one an issue; T10 adds its own kind), the name it was uploaded with, its type ('pdf' / 'docx', by what
+    # it is), its size and the bytes as base64 text (as clp_issues.file_b64), who added it and when, `replaced` 0 / 1
+    # (an INTEGER: never a boolean column).
+    "clp_files": """
+        CREATE TABLE clp_files (
+            tenant_id   TEXT NOT NULL DEFAULT 'default',
+            id          TEXT NOT NULL,
+            clp_id      TEXT NOT NULL,
+            issue_no    INTEGER NOT NULL,
+            kind        TEXT NOT NULL,
+            file_name   TEXT,
+            file_type   TEXT NOT NULL,
+            file_size   INTEGER NOT NULL,
+            file_b64    TEXT NOT NULL,
+            added_by    TEXT,
+            added_at    TEXT NOT NULL,
+            replaced    INTEGER NOT NULL DEFAULT 0,
+            PRIMARY KEY (tenant_id, id)
+        )
+    """,
     # 9 Nov 2026 (v2.1 task 2.1-9b, lorry_plan.py PR 2). One row per yard (origin + lorry type), view and week of the Lorry
     # plan: the planner's whole arrangement of that yard's lorries (`lorries_json` = {day: {fp, lorries: [[{lk, d}…]…]}},
     # each lorry a list of trip references: the line's key and the day the trip is booked on) and `pool_fp`, a fingerprint
@@ -2626,6 +2654,7 @@ _TENANT_PK = {
     "clp_notes": "(tenant_id, id)",
     "clp_review_groups": "(tenant_id, id)",
     "clp_reviews": "(tenant_id, id)",
+    "clp_files": "(tenant_id, id)",
     "concerns": "(tenant_id, id)",
     "lorry_plan_moves": "(tenant_id, id)",
     "route_choice_record": "(tenant_id, id)",

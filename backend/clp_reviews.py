@@ -653,6 +653,7 @@ def clp_for_reviewer(clp_id, rev):
     if not rec:
         return None
     import clp_notes
+    import clp_files
     names = group_names()
     stand = _standing(_review_rows(cid))
     latest = _latest_issue_no(cid)
@@ -666,7 +667,9 @@ def clp_for_reviewer(clp_id, rev):
                        "state": st["state"], "by": st["by"], "at": st["at"], "words": st["words"],
                        "decisions": [{"decision": d["decision"], "word": DECISION_WORDS.get(d["decision"], ""),
                                       "by": d.get("by_name"), "at": d.get("at"), "words": d.get("words")}
-                                     for d in s.get("decisions", [])]})
+                                     for d in s.get("decisions", [])],
+                       # 3 Dec 2026 (CLP builder T2, Q1): the signed copy kept beside the issue, if any
+                       "signed": clp_files.reviewer_meta(cid, no)})
     last = issues[-1]
     # PR 3d: the group's own thread — notes AND tasks both ways with the contractor's planners and admins
     g = {"id": rev["group_id"], "name": rev.get("group_name") or names.get(rev["group_id"]) or "", "stopped": False}

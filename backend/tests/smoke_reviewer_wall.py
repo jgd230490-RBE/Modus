@@ -252,8 +252,10 @@ with TestClient(main.app, base_url=BASE) as admin:
 
     # ---- the review routes ----------------------------------------------------------------------------------------- #
     # NARROWED 31 Oct 2026 (PR 3d): + the group's tasks and the reviewer's own deletes (four routes, three paths)
+    # NARROWED 3 Dec 2026 (CLP builder T2, Q1): + the signed copy of an issue sent to the group (one read)
     ok("3. five review routes, no more", sorted(set(review_routes)) == sorted({
         "/api/review/clps", "/api/review/clps/{clp_id}", "/api/review/clps/{clp_id}/issues/{issue_no}.docx",
+        "/api/review/clps/{clp_id}/issues/{issue_no}/signed",
         "/api/review/clps/{clp_id}/comments", "/api/review/clps/{clp_id}/decision",
         "/api/review/clps/{clp_id}/tasks", "/api/review/clps/{clp_id}/tasks/{task_id}", "/api/review/clps/{clp_id}/notes/{item_id}"}),
        str(sorted(set(review_routes))))

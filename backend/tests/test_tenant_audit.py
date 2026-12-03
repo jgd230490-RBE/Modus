@@ -129,6 +129,8 @@ TENANTED = {
     # 9 Nov 2026 (v2.1 task 2.1-9b, lorry_plan.py PR 2): a planner's arrangement of a yard's lorries for a week. Same edit.
     "lorry_plan_moves",
     "route_choice_record",
+    # 3 Dec 2026 (CLP builder T2, clp_files.py): the signed copy kept beside a CLP issue. Same edit.
+    "clp_files",
 }
 
 # Tables that are deliberately NOT tenanted, with the reason. Anything here is

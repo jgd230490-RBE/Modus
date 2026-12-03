@@ -588,6 +588,7 @@ def _words_of(row, team_note=True):
 
 
 def history(clp_id, acc, factors=None):
+    import clp_files
     rec = _record(clp_id, acc, factors)
     if not rec:
         return None
@@ -596,7 +597,9 @@ def history(clp_id, acc, factors=None):
         "no": r["issue_no"], "date": str(r["approved_at"])[:10], "approved_by": r.get("approved_by"),
         "sent_by": r.get("sent_by"), "sent_note": r.get("sent_note"), "approver_note": r.get("approver_note"),
         "changes": json.loads(r.get("changes") or "[]"), "words": _words_of(r),
-        "file_name": r.get("file_name"), "file_size": r.get("file_size")} for r in reversed(rows)]}
+        "file_name": r.get("file_name"), "file_size": r.get("file_size")} for r in reversed(rows)],
+        # 3 Dec 2026 (CLP builder T2): each issue's signed copy and the organisation's files, planners and admins only
+        **clp_files.history_extra(rec["id"], acc)}
 
 
 def doc_history(clp_id, extra=None):

@@ -987,9 +987,11 @@ ok("6b. ⭐ a session touch and the sign-in throttle (NO_DATA_TABLES) leave the 
 # must not end every kept map read)
 # NARROWED 23 Nov 2026 (claude/working-list): + working_jobs, the "Working" list's record of the long job running (written
 # at every batch of a Route all: a bump there would empty every kept read at each one; no figure is built from it)
+# NARROWED 3 Dec 2026 (CLP builder T2): + clp_files, the signed copy beside a CLP issue (no figure or kept read is built
+# from it, and an upload must not end every kept read)
 ok("6b. the tables that do not bump are exactly the account / audit / lead tables, the CLP notes, the reviewers, the pinned pictures and the concerns",
    db.NO_DATA_TABLES == {"audit_log", "auth_attempts", "auth_tokens", "user_sessions", "users", "demo_requests", "clp_notes",
-                         "clp_review_groups", "clp_reviews", "site_layout_pictures", "concerns", "tool_leads", "working_jobs"})
+                         "clp_review_groups", "clp_reviews", "site_layout_pictures", "concerns", "tool_leads", "working_jobs", "clp_files"})
 ok("6b. ⭐ written_table(): INSERT / INSERT OR REPLACE / REPLACE / UPDATE / DELETE name their table; anything else is None (and bumps)",
    db.written_table("INSERT INTO forecasts (a) VALUES (?)") == "forecasts"
    and db.written_table("  insert or replace into Audit_Log (a) values (?)") == "audit_log"
