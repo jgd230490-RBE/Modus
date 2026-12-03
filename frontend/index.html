@@ -842,7 +842,8 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .bulletin-menu .bm-err{white-space:normal;max-width:260px;font-size:14px;color:#FCA5A5;padding:4px 10px;}
   .dash-filters select{width:100%;font:inherit;font-size:14px;padding:6px 8px;border-radius:6px;border:1px solid var(--popover-line);background:rgba(255,255,255,.06);color:var(--popover-fg);}
   .dash-filters select option{color:#1F2024;}
-  .tbl tr.is-picked td{background:var(--navy-soft);color:var(--ink);}   /* 30 Nov 2026 (L4 T33, T26 card 7, Q7): a picked route row is the sign-blue selection tint (was the plan orange) */
+  .tbl tr.is-picked td{background:var(--navy-soft);color:var(--ink);}
+  /* 30 Nov 2026 (L4 T33, T26 card 7, Q7): a picked route row is the sign-blue selection tint (was the plan orange) */
   /* 11 Oct 2026 — the carbon target on the Dashboard, Forecasts and Submit forecast (tokens only, so every look follows) */
   .ct-strip{background:none;border:0;border-top:1px solid var(--ink);border-radius:0;padding:12px 0;color:var(--ink);}
   .ct-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;}
@@ -1176,6 +1177,14 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .sim-clock-small{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);min-width:44px;}
   .sim-figs{font-size:13px;color:var(--muted);line-height:1.45;}
   .sim-band{margin-top:12px;}
+  /* 3 Dec 2026 (L4 G8 card 62a): the Scenario band one line while shut; Gates now's fold in ink */
+  .sim-scn>summary.sim-scn-sum{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;font-size:14px;color:var(--ink);}
+  .sim-scn>summary.sim-scn-sum::-webkit-details-marker{display:none;}
+  .sim-scn-state{color:var(--muted);}
+  .sim-scn-go{color:var(--navy);text-decoration:underline;text-underline-offset:2px;}
+  .sim-scn[open]>summary.sim-scn-sum{margin-bottom:8px;}
+  .sim-now-more{margin-top:6px;}
+  .sim-now-more>summary{cursor:pointer;font-size:13px;color:var(--ink);}
   .sim-scn-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:14px 20px;}
   @media (min-width:1024px){.sim-scn-cols{grid-template-columns:repeat(3,minmax(0,1fr));}}
   .sim-scn-h{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:4px;}
@@ -1190,7 +1199,7 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .sim-ok-all{color:var(--ok-text);font-weight:700;} .sim-bad-all{color:var(--red);font-weight:700;}
   .sim-pline{font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:2px;}
   .sim-pstations{list-style:none;margin:8px 0 0;padding:0 0 0 12px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:8px;}
-  .sim-pmore>summary{cursor:pointer;font-size:14px;color:var(--navy);padding:8px 0;min-height:44px;display:flex;align-items:center;}
+  .sim-pmore>summary{cursor:pointer;font-size:14px;color:var(--ink);padding:8px 0;min-height:44px;display:flex;align-items:center;}
   .sim-dash-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin-top:12px;}
   @media (max-width:767px){.sim-ctl-row .sim-seg button,.sim-ctl-row .ga-sel,.sim-ctl-row .btn-pri,.sim-ctl-row .btn-sec,.sim-dash-line .btn-sec{min-height:44px;min-width:44px;}}
   .sim-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:0 0 auto;box-sizing:border-box;}
@@ -1311,6 +1320,12 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   /* 29 Oct 2026 (task 3a): Plan → Pours — the form, the four figures, the round trip as one bar, the grid's POUR mark */
   .pour-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 14px;margin-top:8px;}
   .pour-fld label{display:block;font-size:13px;color:var(--muted);margin-bottom:2px;}
+  /* 3 Dec 2026 (L4 G8 card 62d): a fixed Line as plain text under its label (no disabled drop-down) */
+  .pour-fld .pour-lbl{display:block;font-size:13px;color:var(--muted);margin-bottom:2px;}
+  .pour-fixed{font-size:14px;color:var(--ink);padding:6px 0;}
+  .sim-now .sim-now-st.row-st{color:var(--ink);font-weight:400;white-space:normal;align-items:baseline;}   /* card 62a: the gate's name in ink beside its shape */
+  .sim-hold+.sim-hold{margin-top:6px;}
+  .sp-sec{border-top:1px solid var(--ink);padding-top:8px;margin-top:18px;}   /* 3 Dec 2026 (L4 G8 card 62c): a stockpile's section is its title over a 1 px ink line */
   .pour-wide{grid-column:span 4;}
   /* 31 Oct 2026 (task 4a, PR 3a): Plan → CLP documents — the editor's fields and the places by group */
   .clp-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;margin-top:8px;}
@@ -1651,6 +1666,7 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
     .tab-cards>caption{display:block;}
     .tab-cards>tbody>tr:not(.rd-details):not(.al-det-row):not(:has(>td[colspan])){position:relative;display:grid;grid-template-columns:repeat(var(--tc-n,4),minmax(0,1fr));gap:8px 16px;align-items:start;margin:10px 12px 0;padding:10px 14px;border:1px solid var(--line);border-radius:6px;background:var(--surface);}
     .tab-cards>tbody>tr[hidden]{display:none !important;}
+    .tab-cards>tbody>tr.is-picked{background:linear-gradient(var(--navy-soft),var(--navy-soft)),var(--surface) !important;}   /* 3 Dec 2026 (L4 G8 card 62d): a card's cells drop their own fill, so the picked row's tint is the card's */
     .tab-cards>tbody>tr.tc-has-tri{padding-left:46px !important;}   /* !important: the row rule's :not() chain outweighs a class */
     .tab-cards>tbody>tr>td.tc-tri>button{width:28px;height:28px;}
     .tab-cards>tbody>tr.rd-row.is-open,.tab-cards>tbody>tr.al-open{border-bottom-left-radius:0;border-bottom-right-radius:0;}
@@ -2386,6 +2402,7 @@ const INFO = {
     how: "Loaded lorries count at the delivery site's gate, empty ones at the loading site's. Capacity = open minutes (less shut times and peak bands) ÷ check-in minutes a lorry. Averages, no peak hour.", guide: "3-1-filters-and-the-six-cards", tech: "t1-gates" },
   // 14 Oct 2026 (bundle G, W7): the CLP monitoring section
   // 16 Oct 2026 (S7): the Simulation section
+  "sim.day": { title: "This day", text: "Each gate's arrivals are spread evenly over its open hours, one lane a gate, unless a morning rush is set. The figures are the plan's average, not a record." },
   "dash.sim": { title: "Simulation", text: "A working day lorry by lorry: the month's average day, a Look-ahead week's average weekday, or one planned day. Each gate's arrivals are spread evenly over its open hours, one lane a gate. Staff only. Nothing is saved.",
     how: "Never on the public map. The no-delivery bands and the gate's shut times are taken off its day. Loads are rounded to whole loads. No lorry arrives before its gate opens; one that arrives while it is shut waits. The bottleneck is the first lorry that waits longer than the station's own minutes. On a site with areas a lorry drives on to its area, the wash and out; a gate closed for a period hands both directions to the site's other gate. Congestion on the public road is not modelled, and a lorry held up at a gate is not late for its next trip. Press Jump to, or the arrow keys on the slider, to move the clock.", tech: "t1-gates" },
   "dash.clp": { title: "CLP monitoring", text: "The Construction Logistics Plan's figures from the approved plan: caps, vehicles, councils, carbon and trips avoided. Planned, not observed: Wayscope holds no gate log or arrival times.",
@@ -6884,12 +6901,16 @@ function AlAdvice({ adv, compact }){
 const POUR_WORD = { POUR_COLD_JOINT: "Cold joint likely", POUR_TRANSIT: "Too long in transit", POUR_SHORT: "Too few mixers",
                     POUR_BAND: "Mixers in a no-delivery time", POUR_OVER_PLAN: "Over the month's plan" };
 const POUR_RED = ["POUR_COLD_JOINT", "POUR_TRANSIT"];
+// 3 Dec 2026 (L4 Q-F19, John's yes in G7; bends 10 Nov wave 2 card 12's word here and on the Look-ahead): a band flag's
+// word names its place, from the flag's own `where` (backend pours.BAND_WHERE); a flag without one keeps POUR_WORD
+const POUR_BAND_WHERE = { plant: "At the plant", gate: "At the gate", both: "At the plant and the gate" };
+const pourFlagWord = (f) => (f && f.code === "POUR_BAND" && POUR_BAND_WHERE[f.where]) || null;
 const pourHm = (m) => { m = Math.round(+m || 0); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`; };
 const pourDay = (iso) => { const d = new Date(iso + "T00:00:00"); return `${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()]} ${longDate(iso)}`; };
 function pourStatus(p){
   if(p.status === "cancelled") return { word: "Cancelled", tone: "none", more: 0 };
   if(p.problem || !p.figures) return { word: "No figures", tone: "warn", more: 0 };
-  if(p.worst) return { word: POUR_WORD[p.worst] || p.worst, tone: POUR_RED.includes(p.worst) ? "bad" : "warn",
+  if(p.worst) return { word: (p.worst === "POUR_BAND" && pourFlagWord((p.flags || []).find(f => f.code === "POUR_BAND"))) || POUR_WORD[p.worst] || p.worst, tone: POUR_RED.includes(p.worst) ? "bad" : "warn",
                        more: new Set((p.flags || []).map(f => f.code)).size - 1 };
   return { word: "Enough mixers", tone: "ok", more: 0 };
 }
@@ -6925,7 +6946,9 @@ function PourFigures({ p }){
       <p className="text-sm mt-2"><RowStatus word={st.word} tone={st.tone} more={0} />
         <span className="text-slate-600"> · {f.loads} loads · loading to the end of discharge {pourHm(f.transit)}
           {p.basis === "hours" ? " · drive times for the hours the mixers set off" : " · drive times of the planned route"}</span></p>
-      {(p.flags || []).map((x, i) => <p key={i} className="text-sm" style={{ color: POUR_RED.includes(x.code) ? "var(--bad-text)" : "var(--warn-text)" }}>{x.text}</p>)}
+      {/* 3 Dec 2026 (L4 G8 card 62d): each flag a margin line with its shape and its words, the place said (pours.figures) */}
+      {(p.flags || []).map((x, i) => <div key={i} className="note-line pour-flag-line" data-pour-flag={x.code} style={{ marginTop: 6, marginBottom: 0 }}>
+        <RowStatus word={x.text} tone={POUR_RED.includes(x.code) ? "bad" : "warn"} /></div>)}
     </div>
   );
 }
@@ -7004,19 +7027,24 @@ function PoursPage({ meta, access, who }){
   return (
     <div className="max-w-7xl mx-auto p-6 pb-2" data-page="pours">
       <PageHeader title="Pours" kicker="Plan" subtitle="Each pour's mixers, their gap and whether it keeps flowing."
-        actions={lines.length ? <button type="button" className={edit ? "btn-out" : "btn-pri"} onClick={() => open(null)} data-pour-add="1">+ Add pour</button> : null} />
+        actions={lines.length && !edit ? <button type="button" className="btn-out" onClick={() => open(null)} data-pour-add="1">+ Add pour</button> : null} />
+      {/* 3 Dec 2026 (L4 G8 card 62d, John "Yes, as recommended"): "+ Add pour" is hidden while a pour is open (Save is the one fill) */}
       {note && <p className="text-sm mb-3" style={{ color: note.ok ? "var(--ok-text)" : "var(--bad-text)" }} role="status">{note.text}</p>}
       {edit && (
         <div className="card p-4 mb-4" data-pour-editor="1">
           <h2 className="text-lg font-semibold text-slate-800 mb-1" tabIndex={-1} ref={headRef}>{edit === "new" ? "New pour" : (form.place || "Pour")}</h2>
           <div className="pour-form">
-            <div className="pour-fld pour-wide"><label htmlFor="pour-line">Line</label>
-              <select id="pour-line" className="ctl w-full" value={form.line} disabled={edit !== "new"} onChange={e => setForm(f => ({ ...f, line: e.target.value }))}>
+            {/* 3 Dec 2026 (card 62d): a Line that cannot change (an open pour) reads as plain text under its label */}
+            {edit === "new" ? <div className="pour-fld pour-wide"><label htmlFor="pour-line">Line</label>
+              <select id="pour-line" className="ctl w-full" value={form.line} onChange={e => setForm(f => ({ ...f, line: e.target.value }))}>
                 <option value="">Choose a concrete line…</option>
                 {lines.map(x => <option key={pourLineKey(x)} value={pourLineKey(x)}>{lineWords(x)}</option>)}
               </select>
               {form.line && lineOf(form.line) && <div className="hint">{lineOf(form.line).vehicle_name}</div>}
             </div>
+            : <div className="pour-fld pour-wide" data-pour-line-fixed="1"><span className="pour-lbl">Line</span>
+              <div className="pour-fixed">{lineOf(form.line) ? lineWords(lineOf(form.line)) : "—"}</div>
+            </div>}
             {fld("pour_date", "Date", { type: "date" })}
             {fld("start", "First mixer at site", { type: "time" })}
             {fld("m3", "Volume, m³", { inputMode: "decimal" })}
@@ -7046,7 +7074,7 @@ function PoursPage({ meta, access, who }){
               {list.map(p => {
                 const st = pourStatus(p), f = p.figures;
                 return (
-                  <tr key={p.id} data-pour-row={p.id}>
+                  <tr key={p.id} data-pour-row={p.id} className={edit === p.id ? "is-picked" : undefined} aria-current={edit === p.id ? "true" : undefined}>
                     <td className="rd-primary" style={{ whiteSpace: "normal" }}>
                       <button type="button" className="row-open" aria-label={`Edit ${p.place || p.id}`} onClick={() => open(p)}>{p.place || p.id}</button>
                       <span className="block text-[12px] text-slate-500">{pourDay(p.pour_date)} · {p.start} · {p.dest_name || "—"}</span>
@@ -7712,6 +7740,16 @@ function stockOverRuns(sp){
   for(const w of (sp.weeks || [])){ if(w.over && !prev) r++; prev = !!w.over; }
   return r;
 }
+// 3 Dec 2026 (L4 G8 card 62c): the unit in words in a section's title ("tonnes a month", never "t a month")
+const stockUnitWords = (u) => ({ t: "tonnes", m3: "cubic metres", "m³": "cubic metres" })[u] || u;
+// the weeks the forecast chart draws: to STOCK_TAIL_WEEKS after the last week holding stock (or a count), never ending
+// before `keep` (now, the last recorded week); a stockpile that holds stock to the end keeps every week
+const STOCK_TAIL_WEEKS = 9;
+function stockChartEnd(weeks, keep){
+  let last = -1;
+  (weeks || []).forEach((w, i) => { if((w.balance_end || 0) > 0.5 || w.count != null) last = i; });
+  return Math.min((weeks || []).length, Math.max(last + 1 + STOCK_TAIL_WEEKS, (keep || 0) + 1));
+}
 function StockpilesPage({ meta, access, who }){
   const { months } = meta;
   const canPlan = !!(access && access.can_approve);
@@ -7793,16 +7831,22 @@ function StockpilesPage({ meta, access, who }){
   const nowIdx = sp && cw ? sp.weeks.findIndex(w => w.month_index === cw.month_index && w.week_index === cw.week_index) : -1;
   const cut = sp ? sp.weeks.reduce((k, w, i) => (w.basis === "recorded" || w.basis === "part") ? i : k, 0) : 0;
   const C2 = tok("--chart-2", "#0B4EA2");
+  // 3 Dec 2026 (L4 G8 card 62c): the chart stops two months after the last stock (never before now or the last record),
+  // the axis reads "29 Dec '25", the run-out week a warning diamond and each week over the bad square
+  const spW = sp ? sp.weeks.slice(0, stockChartEnd(sp.weeks, Math.max(nowIdx, cut))) : [];
+  const runOut = sp && sp.first_empty && sp.use_planned ? sp.first_empty.from : null;
   const chartCfg = sp && sp.capacity_qty ? { type: "line",
-    data: { labels: sp.weeks.map(w => stockWeekWord(w.from) + " " + (w.from || "").slice(2, 4)),
-      datasets: [{ label: sp.name, data: sp.weeks.map(w => Math.round(w.balance_end * 1000 / sp.capacity_qty) / 10),
+    data: { labels: spW.map(w => stockWeekWord(w.from) + " '" + (w.from || "").slice(2, 4)),
+      datasets: [{ label: sp.name, data: spW.map(w => Math.round(w.balance_end * 1000 / sp.capacity_qty) / 10),
         borderColor: C2, backgroundColor: C2, borderWidth: 2.2, tension: 0,
-        pointRadius: sp.weeks.map(w => w.over ? 2.5 : 0), pointBackgroundColor: tok("--red", "#DC2626"), pointBorderWidth: 0,
+        pointRadius: spW.map(w => w.over ? 3.5 : w.from === runOut ? 5 : 0),
+        pointStyle: spW.map(w => w.over ? "rect" : w.from === runOut ? "rectRot" : "circle"),
+        pointBackgroundColor: spW.map(w => w.over ? tok("--red", "#DC2626") : tok("--gold", "#D97706")), pointBorderWidth: 0,
         segment: { borderDash: (c) => (c.p0DataIndex >= cut ? [6, 4] : undefined) } }] },
     options: { responsive: true, maintainAspectRatio: false, animation: false, layout: { padding: { top: 14 } },
-      plugins: { legend: { display: false }, tooltip: { callbacks: { label: (it) => { const w = sp.weeks[it.dataIndex];
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: (it) => { const w = spW[it.dataIndex];
         return `${fmt(w.balance_end, sp.capacity_unit)} of ${fmt(sp.capacity_qty, sp.capacity_unit)} ${u}, ${w.basis === "forecast" ? "forecast" : w.basis === "recorded" ? "recorded" : "plan used where not recorded"}`; } } } },
-      scales: { y: { min: 0, max: Math.ceil(Math.max(120, ...sp.weeks.map(w => w.balance_end * 100 / sp.capacity_qty)) / 20) * 20, ticks: { callback: (v) => v + " %" } },
+      scales: { y: { min: 0, max: Math.ceil(Math.max(120, ...spW.map(w => w.balance_end * 100 / sp.capacity_qty)) / 20) * 20, ticks: { callback: (v) => v + " %" } },
                 x: { grid: { display: false }, ticks: { autoSkip: true, maxTicksLimit: 10, maxRotation: 0 } } } },
     plugins: [{ id: "spCap", afterDatasetsDraw: (chart) => {
       const y = chart.scales.y, a = chart.chartArea, ctx = chart.ctx; if(!y) return;
@@ -7810,7 +7854,7 @@ function StockpilesPage({ meta, access, who }){
       ctx.beginPath(); ctx.moveTo(a.left, p); ctx.lineTo(a.right, p); ctx.stroke();
       if(nowIdx >= 0){ const x = chart.scales.x.getPixelForValue(nowIdx); ctx.setLineDash([]); ctx.strokeStyle = tok("--ink", "#1F2024"); ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(x, a.top); ctx.lineTo(x, a.bottom); ctx.stroke(); ctx.fillStyle = tok("--ink", "#1F2024");
-        ctx.font = "600 11px 'IBM Plex Sans', system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText("now", x, a.top - 3); }
+        ctx.font = "600 12px 'IBM Plex Sans', system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText("now", x, a.top - 3); }   // 12 px: the type floor
       ctx.restore(); } }] } : null;
   return (
     <div className="max-w-7xl mx-auto p-6 pb-2" data-page="stockpiles">
@@ -7835,7 +7879,8 @@ function StockpilesPage({ meta, access, who }){
               {(() => { const pr = stockProblem(sp), w = pr && sp.weeks.find(x => x.from === pr.from);
                 if(!w || !sp.capacity_qty) return null;
                 const pu = planOf(w.month_index), mw = `${MONTHS[(w.month_index - 1) % 12]} ${sy + Math.floor((w.month_index - 1) / 12)}`;
-                return <div className="text-[13px] text-slate-500" data-stock-sub="1">{pu > 0 ? `Planned use, ${mw}: ${stockTxt(pu)} ${u} · ` : ""}Capacity {stockTxt(sp.capacity_qty)} {u}</div>; })()}
+                // 3 Dec 2026 (L4 G8 card 62c): Capacity is said once, at the right; the sub-line keeps the month's planned use only
+                return pu > 0 ? <div className="text-[13px] text-slate-500" data-stock-sub="1">{`Planned use, ${mw}: ${stockTxt(pu)} ${u}`}</div> : null; })()}
             </div>
             <div className="flex flex-wrap gap-4">
               {[["capacity_qty", "Capacity", sp.capacity_qty], ["opening_qty", "Opening, " + monthLabelAbs(1, sy), sp.opening_qty]].map(([f, lab, v]) => (
@@ -7848,8 +7893,8 @@ function StockpilesPage({ meta, access, who }){
           </div>
 
           {(() => { const dirty = canPlan && Object.keys(draft).some(k => k.startsWith(sp.location_id + "|"));
-            return <div className="flex flex-wrap items-baseline justify-between gap-2 mt-4 mb-1">
-              <h3 className="text-sm font-semibold text-slate-700">Planned use <span className="font-normal text-slate-500">{u} a month, laid on the works</span></h3>
+            return <div className="sp-sec flex flex-wrap items-baseline justify-between gap-2 mb-1" data-stock-sec="plan">
+              <h3 className="text-sm font-semibold text-slate-700">Planned use <span className="font-normal text-slate-500">· {stockUnitWords(u)} a month, laid on the works</span></h3>
               {canPlan && <span className="text-[13px] font-semibold" role="status" data-stock-plan-state={dirty ? "dirty" : savedPlan ? "saved" : "none"}
                 style={{ color: dirty ? "var(--warn-text)" : "var(--ok-text)" }}>{dirty ? "Not saved yet: leave the box to save" : savedPlan ? `✓ ${savedPlan}` : ""}</span>}
             </div>; })()}
@@ -7884,19 +7929,20 @@ function StockpilesPage({ meta, access, who }){
             </div>
           )}
 
-          <div className="mt-4 rounded-lg border p-3" style={{ borderColor: "var(--line)" }} data-stock-count-box="1">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
+          {/* 3 Dec 2026 (L4 G8 card 62c): Stock count is a ruled section (its title over a 1 px ink line), not a box in the card */}
+          <div data-stock-count-sec="1">
+          <div className="sp-sec flex flex-wrap items-baseline justify-between gap-2 mb-1">
             <h3 className="text-sm font-semibold text-slate-700">Stock count</h3>
             {canPlan && <span className="text-[13px] text-slate-500">Saved only when you press Save count</span>}
           </div>
           {canPlan && pastWeeks.length > 0 && (
             <div className="flex flex-wrap items-end gap-2 text-sm" data-stock-count="1">
-              <label className="block text-[13px] text-slate-500">Measured stock
-                <input className="ctl ctl-sm w-28 text-right mt-0.5 block" inputMode="decimal" placeholder={u} value={count.qty} onChange={e => setCount(c => ({ ...c, qty: e.target.value }))} /></label>
+              <label className="block text-[13px] text-slate-500">Measured stock, {u}
+                <input className="ctl ctl-sm w-28 text-right mt-0.5 block" inputMode="decimal" value={count.qty} onChange={e => setCount(c => ({ ...c, qty: e.target.value }))} /></label>
               <label className="block text-[13px] text-slate-500">At the end of the week of
                 <select className="ctl ctl-sm mt-0.5 block" value={count.week} onChange={e => setCount(c => ({ ...c, week: e.target.value }))}>
                   {pastWeeks.map(w => <option key={`${w.month_index}|${w.week_index}`} value={`${w.month_index}|${w.week_index}`}>{stockWeekWord(w.from)} {(w.from || "").slice(0, 4)}</option>)}</select></label>
-              <button type="button" className="btn-pri" onClick={saveCount} disabled={String(count.qty).trim() === "" || isNaN(stockNum(count.qty))}>Save count</button>
+              <button type="button" className="btn-out" onClick={saveCount} disabled={String(count.qty).trim() === "" || isNaN(stockNum(count.qty))}>Save count</button>
             </div>
           )}
           {canPlan && savedCount && <p className="text-[13px] font-semibold mt-2" role="status" data-stock-count-saved="1" style={{ color: "var(--ok-text)" }}>✓ {savedCount}</p>}
@@ -7906,7 +7952,7 @@ function StockpilesPage({ meta, access, who }){
               : "No stock count yet."}</p>
           </div>
 
-          <h3 className="text-sm font-semibold text-slate-700 mt-4 mb-1">Forecast <span className="font-normal text-slate-500">% full, solid recorded, dashed planned</span></h3>
+          <h3 className="sp-sec text-sm font-semibold text-slate-700 mb-1" data-stock-sec="forecast">Forecast <span className="font-normal text-slate-500">· % full, solid recorded, dashed planned</span></h3>
           {chartCfg ? <ChartCanvas config={chartCfg} title={`Stockpile forecast, % full: ${sp.name}`} /> : <p className="text-sm text-slate-500">Give it a capacity to see how full it gets.</p>}
           {!canPlan && <p className="text-[13px] text-slate-500 mt-2">Planners set the plan. Type what came out each week on Look-ahead → Last week.</p>}
         </div>
@@ -14128,7 +14174,7 @@ const RAIL_LABEL = { SHORTAGE: "Shortage", DAYS_NE_WEEK: "Days do not add up to 
 // H1 (29 Sep 2026): a RESTRICTION flag carries the provider's own word — "TARK TEE" for an
 // Estonian tenant, "ROADWORKS" (National Highways planned closures) for a British one.
 const capsWord = (w) => (/^[A-ZÄÖÜÕŠŽ0-9 ≠-]{4,}$/.test(String(w || "")) ? String(w)[0] + String(w).slice(1).toLowerCase() : w);   // 10 Nov 2026 (card 12)
-const flagWord = (f, table) => (f && f.code === "RESTRICTION" && f.label) ? capsWord(f.label) : ((table || RAIL_LABEL)[f.code] || f.code);
+const flagWord = (f, table) => (f && f.code === "RESTRICTION" && f.label) ? capsWord(f.label) : ((typeof pourFlagWord === "function" && pourFlagWord(f)) || (table || RAIL_LABEL)[f.code] || f.code);   // 3 Dec 2026 (Q-F19): a pour band says where
 // the grid's short words for each flag (the rail spells some out longer: RAIL_LABEL)
 // 25 Nov 2026 (the Look-ahead rethink, B1, Q18): "Route cap" for "Cap", "<team word> share" for "Share" (spelt out, as the rail)
 const LINE_FLAG_LABEL = { UNBAKED: "Not routed", get IPT_SHARE(){ return TEAM() + " share"; }, ROUTE_CAP: "Route cap", DAYS_NE_WEEK: "Days do not add up to the week",
@@ -14165,8 +14211,8 @@ const laTone = (code) => (code === "UNBAKED" || code === "RESTRICTION" || code =
 function laFlagGroups(flags){
   const out = [];
   laSorted(flags).forEach(f => {
-    let g = out.find(x => x.code === f.code);
-    if(!g){ g = { code: f.code, word: flagWord(f, LINE_FLAG_LABEL), tone: laTone(f.code), texts: [] }; out.push(g); }
+    let g = out.find(x => x.code === f.code && x.where === (f.where || ""));   // 3 Dec 2026 (Q-F19): a band's place is its own kind
+    if(!g){ g = { code: f.code, where: f.where || "", word: flagWord(f, LINE_FLAG_LABEL), tone: laTone(f.code), texts: [] }; out.push(g); }
     const t = teamText(f.text || "") || "—";
     if(!g.texts.includes(t)) g.texts.push(t);
   });
@@ -14497,8 +14543,8 @@ function LaFlagLine({ rail, siteOfLine, onSite }){
   if(!(rail && rail.count > 0)) return null;
   const kinds = [];
   laSorted(flags).filter(f => f.code !== "SHORTAGE").forEach(f => {
-    let k = kinds.find(x => x.code === f.code);
-    if(!k){ k = { code: f.code, word: flagWord(f), tone: laTone(f.code), days: new Set(), undated: false, sites: [] }; kinds.push(k); }
+    let k = kinds.find(x => x.code === f.code && x.where === (f.where || ""));   // 3 Dec 2026 (Q-F19): a band's place is its own kind
+    if(!k){ k = { code: f.code, word: flagWord(f), tone: laTone(f.code), days: new Set(), undated: false, sites: [] }; k.where = f.where || ""; kinds.push(k); }
     if(f.day_date) k.days.add(f.day_date); else k.undated = true;
     const s = siteOfLine(lineKeyOf(f));
     const id = s ? (s.id || "") : null;
@@ -14513,7 +14559,7 @@ function LaFlagLine({ rail, siteOfLine, onSite }){
     <div className="la-flagline" data-guide="lookahead-flags" data-la-flagline={rail.count}>
       <b>{rail.count} flag{rail.count === 1 ? "" : "s"}</b>
       {kinds.map(k => (
-        <span key={k.code} className="la-fl" data-la-flag={k.code}>
+        <span key={k.code + k.where} className="la-fl" data-la-flag={k.code}>
           <RowStatus word={k.word + (!k.undated && k.days.size ? ", " + Array.from(k.days).sort().map(dayName).join(", ") : "")} tone={k.tone} />
           {k.sites.map((e, i) => (
             <React.Fragment key={String(e.id)}>
@@ -14959,7 +15005,7 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
           ? (c.diversion.share >= 0.999 ? "A way round a closed road, all week." : "A way round a closed road, some days.") : null}</RdItem>
         <RdItem t="Month changed" wide>{w.parent_changed ? "The parent month's quantity changed after this week was set. This week was deliberately not refreshed." : null}</RdItem>
         <RdItem t="Days do not add up to the week" wide>{line.days_ne_week ? `The days add up to ${grp(line.days_sum, 1)} ${unitLbl(line.unit)}, not the week's ${grp(w.planned_qty, 1)}.` : null}</RdItem>
-        {laFlagGroups(lf).map(g => <RdItem key={g.code} t={g.word} wide bad={g.tone === "bad"}>{g.texts.map((x, i) => <div key={i}>{x}</div>)}</RdItem>)}
+        {laFlagGroups(lf).map(g => <RdItem key={g.code + g.where} t={g.word} wide bad={g.tone === "bad"}>{g.texts.map((x, i) => <div key={i}>{x}</div>)}</RdItem>)}
         <RdItem t="By day" wide>
           <table className="rd-days">
             <thead><tr><th scope="col">Day</th><th scope="col">Plan ({unitLbl(line.unit)})</th><th scope="col">Tonnes</th><th scope="col">Loads</th><th scope="col">Lorries</th><th scope="col"><span className="sr-only">Typed</span></th></tr></thead>
@@ -15902,7 +15948,7 @@ function PhoneLookAhead({ meta, initialPage }){
                               <RdItem t="Lorries">{r.c.baked ? grp(r.f.vehicles) : "Needs this line's route worked out"}</RdItem>
                               <RdItem t="Section">{r.c.section_id || null}</RdItem>
                               <RdItem t="This week">{laWeekWords((r.line.week || {}).status)}</RdItem>
-                              {laFlagGroups(r.lf).map(g => <RdItem key={g.code} t={g.word} wide bad={g.tone === "bad"}>{g.texts.map((x, i) => <div key={i}>{x}</div>)}</RdItem>)}
+                              {laFlagGroups(r.lf).map(g => <RdItem key={g.code + g.where} t={g.word} wide bad={g.tone === "bad"}>{g.texts.map((x, i) => <div key={i}>{x}</div>)}</RdItem>)}
                             </dl>
                           </div>
                         );
@@ -16602,7 +16648,8 @@ function SimPlayer({ meta, D, store, scenario, controls, site, open, startAt, fu
   }, [playing, s0, s1]);
   const seek = (m) => { setT(Math.max(s0, Math.min(s1, m))); };
   const f = useMemo(() => simFrame(D, store ? store.legs : {}, t), [D, store, t]);
-  const order = (D.gates || []).slice().sort((a, b) => (b.arrivals - a.arrivals) || (a.gate_id < b.gate_id ? -1 : 1));
+  // 3 Dec 2026 (L4 G8 card 62a): Gates now in the wall's order, any gate that queues in the day first, then the busiest
+  const order = simNowOrder(D.gates);
   const playWord = playing ? "Pause" : (t >= s1 ? "Play again" : "Play");
   // 24 Nov 2026 (the Simulation's full screen, John's "Yes, as recommended" to Q1 to Q8): the SAME player and map over the
   // whole window by a class (the Routes / site-layout full screen's way), never a second player. While it is up the page
@@ -16657,17 +16704,38 @@ function SimPlayer({ meta, D, store, scenario, controls, site, open, startAt, fu
             <label className="sim-lbl sim-jump">Jump to <input type="range" min={s0} max={s1} step={5} value={Math.round(t)} onChange={e => { setPlaying(false); seek(+e.target.value); }} aria-label="Jump to a time of day" /></label>
             <div className="ct-note" data-sim-now="1">On the road now{site ? ", whole scheme" : ""}: {f.laden} laden · {f.empty} empty{f.mixers ? ` · ${f.mixers} mixer${f.mixers === 1 ? "" : "s"}` : ""} · {f.waiting} waiting{(D.sites || []).length ? ` · ${f.onSite} on site` : " at gates"}{(D.holding || []).length ? ` · ${f.held} held` : ""}</div>
           </div>
+          {site
+            ? <div className="sim-card" data-sim-stations-now="1">
+              <div className="sim-card-h">Stations now · {site.d.name}</div>
+              <table className="sim-now"><thead><tr><th scope="col">Station</th><th scope="col" className="num">Waiting</th><th scope="col" className="num">Busy</th><th scope="col" className="num">Lost in the day, min</th></tr></thead>
+                <tbody>{(D.holding || []).filter(h => h.on && (h.served || []).some(s => s.id === site.d.location_id)).map(h => <tr key={"h" + h.id} className={((f.heldBy || {})[h.id] || 0) > 0 ? "sim-q" : ""} data-sim-now-holding={h.id}><td><span className="hbadge" aria-hidden="true">H</span>{h.name}<div className="sim-sub">{h.spaces ? `${h.spaces} spaces · ` : ""}{h.call} called forward at a time</div></td><td className="num">{((f.heldBy || {})[h.id] || 0) || ""}{((f.heldBy || {})[h.id] || 0) > 0 ? " held" : ""}</td><td className="num nw">—</td><td className="num">{grp((f.heldLost || {})[h.id] || 0)}</td></tr>)}
+                {stOrder.map(r => { const n = r.gate ? { w: (f.gates[r.gate.gate_id] || {}).w || 0, lost: (f.gates[r.gate.gate_id] || {}).lost || 0, busy: null } : (f.stations[r.key] || { w: 0, busy: 0, lost: 0 });
+                  return <tr key={r.key} className={n.w > 0 ? "sim-q" : ""} data-sim-now-station={r.key}><td>{r.name}{r.sub ? <div className="sim-sub">{r.gate ? roadPlates(r.sub) : r.sub}</div> : null}</td><td className="num">{n.w > 0 ? <RowStatus tone="bad" word={String(n.w)} /> : ""}</td><td className="num nw">{r.st && r.st.kind !== "gate" ? `${n.busy} / ${r.st.bays}` : (r.gate ? "one lane" : "—")}</td><td className="num">{grp(n.lost)}</td></tr>; })}</tbody></table>
+              <div className="ct-note">On site now {f.onSite}{site.d.avg_on_site == null ? "" : ` · gate in → gate out ${Math.round(site.d.avg_on_site)} min on average, ${Math.round(site.d.longest_on_site)} the longest`}</div>
+            </div>
+            : <div className="sim-card">
+            <div className="sim-card-h">Gates now</div>
+            {(() => { const split = simNowSplit(order);
+              // 3 Dec 2026 (card 62a): the gate's shape beside its name (a diamond while lorries wait, the ok dot while none do), the count plain
+              const row = (g) => { const n = f.gates[g.gate_id] || { w: 0, lost: 0 };
+                return <tr key={g.gate_id} className={n.w > 0 ? "sim-q" : ""} data-sim-now-gate={g.gate_id}><td><span className={"row-st sim-now-st rs-" + (n.w > 0 ? "warn" : "ok")} data-row-status={n.w > 0 ? "warn" : "ok"}><i aria-hidden="true"></i>{simGateName(g)}<span className="sr-only">{n.w > 0 ? ", lorries waiting" : ", none waiting"}</span></span></td><td className="num">{n.w}</td><td className="num">{grp(n.lost)}</td></tr>; };
+              const head = <thead><tr><th scope="col">Gate</th><th scope="col" className="num">Waiting</th><th scope="col" className="num">Lost in the day, min</th></tr></thead>;
+              return <><table className="sim-now">{head}<tbody>{split.shown.map(row)}</tbody></table>
+                {split.rest.length > 0 && <details className="sim-now-more" data-sim-now-more={split.rest.length}>
+                  <summary>{split.rest.length} more gate{split.rest.length === 1 ? "" : "s"}, none waiting</summary>
+                  <table className="sim-now">{head}<tbody>{split.rest.map(row)}</tbody></table></details>}</>; })()}
+          </div>}
           {/* 29 Oct 2026 (task 3c): each holding area's day, with and without it; two labelled lines, never in a total (Q12) */}
+          {/* 3 Dec 2026 (L4 G8 card 62a): the holding areas out of Gates now, in a section of their own under it: one line each */}
+          {(D.holding || []).some(h => h.on) && <div className="sim-card" data-sim-holding-sec="1"><div className="sim-card-h">Holding areas</div>
           {(D.holding || []).filter(h => h.on).map(h => { const w = h.with || {}, wo = h.without || {}, M = D.holding_measures || {};
             const mins = (s) => (s.site_minutes_lost || 0) + (s.gate_minutes_lost || 0) + (s.minutes_held || 0);
             const gbp = (s) => M.lorry_hour_gbp ? Math.round(mins(s) / 60 * M.lorry_hour_gbp) : null;
             const kg = (s) => M.idle_g_per_min ? (mins(s) * M.idle_g_per_min / 1000) : null;
             // 11 Nov 2026 (CLOCS card C-F5): whose lorries it holds, and no with / without fold when nothing was held or waited
             const still = !h.held && !(w.site_most || wo.site_most || w.gate_most || wo.gate_most) && !mins(w) && !mins(wo);
-            return <div key={h.id} className="sim-card" data-sim-holding-card={h.id}>
-              <div className="sim-card-h"><span className="hbadge" aria-hidden="true">H</span>{h.name}</div>
-              {(h.served || []).length > 0 && <div className="ct-note" data-sim-hold-for="1">For {h.served.map(s => s.name).join(", ")} · {h.call} at a time</div>}
-              <div className="ct-note" data-sim-hold-words="1">{simHoldWords(h, D)}</div>
+            return <div key={h.id} className="sim-hold" data-sim-holding-card={h.id}>
+              <div className="ct-note sim-hold-line" data-sim-hold-words="1">{h.name}{(h.served || []).length > 0 && <span data-sim-hold-for="1"> · for {andList(h.served.map(s => s.name))}, {h.call} at a time</span>} · {simHoldLine(h, D)}</div>
               {!still && <details className="sim-hold-fold" open={!!h.most}><summary>With and without the holding area</summary>
               <table className="sim-now sim-cmp"><thead><tr><th scope="col">This day</th><th scope="col" className="num">Without</th><th scope="col" className="num">With</th></tr></thead><tbody>
                 <tr><td>Most waiting on site</td><td className="num">{wo.site_most == null ? "—" : wo.site_most}</td><td className="num"><b>{w.site_most == null ? "—" : w.site_most}</b></td></tr>
@@ -16681,23 +16749,7 @@ function SimPlayer({ meta, D, store, scenario, controls, site, open, startAt, fu
               </tbody></table>
               <div className="ct-note">A holding area moves the waiting off the site and the lane; it does not remove it.</div>
               </details>}
-            </div>; })}
-          {site
-            ? <div className="sim-card" data-sim-stations-now="1">
-              <div className="sim-card-h">Stations now · {site.d.name}</div>
-              <table className="sim-now"><thead><tr><th scope="col">Station</th><th scope="col" className="num">Waiting</th><th scope="col" className="num">Busy</th><th scope="col" className="num">Min lost</th></tr></thead>
-                <tbody>{(D.holding || []).filter(h => h.on && (h.served || []).some(s => s.id === site.d.location_id)).map(h => <tr key={"h" + h.id} className={((f.heldBy || {})[h.id] || 0) > 0 ? "sim-q" : ""} data-sim-now-holding={h.id}><td><span className="hbadge" aria-hidden="true">H</span>{h.name}<div className="sim-sub">{h.spaces ? `${h.spaces} spaces · ` : ""}{h.call} called forward at a time</div></td><td className="num">{((f.heldBy || {})[h.id] || 0) || ""}{((f.heldBy || {})[h.id] || 0) > 0 ? " held" : ""}</td><td className="num nw">—</td><td className="num">{grp((f.heldLost || {})[h.id] || 0)}</td></tr>)}
-                {stOrder.map(r => { const n = r.gate ? { w: (f.gates[r.gate.gate_id] || {}).w || 0, lost: (f.gates[r.gate.gate_id] || {}).lost || 0, busy: null } : (f.stations[r.key] || { w: 0, busy: 0, lost: 0 });
-                  return <tr key={r.key} className={n.w > 0 ? "sim-q" : ""} data-sim-now-station={r.key}><td>{r.name}{r.sub ? <div className="sim-sub">{r.gate ? roadPlates(r.sub) : r.sub}</div> : null}</td><td className="num">{n.w > 0 ? <RowStatus tone="bad" word={String(n.w)} /> : ""}</td><td className="num nw">{r.st && r.st.kind !== "gate" ? `${n.busy} / ${r.st.bays}` : (r.gate ? "one lane" : "—")}</td><td className="num">{grp(n.lost)}</td></tr>; })}</tbody></table>
-              <div className="ct-note">On site now {f.onSite}{site.d.avg_on_site == null ? "" : ` · gate in → gate out ${Math.round(site.d.avg_on_site)} min on average, ${Math.round(site.d.longest_on_site)} the longest`}</div>
-            </div>
-            : <div className="sim-card">
-            <div className="sim-card-h">Gates now</div>
-            <table className="sim-now"><thead><tr><th scope="col">Gate</th><th scope="col" className="num">Waiting</th><th scope="col" className="num">Min lost</th></tr></thead>
-              <tbody>{(D.holding || []).filter(h => h.on).map(h => <tr key={"h" + h.id} className={((f.heldBy || {})[h.id] || 0) > 0 ? "sim-q" : ""} data-sim-now-holding={h.id}><td><span className="hbadge" aria-hidden="true">H</span>{h.name}</td><td className="num">{(f.heldBy || {})[h.id] || 0}{((f.heldBy || {})[h.id] || 0) > 0 ? " held" : ""}</td><td className="num">{grp((f.heldLost || {})[h.id] || 0)}</td></tr>)}
-                {order.map(g => { const n = f.gates[g.gate_id] || { w: 0, lost: 0 };
-                return <tr key={g.gate_id} className={n.w > 0 ? "sim-q" : ""} data-sim-now-gate={g.gate_id}><td>{simGateName(g)}</td><td className="num">{n.w > 0 ? <RowStatus tone="bad" word={`${n.w} waiting`} /> : n.w}</td><td className="num">{grp(n.lost)}</td></tr>; })}</tbody></table>
-          </div>}
+            </div>; })}</div>}
         </div>
       </div>
       <div className="sim-tl-top">
@@ -16713,7 +16765,16 @@ function SimPlayer({ meta, D, store, scenario, controls, site, open, startAt, fu
 
 // the scenario, on screen only (D86), a full-width band in three columns (card 2): hours and bands · arrivals and the pour ·
 // on site. The hours and check-in are typed for one gate or every gate through a drop-down (card 9: the tables are read-only).
+// 3 Dec 2026 (L4 G8 card 62a): the band is ONE line while shut, "Scenario · as planned · Change…"; the fields stay in the
+// page (a <details>), so nothing typed is lost; once anything differs from the plan it stays open and reads "changed"
+const SIM_SC_VIEW = ["scale", "bucket", "date"];
+const simScnChanged = (sc) => { const strip = (x) => { const o = { ...x }; SIM_SC_VIEW.forEach(k => delete o[k]);
+    o.pour = o.pour && o.pour.on ? o.pour : { ...SIM_SC0().pour }; return JSON.stringify(o); };
+  return strip(sc) !== strip(SIM_SC0()); };
 const SimScenario = React.memo(function SimScenario({ D, sc, onChange, onReset, onGate, msg }){
+  const changed = simScnChanged(sc);
+  const [open, setOpen] = useState(false);
+  const isOpen = open || changed || !!msg;
   const gates = (D.gates || []).slice().sort((a, b) => (a.location_name < b.location_name ? -1 : a.location_name > b.location_name ? 1 : 0) || (a.gate_id < b.gate_id ? -1 : 1));
   const [hg, setHg] = useState("");
   const fill = (gid) => {
@@ -16733,8 +16794,12 @@ const SimScenario = React.memo(function SimScenario({ D, sc, onChange, onReset, 
   const twoGates = (g) => sites.filter(x => x.location_id === g.location_id).length > 1;
   const setPour = (k, v) => onChange({ ...sc, pour: { ...p, [k]: v } });
   return (
-    <div className="sim-card" data-sim-scenario="1">
-      <div className="sim-card-h">Scenario <span className="sim-tag">On screen only · not saved</span></div>
+    <details className="sim-card sim-scn" data-sim-scenario="1" data-sim-scn-state={changed ? "changed" : "planned"} open={isOpen}
+      onToggle={e => { if(!changed) setOpen(e.currentTarget.open); }}>
+      <summary className="sim-scn-sum" onClick={e => { if(changed){ e.preventDefault(); } }}>
+        <b>Scenario</b> <span className="sim-scn-state">· {changed ? "changed" : "as planned"}</span>
+        {isOpen ? <span className="sim-tag">On screen only · not saved</span> : <span className="sim-scn-go" aria-hidden="true">Change…</span>}
+        {!isOpen && <span className="sr-only">, change it</span>}</summary>
       <div className="sim-scn-cols">
         <div className="sim-ctl">
           <div className="sim-scn-h">Hours and check-in</div>
@@ -16843,7 +16908,7 @@ const SimScenario = React.memo(function SimScenario({ D, sc, onChange, onReset, 
           <div><button type="button" className="btn-sec" onClick={onReset}>Back to the scheme's figures</button></div>
         </div>
       </div>
-    </div>
+    </details>
   );
 });
 const gateBandWords = (bands) => (bands || []).length ? bands.map(b => `${b.from}–${b.to}`).join(" and ") : "";
@@ -16889,15 +16954,17 @@ const SimTable = React.memo(function SimTable({ D }){
 // gate, gates with fewer than five lorries a day folded under "more gates"
 const simPhoneQueue = (g) => g.queue_start == null ? "no queue" : (g.bottleneck_at != null ? `bottleneck ${simHM(g.bottleneck_at)} · up to ${g.most_waiting || 0} waiting` : `short waits from ${simHM(g.queue_start)}`);
 function SimPhoneList({ D }){
-  const order = (D.gates || []).slice().sort((a, b) => (b.arrivals - a.arrivals) || (a.gate_id < b.gate_id ? -1 : 1));
+  // 3 Dec 2026 (L4 G8 card 62b): flagged gates first (red, then amber), then by lorries
+  const rank = (g) => g.flag === "red" ? 0 : g.flag === "amber" ? 1 : 2;
+  const order = (D.gates || []).slice().sort((a, b) => (rank(a) - rank(b)) || (b.arrivals - a.arrivals) || (a.gate_id < b.gate_id ? -1 : 1));
   const seen = new Set();
   const card = (g) => {
     const site = (D.sites || []).find(x => x.location_id === g.location_id && !seen.has(x.location_id));
     if(site) seen.add(site.location_id);
     return (
       <li key={g.gate_id} className="sim-pcard" data-sim-gate={g.gate_id} data-sim-flag={g.flag || "none"}>
-        <div className="sim-pc-h"><b>{g.location_name}</b>{g.flag === "red" || g.flag === "amber" ? <RowStatus word={simWord(g)} tone={simTone(g)} /> : null}</div>
-        <div className="sim-pline">{roadPlates(g.gate_name)} · {g.arrivals} lorr{g.arrivals === 1 ? "y" : "ies"}{g.pour ? ` (${g.pour} mixers)` : ""} · busiest <span data-sim-busy={g.busiest}>{g.busiest ? `${g.busiest} at ${g.busiest_hour}` : "—"}</span> · {simPhoneQueue(g)}{g.minutes_lost > 0.5 ? ` · ${grp(Math.round(g.minutes_lost))} min lost` : ""}</div>
+        <div className="sim-pc-h"><b>{simGateName(g)}</b><RowStatus word={simWord(g)} tone={simTone(g)} /></div>
+        {(g.most_waiting || 0) > 0 && g.most_at != null && <div className="sim-pline" data-sim-pwait={g.most_waiting}>up to {g.most_waiting} at {simHM(g.most_at)}</div>}
         {g.late > 0 && <div className="sim-sub sim-warn warn-line" data-sim-late={g.late}><span>{g.late} checked in after the last open minute</span></div>}
         {site && <ul className="sim-pstations" aria-label={`${site.name}: stations`}>{(site.stations || []).filter(st => st.kind !== "gate").map(st => (
           <li key={st.key} data-sim-station={st.key} data-sim-flag={st.flag || "none"}>
@@ -16909,11 +16976,11 @@ function SimPhoneList({ D }){
   const main = order.filter(g => g.arrivals >= 5), small = order.filter(g => g.arrivals < 5);
   return (
     <ul className="sim-plist" data-sim-table="1" aria-label="Gates and stations">
+      {main.map(card)}
       {(D.holding || []).filter(h => h.on).map(h => <li key={"h" + h.id} className="sim-pcard" data-sim-phone-holding={h.id}>
         <div className="sim-pc-h"><b>{h.name}</b>{h.over_spaces ? <RowStatus word="Over its spaces" tone="bad" /> : null}</div>
         <div className="sim-pline">{simHoldWords(h, D)}</div>
       </li>)}
-      {main.map(card)}
       {order.some(g => g.origin_share_note) && <li className="ct-note" data-sim-other-customers="1">{SIM_OTHER_CUSTOMERS}</li>}
       {small.length > 0 && <li><details className="sim-pmore"><summary>{small.length} more gate{small.length === 1 ? "" : "s"}, fewer than 5 lorries a day</summary>
         <ul className="sim-plist">{small.map(card)}</ul></details></li>}
@@ -16929,9 +16996,10 @@ function simPeak(D, site){
   const onSite = new Set();
   (D.sites || []).forEach(x => (x.stations || []).forEach(st => { if(st.kind === "gate" && st.gate_id) onSite.add(st.gate_id); }));
   (D.gates || []).forEach(g => { if((site && g.location_id !== site.d.location_id) || onSite.has(g.gate_id)) return;
-    c.push({ n: g.most_waiting || 0, at: g.most_at, name: simGateName(g), avg: null }); });
+    c.push({ n: g.most_waiting || 0, at: g.most_at, name: simGateName(g), avg: null, gid: g.gate_id, from: g.bottleneck_at }); });
   (D.sites || []).forEach(x => { if(site && x.location_id !== site.d.location_id) return;
-    (x.stations || []).forEach(st => c.push({ n: st.most_waiting || 0, at: st.most_at, avg: x.avg_on_site,
+    const g0 = (D.gates || []).find(g => g.location_id === x.location_id);
+    (x.stations || []).forEach(st => c.push({ n: st.most_waiting || 0, at: st.most_at, avg: x.avg_on_site, gid: st.gate_id || (g0 && g0.gate_id), from: st.bottleneck_at,
       name: st.kind === "gate" ? `${x.name}, ${st.name === x.name ? "gate in" : st.name.toLowerCase()}` : st.name })); });
   const hit = c.filter(k => k.n >= 1 && k.at != null).sort((a, b) => (b.n - a.n) || (a.at - b.at))[0];
   return hit || null;
@@ -16947,6 +17015,17 @@ function simHoldWords(h, D){
   if(!h.most) return `${n} ${n === 1 ? "lorry" : "lorries"} passed through · none waited.`;
   return `${n} ${n === 1 ? "lorry" : "lorries"} waited here · most ${h.most} at once${h.most_at != null ? ` at ${simHM(h.most_at)}` : ""}${h.spaces ? `, of ${h.spaces} spaces` : ""}${h.over_spaces ? `, ${h.over_spaces} over` : ""}.`;
 }
+// 3 Dec 2026 (L4 G8 card 62a): the side's gates in the wall's order (SimWall): any that queues in the day first, then arrivals
+const simNowOrder = (gates) => (gates || []).slice().sort((a, b) => ((a.queue_start == null) - (b.queue_start == null)) || (b.arrivals - a.arrivals) || (a.gate_id < b.gate_id ? -1 : 1));
+// 3 Dec 2026 (L4 G8 card 62a: "2 more gates, none waiting"): Gates now shows the first SIM_NOW_SHOWN gates of the wall's
+// order and every gate that queues at some point in the day; the rest never queue this day, so their fold says none waiting
+const SIM_NOW_SHOWN = 5;
+const simNowSplit = (order) => { const shown = [], rest = [];
+  (order || []).forEach((g, i) => ((i < SIM_NOW_SHOWN || g.queue_start != null) ? shown : rest).push(g)); return { shown, rest }; };
+// "A", "A and B", "A, B and C"
+const andList = (xs) => xs.length < 2 ? (xs[0] || "") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
+// the holding area's words inside a line: lower case first, no full stop
+const simHoldLine = (h, D) => { const w = simHoldWords(h, D).replace(/\.$/, ""); return w.charAt(0).toLowerCase() + w.slice(1); };
 // the quarries' caveat, said once
 const SIM_OTHER_CUSTOMERS = "Quarries and plants serve other customers too: only this scheme's lorries are counted, so a queue there is the least it could be.";
 
@@ -17098,11 +17177,17 @@ function SimulationPage({ meta, months, phone, initial }){
   const noneWords = D ? `Nothing queues${siteIn} on this day (${D.label}).` : "";
   const peakAt = peak && siteIn && !String(peak.name || "").startsWith(site.d.name) ? ` (${site.d.name})` : "";
   const headWords = peak ? `${peak.n} ${peak.n === 1 ? "lorry" : "lorries"} waiting at ${peak.name}${peakAt} at ${simHM(peak.at)}` : noneWords;
-  const dayWords = D && D.loads > 0 ? `${D.label} · ${simDayWords(D)} · ${grp(D.loads)} loads · ${grp(D.gate_arrivals)} arrivals` : "";
+  // 3 Dec 2026 (L4 G8 card 62a): the month says why it was picked; the arrivals count, the arrival rule and the day's notes go
+  // in the "i" (sim.day); the conditions (mixers, a rush, the no-delivery bands, shut times) stay on the line
+  const busiestHere = !!(D && busiestM && D.scale === "month" && busiestM.label === D.label);
+  const dayWords = D && D.loads > 0 ? `${D.label}${busiestHere ? ", the busiest month" : ""} · ${simDayWords(D)} · ${grp(D.loads)} loads` : "";
+  const condWords = D && D.loads > 0 ? `${(D.arrival_pattern && D.arrival_pattern.kind === "rush") ? ` · ${D.arrival_pattern.words}` : ""}${D.bands && D.bands.on ? ` · no deliveries ${D.bands.words}` : ""}${(D.gates || []).some(g => g.shut_words) ? " · shut times off" : ""}${busy ? " · working it out…" : ""}` : "";
+  const dayInfo = D && D.loads > 0 ? [`${grp(D.gate_arrivals)} arrivals at the gates.`, ...(D.notes || [])] : [];
   return (
     <div className="max-w-7xl mx-auto p-6 pb-2" data-page="simulation" data-sim="1">
-      <PageHeader title="Simulation" subtitle="An average working day, lorry by lorry, at every gate and on site. Staff only."
-        actions={<>{fullOk && <button type="button" ref={fullBtn} className="btn-sec" onClick={enterFull} data-sim-full-btn="1">Full screen</button>}<span className="sim-tag" data-sim-tag="1">Planning view · not a record</span><InfoTip id="dash.sim" /></>} />
+      {/* 3 Dec 2026 (L4 G8 card 62a): "Plan" over the title as every Plan page; "Staff only." goes (the "i" says it) */}
+      <PageHeader title="Simulation" kicker="Plan" subtitle="An average working day, lorry by lorry, at every gate and on site."
+        actions={<>{fullOk && <button type="button" ref={fullBtn} className="btn-sec" onClick={enterFull} data-sim-full-btn="1">Full screen</button>}{!phone && <span className="sim-tag" data-sim-tag="1">Planning view · not a record</span>}<InfoTip id="dash.sim" /></>} />
       <div data-sim-state={!D ? (loadErr ? "error" : "loading") : (D.loads > 0 ? "set" : "none")}>
         {loadErr && <div className="ct-line" style={{ color: "var(--red)" }}>The simulation did not load.</div>}
         {!D && !loadErr && <div className="ct-note">Working out the day…</div>}
@@ -17111,16 +17196,25 @@ function SimulationPage({ meta, months, phone, initial }){
           <EmptyState kind="none" title={`No approved lines in ${D.label}`} body="Pick another month. The simulation plays the approved lines of a month's average working day." /></>}
         {D && D.loads > 0 && <>
           {phone && <div className="sim-ctl-row" data-sim-controls="1"><div className="sim-ctl-left">{controls}</div></div>}
-          {/* 9 Nov 2026 (finding 9): the headline first — the busiest point of this day — or one line saying nothing queues */}
-          {peak
+          {/* 3 Dec 2026 (L4 G8 card 62b): on a phone the month line, then two figures from the head's gate: its busiest hour, and
+              the most waiting past a check-in, when and from when; "busiest" means one thing on the screen */}
+          {phone && <div className="sim-figs" data-sim-lead="1">{D.label}{busiestHere ? ", the busiest month" : ""}{condWords}{" "}<InfoTip id="sim.day" value={dayInfo} /></div>}
+          {phone && peak && (() => { const pg = (D.gates || []).find(g => g.gate_id === peak.gid) || {};
+            return <div className="la-figs-box sim-pstrip" data-sim-pstrip="1"><div className="fig-strip la-figs">
+              <div data-sim-pfig="busy"><div className="la-fig-label">Busiest hour</div><div className="la-fig-num">{pg.busiest_hour || "—"}</div>
+                <div className="la-fig-sub">{pg.busiest ? `${pg.busiest} ${pg.busiest === 1 ? "lorry" : "lorries"}` : ""}</div></div>
+              <div data-sim-pfig="wait"><div className="la-fig-label">Waiting past a check-in</div><div className="la-fig-num">{peak.n}</div>
+                <div className="la-fig-sub">at {simHM(peak.at)}{peak.from != null ? `, from ${simHM(peak.from)}` : ""}</div></div>
+            </div><div className="sr-only">{headWords}</div></div>; })()}
+          {phone && peak ? null : peak
             ? <div className="sim-head" data-sim-head="queue"><b>{headWords}</b> — the busiest point of this day.{peak.avg != null ? ` Gate in → gate out ${Math.round(peak.avg)} min on average.` : ""}</div>
             : <div className="sim-head sim-head-none" data-sim-head="none">{noneWords}{busiestM && busiestM.label !== D.label
                 ? <> <button type="button" className="sim-link" data-sim-busiest="1" onClick={() => { setMsg(""); setSc(x => ({ ...x, scale: "month" })); setMonth(busiestM.month_index); }}>Show the busiest day ({busiestM.label})</button></> : null}</div>}
           {/* the figures line (card 3): few words; the rules are in the i box */}
-          <div className="sim-figs" data-sim-lead="1">{dayWords}{pourN ? `, ${pourN} of them mixers` : ""} · {(D.arrival_pattern && D.arrival_pattern.kind === "rush") ? D.arrival_pattern.words : "spread evenly"}{D.bands.on ? ` · bands ${D.bands.words} off` : ""}{(D.gates || []).some(g => g.shut_words) ? " · shut times off" : ""}{busy ? " · working it out…" : ""}</div>
-          {(D.notes || []).map((n, i) => <div key={i} className="ct-note" data-sim-note="1">{n}</div>)}
+          {!phone && <div className="sim-figs" data-sim-lead="1">{dayWords}{pourN ? `, ${pourN} of them mixers` : ""}{condWords}{" "}<InfoTip id="sim.day" value={dayInfo} /></div>}
           {phone
-            ? <><div className="ct-note" data-sim-phone="1">The plan's day, read-only here.</div><SimPhoneList D={D} /></>
+            ? <>{D.scope === "team" && <div className="ct-note" data-sim-team-note="1">{`Every ${TEAM().toLowerCase()}'s lorries at each gate.`}</div>}
+              <SimPhoneList D={D} /><div className="ct-note" data-sim-phone="1">A planning view, not a record.</div></>
             : <>
               <SimPlayer meta={meta} D={D} store={store} open={open} site={site} controls={controls} startAt={peak ? peak.at : null}
                 full={full} onLeave={leaveFull} bar={{ head: headWords, sub: dayWords }}
@@ -17141,7 +17235,10 @@ function SimulationPage({ meta, months, phone, initial }){
               {/* 28 Oct 2026 (v2): on site — each site's stations, counted like the gates; read-only (card 10) */}
               {(D.sites || []).length > 0 && <details className="sim-fold" data-sim-fold="site"><summary>On site</summary>
                 <p className="ct-note">A red time is a bottleneck (a wait longer than the station's minutes); a grey time, short waits only. The minutes and bays are changed on the Scenario band.</p>
-                {D.sites.map(x => <div key={x.location_id} data-sim-onsite-table={x.location_id}>
+                {/* 3 Dec 2026 (L4 G8 card 62a): a site no lorry reaches this day is one line, not a table of zeros */}
+                {D.sites.map(x => !(x.lorries_in > 0) && !(x.stations || []).some(st => st.arrivals > 0)
+                  ? <div key={x.location_id} className="ct-note sim-site-none" data-sim-onsite-none={x.location_id}>{x.name} · no lorries this day</div>
+                  : <div key={x.location_id} data-sim-onsite-table={x.location_id}>
                   <div className="sim-card-h">{x.name} · {Math.round(speed(x.speed_kph))} {SPD()}{x.speed_basis === "default" ? " (no site speed typed)" : ""}</div>
                   <div className="overflow-auto sim-scroll" tabIndex={0} role="region" aria-label={`On site: ${x.name}`}><table className="sim-table"><thead><tr><th scope="col">Station</th><th scope="col" className="num">Lorries</th><th scope="col">Queue from</th>
                     <th scope="col" className="num">Waiting</th><th scope="col" className="num">Lost, min</th><th scope="col" className="num">Min each</th><th scope="col" className="num">Bays</th><th scope="col">Day</th></tr></thead>
