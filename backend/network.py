@@ -992,7 +992,7 @@ def public_map_data(profile=None):
     try:
         feats.extend(_busy_features(geo, profile))
     except Exception as e:
-        print("map data: busy-hours roads left out:", str(e)[:160])
+        print("map data: peak-hour roads left out:", str(e)[:160])
 
     # Phase 4: temporary haul roads, drawn as themselves. Only those in force and
     # affecting routing — a haul road that is inactive, out of date range or flagged

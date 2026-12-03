@@ -604,11 +604,11 @@ try:
 finally:
     network.public_map_data = _real_pmd
 _kinds = sorted((l["route_id"], l["kind"]) for l in SA["legs"])
-ok("⭐ ALTERNATIVES IN USE: R1's way round a closure (both legs) and its busy-hours road are drawn with the legs; R4's "
+ok("⭐ ALTERNATIVES IN USE: R1's way round a closure (both legs) and its peak-hour road are drawn with the legs; R4's "
    "busy-hours road is not (R4 is not an approved route)",
    ("R1", "diversion-laden") in _kinds and ("R1", "diversion-empty") in _kinds and ("R1", "busy") in _kinds
    and not any(r == "R4" for r, _ in _kinds) and len(SA["legs"]) == 7, f"{_kinds}")
-ok("⭐ ...each named once in the key with when it applies (the diversion's months as a period, the busy hours on "
+ok("⭐ ...each named once in the key with when it applies (the diversion's months as a period, the peak hours on "
    "weekdays — route_choice's peak rows are 1111100)",
    [a["words"] for a in SA["alternatives"]] == ["R1 Alt 2: weekdays 16:00–19:00", "R1: round Christmas trading, Oct 2027 to Nov 2027"],
    f"{[a['words'] for a in SA['alternatives']]}")
@@ -617,15 +617,15 @@ ok("...a filter that leaves R1 out leaves its alternatives out too", SA_R2["alte
 
 SAP = rme.plan(SA, "regional")
 TN = " ".join(pdf_text(export.build_route_map_pdf(SAP)).split())
-ok("⭐ THE PDF: the key's line kinds (laden, empty, busy-hours, way round a closure), the alternatives in use, no "
+ok("⭐ THE PDF: the key's line kinds (laden, empty, peak-hour, way round a closure), the alternatives in use, no "
    "movement bands; the heading names no month",
-   all(w in TN for w in ("Routes", "Laden (out)", "Empty (return)", "Busy-hours road", "Way round a closure",
+   all(w in TN for w in ("Routes", "Laden (out)", "Empty (return)", "Peak-hour road", "Way round a closure",
                          "Alternatives in use", "R1 Alt 2: weekdays 16:00", "Christmas trading",
                          "approved routes, no month"))
    and "Two-way movements a day" not in TN and "under 10" not in TN, TN[:600])
 TN0 = " ".join(pdf_text(export.build_route_map_pdf(rme.plan(rme.sheet(None, acc=PLANNER), "regional"))).split())
-ok("...with no alternative stored the key lists only the two legs (no busy-hours or closure row, no alternatives heading)",
-   "Laden (out)" in TN0 and "Empty (return)" in TN0 and "Busy-hours road" not in TN0 and "Way round a closure" not in TN0
+ok("...with no alternative stored the key lists only the two legs (no peak-hour or closure row, no alternatives heading)",
+   "Laden (out)" in TN0 and "Empty (return)" in TN0 and "Peak-hour road" not in TN0 and "Way round a closure" not in TN0
    and "Alternatives in use" not in TN0)
 _many_alts = dict(SA, alternatives=[{"route_id": f"R{i:02d}", "kind": "busy", "words": f"R{i:02d} Alt 1: weekdays 07:00–10:00"}
                                     for i in range(1, 16)])
@@ -638,7 +638,7 @@ ok("...no approved route for these filters says so", "No approved route for thes
 _ex = read("backend/export.py")
 _dl = _ex[_ex.index("def _draw_plan_legs("):_ex.index("def _plan_leg_swatch(")]
 ok("...drawn bottom to top as the map: the soft amber edge under a way round, every white edge, the legs each left of "
-   "its own travel (_rs_offset), the busy-hours roads thin on top",
+   "its own travel (_rs_offset), the peak-hour roads thin on top",
    _dl.index("DIVERSION_EDGE") < _dl.index("PLAN_LEG_W + PLAN_LEG_EDGE") < _dl.index("_plan_leg_colour(lg[\"kind\"])")
    < _dl.index("rme.BUSY_ROAD") and "_rs_offset([P(*q) for q in lg[\"coords\"]], PLAN_LEG_OFFSET)" in _dl
    and export.PLAN_BUSY_W < export.PLAN_LEG_W)

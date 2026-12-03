@@ -9972,7 +9972,7 @@ function RouteChoicesRecord({ phone }){
       <div className="pt-3">
         {err && <div className="ct-line" data-rc-error="1">The route choices did not load.</div>}
         {!d && !err && <div className="ct-line">Loading the route choices…</div>}
-        {d && !rows.length && <div className="rc-empty" data-rc-empty="1"><b>No route choice yet.</b><span>A choice made on Routes is kept here: another main route, or a road for the busy hours.</span>{foot}</div>}
+        {d && !rows.length && <div className="rc-empty" data-rc-empty="1"><b>No route choice yet.</b><span>A choice made on Routes is kept here: another main route, or a road for the peak hours.</span>{foot}</div>}
         {d && rows.length > 0 && <>
           {!phone && <div className="rc-head">
             <span className="ct-line">Planned, not measured<InfoTip id="dash.rc.planned" /></span>
@@ -11269,7 +11269,7 @@ function Forecasts({ meta, who, access, onEdit, onChanged, initialCost, initialR
                   "Vehicle", "Unit", "Quantity", "Months", "Status", "Submitted by", "Rejection reason",
                   "Tonnes", "Trips", `Planned ${CUR()}`, "Planned source", `Planned ${CUR()}/t`, `Fair ${CUR()} (model)`, `Fair ${CUR()}/t`, `Fair ${CUR()}/trip`, `Fair ${CUR()}/${DU()}`,
                   // 5 Nov 2026 (task 0d-2, Q17): the busy-hours road — its trips, and what they save (−) or add (+)
-                  "Busy-hours road: trips", `Busy-hours road: saved / added ${CUR()}, kg CO2e`];
+                  "Peak-hour road: trips", `Peak-hour road: saved / added ${CUR()}, kg CO2e`];
     const esc = (v) => { const s = (v == null ? "" : String(v)); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
     const lines = [cols.join(",")];
     shown.forEach(g => {
@@ -14866,7 +14866,7 @@ function LookAhead({ meta, who, access, initialPage, initialView, initialAcctSho
                 /* 28 Oct 2026 (task 0c): a dated zone diverts the route on some of this week's days */
                 (c.diversion && c.diversion.share > 0) ? "Diverted" : null,
                 /* 5 Nov 2026 (task 0d-2): the route's lorries take another road in the busy hours */
-                (c.busy_hours && (c.busy_hours.options || []).length) ? `Busy hours: Alt ${c.busy_hours.options[0].alt}` : null]}
+                (c.busy_hours && (c.busy_hours.options || []).length) ? `Peak hours: Alt ${c.busy_hours.options[0].alt}` : null]}
         cells={<>
           <td className="rd-status" data-label="Status"><RowStatus word={st.word} tone={st.tone} more={st.more} />
             {laCarryLine(carryBy[laCarryKey(line)], lf.some(f => f.code === "SHORTAGE"))}</td>
@@ -16413,7 +16413,7 @@ function SimMap({ meta, D, store, frame, site, wall, full }){
       const was = busyNote.current;
       if(was != null && was !== sig){
         const on = now.filter(u => !was.split(",").includes(u.band)), off = uses.filter(u => was.split(",").includes(u.band) && !sig.split(",").includes(u.band));
-        const w = on.length ? `${on[0].from} · ${on.map(u => u.route).join(", ")} lorries now take Alt ${on[0].alt} (busy hours, weekdays)`
+        const w = on.length ? `${on[0].from} · ${on.map(u => u.route).join(", ")} lorries now take Alt ${on[0].alt} (peak hours, weekdays)`
                 : off.length ? `${off[0].to} · ${off.map(u => u.route).join(", ")} back on ${off.length === 1 ? "its" : "their"} usual road` : "";
         if(w){
           setNote({ text: w, on: true });
@@ -16446,8 +16446,8 @@ function SimMap({ meta, D, store, frame, site, wall, full }){
     ["sim-line sim-line-end", "Route end to its gate"], ["sim-line sim-line-haul", "Haul road (assigned speed)"],
     // 5 Nov 2026 (task 0d-2): one line for the busy-hours roads of the day
     simBusyUses(D).length > 0 && ["sim-line sim-line-busy", simBusyUses(D).length <= 2
-      ? `Busy-hours road (${simBusyUses(D).map(u => `${u.route} Alt ${u.alt}, weekdays ${u.from}–${u.to}`).join("; ")})`
-      : `Busy-hours roads (${simBusyUses(D).length} routes, weekdays)`]].filter(Boolean);
+      ? `Peak-hour road (${simBusyUses(D).map(u => `${u.route} Alt ${u.alt}, weekdays ${u.from}–${u.to}`).join("; ")})`
+      : `Peak-hour roads (${simBusyUses(D).length} routes, weekdays)`]].filter(Boolean);
   return (
     <div className="sim-map-wrap">
       <div ref={div} className="sim-map" role="region" aria-label="Simulation map" />
@@ -16836,7 +16836,7 @@ const SimTable = React.memo(function SimTable({ D }){
   const order = (D.gates || []).slice().sort((a, b) => (b.arrivals - a.arrivals) || (a.gate_id < b.gate_id ? -1 : 1));
   return (
     <div className="overflow-auto sim-scroll" tabIndex={0} role="region" aria-label="Busiest hour at each gate"><table className="sim-table" data-sim-table="1">
-      <thead><tr><th scope="col">Gate</th><th scope="col" className="num">Lorries</th><th scope="col" className="num">Peak hour</th><th scope="col">Queue from</th>
+      <thead><tr><th scope="col">Gate</th><th scope="col" className="num">Lorries</th><th scope="col" className="num">Busiest hour</th><th scope="col">Queue from</th>
         <th scope="col" className="num">Waiting</th><th scope="col" className="num">Lost, min</th><th scope="col">Open</th><th scope="col" className="num nw">Check-in</th>
         <th scope="col" className="num">Used</th><th scope="col">Day</th></tr></thead>
       <tbody>{order.map(g => {
@@ -17700,7 +17700,7 @@ function RoutingMenu({ busy, children }){
   return (
     <details className="row-menu bulletin-menu" data-routing-menu="1" ref={ref}>
       <summary className="btn-sec" style={{ width: "auto", height: "auto", padding: "5px 10px", fontWeight: 500 }}
-               title="Route the network again, busy-hour times, clear the routes">{busy ? "Routing…" : "Routing ▾"}</summary>
+               title="Route the network again, peak-hour times, clear the routes">{busy ? "Routing…" : "Routing ▾"}</summary>
       <div className="row-menu-list dash-filters" onClick={pick}>{children}</div>
     </details>
   );
@@ -17711,7 +17711,7 @@ function RoutingMenu({ busy, children }){
 // The collision evidence is its section C. A team login lists, and gets, its own team's routes only.
 const RA_MAX = 12;
 const RA_SECTIONS = [["limits", "A", "Restrictions and lorry limits"], ["community", "B", "Community places"],
-  ["collisions", "C", "Collisions"], ["cycle", "D", "Cycle routes and left-hand turns"], ["hours", "E", "Busy-hour times"],
+  ["collisions", "C", "Collisions"], ["cycle", "D", "Cycle routes and left-hand turns"], ["hours", "E", "Peak-hour times"],
   ["diversions", "F", "Diversions"], ["assessor", "", "The page for the assessor"]];
 const RA_KEY = "wayscope.routeAnalysis.sections";
 // 11 Nov 2026 (CLOCS card B-F5, John's yes): sections A-F are remembered as ticked; the page for the assessor is ticked
@@ -19363,7 +19363,7 @@ function BestOption({ best, routeId, showAll, onAll, onFocus, onPromote, promoti
           diversion, until 17 Dec 2027. Compared with it."; soonest first, at most BO_CL_SHOWN, then the rule's "and N more" */}
       {closures.slice(0, BO_CL_SHOWN).map(cl => <BoClosure key={cl.zone + "-" + cl.whose} cl={cl} />)}
       {r.closures_more && <p className="bo-cl bo-grey" data-bo-closure-more="1">{r.closures_more}</p>}
-      {busyUse && <p className="bo-cl" data-bo-in-use="busy">Busy hours: Alt {busyUse.alt} is in use on weekdays {busyUse.from}–{busyUse.to}.</p>}
+      {busyUse && <p className="bo-cl" data-bo-in-use="busy">Peak hours: Alt {busyUse.alt} is in use on weekdays {busyUse.from}–{busyUse.to}.</p>}
       {inUseLimits.map((L, i) => <p key={i} className="bo-cl bo-grey" data-bo-in-use-limit="1">{boInUseLimit(L, div)}</p>)}
       <div className="bo-ans">
         <b>{r.answer === "Suggested" && r.option ? r.option : r.answer}</b>
@@ -19682,7 +19682,7 @@ function RouteAnalysis({ routeId, active, onFocus, onShow, onPromote, promoting,
             </>}
             {busy && busy.shown && (busy.offers || []).map(o => (
               <p key={o.alt} className="text-[13px] mt-2" data-busy-hours={o.alt}>
-                Busy hours, weekdays: <span className="font-semibold" style={{ color: "var(--navy)" }}>{o.label}</span> had
+                Peak hours, weekdays: <span className="font-semibold" style={{ color: "var(--navy)" }}>{o.label}</span> had
                 fewer collisions on it. {o.bands.map(b => `${b.from}–${b.to}: ${b.alt} against ${b.route}.`).join(" ")}{" "}
                 <span className="text-slate-400">{busy.period}.</span>{busyGap(o.alt)}
               </p>
@@ -19708,10 +19708,10 @@ function RouteAnalysis({ routeId, active, onFocus, onShow, onPromote, promoting,
                 <div key={"u" + u.from} className="text-[13px] mt-2" data-busy-in-use={u.from} data-busy-status={u.status}>
                   <p className="flex flex-wrap items-center gap-2">
                     {/* 26 Nov 2026 (own look B1): paused is a status, the one chip (a shape and a word, no tint) */}
-                    {u.status === "paused" ? <RowStatus word={`Busy hours: Alt ${u.alt} · paused`} tone="warn" />
+                    {u.status === "paused" ? <RowStatus word={`Peak hours: Alt ${u.alt} · paused`} tone="warn" />
                     : <span className="tg text-xs font-semibold px-1.5 py-0.5 rounded whitespace-nowrap"
                       style={{ background: "rgba(29,78,216,.10)", color: "var(--navy)" }}>
-                      Busy hours: Alt {u.alt}</span>}
+                      Peak hours: Alt {u.alt}</span>}
                     <span>{u.status === "in_use" ? "In use" : "Paused"} on weekdays {u.from}–{u.to}{since ? ` since ${since}` : ""}{u.decided_by ? `, by ${u.decided_by}` : ""}.</span>
                     {busy.can_use && u.status === "paused" && <button className="btn-sec" disabled={busyWorking} onClick={(e) => { e.stopPropagation(); busyPost({ alt: u.alt, from: u.from, to: u.to }, "It was not put back in use."); }}>Use again</button>}
                     {busy.can_use && <button className="btn-sec" disabled={busyWorking} data-busy-stop={u.from} onClick={(e) => { e.stopPropagation(); busyPost({ stop: true, from: u.from }, "It was not stopped."); }}>Stop</button>}
@@ -21586,9 +21586,9 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
     const due = hourDue(hourPlan), all = hourPlan ? hourPlan.routes : 0;
     const calls = due ? due.here_calls : (hourPlan ? hourPlan.here_calls : 0);
     if(!c && !confirm(due
-        ? `Work out the busy-hour times for ${due.routes} ${due.routes === 1 ? "route" : "routes"}${due.stale ? " routed again" : ""}?\n\n` +
+        ? `Work out the peak-hour times for ${due.routes} ${due.routes === 1 ? "route" : "routes"}${due.stale ? " routed again" : ""}?\n\n` +
           `${calls} routing calls.${due.routes < all ? " The other routes keep theirs." : ""} The plan's figures do not change.`
-        : `Work out the busy-hour times again for all ${all} routes?\n\n${calls} routing calls. ` +
+        : `Work out the peak-hour times again for all ${all} routes?\n\n${calls} routing calls. ` +
           `Every route's times are replaced. The plan's figures do not change.`)) return;
     setRouteBusy(true);
     let job = null;
@@ -21614,11 +21614,11 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
       const p = await fetch(`${API}/admin/hour-times/plan`).then(okJSON);
       setHourPlan(p);
       setRouteMsg(!c && due && due.routes < p.routes
-        ? `Busy-hour times worked out for ${due.routes} ${due.routes === 1 ? "route" : "routes"}; the other ${p.routes - due.routes} kept theirs.`
-        : `Busy-hour times worked out for ${p.routes} routes.`);
+        ? `Peak-hour times worked out for ${due.routes} ${due.routes === 1 ? "route" : "routes"}; the other ${p.routes - due.routes} kept theirs.`
+        : `Peak-hour times worked out for ${p.routes} routes.`);
     } catch(e){
       workEnd(job, "stopped");
-      setRouteMsg(workBusy(e) || `Busy-hour times stopped. ${errMsg(e)} Those already worked out are kept.`);
+      setRouteMsg(workBusy(e) || `Peak-hour times stopped. ${errMsg(e)} Those already worked out are kept.`);
     }
     setRouteBusy(false);
   };
@@ -23321,8 +23321,8 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
             </button>
             {hourPlan && hourPlan.legs > 0 && (
               <button type="button" onClick={hourBake} disabled={routeBusy || !!work.busy.hour_times} data-hour-bake style={{ whiteSpace: "nowrap" }}>
-                {hourDue(hourPlan) ? `Busy-hour times · ${hourDue(hourPlan).here_calls} calls`
-                                   : `Busy-hour times again · ${hourPlan.here_calls} calls`}
+                {hourDue(hourPlan) ? `Peak-hour times · ${hourDue(hourPlan).here_calls} calls`
+                                   : `Peak-hour times again · ${hourPlan.here_calls} calls`}
               </button>
             )}
             <button type="button" onClick={clearRoutes} disabled={routeBusy || !!work.running || !(status && status.length)} data-clear-routes="1"
@@ -23412,8 +23412,8 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
                         ? <span key={"bh" + u.from} data-route-busy={r.id} title={`Weekdays ${u.from}–${u.to}`}
                           className="tg text-xs font-semibold px-1.5 py-0.5 rounded whitespace-nowrap"
                           style={{ background: "rgba(29,78,216,.10)", color: "var(--navy)" }}>
-                          Busy hours: Alt {u.alt}</span>
-                        : <span key={"bh" + u.from} data-route-busy={r.id} title={`Weekdays ${u.from}–${u.to} · paused: the road changed`}><RowStatus word={`Busy hours: Alt ${u.alt}`} tone="warn" /></span>))}
+                          Peak hours: Alt {u.alt}</span>
+                        : <span key={"bh" + u.from} data-route-busy={r.id} title={`Weekdays ${u.from}–${u.to} · paused: the road changed`}><RowStatus word={`Peak hours: Alt ${u.alt}`} tone="warn" /></span>))}
                       {(() => {
                         // 8 Nov 2026 (v2.1): the return journey the route's carbon charges; muted while it is the guess
                         const typed = !!r.return_mode, mode = r.return_mode || r.return_default || "empty";

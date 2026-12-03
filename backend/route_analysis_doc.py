@@ -38,7 +38,7 @@ SECTIONS = [  # (key, letter, title) — the order in the file and in the dialog
     ("community", "B", "Community places"),
     ("collisions", "C", "Collisions"),
     ("cycle", "D", "Cycle routes and left-hand turns"),
-    ("hours", "E", "Busy-hour times"),
+    ("hours", "E", "Peak-hour times"),
     ("diversions", "F", "Diversions"),
     ("assessor", None, "The page for the assessor"),
 ]
@@ -369,7 +369,7 @@ def _hours(rid, base, ev, used):
                          "since": _words_date(u.get("decided_at")), "savings": u.get("savings"),
                          "loaded": (road or {}).get("loaded") or [], "return": (road or {}).get("return") or []})
     except Exception as e:
-        print("route analysis: busy-hours uses not read:", str(e)[:160])
+        print("route analysis: peak-hour uses not read:", str(e)[:160])
     offers = ((ev or {}).get("time_of_day") or {}).get("offers") or []
     return {"profile": hour_times.PROFILE, "hours": list(hour_times.HOURS), "busy": [("07:00", "10:00"), ("16:00", "19:00")],
             "rows": rows, "worked_out": bool(a and a.get("hour_times")),
