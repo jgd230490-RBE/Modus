@@ -843,7 +843,7 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .dash-filters select{width:100%;font:inherit;font-size:14px;padding:6px 8px;border-radius:6px;border:1px solid var(--popover-line);background:rgba(255,255,255,.06);color:var(--popover-fg);}
   .dash-filters select option{color:#1F2024;}
   .tbl tr.is-picked td{background:var(--navy-soft);color:var(--ink);}
-  .tab-cards>tbody>tr.is-picked{background:linear-gradient(var(--navy-soft),var(--navy-soft)),var(--surface) !important;}   /* 3 Dec 2026 (L4 G8 card 62d): a tablet card's cells drop their own fill, so the picked row's tint is the card's */   /* 30 Nov 2026 (L4 T33, T26 card 7, Q7): a picked route row is the sign-blue selection tint (was the plan orange) */
+  /* 30 Nov 2026 (L4 T33, T26 card 7, Q7): a picked route row is the sign-blue selection tint (was the plan orange) */
   /* 11 Oct 2026 — the carbon target on the Dashboard, Forecasts and Submit forecast (tokens only, so every look follows) */
   .ct-strip{background:none;border:0;border-top:1px solid var(--ink);border-radius:0;padding:12px 0;color:var(--ink);}
   .ct-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;}
@@ -1666,6 +1666,7 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
     .tab-cards>caption{display:block;}
     .tab-cards>tbody>tr:not(.rd-details):not(.al-det-row):not(:has(>td[colspan])){position:relative;display:grid;grid-template-columns:repeat(var(--tc-n,4),minmax(0,1fr));gap:8px 16px;align-items:start;margin:10px 12px 0;padding:10px 14px;border:1px solid var(--line);border-radius:6px;background:var(--surface);}
     .tab-cards>tbody>tr[hidden]{display:none !important;}
+    .tab-cards>tbody>tr.is-picked{background:linear-gradient(var(--navy-soft),var(--navy-soft)),var(--surface) !important;}   /* 3 Dec 2026 (L4 G8 card 62d): a card's cells drop their own fill, so the picked row's tint is the card's */
     .tab-cards>tbody>tr.tc-has-tri{padding-left:46px !important;}   /* !important: the row rule's :not() chain outweighs a class */
     .tab-cards>tbody>tr>td.tc-tri>button{width:28px;height:28px;}
     .tab-cards>tbody>tr.rd-row.is-open,.tab-cards>tbody>tr.al-open{border-bottom-left-radius:0;border-bottom-right-radius:0;}
