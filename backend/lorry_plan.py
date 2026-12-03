@@ -671,6 +671,11 @@ def plan(page, factors=None, acc=None, now=None):
         for f in compressed["flags"]:
             if f["day"] == m["day"] and m["dest_name"] == f.get("location_name"):
                 m["flags"].append(f["words"])
+    # 27 Nov 2026 (Q7 / Q8, gate_time.py): each trip's gate time, its word and whether it is confirmed; each lorry's stamp
+    import gate_time
+    reads = gate_time.Reads(locs=locs, gbl=gbl, factors=factors)
+    gate_time.annotate(chained, line_info, reads, "chained")
+    gate_time.annotate(compressed, line_info, reads, "compressed")
 
     booked_week = sum(booked_by_day.values())
     chained["week"] = sum(chained["by_day"].values())
@@ -821,6 +826,7 @@ def driver_pages(data, view, day, yard=None, vehicle=None, lorry=None, ctx=None)
     """
     import route_points as rp
     import export
+    import gate_time
     blocks = day_view(data, view, day)
     sel = [b for b in blocks if (yard in (None, "") or str(b.get("yard_id")) == str(yard))
            and (vehicle in (None, "") or b.get("vehicle") == vehicle)]
@@ -833,6 +839,9 @@ def driver_pages(data, view, day, yard=None, vehicle=None, lorry=None, ctx=None)
         lorries = [r for r in blk["lorries"] if lorry in (None, "") or str(r["n"]) == str(lorry)]
         for r in lorries:
             routes, rows = [], []
+            n_trips = sum(1 for b in r["blocks"] if b["kind"] == "trip")
+            ok = r.get("trips_ok", 0)
+            mixed = 0 < ok < n_trips
             for b in r["blocks"]:
                 if b["kind"] == "break":
                     rows.append({"kind": "break", "about": b["start"], "text": break_words(b["minutes"])})
@@ -841,7 +850,13 @@ def driver_pages(data, view, day, yard=None, vehicle=None, lorry=None, ctx=None)
                              "from": short_name(blk["name"]), "to": short_name(b.get("dest_name")),
                              "material": b.get("material") or None,
                              "load": (f"{round(b['qty'], 1):g} {supplier_orders_unit(b.get('unit'))}" if b.get("qty") is not None else "—"),
-                             "round_trip": f"{int(round(b['minutes']))} min"})
+                             "round_trip": f"{int(round(b['minutes']))} min",
+                             # 27 Nov 2026 (Q7, gate_time.py): when it reaches the delivery gate and the gate's word;
+                             # (Q8) "Not confirmed" only on a mixed lorry's unconfirmed trips (an all-draft lorry's
+                             # stamp says it once)
+                             "gate_at": b.get("gate_at"), "gate_word": b.get("gate_word"),
+                             "confirmed": bool(b.get("confirmed")),
+                             "not_confirmed": bool(mixed and not b.get("confirmed"))})
                 if b["route_id"] not in routes:
                     routes.append(b["route_id"])
             take = []
@@ -872,14 +887,21 @@ def driver_pages(data, view, day, yard=None, vehicle=None, lorry=None, ctx=None)
                 "team": (f"{data['team_only']}'s lines only" if data.get("team_only") else None),
                 "gate": (f"Load at {short_name(blk['name'])}, leave by {blk['gate']}." if blk.get("gate") else None),
                 "rows": rows, "routes": routes, "take_care": take,
+                # 27 Nov 2026 (Q8): the lorry's OWN stamp (its trips' lines), and the screen's words for it (Q7: the
+                # trips that reach a shut gate or a no-delivery time)
+                "stamp": r.get("stamp") or gate_time.stamp(ok, n_trips),
+                "status": r.get("status") or gate_time.status(ok, n_trips),
+                "trips_ok": ok, "trips": n_trips, "outside": r.get("outside", 0),
                 "small": [small_print(routes) if routes else SHEET_TIMES,
                           " ".join(x for x in [f"Made {data['made_at']} by {data['made_by']}.", rp.credit(ctx),
                                                _limits_credit(routes)] if x)],
             })
     if not pages:
         raise PlanError("No such lorry on that day.")
+    # 27 Nov 2026 (Q8): each page prints its own lorry's stamp; the sheet's own is the pages' trips together (one page:
+    # its lorry's). It was the whole week's ("DRAFT" while 4 of 22 lines were not confirmed).
     return {"title": f"Driver sheets · {_day_words(day)}", "day": day, "view": view,
-            "stamp": "CONFIRMED" if data.get("week_confirmed") else "DRAFT · not confirmed",
+            "stamp": gate_time.stamp(sum(p["trips_ok"] for p in pages), sum(p["trips"] for p in pages)),
             "sub": SHEET_SUB, "pages": pages, "routes": routes_all}
 
 
@@ -896,10 +918,11 @@ def build_pdf(data, view, day, yard=None, vehicle=None, lorry=None, sheet=None):
     driver_pages() (25 Nov 2026: the same data the sheet read returns)."""
     import export
     from export import (rl_canvas, A4, mm, colors, ParagraphStyle, Paragraph, Spacer, LongTable, TableStyle,
-                        NAVY_RGB, GREY, DEMO_FG_RGB, MISSING)
+                        NAVY_RGB, RED_RGB, GREY, DEMO_FG_RGB, MISSING)
     if rl_canvas is None:
         raise RuntimeError("reportlab is not installed: " + MISSING.get("pdf", ""))
     from reportlab.platypus import PageBreak, KeepTogether, Table
+    import gate_time
     S = sheet or driver_pages(data, view, day, yard=yard, vehicle=vehicle, lorry=lorry)
     safe = export._pdf_safe
     buf = io.BytesIO()
@@ -910,11 +933,27 @@ def build_pdf(data, view, day, yard=None, vehicle=None, lorry=None, sheet=None):
     top, bottom = (27 if notice else 22) * mm, 14 * mm
     on_page = export.page_frame(
         W, H, lm, rm, safe(S["title"]), rule_y=H - 9 * mm, title_font=("Helvetica-Bold", 13), title_y=H - 15 * mm,
-        right=(S["stamp"], "Helvetica-Bold", 9, NAVY_RGB),
+        # 27 Nov 2026 (Q8): no fixed stamp: each page draws its own lorry's (StampMark + stamp_end below)
+        right=None,
         sub=(S["sub"], "Helvetica", 8, GREY, H - 19.5 * mm),
         notice=((safe(notice), "Helvetica-Bold", 8.5, DEMO_FG_RGB, H - 24.5 * mm) if notice else None),
         foot=("Wayscope · " + safe(tenant), "Helvetica", 7, GREY))
     doc = export.frame_doc(buf, W, H, lm, rm, top, bottom, S["title"], on_page)
+    cur = {"stamp": S["stamp"]}
+
+    def stamp_end(c, _doc):
+        """27 Nov 2026 (Q8): the stamp of the lorry this page belongs to, where page_frame drew the file's one stamp
+        (on the title's line, right). Drawn at the page's END, after the lorry's StampMark has set it; a lorry that runs
+        onto a second page keeps its stamp there."""
+        c.saveState()
+        c.setFont("Helvetica-Bold", 9)
+        # 30 Nov 2026 (Q-P7, John's "Yes, as recommended"): a draft lorry's stamp in red, as the other papers'; it was ink
+        c.setFillColorRGB(*(NAVY_RGB if cur["stamp"] == "CONFIRMED" else RED_RGB))
+        c.drawRightString(W - rm, H - 15 * mm, safe(cur["stamp"]))
+        c.restoreState()
+
+    for pt in doc.pageTemplates:
+        pt.onPageEnd = stamp_end
     st = ParagraphStyle("b", fontName="Helvetica", fontSize=8.5, leading=10.5)
     st_h = ParagraphStyle("h", parent=st, fontName="Helvetica-Bold", fontSize=7.5, leading=9, textColor=colors.Color(*NAVY_RGB))
     st_g = ParagraphStyle("g", parent=st, fontSize=7.5, leading=9.5, textColor=colors.Color(*GREY))
@@ -947,6 +986,46 @@ def build_pdf(data, view, day, yard=None, vehicle=None, lorry=None, sheet=None):
             c.setStrokeColor(colors.HexColor(_rpr.LIMIT_RING))
             c.setLineWidth(lw)
             c.circle(self.r + lw / 2, self.height - fs * 0.6, self.r, stroke=1, fill=0)
+            c.restoreState()
+            self.para.drawOn(c, self.off, 0)
+
+    class StampMark(Flowable):
+        """27 Nov 2026 (Q8): no size, nothing drawn; sets the stamp for the page it lands on (a lorry's first)."""
+        def __init__(self, text):
+            Flowable.__init__(self)
+            self.text, self.width, self.height = text, 0, 0
+
+        def wrap(self, aw, ah):
+            return 0, 0
+
+        def draw(self):
+            cur["stamp"] = self.text
+
+    class Diamond(Flowable):
+        """27 Nov 2026 (Q7): a gate time outside the delivery hours with the warning diamond before it, drawn as a
+        shape (the status shape of the 23 Nov look: a diamond in the warning colour), as the limit's ring is."""
+        def __init__(self, para):
+            Flowable.__init__(self)
+            self.para, self.r = para, para.style.fontSize * 0.36
+            self.off = 2 * self.r + para.style.fontSize * 0.4
+
+        def wrap(self, aw, ah):
+            w, h = self.para.wrap(max(aw - self.off, 1), ah)
+            self.width, self.height = w + self.off, h
+            return self.width, h
+
+        def draw(self):
+            c, fs, r = self.canv, self.para.style.fontSize, self.r
+            cy = self.height - fs * 0.62
+            c.saveState()
+            c.setFillColor(colors.HexColor(gate_time.WARN_SHAPE))
+            p = c.beginPath()
+            p.moveTo(r, cy + r)
+            p.lineTo(2 * r, cy)
+            p.lineTo(r, cy - r)
+            p.lineTo(0, cy)
+            p.close()
+            c.drawPath(p, stroke=0, fill=1)
             c.restoreState()
             self.para.drawOn(c, self.off, 0)
 
@@ -1010,10 +1089,26 @@ def build_pdf(data, view, day, yard=None, vehicle=None, lorry=None, sheet=None):
                                  ("LINEBELOW", (0, len(out) - 2), (-1, len(out) - 2), 0.4, rule)]))
         return box
 
+    st_gw = ParagraphStyle("gw", parent=st, textColor=colors.Color(*export.WARN_TEXT_RGB))
+    st_gws = ParagraphStyle("gws", parent=st_gw, fontSize=7, leading=8.5)
+    st_gt = ParagraphStyle("gt", parent=st, textColor=colors.Color(*GREY))
+
+    def leave_cell(b):
+        """27 Nov 2026 (Q7): "Leave / at the gate": the leaving time, then the gate time; outside the delivery hours
+        the time in the warning colour with the diamond and the gate's word under it."""
+        out = [Pp(E(b["about"]))]
+        if b.get("gate_at"):
+            if b.get("gate_word"):
+                out += [Diamond(Pp(f"<b>{E(b['gate_at'])}</b>", st_gw)), Pp(E(b["gate_word"]), st_gws)]
+            else:
+                out.append(Pp(E(b["gate_at"]), st_gt))
+        return out
+
     story = []
     for i, pg in enumerate(S["pages"]):
         if i:
             story.append(PageBreak())
+        story.append(StampMark(pg.get("stamp") or S["stamp"]))
         story.append(Pp(E(pg["head"]), st_big))
         story.append(Pp(f"<b>{E(pg['day_words'])}</b> · {E(pg['line'])}", st_f))
         if pg.get("team"):
@@ -1021,16 +1116,21 @@ def build_pdf(data, view, day, yard=None, vehicle=None, lorry=None, sheet=None):
         if pg.get("gate"):
             story.append(Pp(E(pg["gate"]), st))
         story.append(Spacer(1, 2 * mm))
-        rows = [[Pp("About", st_h), Pp("Trip", st_h), Pp("Load, average", st_h), Pp("Round trip", st_h)]]
+        # 27 Nov 2026 (Q7): "About" became "Leave / at the gate", two times in one cell
+        rows = [[Pp("Leave<br/>at the gate", st_h), Pp("Trip", st_h), Pp("Load, average", st_h), Pp("Round trip", st_h)]]
         for b in pg["rows"]:
             if b["kind"] == "break":
                 rows.append([Pp(b["about"]), Pp(f"<i>{E(b['text'])}</i>", st_g), Pp(""), Pp("")])
             else:
-                rows.append([Pp(b["about"]),
+                sub = " · ".join(x for x in [E(b["material"]) if b.get("material") else "",
+                                             "not confirmed" if b.get("not_confirmed") else ""] if x)
+                if sub and b.get("not_confirmed") and not b.get("material"):
+                    sub = "Not confirmed"
+                rows.append([leave_cell(b),
                              Pp(f"<b>{E(b['route_id'])}</b> {E(b['from'])} → {E(b['to'])}"
-                                + (f"<br/><font size=7 color='#64748B'>{E(b['material'])}</font>" if b.get("material") else "")),
+                                + (f"<br/><font size=7 color='#64748B'>{sub}</font>" if sub else "")),
                              Pp(E(b["load"])), Pp(E(b["round_trip"]))])
-        t = LongTable(rows, colWidths=[14 * mm, usable - 14 * mm - 26 * mm - 20 * mm, 26 * mm, 20 * mm], repeatRows=1)
+        t = LongTable(rows, colWidths=[19 * mm, usable - 19 * mm - 26 * mm - 20 * mm, 26 * mm, 20 * mm], repeatRows=1)
         t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LINEBELOW", (0, 0), (-1, 0), 0.8, colors.Color(*NAVY_RGB)),
                                ("LINEBELOW", (0, 1), (-1, -1), 0.3, colors.Color(0.89, 0.91, 0.94)),
                                ("BACKGROUND", (0, 0), (-1, 0), colors.Color(0.945, 0.961, 0.976)),
@@ -1080,11 +1180,27 @@ def build_xlsx(data, view, day, yard=None, vehicle=None, lorry=None):
     ws.title = "Lorry plan"
     head, fill = Font(bold=True, color="FFFFFF"), PatternFill("solid", fgColor=NAVY)
     tenant = export._tenant_name() or "Wayscope"
-    ws.cell(row=1, column=1, value=f"{tenant} · lorry plan · {_day_words(day)} · {view} · "
-                                   f"{'CONFIRMED' if data.get('week_confirmed') else 'DRAFT, not confirmed'}").font = Font(bold=True, size=13)
+    # 27 Nov 2026 (Q8): the title says the day's own trips ("DRAFT · 57 of 70 trips confirmed"), not the whole week's.
+    # 30 Nov 2026 (Q-P7, John's "Yes, as recommended"): the drivers' sheets' own words (gate_time.stamp, a middle dot,
+    # it was a comma), the stamp in red when it is a draft, the rest of the title as before
+    import gate_time
+    ok, n = gate_time.day_count(blocks)
+    word = gate_time.stamp(ok, n)
+    head_words = f"{tenant} · lorry plan · {_day_words(day)} · {view} · "
+    title_cell = ws.cell(row=1, column=1)
+    title_cell.font = Font(bold=True, size=13)
+    if word == "CONFIRMED":
+        title_cell.value = head_words + word
+    else:
+        from openpyxl.cell.rich_text import CellRichText, TextBlock
+        from openpyxl.cell.text import InlineFont
+        title_cell.value = CellRichText([TextBlock(InlineFont(b=True, sz=13), head_words),
+                                         TextBlock(InlineFont(b=True, sz=13, color="DC2626"), word)])
     ws.cell(row=2, column=1, value=(f"DEMO · {export._demo_notice()}. " if export._demo_notice() else "") + RULE_WORDS + " " + PLANNING_WORDS)
     ws.cell(row=3, column=1, value=f"Made {data['made_at']} by {data['made_by']}" + (f" · {data['team_only']}'s lines only" if data.get("team_only") else ""))
-    cols = ["Yard", "Lorry type", "Lorry", "Order", "About", "Route", "To", "Load", "Unit", "Round trip (min)", "Free (min)"]
+    # 27 Nov 2026 (Q7 / Q8): "About" became "Leave"; "At the gate", "Gate" (gate shut / no deliveries) and "Confirmed"
+    cols = ["Yard", "Lorry type", "Lorry", "Order", "Leave", "At the gate", "Gate", "Route", "To", "Load", "Unit",
+            "Round trip (min)", "Free (min)", "Confirmed"]
     r0 = 5
     for j, c in enumerate(cols, 1):
         x = ws.cell(row=r0, column=j, value=c)
@@ -1097,14 +1213,17 @@ def build_xlsx(data, view, day, yard=None, vehicle=None, lorry=None):
             for b in r["blocks"]:
                 i += 1
                 if b["kind"] == "break":
-                    vals = [short_name(blk["name"]), _veh(blk["vehicle"]), r["n"], None, b["start"], "Break", None, None, None, int(b["minutes"]), None]
+                    vals = [short_name(blk["name"]), _veh(blk["vehicle"]), r["n"], None, b["start"], None, None, "Break", None, None,
+                            None, int(b["minutes"]), None, None]
                 else:
                     k += 1
-                    vals = [short_name(blk["name"]), _veh(blk["vehicle"]), r["n"], k, b["start"], b["route_id"], short_name(b.get("dest_name")),
-                            b.get("qty"), supplier_orders_unit(b.get("unit")), round(b["minutes"], 1), r["free_minutes"] if k == 1 else None]
+                    vals = [short_name(blk["name"]), _veh(blk["vehicle"]), r["n"], k, b["start"], b.get("gate_at"),
+                            b.get("gate_word"), b["route_id"], short_name(b.get("dest_name")), b.get("qty"),
+                            supplier_orders_unit(b.get("unit")), round(b["minutes"], 1), r["free_minutes"] if k == 1 else None,
+                            "yes" if b.get("confirmed") else "no"]
                 for j, v in enumerate(vals, 1):
                     ws.cell(row=i, column=j, value=v)
-    for j, w in enumerate([26, 22, 7, 7, 8, 9, 28, 9, 7, 14, 10], 1):
+    for j, w in enumerate([26, 22, 7, 7, 8, 10, 13, 9, 28, 9, 7, 14, 10, 10], 1):
         ws.column_dimensions[get_column_letter(j)].width = w
     ws.freeze_panes = ws.cell(row=r0 + 1, column=1)
     out = io.BytesIO()
