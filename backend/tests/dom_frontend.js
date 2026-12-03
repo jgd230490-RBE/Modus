@@ -660,7 +660,7 @@ async function simDom(){
   // RE-PINNED 29 Oct 2026 (card 9): ten short columns, one figure a cell — "84 %", "longest 56", the bottleneck time; no inputs in the row
   ok("SIM DOM: Harborough's row carries the server's figures: 101 arrivals, 84 %, the bottleneck, 12 waiting at 12:38, 1776 minutes lost, longest 56; read-only",
      !!hb && hb.textContent.includes("101") && hb.textContent.includes("84 %") && hb.textContent.includes(`bottleneck ${hm(g7.bottleneck_at)}`) && hb.textContent.includes("at 12:38")
-     && hb.textContent.includes("1776") && hb.textContent.includes("longest 56") && !hb.querySelector("input") && hb.querySelectorAll("td").length === 10, hb && hb.textContent);
+     && hb.textContent.includes("1,776") /* NARROWED 2 Dec 2026 (L4 T40 finding 7): minutes lost through grp */ && hb.textContent.includes("longest 56") && !hb.querySelector("input") && hb.querySelectorAll("td").length === 10, hb && hb.textContent);
   ok("SIM DOM: the timeline marks Harborough's bottleneck in words", (m.el.querySelector('[data-sim-tl-gate="G007"]') || {}).textContent && m.el.querySelector('[data-sim-tl-gate="G007"]').textContent.includes("bottleneck from"));
   await settle(350);
   ok("SIM DOM: with the day on screen nothing is read again (one read)", simCalls().length === 1, JSON.stringify(simCalls()));
