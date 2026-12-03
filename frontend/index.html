@@ -19544,9 +19544,10 @@ function RouteAnalysis({ routeId, active, onFocus, onShow, onPromote, promoting,
   // 3 Dec 2026 (L4 T21 · 4, John's "Yes, as recommended" to G3's card): All figures keeps the number rules. Every hour
   // figure in a row at two decimals (the cycle came as the server's 2.355 beside 2.42); "†" only on a route with a linked
   // haul road (an access road timed at its speed set it on nearly every route, beside "haul roads: None"); "‡" keyed
-  // from the parts the server adds (gate check-in, gate to face)
+  // from the parts the server adds (gate check-in, gate to face). The haul road is the ROW's own (haul_zones, the
+  // zones its two legs were timed through), never the organisation's list of haul roads (haulRoads)
   const figHr = (v) => (v == null || isNaN(+v)) ? "—" : `${(Math.round(+v * 100 + 1e-6) / 100).toFixed(2)}\u00a0h`;
-  const haulMark = (r) => !!(r && r.haul_speed_applied && (haulRoads || []).length);
+  const haulMark = (r) => !!(r && r.haul_speed_applied && (r.haul_zones || []).length);
   const figGate = (r) => { const tp = (r && r.turnaround_parts) || {}; return !!(tp.safety_minutes || tp.internal_travel_minutes); };
   const gateKey = (() => {
     const rows = (data && data.rows) || [];
