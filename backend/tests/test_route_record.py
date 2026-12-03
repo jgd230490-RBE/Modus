@@ -316,7 +316,7 @@ if route_record:
                "'Small aggregate', ?, 'Approved', 'IPT1')", (T, NOV27, ART))
     route_choice.use_busy("R5", 2, "16:00", "19:00", who="Pat")
     got = rows_of("R5")
-    ok("⭐ Q1b: Use on a busy-hours road writes ONE row: kind busy, every lorry type that has the road (the tipper; the "
+    ok("⭐ Q1b: Use on a peak-hour road writes ONE row: kind busy, every lorry type that has the road (the tipper; the "
        "flatbed has no Alt 2), both legs, the band",
        len(got) == 1 and got[0]["kind"] == "busy" and got[0]["vehicle_profile"] is None
        and set(got[0]["figures"]) == {ART} and got[0]["legs"] == ["loaded", "return"]
@@ -335,12 +335,12 @@ if route_record:
     got = rows_of("R5")
     ok("⭐ Q8: Stop ends the row 'stopped'", len(got) == 1 and got[0]["status"] == "ended" and got[0]["ended_why"] == "stopped")
     route_choice.use_busy("R5", 2, "16:00", "19:00", who="Pat")
-    ok("⭐ a busy-hours road used again starts a NEW row", len([r for r in rows_of("R5") if r["status"] == "in_use"]) == 1
+    ok("⭐ a peak-hour road used again starts a NEW row", len([r for r in rows_of("R5") if r["status"] == "in_use"]) == 1
        and len(rows_of("R5")) == 2)
     put("R5", "loaded", 2, FAR, 9.0, 0.24)          # a re-route changes the busy-hours road
     route_choice.refresh_zones()
     got = [r for r in rows_of("R5") if r["status"] == "ended" and r["ended_why"] == "road_changed"]
-    ok("⭐ Q8: a busy-hours road paused by a re-route ends its row 'road_changed'", len(got) == 1
+    ok("⭐ Q8: a peak-hour road paused by a re-route ends its row 'road_changed'", len(got) == 1
        and not [r for r in rows_of("R5") if r["status"] == "in_use"], str([(r["status"], r.get("ended_why")) for r in rows_of("R5")]))
 
 # =========================================================================== #
@@ -460,7 +460,7 @@ ok("⭐ the three 'i' boxes, each 30 words or fewer, and the guide links",
    and '<h2 id="t1-route-choices-record">' in read("frontend/help/technical/index.html"))
 ok("⭐ the fold's own words as agreed (title, empty, the diversions line, Planned / So far, no loads yet)",
    all(s in fold for s in ("Route choices: what each saved or added", "No route choice yet.",
-                           "A choice made on Routes is kept here: another main route, or a road for the busy hours.",
+                           "A choice made on Routes is kept here: another main route, or a road for the peak hours.",
                            "on a dated diversion: a closure, not a choice, so not counted here.", "No loads recorded yet",
                            "A lorry passes, planned:", "Planned, not measured", "Fair cost (model)")))
 

@@ -51,9 +51,9 @@ const codeCell = routesTable.slice(routesTable.indexOf("data-route-open={r.id}")
 ok("⭐ 23: the code cell is only as wide as the code (width 1%, never wrapping, set inline: the Tailwind class is not defined here) and holds the code button alone",
    // NARROWED 10 Nov 2026 (wave 4, card 5): + tc-lead, the tablet card's top line
    /<td className="px-3 py-2 font-medium text-slate-800 tc-lead" style=\{\{ width: "1%", whiteSpace: "nowrap" \}\}>/.test(codeCell)
-   && !/gate blocked|Part return|Busy hours|Diverted|haul ×/.test(codeCell.slice(codeCell.indexOf("data-route-open"))));
+   && !/gate blocked|Part return|Peak hours|Diverted|haul ×/.test(codeCell.slice(codeCell.indexOf("data-route-open"))));
 const fromTo = routesTable.slice(routesTable.indexOf("data-route-notes={r.id}") - 330, routesTable.indexOf("data-route-near-cell={r.id}"));
-ok("⭐ 23: From → to takes the room on one line, and the five status chips (gate blocked, holding area, busy hours, return, diverted, haul) sit UNDER it",
+ok("⭐ 23: From → to takes the room on one line, and the five status chips (gate blocked, holding area, peak hours, return, diverted, haul) sit UNDER it",
    /style=\{\{ minWidth: 220 \}\}/.test(fromTo) && fromTo.includes("{r.origin} → {r.dest}")
    && fromTo.indexOf("{r.origin} → {r.dest}") < fromTo.indexOf("data-route-notes={r.id}")
    && ["gate blocked", "data-route-holding", "data-route-busy", "data-route-return", "data-route-diverted", "haul ×"].every(k => fromTo.includes(k)));

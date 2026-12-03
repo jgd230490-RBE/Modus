@@ -43,9 +43,9 @@ ok("⭐ SRC Q2: the press is ONE request with every leg it moves, and its reply'
    html.includes('legs: legs.join(",") });') && !html.includes("for(const lg of (card ? card.legs")
    && html.includes("setPromoted({ route: rid, text: said, best: j.best || null });")
    && /promoted=\{promoted\}/.test(html) && (html.match(/promoted=\{promoted\}/g) || []).length === 2);
-ok("⭐ SRC Q6: the busy-hours line no longer says 'Make primary may suit better' (on R013 it advised Alt 2 under a card naming Alt 1)",
+ok("⭐ SRC Q6: the peak-hour line no longer says 'Make primary may suit better' (on R013 it advised Alt 2 under a card naming Alt 1)",
    !html.includes("Make primary may suit better.</span>") && !html.includes("{o.better_all_day && <span"));
-ok("⭐ SRC finding 8: the record's Loads cell reads 'N planned', one form for a busy-hours road ('35 of 212 planned')",
+ok("⭐ SRC finding 8: the record's Loads cell reads 'N planned', one form for a peak-hour road ('35 of 212 planned')",
    html.includes('data-rc-loads="1">{r.kind === "busy" ? `${grp(Math.round(p.trips))} of ${grp(Math.round(p.of))}` : grp(Math.round(p.trips))} planned</td>'));
 ok("⭐ SRC Q7: the record's trip minutes are the rule's halves (min_half), its own rounding to the nearest half",
    html.includes('k === "min" && f.min_half != null ? f.min_half : f[k]'));

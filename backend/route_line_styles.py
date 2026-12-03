@@ -220,7 +220,7 @@ ROLES = {
     },
     # ---- the ways round ------------------------------------------------------------------------------------------
     "peak_hours_road": {
-        "what": "A route's busy-hours road",
+        "what": "A route's peak-hour road",
         # 28 Nov 2026 (S1): drawn as a line IN USE, on the road, in the band of its route's count (Off: the route blue),
         # a bar across each end (Q12), ONE plate "Lorries <from> to <to> only" (always when plate_max or fewer are on
         # screen, else for the picked route only: Q3)
@@ -232,7 +232,7 @@ ROLES = {
         # no glow, no app token
         "simulation_map": {"color": "#7B7E85", "color_dark": "#8A8D93", "width": 2.6, "on_opacity": 1, "main_faded_opacity": 0.25,
                            "main_width": 2, "key_width": 3},
-        "plan": {"color": "#3A3C41", "width": 1.2, "casing": "#ffffff", "casing_extra": 1.4, "key": "Busy-hours road"},
+        "plan": {"color": "#3A3C41", "width": 1.2, "casing": "#ffffff", "casing_extra": 1.4, "key": "Peak-hour road"},
         "route_analysis": {"color": "#3A3C41", "width": 2.2, "offset": -7.0, "width_back": 1.8, "offset_back": -4.2},
     },
     "usual_road": {
@@ -321,7 +321,7 @@ KNOWN_ODDITIES = [
     "on the public map the alternative and the quiet route share #A9ABB0; on Data → Routes the alternative and the empty leg share #8E9197",
     "the loaded leg is ink on the screens and dark blue on paper (John, 26 Nov: \"Go with blue\" for paper)",
     "the bulletin's casing is ink (#1F2024) where the public map's is white",
-    "the Simulation's haul road reads an app token (--chart-4) with a fallback (its busy-hours road no longer does, 28 Nov 2026)",
+    "the Simulation's haul road reads an app token (--chart-4) with a fallback (its peak-hour road no longer does, 28 Nov 2026)",
     "the Routes map's picked line is sign blue, the public map's picked line ink",
     "on Data → Routes the line in use is made 3.2 px wide, then set to the tab's leg width (3 on Routes) once drawn",
     "since 28 Nov 2026 (S3) the small app maps draw the route blue and the one grey while the Routes and public maps keep ink until S1 / S2",
