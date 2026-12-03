@@ -148,7 +148,7 @@ ok("⭐ 5: Routes, Zones and Locations are cards at 768–1024, each cell labell
    && ["Near the route", "Out min", "Back min", "Vehicles", "Kind", "Routing", "From", "To", "Used by", "Type", "Role", "Supplies", "Receives", "Coordinates", "Gate", "Routes"].every(l => dm.includes(`data-label="${l}"`)));
 ok("...a route's code and From → to lead the card (its ▶ top left), a zone's State top right, an admin's Route / ⋯ at the foot",
    dm.includes('className="px-3 py-2 font-medium text-slate-800 tc-lead"') && dm.includes('<td className="px-3 py-2 tc-lead tc-span3" style={{ minWidth: 220 }}>')
-   && dm.includes('<td className="px-2 py-2 tc-tri">') && dm.includes('<td className="px-3 py-2 text-xs rd-status">')
+   && dm.includes('<td className="px-2 py-2 tc-tri">') && dm.includes('<td className="px-3 py-2 text-xs rd-status" data-zone-state={z.id}>') /* NARROWED 3 Dec 2026 (L4 G8 T65, card 64c; John's yes to l4-g8's five answers): + its data mark */
    && dm.includes('<td className="px-3 py-2 text-right whitespace-nowrap rd-actions tc-late">') && dm.includes('<td className="px-3 py-2 text-right rd-actions" onClick={e => e.stopPropagation()}>'));
 ok("⭐ 5: the map keeps the full width at 768–1024: map | panel side by side only above 1024 px, no gap at a zoomed 1024.2 (was Tailwind's lg, 1024), the panel's height free there",
    dm.includes('"grid dm-grid gap-4"') && dm.includes('"dm-map card overflow-hidden"') && !dm.includes("lg:grid-cols-3 gap-4") && !dm.includes("lg:col-span-2 card")

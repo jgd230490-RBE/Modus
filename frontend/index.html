@@ -2354,6 +2354,8 @@ const INFO = {
   "submit.siblings": { title: "Other lines on this route", text: "Different disciplines can share a route. Check that the same loads are not entered twice.", guide: "ug-submit-siblings" },
   // 16 Nov 2026 (step 1b, John's yes to the third draft): the best option card on Data -> Routes
   // 24 Nov 2026 (the Routes page rethink, Q9): "Route options" (it read "Best option"); Q8: no "ahead" or "behind"
+  // 3 Dec 2026 (L4 G8 T65, card 64a): the Locations key's basemap tip, in an "i" (it was a line under the key)
+  "locations.basemap": { title: "Basemap", text: "Switch the basemap to an aerial or satellite view to see routes sit exactly on the roads." },
   "routes.best": { title: "Route options", text: "Each option is compared with the route in use. One is suggested only when clearly better on one measure and worse on none.", guide: "ug-best-option" },
   "routes.legs": { title: "Legs of a route", text: "A route is a loaded leg out and an empty leg back. Open a row for its cycle figures.", guide: "ug-routes-legs" },
   "cfg.veh.english": { title: "English name", text: "The name every screen shows for this vehicle.", guide: "ug-config-vehicles" },
@@ -18110,6 +18112,8 @@ const MAP_H = "62vh";     // map height — the right-hand column matches it and
 // this object.
 const NODE_COLORS = { "Holding area": "#1D4ED8", "Quarry": "#C6841D", "Port": "#2563EB", "Compound": "#059669",
                       "Site": "#6D28D9", "Railhead": "#0F766E", "Stockpile": "#78350F" };
+// 3 Dec 2026 (L4 G8 T65, card 64a): any other kind of place: the map's fallback dot, now keyed as "Other"
+const NODE_OTHER = "#64748B";
 
 // Phase 3 zones. The colour carries the only distinction that matters at a glance:
 // red means the router is steered away from this area, grey means it is drawn for
@@ -18224,7 +18228,7 @@ const EMPHASIS = {
 function nodeExpr(){
   const e = ["match", ["get", "loc_type"]];
   Object.entries(NODE_COLORS).forEach(([k, v]) => { e.push(k, v); });
-  e.push("#64748B");
+  e.push(NODE_OTHER);
   return e;
 }
 
@@ -21647,6 +21651,18 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
   const todayISO = () => new Date().toISOString().slice(0, 10);
 
   // a zone is in force if it is active and today falls inside its (open-ended) window
+  // 3 Dec 2026 (L4 G8 T65, card 64c; John's yes to l4-g8's five answers): a zone's state for the Zones table, a shape and a word.
+  // Off: the ring ("Inactive", "Planned, from <date>", "Ended <date>"); in force: the diamond for a zone routes avoid, the dot
+  // "Open" for a haul road routes go through, the dot "In force" for the rest
+  const zoneState = (z) => {
+    const t = todayISO();
+    if(!z || !z.active) return { tone: "none", word: "Inactive" };
+    if(z.starts_on && t < z.starts_on) return { tone: "none", word: `Planned, from ${dayWords(z.starts_on)}` };
+    if(z.ends_on && t > z.ends_on) return { tone: "none", word: `Ended ${dayWords(z.ends_on)}` };
+    if(z.kind === HAUL_KIND) return z.affects_routing && !z.location_id ? { tone: "ok", word: "Open" } : { tone: "ok", word: "In force" };
+    if(z.kind !== LIMIT_KIND && z.affects_routing) return { tone: "warn", word: "In force" };
+    return { tone: "ok", word: "In force" };
+  };
   const zoneInForce = (z) => {
     if(!z || !z.active) return false;
     const t = todayISO();
@@ -23146,12 +23162,26 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
           )}
 
           {/* 10 Nov 2026 (UI critique 17): nothing is drawn on a new deployment, so no key for it */}
-          {(locs.length > 0 || (status || []).length > 0 || zoneList.length > 0) && (
-          <div className="card p-4">
-            <div className="text-sm font-semibold text-slate-700 mb-2">Legend</div>
+          {/* 3 Dec 2026 (L4 G8 T65, cards 64a and 64c; John's yes to l4-g8's answers 1 and 5): a key keys what is drawn on its
+              page. Zones: the zone kinds only (the map's own colours, unchanged); Locations: "Key", the place kinds and "Other", then
+              the lines, the basemap tip in an "i"; Routes: the Legend as it was */}
+          {onZones && zoneList.length > 0 && (
+          <div className="card p-4" data-zone-key="1">
+            <div className="text-sm font-semibold text-slate-700 mb-2">Key</div>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
-              {Object.entries(NODE_COLORS).map(([k, v]) => (
-                <span key={k} className="inline-flex items-center gap-1.5">
+              <span className="inline-flex items-center gap-1.5" data-zone-key-row="haul"><span style={{ background: ZONE_HAUL, width: 14, height: 3, borderRadius: 2, display: "inline-block" }} />Haul road</span>
+              <span className="inline-flex items-center gap-1.5" data-zone-key-row="avoid"><span style={{ background: "rgba(220,38,38,.22)", border: `2px solid ${ZONE_ROUTING}`, width: 14, height: 10, borderRadius: 3, display: "inline-block" }} />Routes avoid it</span>
+              <span className="inline-flex items-center gap-1.5" data-zone-key-row="advisory"><span style={{ background: "rgba(100,116,139,.22)", border: `2px solid ${ZONE_ADVISORY}`, width: 14, height: 10, borderRadius: 3, display: "inline-block" }} />Advisory</span>
+              <span className="inline-flex items-center gap-1.5" data-zone-key-row="dates"><span style={{ border: `2px dashed ${ZONE_ADVISORY}`, width: 14, height: 10, borderRadius: 3, display: "inline-block" }} />Dashed: outside its dates</span>
+            </div>
+          </div>
+          )}
+          {!onZones && (locs.length > 0 || (status || []).length > 0 || zoneList.length > 0) && (
+          <div className="card p-4" data-map-key={onLoc ? "locations" : "routes"}>
+            <div className="text-sm font-semibold text-slate-700 mb-2">{onLoc ? "Key" : "Legend"}</div>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+              {Object.entries(onLoc ? { ...NODE_COLORS, Other: NODE_OTHER } : NODE_COLORS).map(([k, v]) => (
+                <span key={k} className="inline-flex items-center gap-1.5" data-loc-key-other={k === "Other" ? "1" : undefined}>
                   <span style={{ background: v, width: 10, height: 10, borderRadius: 999, display: "inline-block" }} />{k}
                 </span>
               ))}
@@ -23177,10 +23207,11 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
                   backgroundImage: `repeating-linear-gradient(to right, ${FAILED_COLOR} 0 4px, transparent 4px 7px)` }} />No route found
               </span>
             </div>
-            <p className="text-[13px] text-slate-400 mt-1">
+            {onLoc ? <p className="text-[13px] text-slate-500 mt-1" data-loc-key-tip="1">Basemap<InfoTip id="locations.basemap" /></p>
+            : <><p className="text-[13px] text-slate-400 mt-1">
               Green dot: both legs. <span className="font-semibold">Amber diamond ↦</span>: out only.<InfoTip id="routes.legs" />
             </p>
-            <p className="text-[13px] text-slate-400 mt-1">Tip: switch the basemap to {String(TENANT.country || "").toUpperCase() === "GB" ? "Aerial" : String(TENANT.country || "").toUpperCase() === "EE" ? "Satellite or Estonia aerial photo" : "Satellite"} to see routes sit exactly on the roads.</p>
+            <p className="text-[13px] text-slate-400 mt-1">Tip: switch the basemap to {String(TENANT.country || "").toUpperCase() === "GB" ? "Aerial" : String(TENANT.country || "").toUpperCase() === "EE" ? "Satellite or Estonia aerial photo" : "Satellite"} to see routes sit exactly on the roads.</p></>}
           </div>
           )}
         </div>
@@ -23526,7 +23557,7 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
                 const force = zoneInForce(z);
                 return (
                   <tr key={z.id} onClick={() => editZone(z)}
-                      className={"cursor-pointer hover:bg-slate-50 " + (zoneSel === z.id ? "bg-slate-50" : "")}>
+                      className={"cursor-pointer " + (zoneSel === z.id ? "row-pick" : "hover:bg-slate-50")}>
                     <td className="px-3 py-2 font-medium rd-primary">
                       <button type="button" className="row-open" data-zone-open={z.id} aria-label={canEdit ? `Edit ${z.name}` : `Show ${z.name} on the map`}
                         aria-current={zoneSel === z.id ? "true" : undefined}
@@ -23534,60 +23565,48 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
                       {zoneFrom[z.id] && <span className="block text-xs font-normal text-slate-500" data-zone-from-layout={z.id}>From the {zoneFrom[z.id].site} site layout</span>}
                     </td>
                     <td className="px-3 py-2 text-slate-500" data-label="Kind">{(ZONE_KINDS.find(k => k[0] === z.kind) || [null, z.kind])[1]}</td>
-                    <td className="px-3 py-2" data-label="Routing">
-                      {/* 22 Oct 2026 (UI fix 6, card 6): "Routed through" on a solid var(--haul-soft) in var(--haul-text); the user's extra: "Avoided" is
-                          #B91C1C on its pink (5.53:1, was #DC2626 at 4.13:1), a fixed pair in every look */}
-                      {z.kind === HAUL_KIND
-                        ? (z.location_id
-                           /* 28 Oct 2026 (simulation v2): a road inside a site is never routed through */
-                           ? <span className="tg text-xs font-semibold px-2 py-0.5 rounded whitespace-nowrap" data-zone-inside={z.id}
-                               style={{ background: "var(--haul-soft)", color: "var(--haul-text)" }}
-                               title="A road inside a site: never routed through; the Simulation drives it between the gates, the areas and the wheel wash.">
-                               Inside a site{z.speed_kph ? ` @ ${Math.round(speed(z.speed_kph))} ${SPD()}` : ""}
-                             </span>
-                           : z.affects_routing
-                           ? <span className="tg text-xs font-semibold px-2 py-0.5 rounded whitespace-nowrap"
-                               style={{ background: "var(--haul-soft)", color: "var(--haul-text)" }}
-                               title="Routes attached to this road are sent through it.">
-                               Routed through{z.speed_kph ? ` @ ${Math.round(speed(z.speed_kph))} ${SPD()}` : ""}
-                             </span>
-                           : <span className="tg text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600" title="Drawn but not open to traffic">Not open</span>)
-                        : z.kind === LIMIT_KIND
-                        /* 9 Nov 2026 (2.1-1): a traffic limit never routes; its cell is the limit */
-                        ? <span className="tg text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700 whitespace-nowrap" data-zone-limit-chip={z.id}>{limitChip(z.limit) || "Limit"}</span>
-                        : z.affects_routing
-                        ? <span className="tg tg-ns text-xs font-semibold px-2 py-0.5 rounded" style={{ color: "var(--bad-text)" }}>Avoided</span>
-                        : <span className="tg text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600">Advisory</span>}
+                    <td className="px-3 py-2 text-slate-700" data-label="Routing" data-zone-routing={z.id}>
+                      {/* 3 Dec 2026 (L4 G8 T65, card 64c, Q-G8i; bends 22 Oct UI fix 6 card 6): routing in plain words in the text colour,
+                          no chip, no haul brown, no red; a zone that diverts routes says so as a sign-blue link that picks it and opens its diversions */}
+                      {(() => {
+                        const sp = z.speed_kph ? ` · ${Math.round(speed(z.speed_kph))} ${SPD()}` : "";
+                        const nDiv = z.kind !== HAUL_KIND && z.kind !== LIMIT_KIND && zoneDiv[z.id] ? (zoneDiv[z.id].routes || []).length : 0;
+                        if(z.kind === HAUL_KIND) return z.location_id
+                          ? <span data-zone-inside={z.id} title="A road inside a site: never routed through; the Simulation drives it between the gates, the areas and the wheel wash.">Inside a site{sp}</span>
+                          : z.affects_routing ? <span title="Routes attached to this road are sent through it.">Routes go through it{sp}</span>
+                          : <span title="Drawn but not open to traffic">Not open</span>;
+                        if(z.kind === LIMIT_KIND) return <span data-zone-limit-chip={z.id}>{limitChip(z.limit) || "Limit"}</span>;
+                        if(!z.affects_routing) return <span>Advisory</span>;
+                        return <span>Routes avoid it{nDiv > 0 && <> · <button type="button" className="link-btn text-[13px]"
+                          onClick={(e) => { e.stopPropagation(); setZoneSel(z.id); setDivZone(z.id); }} data-zone-div={z.id}>diverts {nDiv} route{nDiv === 1 ? "" : "s"}</button></>}</span>;
+                      })()}
                     </td>
                     <td className="px-3 py-2 text-slate-500" style={{ whiteSpace: "nowrap" }} data-label="From" data-zone-from={z.id}>{dayWords(z.starts_on) || "—"}</td>
                     <td className="px-3 py-2 text-slate-500" style={{ whiteSpace: "nowrap" }} data-label="To" data-zone-to={z.id}>{dayWords(z.ends_on) || "—"}</td>
-                    <td className="px-3 py-2 text-xs rd-status">
-                      {!z.active ? <span className="text-slate-400">Inactive</span>
-                        : force ? <span className="font-semibold" style={{ color: "var(--ok-text)" }}>In force</span>
-                        : <span className="text-slate-400">Out of window</span>}
+                    <td className="px-3 py-2 text-xs rd-status" data-zone-state={z.id}>
+                      {/* 3 Dec 2026 (L4 G8 T65, card 64c): the state as a shape and a word (it was colour alone) */}
+                      {(() => { const st = zoneState(z); return <RowStatus tone={st.tone} word={st.word} />; })()}
                     </td>
                     <td className="px-3 py-2 text-xs" data-label="Used by">
-                      {/* 22 Oct 2026 (UI fix 6, card 6): "no routes" reads var(--haul-text) */}
+                      {/* 3 Dec 2026 (L4 G8 T65, card 64c): "no routes" is a plain caption (it read var(--haul-text), 22 Oct UI fix 6) */}
                       {/* 28 Oct 2026 (task 0c): a dated routing zone says what it diverts, and what it cannot */}
                       {z.kind === LIMIT_KIND
                         /* 9 Nov 2026 (2.1-1): the routes that pass through it this month, from the traffic limits read */
                         ? (limitUse[z.id] && limitUse[z.id].length
                            ? <span className="text-slate-600" data-zone-limit-use={z.id} title={limitUse[z.id].join(", ")}>{limitUse[z.id].length} route{limitUse[z.id].length === 1 ? "" : "s"} this month</span>
                            : <span className="text-slate-500">—</span>)
-                        : z.kind !== HAUL_KIND && zoneDiv[z.id] && ((zoneDiv[z.id].routes || []).length
-                        || (zoneDiv[z.id].needs_route || []).length || (zoneDiv[z.id].no_way_round || []).length)
-                        ? <button type="button" className="row-open text-left" onClick={(e) => { e.stopPropagation(); setDivZone(z.id); }}
-                            data-zone-div={z.id}>   {/* named by its own words (axe label-content-name-mismatch, 28 Oct audit) */}
-                            {(zoneDiv[z.id].routes || []).length > 0 && <span className="text-slate-600 block">
-                              Diverts {zoneDiv[z.id].routes.length} route{zoneDiv[z.id].routes.length === 1 ? "" : "s"}</span>}
-                            {((zoneDiv[z.id].needs_route || []).length + (zoneDiv[z.id].no_way_round || []).length) > 0 &&
-                              <span className="block" style={{ color: "var(--bad-text)" }}>
-                                {(() => { const n = (zoneDiv[z.id].needs_route || []).length + (zoneDiv[z.id].no_way_round || []).length; return `${n} route${n === 1 ? "" : "s"}`; })()}: no way round</span>}
+                        : z.kind !== HAUL_KIND && zoneDiv[z.id] && ((zoneDiv[z.id].needs_route || []).length + (zoneDiv[z.id].no_way_round || []).length) > 0
+                        /* 3 Dec 2026 (L4 G8 T65, card 64c): "diverts N routes" is the Routing cell's link; what has no way round keeps
+                           its square and word here, and still opens the diversions */
+                        ? <button type="button" className="row-open text-left" onClick={(e) => { e.stopPropagation(); setZoneSel(z.id); setDivZone(z.id); }}
+                            data-zone-noway={z.id}>
+                            {(() => { const n = (zoneDiv[z.id].needs_route || []).length + (zoneDiv[z.id].no_way_round || []).length;
+                              return <RowStatus tone="bad" word={`${n} route${n === 1 ? "" : "s"}: no way round`} />; })()}
                           </button>
                         : z.kind !== HAUL_KIND ? <span className="text-slate-500">—</span>
                         : haulUse[z.id]
                         ? <span className="text-slate-600" style={{ whiteSpace: "nowrap" }}>{haulUse[z.id]} route{haulUse[z.id] === 1 ? "" : "s"}</span>
-                        : <span style={{ color: "var(--haul-text)" }}
+                        : <span className="text-slate-500"
                             title="Drawn, but on no route — so it changes nothing. Attach it by expanding a route on the Routes tab.">
                             no routes
                           </span>}

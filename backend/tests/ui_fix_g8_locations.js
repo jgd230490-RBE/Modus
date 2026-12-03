@@ -66,6 +66,33 @@ ok("⭐ 64d: a failed place is ONE sentence with the diamond on a margin line (w
    html.includes('setWarn("The drawing was not placed. Try again, or bring in the file again.")') && !html.includes('errSay("Not placed.", e)')
    && html.includes('className="note-line warn-line text-[13px] mt-1.5" role="status" data-layout-warn="1"'));
 
+// ---- 64c: the Zones table (John's yes to l4-g8's answers 2 to 4) ----
+ok("⭐ 64c: the picked zone row is the same 6 % sign-blue tint (row-pick), not bg-slate-50",
+   html.includes('(zoneSel === z.id ? "row-pick" : "hover:bg-slate-50")') && !html.includes('(zoneSel === z.id ? "bg-slate-50" : "")'));
+ok("⭐ 64c: a zone's State is the status part, a shape and a word (it was a coloured word alone)",
+   html.includes("const zoneState = (z) => {") && html.includes("{(() => { const st = zoneState(z); return <RowStatus tone={st.tone} word={st.word} />; })()}")
+   && !html.includes('style={{ color: "var(--ok-text)" }}>In force</span>') && !html.includes('<span className="text-slate-400">Out of window</span>'));
+ok("64c: off is the ring (Inactive, Planned from, Ended); a routing zone in force the diamond; a haul road routes go through 'Open'",
+   html.includes('return { tone: "none", word: "Inactive" };') && html.includes('word: `Planned, from ${dayWords(z.starts_on)}`')
+   && html.includes('word: `Ended ${dayWords(z.ends_on)}`') && html.includes('if(z.kind !== LIMIT_KIND && z.affects_routing) return { tone: "warn", word: "In force" };')
+   && html.includes('{ tone: "ok", word: "Open" }'));
+ok("⭐ 64c: Routing is plain words in the text colour, no chip, no haul brown, no red",
+   html.includes('data-label="Routing" data-zone-routing={z.id}') && html.includes(">Inside a site{sp}</span>") && html.includes(">Routes go through it{sp}</span>")
+   && html.includes("return <span>Advisory</span>;") && !html.includes('>Avoided</span>') && !html.includes('bg-slate-100 text-slate-600">Advisory'));
+ok("⭐ 64c: 'diverts N routes' is a sign-blue link in Routing that picks the zone and opens its diversions",
+   html.includes('<button type="button" className="link-btn text-[13px]"\n                          onClick={(e) => { e.stopPropagation(); setZoneSel(z.id); setDivZone(z.id); }} data-zone-div={z.id}>diverts {nDiv} route{nDiv === 1 ? "" : "s"}</button>'));
+ok("⭐ 64c: 'no way round' stays in Used by with its square and word; 'no routes' a plain caption",
+   html.includes('<RowStatus tone="bad" word={`${n} route${n === 1 ? "" : "s"}: no way round`} />') && html.includes("data-zone-noway={z.id}>")
+   && !html.includes('<span style={{ color: "var(--haul-text)" }}\n                            title="Drawn, but on no route'));
+// ---- the keys (answers 1 and 5) ----
+ok("⭐ key: Zones has its own Key of the zone kinds only (haul road, routes avoid it, advisory, dashed outside its dates)",
+   html.includes('{onZones && zoneList.length > 0 && (\n          <div className="card p-4" data-zone-key="1">')
+   && ["haul", "avoid", "advisory", "dates"].every(k => html.includes(`data-zone-key-row="${k}"`)) && html.includes(">Dashed: outside its dates</span>"));
+ok("⭐ key: Locations' card is 'Key' with an 'Other' dot (the map's fallback colour), the basemap tip in an 'i'; Routes keeps 'Legend'",
+   html.includes('data-map-key={onLoc ? "locations" : "routes"}') && html.includes('{onLoc ? "Key" : "Legend"}')
+   && html.includes('const NODE_OTHER = "#64748B";') && html.includes("e.push(NODE_OTHER);") && html.includes("Object.entries(onLoc ? { ...NODE_COLORS, Other: NODE_OTHER } : NODE_COLORS)") && html.includes('data-loc-key-other={k === "Other" ? "1" : undefined}')
+   && html.includes('data-loc-key-tip="1">Basemap<InfoTip id="locations.basemap" /></p>') && html.includes('"locations.basemap": { title: "Basemap",'));
+
 // ---- behaviour: the outline and the split ----
 const w = {};
 try { new Function("w", fn("wsHull") + fn("wsInRing") + fn("haulOutside") + "w.wsHull = wsHull; w.wsInRing = wsInRing; w.haulOutside = haulOutside;")(w); } catch (e) { ok("the three functions load", false, String(e)); }

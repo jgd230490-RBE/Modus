@@ -109,7 +109,9 @@ ok("17: the empty Locations and Zones rows say who adds the first one (a reader)
    && code.includes('{canEdit ? "No zones yet. Draw a closure for routes to avoid, a works area, or a temporary haul road." : "No zones yet. An admin draws them."}')
    && code.includes('data-zones-empty="1"><td colSpan="8"'));
 ok("17: nothing is drawn on a new deployment, so the key (Legend) is not either: it waits for a location, a route or a zone",
-   /\{\(locs\.length > 0 \|\| \(status \|\| \[\]\)\.length > 0 \|\| zoneList\.length > 0\) && \(\s*<div className="card p-4">\s*<div className="text-sm font-semibold text-slate-700 mb-2">Legend<\/div>/.test(code));
+   // NARROWED 3 Dec 2026 (L4 G8 T65, card 64c; John's yes to l4-g8's five answers): the card is Locations' "Key" or Routes' "Legend" (Zones has its own key, also only once a zone exists)
+   /\{!onZones && \(locs\.length > 0 \|\| \(status \|\| \[\]\)\.length > 0 \|\| zoneList\.length > 0\) && \(\s*<div className="card p-4" data-map-key=\{onLoc \? "locations" : "routes"\}>\s*<div className="text-sm font-semibold text-slate-700 mb-2">\{onLoc \? "Key" : "Legend"\}<\/div>/.test(code)
+   && code.includes("{onZones && zoneList.length > 0 && ("));
 
 // ---------------------------------------------------------------- the Locations card for a reader (mockup of 10 Nov)
 const readCard = slice("{!form && readLoc && (", "{form && (");
