@@ -4818,10 +4818,13 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
   ok("UI FIX 9: the three row clicks are kept for a mouse (locateNode, selectRoute, editZone on the <tr>)",
      dm.includes("<tr key={l.id} onClick={() => locateNode(l.id)}") && dm.includes("<tr onClick={() => selectRoute(r.id)}") && dm.includes("<tr key={z.id} onClick={() => editZone(z)}"));
   ok("UI FIX 9: the open row's button says so (aria-current) in all three tables",
-     dm.includes('aria-current={(form && form.id === l.id) ? "true" : undefined}') && dm.includes('aria-current={selected === r.id ? "true" : undefined}')
+     // NARROWED 3 Dec 2026 (L4 G8 T65, card 64a): Locations' picked row is locPicked (an admin's open row OR a reader's pick)
+     dm.includes('aria-current={locPicked(l.id) ? "true" : undefined}') && dm.includes("const locPicked = (id) => !!((form && form.id === id) || (!form && readLoc && readLoc.id === id));")
+     && dm.includes('aria-current={selected === r.id ? "true" : undefined}')
      && dm.includes('aria-current={zoneSel === z.id ? "true" : undefined}'));
   ok("UI FIX 9: both editor headings take the focus (ref + tabIndex -1 + ed-head); the zones panel's only while a zone is open",
-     dm.includes('<div ref={locHeadRef} tabIndex={-1} className="ed-head ') && dm.includes('<div ref={zoneHeadRef} tabIndex={zoneForm ? -1 : undefined} className="ed-head '));
+     // NARROWED 3 Dec 2026 (L4 G8 T65, cards 64a, 64b): the Locations panel's own head is the editor's heading while a form is open
+     dm.includes('<div ref={form ? locHeadRef : undefined} tabIndex={form ? -1 : undefined} className={"text-sm font-semibold text-slate-700" + (form ? " ed-head" : "")}') && dm.includes('<div ref={zoneHeadRef} tabIndex={zoneForm ? -1 : undefined} className="ed-head '));
   ok("UI FIX 9: the focus goes back when an editor closes: to the name it was opened from, else the table (Locations) or the first zone",
      dm.includes("const el = document.querySelector(back.sel) || (back.fallback && document.querySelector(back.fallback));")
      && dm.includes(`fallback: '[aria-label="Locations table"]'`) && dm.includes('fallback: "[data-zone-open]"'));
@@ -5106,7 +5109,7 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      // NARROWED 12 Nov 2026 (CLOCS card C-X1): + frameRef (a site's row click frames its layout)
      card.length > 3000 && src.includes('{form.id && <SiteLayoutCard locId={form.id} mapRef={mapObj} mapReady={mapReady} handleRef={layoutHandle} pickRef={layoutPickRef} reinstallRef={layoutReinstallRef} frameRef={layoutFrameRef}\n')
      // NARROWED 8 Nov 2026 (task 2.1-12): + onZones (the Zones list read again after a works area is saved)
-     && src.includes('drawing={!!drawing} onDraw={ACCESS.info && ACCESS.info.can_approve ? (pid) => setDrawing({ locId: form.id, phaseId: pid }) : null}\n                  onZones={() => reloadZones().catch(e => console.warn("Wayscope:", e))} />}')
+     && src.includes('drawing={!!drawing} onDraw={ACCESS.info && ACCESS.info.can_approve ? (pid) => setDrawing({ locId: form.id, phaseId: pid }) : null}\n                  onZones={() => reloadZones().catch(e => console.warn("Wayscope:", e))} onHull={setLayoutHull} />}')   // NARROWED 3 Dec 2026 (T65, card 64d): + onHull
      && src.lastIndexOf("<SiteLayoutCard ") > src.indexOf('data-site-areas="1"') && card.includes('data-site-layout="1"'));
   ok("SITE LAYOUT: a reader (no Locations editor, P5) gets the card for the site they located, so a planner can change it (seen in Chrome)",
      src.includes("if(!canEdit && feat) setReadLoc({ id, name: feat.properties.name || id });")
@@ -5134,7 +5137,9 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      && card.includes("/site-layout/phases`") && card.includes('method: "PATCH"') && card.includes("?version=${p.version}`, { method: \"DELETE\" }")
      && card.includes("version: edit.version") && card.includes("if(j.ask_grid){"));
   ok("SITE LAYOUT: every failure through errSay / errMsg (no status number, no raw reply)",
-     (card.match(/errSay\("/g) || []).length === 11 &&   // NARROWED 8 Nov 2026 (task 2.1-12): 11 — the works area's plan read and its save
+     // NARROWED 3 Dec 2026 (L4 G8 T65, card 64d): 10 — a failed place is the one warning sentence on a margin line with the diamond
+     (card.match(/errSay\("/g) || []).length === 10 && card.includes('setWarn("The drawing was not placed. Try again, or bring in the file again.")')
+     && card.includes('<div className="note-line warn-line text-[13px] mt-1.5" role="status" data-layout-warn="1"><span>{warn}</span></div>') &&   // NARROWED 8 Nov 2026 (task 2.1-12): 11 — the works area's plan read and its save
    // NARROWED 31 Oct 2026 (PR 5): 9 — the Print panel's settings read and sheet. NARROWED 31 Oct 2026: 7 — PR 2's "Not copied." and PR 4's "Not changed." (the public switch)
  card.includes("setFit({ error: errMsg(e) })") && !/\$\{e\}|\.status\b|r\.status/.test(card));
   ok("SITE LAYOUT: the words are few and name no back end (no transform, grid file, library or endpoint)",

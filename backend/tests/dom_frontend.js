@@ -2842,7 +2842,7 @@ async function rowsDom(){
     await press(names[1]);
     const head = L.el.querySelector(".ed-head");
     ok("⭐ UI FIX 9 LOCATIONS: pressing Northfield Quarry's button opens ITS editor ('Editing Northfield Quarry', the Name box reads Northfield Quarry)",
-       !!head && head.textContent === "Editing Northfield Quarry" && [...L.el.querySelectorAll("input")].some(i => i.value === "Northfield Quarry"));
+       !!head && head.textContent === "Northfield Quarry · editing" /* NARROWED 3 Dec 2026 (L4 G8 T65, card 64b): the panel's head, "<name> · editing" */ && [...L.el.querySelectorAll("input")].some(i => i.value === "Northfield Quarry"));
     ok("⭐ UI FIX 9 LOCATIONS: …and the keyboard focus moves to that heading (tabindex -1), so a screen reader says 'Editing Northfield Quarry' and Tab goes on to Name",
        active() === head && head.tabIndex === -1);
     ok("UI FIX 9 LOCATIONS: the open location's button carries aria-current=true, the others none",
@@ -2857,7 +2857,7 @@ async function rowsDom(){
     for (let i = 0; i < 4; i++) await tick();
     const head3 = L.el.querySelector(".ed-head");
     ok("UI FIX 9 LOCATIONS: a mouse click elsewhere in a row still opens it (Editing <its name>), as before",
-       !!head3 && head3.textContent === "Editing " + names[2].textContent);
+       !!head3 && head3.textContent === names[2].textContent + " · editing");   // NARROWED 3 Dec 2026 (T65, card 64b)
     ok("UI FIX 9 LOCATIONS: …and leaves the focus where it was (only a name button moves it)", active() === outside);
     outside.remove();
     const gate = [...L.el.querySelectorAll("button")].find(b => b.textContent.trim() === "+ Add gate");

@@ -101,7 +101,8 @@ ok("...Zones' dates and 'Used by' stay on one line, and 'route(s)' is a plural",
    (zoneTable.match(/style=\{\{ whiteSpace: "nowrap" \}\} data-label="(?:From|To)"(?: data-zone-(?:from|to)=\{z\.id\})?>\{(?:dayWords\()?z\.(starts|ends)_on/g) || []).length === 2 && !/route\(s\)/.test(zoneTable)
    && zoneTable.includes('route{haulUse[z.id] === 1 ? "" : "s"}'));
 ok("⭐ 23: an editor's heading and the route pickers name the place or zone, never its code ('Editing Northfield Quarry'; no '(L001)' in an option)",
-   code.includes('`Editing ${(locs.find(l => l.id === form.id) || {}).name || "location"}`') && code.includes('`Editing ${(zoneList.find(z => z.id === zoneForm.id) || {}).name || "zone"}`')
+   // NARROWED 3 Dec 2026 (L4 G8 T65, card 64b): the Locations editor's head is "<name> · editing", still by name
+   code.includes('{form ? (form.id ? <>{(locs.find(l => l.id === form.id) || {}).name || "Location"} <span className="font-normal text-slate-500">· editing</span></>') && code.includes('`Editing ${(zoneList.find(z => z.id === zoneForm.id) || {}).name || "zone"}`')
    && !/`Editing \$\{form\.id\}`|`Editing \$\{zoneForm\.id\}`/.test(code) && !code.includes("{l.name} ({l.id})"));
 ok("17: the empty Locations and Zones rows say who adds the first one (a reader) or the real button (an admin)",
    code.includes('{canEdit ? "No locations yet. Add the first with “+ Add location”." : "No locations yet. An admin adds them."}')
