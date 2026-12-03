@@ -437,10 +437,14 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   /* 10 Oct 2026 — Configuration as a form (mockup 6): the section list, the field, the one Save bar */
   .cfg-grid{display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px;align-items:start;}   /* 30 Nov 2026 (L4 T33, T26 card 2): the section runs the full width at a desk (was an 800 px column) */
   @media (max-width:900px){.cfg-grid{grid-template-columns:1fr;}}
+  /* 2 Dec 2026 (L4 T59, G8 card 58c, Q-G8a): below 1,025 px one "Section" select in place of the list of sections */
+  .cfg-sel{display:none;}
   .cfg-nav{position:sticky;top:0;display:flex;flex-direction:column;gap:2px;font-size:14px;}
   .cfg-nav-item{text-align:left;padding:8px 12px;border-radius:6px;color:var(--muted);background:none;border:0;border-left:3px solid transparent;font:inherit;font-size:14px;cursor:pointer;}
   .cfg-nav-item:hover{color:var(--ink);}
   .cfg-nav-item.is-on{color:var(--navy);font-weight:600;border-left-color:var(--navy);background:var(--navy-soft);}   /* 10 Nov 2026 (card 13): the one tab's selected look, standing */
+  /* 2 Dec 2026 (L4 T59, G8 card 58c): below 1,025 px a Section select in place of the side list; AFTER .cfg-nav so it wins */
+  @media (max-width:1024px){.cfg-grid{grid-template-columns:1fr;gap:16px;} .cfg-nav{display:none;} .cfg-sel{display:block;max-width:360px;margin:0;}}
   .cfg-main{padding:0;overflow:hidden;}
   /* 9 Nov 2026 (UI critique finding 10, card 10): Configuration read-only for a reader. CfgFields is a fieldset (no frame);
      disabled for a reader, its controls are drawn as text: no box, no arrow, no placeholder, a tick a ✓ or –, no buttons */
@@ -470,6 +474,18 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .cfg-ro button,.cfg-ro [data-ro-hide]{display:none;}
   .cfg-ro [data-ro-only-on] button[aria-pressed="true"]{display:inline-flex;cursor:default;}   /* 10 Nov 2026: a reader sees the chosen unit only */
   .cfg-ro label{cursor:default;}
+  /* 2 Dec 2026 (L4 T59, G8 card 58a): a reader reads each setting as one ruled row, the value at the label's edge in body text;
+     an admin's how-to lines (.hint, [data-ro-hide]) are not shown to a reader */
+  .cfg-ro .hint{display:none;}
+  .cfg-ro .field{display:grid;grid-template-columns:minmax(150px,40%) minmax(0,1fr);column-gap:24px;align-items:baseline;margin:0 !important;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;}
+  .cfg-ro .field > *{grid-column:2;margin:0;}
+  .cfg-ro .field > :first-child{grid-column:1;font-weight:400;color:var(--ink);margin:0;}
+  .cfg-ro .field .field{border-bottom:0;padding:4px 0;}
+  .cfg-ro .field input:not([type=checkbox]):not([type=radio]),.cfg-ro .field select{padding:0;height:auto;min-height:0;width:auto;field-sizing:content;min-width:2ch;line-height:1.5;}
+  .cfg-ro-sec{font-size:15px;font-weight:600;color:var(--ink);margin:18px 0 0;padding:10px 0 6px;border-top:1px solid var(--ink);}
+  .cfg-ro-sec:first-child{margin-top:0;}
+  .comm-kv{display:grid;grid-template-columns:minmax(150px,40%) minmax(0,1fr);column-gap:24px;padding:8px 0;border-bottom:1px solid var(--line);}   /* 2 Dec 2026 (L4 T59, card 58b) */
+  .comm-fold > summary{cursor:pointer;font-size:14px;color:var(--ink);padding:8px 0;}
   .cfg-ro-box{overflow-x:auto;}  .cfg-ro .overflow-auto{overflow:visible;}   /* 10 Nov 2026: a reader's one scroll box, outside the fieldset */
   .cfg-ro .tbl input:not([type=checkbox]):not([type=radio]),.cfg-ro .tbl select{field-sizing:content;width:auto;min-width:2ch;}   /* 10 Nov 2026: a reader's table value is as wide as its words ("not typed", "derived: kWh × UK grid" were cut to fit a typing box) */
   .field{margin-bottom:18px;}
@@ -5857,24 +5873,38 @@ function CommunityPanel({ access }){
   const day = (s) => { if(!s) return "—"; const d = new Date(s.length > 10 ? s : s + "T12:00:00Z"); return isNaN(d) ? s : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
   return (
     <div className="mt-6 pt-5 border-t border-slate-200" data-cfg="community">
-      <h3 className="text-[15px] font-semibold text-slate-800 mb-1">Community considerations</h3>
-      <p className="text-[14px] text-slate-600 mb-3">Schools, hospitals, stations, bus stops, homes and the roads' structures within {st ? st.strip.route_m : 250} m of a route and {st ? st.strip.site_m : 500} m of a site. Staff only. Fetch again after changing or drawing routes.</p>
+      {/* 2 Dec 2026 (L4 T59, G8 card 58b): one count for each kind (the count the map and the best option read), when and how
+          wide it was fetched, the source-by-source table folded under "What was fetched" (nothing it showed is lost), and
+          Fetch now an outline: the page's one fill is Save */}
+      <h3 className="text-[15px] font-semibold text-slate-800 mb-1">Places and cycle routes along the routes</h3>
       {!st ? <p className="text-[14px] text-slate-500">Reading…</p> : (
         <>
           <p className="text-[14px] text-slate-700 mb-2" data-community-state={st.state}>
-            {st.state === "running" ? "Fetching now…" : st.fetched_at ? `Fetched ${day(st.fetched_at)}${st.by ? ` by ${st.by}` : ""}.` : "Not fetched yet."}
+            {st.state === "running" ? <RowStatus tone="none" word="Fetching now…" />
+              : st.fetched_at ? <RowStatus tone={st.all_options ? "ok" : "none"} word={`Fetched ${day(st.fetched_at)}${st.by ? ` by ${st.by}` : ""} · ${st.all_options ? "along every option" : "not along every option"}`} />
+              : <RowStatus tone="none" word="Not fetched yet" />}
             {st.error ? <span className="text-amber-700"> The last fetch did not finish; the earlier data is kept.</span> : null}
           </p>
-          <table className="tbl text-[14px] mb-2">
-            <thead><tr><th scope="col">Data</th><th scope="col">Data as at</th><th scope="col" className="num">Items</th></tr></thead>
-            <tbody>{st.sources.map(s => (
-              <tr key={s.key}><td>{COMM_SOURCE_WORDS[s.key] || s.name}{s.error ? <div className="text-amber-700 text-[13px]">Could not fetch {COMM_SOURCE_WORDS[s.key] || s.name}.</div> : null}</td>
-                <td>{day(s.data_date || s.fetched_at)}</td><td className="num tabular-nums">{s.count == null ? "—" : grp(s.count, 0)}</td></tr>
-            ))}</tbody>
-          </table>
-          <p className="text-[13px] text-slate-500 mb-3">{st.kinds.map(k => `${k.label} ${grp(k.count, 0)}`).join(" · ")}</p>
+          <div className="text-[14px]" data-community-kinds="1">
+            {st.kinds.map(k => (
+              <div key={k.key} className="comm-kv" data-community-kind={k.key}>
+                <span>{String(k.label || "").split(" (")[0]}</span>
+                <span className="tabular-nums">{grp(k.count, 0)}{k.key === "cycle" ? (k.count === 1 ? " stretch" : " stretches") : ""}</span>
+              </div>))}
+          </div>
+          <details className="comm-fold mt-2 mb-3" data-community-sources="1">
+            <summary>What was fetched, source by source</summary>
+            <p className="text-[13px] text-slate-500 mt-2 mb-2">Schools, hospitals, stations, bus stops, homes and the roads' structures within {st.strip.route_m} m of a route and {st.strip.site_m} m of a site. Staff only. Fetch again after changing or drawing routes.</p>
+            <table className="tbl text-[14px] mb-2">
+              <thead><tr><th scope="col">Data</th><th scope="col">Data as at</th><th scope="col" className="num">Items</th></tr></thead>
+              <tbody>{st.sources.map(s => (
+                <tr key={s.key}><td>{COMM_SOURCE_WORDS[s.key] || s.name}{s.error ? <div className="text-amber-700 text-[13px]">Could not fetch {COMM_SOURCE_WORDS[s.key] || s.name}.</div> : null}</td>
+                  <td>{day(s.data_date || s.fetched_at)}</td><td className="num tabular-nums">{s.count == null ? "—" : grp(s.count, 0)}</td></tr>
+              ))}</tbody>
+            </table>
+          </details>
           {canFetch
-            ? <button type="button" className="btn-sec" disabled={st.state === "running"} onClick={start}>{st.fetched_at ? "Fetch again" : "Fetch now"}</button>
+            ? <button type="button" className="btn-out" disabled={st.state === "running"} onClick={start}>{st.fetched_at ? "Fetch again" : "Fetch now"}</button>
             : <p className="text-[13px] text-slate-500">A planner or an admin fetches it.</p>}
           {msg ? <span className="text-[13px] text-slate-600 ml-3" role="status">{msg}</span> : null}
         </>
@@ -7321,15 +7351,23 @@ function ClpPage({ access }){
     "The CLP was not sent back.", "Sent back to the team.").then(ok => { if(ok) close(); });
   const doApprove = () => {
     const c = panel.clp;
+    // T1 (2 Dec 2026): it asks first when the last file built had parts to complete, and never refuses
+    const g = pv && pv.gaps;
+    if(g && g.count > 0 && !window.confirm(`Issue with ${g.count} part${g.count === 1 ? "" : "s"} to complete?
+
+They print as yellow lines in Issue ${c.next_issue}. Counted in the file built ${clpDay(g.at)}.`)) return;
     setBuilding(c.id);
     fetch(`${API}/clp/documents/${encodeURIComponent(c.id)}/approve`, { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ note: form.note || null, send_to: (form.sendTo || []).length ? form.sendTo : null }) }).then(okJSON)
-      .then(d => { say(true, `Approved as Issue ${c.next_issue}.` + sentWords(d.review_send)); setTick(t => t + 1); close(); })
+      .then(d => { say(true, `Approved as Issue ${c.next_issue}.` + (d.gaps > 0 ? ` ${d.gaps} part${d.gaps === 1 ? "" : "s"} to complete.` : "") + sentWords(d.review_send)); setTick(t => t + 1); close(); })
       .catch(e => say(false, errSay("The CLP was not approved.", e)))
       .finally(() => setBuilding(""));
   };
   const doReview = () => {
     const c = panel.clp;
+    if(pv && pv.gaps > 0 && !window.confirm(`Send Issue ${pv.issue_no} with ${pv.gaps} part${pv.gaps === 1 ? "" : "s"} to complete?
+
+They print as yellow lines in the file the client downloads.`)) return;
     fetch(`${API}/clp/documents/${encodeURIComponent(c.id)}/review-send`, { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ groups: form.sendTo || [], issue_no: pv.issue_no }) }).then(okJSON)
       .then(d => { say(true, `Issue ${pv.issue_no}:` + sentWords(d)); setTick(t => t + 1); close(); })
@@ -7420,6 +7458,8 @@ function ClpPage({ access }){
       <h2 className="text-lg font-semibold text-slate-800 mb-2" tabIndex={-1} ref={headRef}>Approve as Issue {panel.clp.next_issue} · {panel.clp.name} · {teamWord(panel.clp)}</h2>
       {!pv ? <p className="text-sm text-slate-500">Working out what changed…</p> : pv.problem ? <p className="text-sm" style={{ color: "var(--bad-text)" }}>{pv.problem}</p> : (
         <div className="text-sm">
+          {pv.gaps === null && <p className="mb-2" data-clp-gaps="none"><RowStatus word="Parts to complete: not counted yet" tone="none" /><br /><span className="text-slate-500">Download draft counts them.</span></p>}
+          {pv.gaps && pv.gaps.count > 0 && <p className="mb-2" data-clp-gaps={pv.gaps.count}><RowStatus word={`${pv.gaps.count} part${pv.gaps.count === 1 ? "" : "s"} to complete`} tone="warn" /><br />They print as yellow lines. Counted in the file built {clpDay(pv.gaps.at)}.</p>}
           {pv.sent && <p className="mb-2">From {pv.sent_by}, {clpDay(pv.sent_at)}{pv.sent_note ? <>: “{pv.sent_note}”</> : "."}</p>}
           {pv.tasks && pv.tasks.open > 0 && <p className="mb-2" data-clp-approve-tasks="1">
             <b>{pv.tasks.open} task{pv.tasks.open === 1 ? "" : "s"} still open</b>{pv.tasks.overdue ? <>, <span style={{ color: "var(--bad-text)" }}>{pv.tasks.overdue} overdue</span>{pv.tasks.first_overdue ? <>: “{pv.tasks.first_overdue}”</> : null}</> : null}.{" "}
@@ -7452,6 +7492,7 @@ function ClpPage({ access }){
       <h2 className="text-lg font-semibold text-slate-800 mb-2" tabIndex={-1} ref={headRef}>Send {pv && pv.issue_no ? `Issue ${pv.issue_no}` : "the last issue"} to reviewers · {panel.clp.name} · {teamWord(panel.clp)}</h2>
       {!pv ? <p className="text-sm text-slate-500">Loading…</p> : pv.problem ? <p className="text-sm" style={{ color: "var(--bad-text)" }}>{pv.problem}</p> : (
         <>
+          {pv.gaps > 0 && <p className="text-sm mb-2" data-clp-gaps={pv.gaps}><RowStatus word={`Issue ${pv.issue_no} has ${pv.gaps} part${pv.gaps === 1 ? "" : "s"} to complete`} tone="warn" /><br />They print as yellow lines in the file the client downloads.</p>}
           {(pv.groups || []).map(g => (
             <label key={g.id} className="flex items-center gap-1.5 text-sm py-0.5"><input type="checkbox" disabled={g.has_this} checked={g.has_this || (form.sendTo || []).includes(g.id)} onChange={e => tickGroup(g.id, e.target.checked)} />
               {g.name} <span className="text-slate-500">· {g.reviewers} reviewer{g.reviewers === 1 ? "" : "s"}{g.has_this ? ` · has Issue ${pv.issue_no}` : g.had_issue ? ` · had Issue ${g.had_issue}` : ""}</span></label>))}
@@ -8874,6 +8915,39 @@ function ReviewPage({ role }){
 const USER_STATUS = { active: ["Approved", "Active"], invited: ["Pending", "Invited"], disabled: ["Rejected", "Disabled"],
                       expired: ["none", "Ended"] };
 function roleChoice(u){ return u.role === "team" ? "team:" + u.team : u.role; }
+// 2 Dec 2026 (L4 T59, G8 card 58e): Activity's kinds for the "What" filter, the rows it reads at a time, a person's sign-ins in a
+// day folded into one row. The filter reads the rows loaded (Show older loads more); the server is not asked again.
+const ACT_PAGE = 200;
+const ACT_KINDS = [["signin", "Sign-ins"], ["config", "Configuration changes"], ["zones", "Zones and routes"], ["forecasts", "Forecasts"], ["logins", "Logins"], ["other", "Everything else"]];
+function actKind(r){
+  const k = r.kind || "";
+  if(/^signin|^signout|^two-step|^recovery|^password|^reset-asked|^demo-link|^first-admin/.test(k)) return "signin";
+  const p = (r.path || "").replace(/^\/api\//, "");
+  if(/^admin\/config|^config\/|^fuel-index|^carbon\/target/.test(p)) return "config";
+  if(/^admin\/zones|^zones|^admin\/route|^routes(?!\/[^/]+\/status)|^admin\/bake|^admin\/locations|^locations|^admin\/limits|^admin\/hour-times/.test(p)) return "zones";
+  if(/^forecast|^routes\/[^/]+\/status|^stockpiles|^pours|^abnormal/.test(p)) return "forecasts";
+  if(/^admin\/(users|teams|leads|reviewer)/.test(p)) return "logins";
+  return "other";
+}
+function actDay(at){ return String(at || "").slice(0, 10); }
+// "Wed 11 Nov 2026" (no comma, as fmtWhen's day; a browser and Node differ on the comma after the weekday)
+function actDayWords(iso){ const d = new Date(iso); return isNaN(d) ? String(iso || "") : d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" }).replace(",", ""); }
+function actFold(rows){
+  const out = [], byKey = {};
+  rows.forEach(r => {
+    const sign = r.kind === "signin" || r.kind === "signin-code";
+    const k = sign ? [r.kind, r.actor_label || "", actDay(r.at)].join("|") : null;
+    if(k && byKey[k]){ byKey[k].rows.push(r); return; }
+    const g = { key: "a" + r.id, kind: r.kind, day: actDay(r.at), rows: [r] };
+    if(k) byKey[k] = g;
+    out.push(g);
+  });
+  return out;
+}
+function actFoldWords(g){
+  const today = actDay(new Date().toISOString()) === g.day;
+  return `${g.kind === "signin-code" ? "Signed in with a shared code" : "Signed in"} ${g.rows.length} times ${today ? "today" : "that day"}`;
+}
 function describeActivity(r){
   const words = { signin: "Signed in", "signin-code": "Signed in with a shared code", "signin-refused": "Sign-in refused", "signin-locked": "Sign-in locked (too many tries)",
                   signout: "Signed out", "reset-asked": "Asked for a password link", "password-set": "Set a password",
@@ -8921,6 +8995,14 @@ function UsersPage({ access }){
   const [newGroup, setNewGroup] = useState("");
   const [editGroup, setEditGroup] = useState(null);   // {id, name}
   const [rvForm, setRvForm] = useState({ name: "", email: "", group_id: "", ends_on: "" });
+  // 2 Dec 2026 (L4 T59, G8 card 58d, Q-G8b): a login's team or role, and a reviewer's group, change through a small form opened
+  // from the row's "⋯" with Cancel and Save (a drop-down in the row changed a person's access the moment it moved)
+  const [chg, setChg] = useState(null);      // {id, name, choice}
+  const [rvChg, setRvChg] = useState(null);  // {id, name, group_id}
+  // 2 Dec 2026 (L4 T59, G8 card 58e): Activity's "What" filter, a person's sign-ins in a day folded into one row, Show older
+  const [what, setWhat] = useState("");
+  const [actLimit, setActLimit] = useState(ACT_PAGE);
+  const [openDays, setOpenDays] = useState({});
   const call = async (path, method, body) => {
     const r = await fetch(`${API}${path}`, { method: method || "GET", headers: body ? { "Content-Type": "application/json" } : undefined,
                                              body: body ? JSON.stringify(body) : undefined });
@@ -8929,11 +9011,11 @@ function UsersPage({ access }){
   };
   const load = () => call(`/admin/users${qs()}`).then(j => { setData(j); setErr(""); }).catch(e => { setData(null); setErr(e.message); });
   const loadLeads = () => call(`/admin/leads${qs()}`).then(j => setLeads(j.leads || [])).catch(e => setErr(e.message));
-  const loadRows = () => call(`/admin/audit${qs(who ? { user: who } : {})}`).then(j => setRows(j.rows || [])).catch(e => setErr(e.message));
+  const loadRows = () => call(`/admin/audit${qs(who ? { user: who, limit: actLimit } : { limit: actLimit })}`).then(j => setRows(j.rows || [])).catch(e => setErr(e.message));
   useEffect(() => { load(); }, []);
   const loadTeams = () => call(`/admin/teams${qs()}`).then(j => setTeamRows(j)).catch(e => setErr(e.message));
   const loadRv = () => call(`/admin/reviewers${qs()}`).then(j => setRv(j)).catch(e => setErr(e.message));
-  useEffect(() => { if(tab === "leads") loadLeads(); if(tab === "activity"){ loadRows(); if(!rv) loadRv(); } if(tab === "teams") loadTeams(); if(tab === "reviewers") loadRv(); }, [tab, who]);
+  useEffect(() => { if(tab === "leads") loadLeads(); if(tab === "activity"){ loadRows(); if(!rv) loadRv(); } if(tab === "teams") loadTeams(); if(tab === "reviewers") loadRv(); }, [tab, who, actLimit]);
   const teams = (data && data.teams) || [];
   const teamLabel = (id) => (teams.find(t => t.id === id) || {}).label || teamName(id);
   const choices = [...teams.map(t => ["team:" + t.id, t.label]), ["planner", "Planner"], ["admin", "Admin"]];
@@ -9037,14 +9119,14 @@ function UsersPage({ access }){
             <>
               <div className="card p-4 mb-4">
                 <h3 className="text-[15px] font-semibold text-slate-800 mb-2">Add a login</h3>
-                <div className="flex flex-wrap gap-2 items-end">
-                  <label className="text-sm">Name<br /><input className="ctl ctl-sm" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} aria-label="Name" /></label>
-                  <label className="text-sm">Email<br /><input className="ctl ctl-sm" type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} aria-label="Email" /></label>
-                  <label className="text-sm">{TEAM()} or role<br />
-                    <select className="ctl ctl-sm" value={form.choice} onChange={e => setForm({ ...form, choice: e.target.value })} aria-label={`${TEAM()} or role`}>
-                      <option value="">Choose…</option>
-                      {choices.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                    </select></label>
+                {/* 2 Dec 2026 (L4 T59, card 58d): the form's boxes name themselves, as drawn */}
+                <div className="flex flex-wrap gap-2 items-end" data-users-add="1">
+                  <input className="ctl ctl-sm" value={form.name} placeholder="Name" onChange={e => setForm({ ...form, name: e.target.value })} aria-label="Name" />
+                  <input className="ctl ctl-sm" type="email" value={form.email} placeholder="Email" onChange={e => setForm({ ...form, email: e.target.value })} aria-label="Email" />
+                  <select className="ctl ctl-sm" value={form.choice} onChange={e => setForm({ ...form, choice: e.target.value })} aria-label={`${TEAM()} or role`}>
+                    <option value="">{TEAM()} or role</option>
+                    {choices.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                  </select>
                   <button type="button" className="btn-pri" disabled={busy} onClick={add}>Add and send the link</button>
                 </div>
                 <p className="text-[13px] text-slate-500 mt-2">They get an email with a link to choose their password. It works once, for 72 hours.{data.mail ? "" : " Email is not set up here, so the link is shown to you instead."}</p>
@@ -9052,22 +9134,20 @@ function UsersPage({ access }){
               <div className="card overflow-auto">
                 <table className="tbl">
                   <caption><b>Logins</b> · {staff.length}</caption>
-                  <thead><tr>{["Name", `${TEAM()} or role`, "Status", "Two-step", ""].map((h, i) => <th key={i} scope="col">{h}</th>)}</tr></thead>
+                  <thead><tr>{["Name", "Email", `${TEAM()} or role`, "Status", "Two-step", ""].map((h, i) => <th key={i} scope="col">{h}</th>)}</tr></thead>
                   <tbody>
                     {staff.map(u => (
-                      <tr key={u.id}>
-                        <td><div className="font-medium text-slate-800">{u.name}{u.id === data.me ? " (you)" : ""}</div><div className="text-[13px] text-slate-500">{u.email}</div></td>
-                        <td>
-                          <select className="ctl ctl-sm" value={roleChoice(u)} disabled={busy} aria-label={`${u.name}: ${TEAM().toLowerCase()} or role`}
-                            onChange={e => change(u, fromChoice(e.target.value), `${u.name} is now ${(choices.find(c => c[0] === e.target.value) || [])[1]}. They sign in again to pick it up.`)}>
-                            {choices.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                          </select>
-                        </td>
+                      <tr key={u.id} data-users-login={u.id}>
+                        <td><div className="font-medium text-slate-800">{u.name}{u.id === data.me ? " (you)" : ""}</div></td>
+                        <td className="text-[13px] text-slate-500">{u.email}</td>
+                        <td className="text-sm" data-users-role={u.id}>{(choices.find(c => c[0] === roleChoice(u)) || [])[1] || "—"}</td>
                         <td>{statusOf(u)}<div className="text-[13px] text-slate-500 whitespace-nowrap">{u.last_sign_in_at ? "Last in " + fmtWhen(u.last_sign_in_at) : "Never signed in"}</div></td>
                         <td>{u.two_step ? <StatusWord status="Approved" label="On" /> : <StatusWord status="Pending" label="Not set up" />}</td>
                         <td className="text-right whitespace-nowrap">
-                          {/* 27 Oct 2026 (the final UI pass, card 1) */}
+                          {/* 27 Oct 2026 (the final UI pass, card 1). 2 Dec 2026 (L4 T59, card 58d, Q-G8b; l4-g8's answer 2): the "(you)"
+                              row keeps its "⋯" with today's own items (your reset link) but no role change and no Disable */}
                           <RowMenu name={u.name}>
+                            {u.id !== data.me && <button type="button" disabled={busy} data-users-change={u.id} onClick={() => setChg({ id: u.id, name: u.name, choice: roleChoice(u) })}>Change {TEAM().toLowerCase()} or role…</button>}
                             {!u.disabled && <button type="button" disabled={busy} onClick={() => sendLink(u)}
                               title={u.has_password ? "Email a link to choose a new password (60 minutes)" : "Email the set-your-password link again (72 hours)"}>{u.has_password ? "Send reset link" : "Send invite again"}</button>}
                             {u.two_step && u.id !== data.me && !u.disabled && <button type="button" disabled={busy} onClick={() => resetTwoStep(u)}
@@ -9079,10 +9159,24 @@ function UsersPage({ access }){
                         </td>
                       </tr>
                     ))}
-                    {!staff.length && <tr><td colSpan={5} className="text-sm text-slate-500">No logins yet. Add yourself first, as an Admin.</td></tr>}
+                    {!staff.length && <tr><td colSpan={6} className="text-sm text-slate-500">No logins yet. Add yourself first, as an Admin.</td></tr>}
                   </tbody>
                 </table>
               </div>
+              {chg && (() => { const u0 = staff.find(x => x.id === chg.id); if(!u0) return null;
+                return (
+                <div className="card p-4 mt-4" data-users-change-form={chg.id}>
+                  <h3 className="text-[15px] font-semibold text-slate-800 mb-2" id="users-chg-h">Change {chg.name}'s {TEAM().toLowerCase()} or role</h3>
+                  <div className="flex flex-wrap gap-2 items-center">
+                    <select className="ctl ctl-sm" value={chg.choice} aria-labelledby="users-chg-h" data-users-change-pick={chg.id} onChange={e => setChg({ ...chg, choice: e.target.value })}>
+                      {choices.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                    </select>
+                    <button type="button" className="btn-sec" disabled={busy} onClick={() => setChg(null)}>Cancel</button>
+                    <button type="button" className="btn-out" disabled={busy || chg.choice === roleChoice(u0)} data-users-change-save={chg.id}
+                      onClick={() => { const c = chg.choice; setChg(null);
+                        change(u0, fromChoice(c), `${u0.name} is now ${(choices.find(x => x[0] === c) || [])[1]}. They sign in again to pick it up.`); }}>Save</button>
+                  </div>
+                </div>); })()}
               {demos.length > 0 && (
                 <div className="card overflow-auto mt-4">
                   <table className="tbl">
@@ -9167,6 +9261,15 @@ function UsersPage({ access }){
           )}
           {tab === "reviewers" && rv && (
             <div data-users-reviewers="1">
+              {/* 2 Dec 2026 (L4 T59, card 58d): every tab's form above its table, under a section title */}
+              <div className="card p-4 mb-4">
+                <h3 className="text-[15px] font-semibold text-slate-800 mb-2">Add a group</h3>
+                <div className="flex flex-wrap gap-2 items-end">
+                  <input className="ctl ctl-sm" style={{ minWidth: 260 }} maxLength={80} value={newGroup} placeholder="Organisation, e.g. National Highways"
+                    onChange={e => setNewGroup(e.target.value)} aria-label="New group's organisation" />
+                  <button type="button" className="btn-sec" disabled={busy} onClick={addGroup} data-rv-add-group="1">+ Add group</button>
+                </div>
+              </div>
               <div className="card overflow-auto mb-4">
                 <table className="tbl" data-rv-groups="1">
                   <caption><b>Groups</b> · {rv.groups.length} · one for each client organisation</caption>
@@ -9196,14 +9299,9 @@ function UsersPage({ access }){
                         </td>
                       </tr>
                     ))}
-                    {!rv.groups.length && <tr><td colSpan={5} className="text-sm text-slate-500">No groups yet. Add the client's organisation below.</td></tr>}
+                    {!rv.groups.length && <tr><td colSpan={5} className="text-sm text-slate-500">No groups yet. Add the client's organisation above.</td></tr>}
                   </tbody>
                 </table>
-                <div className="flex flex-wrap gap-2 items-end p-3">
-                  <label className="text-sm">Organisation<br /><input className="ctl ctl-sm" style={{ minWidth: 260 }} maxLength={80} value={newGroup} placeholder="e.g. National Highways"
-                    onChange={e => setNewGroup(e.target.value)} aria-label="New group's organisation" /></label>
-                  <button type="button" className="btn-sec" disabled={busy} onClick={addGroup} data-rv-add-group="1">+ Add group</button>
-                </div>
               </div>
               <div className="card p-4 mb-4">
                 <h3 className="text-[15px] font-semibold text-slate-800 mb-2">Add a reviewer</h3>
@@ -9228,12 +9326,7 @@ function UsersPage({ access }){
                     {rv.reviewers.map(u => (
                       <tr key={u.id} data-rv-login={u.id}>
                         <td><div className="font-medium text-slate-800">{u.name}</div><div className="text-[13px] text-slate-500">{u.email}</div></td>
-                        <td>
-                          <select className="ctl ctl-sm" value={u.review_group || ""} disabled={busy} aria-label={`${u.name}: group`}
-                            onChange={e => changeRv(u, { group_id: e.target.value }, `${u.name} now reviews for ${(rv.groups.find(g => g.id === e.target.value) || {}).name}. They sign in again.`)}>
-                            {rv.groups.filter(g => !g.stopped || g.id === u.review_group).map(g => <option key={g.id} value={g.id}>{g.name}{g.stopped ? " (stopped)" : ""}</option>)}
-                          </select>
-                        </td>
+                        <td className="text-sm" data-rv-group-of={u.id}>{(rv.groups.find(g => g.id === u.review_group) || {}).name || "—"}</td>
                         <td>{statusOf(u)}<div className="text-[13px] text-slate-500 whitespace-nowrap">{u.last_sign_in_at ? "Last in " + fmtWhen(u.last_sign_in_at) : "Never signed in"}</div></td>
                         <td><input type="date" className="ctl ctl-sm" disabled={busy} aria-label={`${u.name}: the login ends on`}
                           value={u.expires_at ? String(u.expires_at).slice(0, 10) : ""}
@@ -9241,6 +9334,7 @@ function UsersPage({ access }){
                         <td>{u.two_step ? <StatusWord status="Approved" label="On" /> : <StatusWord status="Pending" label="Not set up" />}</td>
                         <td className="text-right whitespace-nowrap">
                           <RowMenu name={u.name}>
+                            <button type="button" disabled={busy} data-rv-change={u.id} onClick={() => setRvChg({ id: u.id, name: u.name, group_id: u.review_group || "" })}>Change group…</button>
                             {!u.disabled && <button type="button" disabled={busy} onClick={() => rvLink(u)}>{u.has_password ? "Send reset link" : "Send invite again"}</button>}
                             {u.two_step && !u.disabled && <button type="button" disabled={busy} onClick={() => rvTwoStep(u)} aria-label={`Reset two-step sign-in for ${u.name}`}>Reset two-step</button>}
                             <button type="button" disabled={busy} style={u.disabled ? undefined : { color: "var(--red)" }}
@@ -9255,6 +9349,20 @@ function UsersPage({ access }){
                   </tbody>
                 </table>
               </div>
+              {rvChg && (() => { const u0 = rv.reviewers.find(x => x.id === rvChg.id); if(!u0) return null;
+                return (
+                <div className="card p-4 mt-4" data-rv-change-form={rvChg.id}>
+                  <h3 className="text-[15px] font-semibold text-slate-800 mb-2" id="rv-chg-h">Change {rvChg.name}'s group</h3>
+                  <div className="flex flex-wrap gap-2 items-center">
+                    <select className="ctl ctl-sm" value={rvChg.group_id} aria-labelledby="rv-chg-h" onChange={e => setRvChg({ ...rvChg, group_id: e.target.value })}>
+                      {rv.groups.filter(g => !g.stopped || g.id === u0.review_group).map(g => <option key={g.id} value={g.id}>{g.name}{g.stopped ? " (stopped)" : ""}</option>)}
+                    </select>
+                    <button type="button" className="btn-sec" disabled={busy} onClick={() => setRvChg(null)}>Cancel</button>
+                    <button type="button" className="btn-out" disabled={busy || rvChg.group_id === (u0.review_group || "")} data-rv-change-save={rvChg.id}
+                      onClick={() => { const gid = rvChg.group_id; setRvChg(null);
+                        changeRv(u0, { group_id: gid }, `${u0.name} now reviews for ${(rv.groups.find(g => g.id === gid) || {}).name}. They sign in again.`); }}>Save</button>
+                  </div>
+                </div>); })()}
             </div>
           )}
           {tab === "leads" && (
@@ -9281,38 +9389,62 @@ function UsersPage({ access }){
               </table>
             </div>
           )}
-          {tab === "activity" && (
+          {tab === "activity" && (() => {
+            // 2 Dec 2026 (L4 T59, G8 card 58e): one filter row ("What", "Who"); a person's sign-ins in a day fold into one row
+            // ("show" opens them); "Show older" asks for the next rows and says from when the list runs
+            const shown = actFold((rows || []).filter(r => !what || actKind(r) === what));
+            const oldest = rows && rows.length ? rows[rows.length - 1].at : null;
+            return (
             <>
-              <div className="flex flex-wrap items-center gap-2 mb-3 text-sm">
-                <label>Person{" "}
-                  <select className="ctl ctl-sm" value={who} onChange={e => setWhoF(e.target.value)} aria-label="Person">
-                    <option value="">Everyone</option>
+              <div className="flex flex-wrap items-center gap-2 mb-3 text-sm" data-act-filters="1">
+                <label className="inline-flex items-center gap-1.5"><b>What</b>
+                  <select className="ctl ctl-sm" value={what} onChange={e => setWhat(e.target.value)} aria-label="What" data-act-what="1">
+                    <option value="">Everything</option>
+                    {ACT_KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                  </select></label>
+                <label className="inline-flex items-center gap-1.5"><b>Who</b>
+                  <select className="ctl ctl-sm" value={who} onChange={e => { setWhoF(e.target.value); setActLimit(ACT_PAGE); }} aria-label="Who">
+                    <option value="">Anyone</option>
                     {people.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
                     {((rv && rv.reviewers) || []).map(u => <option key={u.id} value={u.id}>{u.name} · {u.group_name}</option>)}
                   </select></label>
                 <a className="link-btn" href={csvHref("/admin/audit.csv", who ? { user: who } : {})}>Download as a spreadsheet</a>
-                <span className="text-slate-500">Every change anyone made, every sign-in, and the pages demo visitors opened. Newest first.</span>
               </div>
               <div className="card overflow-auto">
                 <table className="tbl">
-                  <thead><tr>{["When", "Who", "What", ""].map((h, i) => <th key={i} scope="col">{h}</th>)}</tr></thead>
+                  <thead><tr>{["When", "Who", "What"].map((h, i) => <th key={i} scope="col">{h}</th>)}</tr></thead>
                   <tbody>
-                    {(rows || []).map(r => (
-                      <tr key={r.id} className="align-top">
+                    {shown.map(g => { const r = g.rows[0], key = g.key, open = !!openDays[key];
+                      return (
+                      <React.Fragment key={key}>
+                      <tr className="align-top" data-act-row={g.rows.length > 1 ? "fold" : "one"}>
                         <td className="text-sm text-slate-600 whitespace-nowrap">{fmtWhen(r.at)}</td>
                         <td className="text-sm">{r.actor_label}</td>
-                        <td className="text-sm">{describeActivity(r)}</td>
-                        <td className="text-[12px] text-slate-500" style={{ maxWidth: 420 }}>
-                          {r.detail && <details><summary>Details</summary><pre style={{ whiteSpace: "pre-wrap", wordBreak: "break-all" }}>{r.detail.slice(0, 1500)}</pre></details>}
+                        <td className="text-sm">
+                          {g.rows.length > 1
+                            ? <>{actFoldWords(g)}{" "}<button type="button" className="link-btn" aria-expanded={open ? "true" : "false"} data-act-show={key}
+                                onClick={() => setOpenDays(o => ({ ...o, [key]: !o[key] }))}>{open ? "hide" : "show"}</button></>
+                            : describeActivity(r)}
+                          {g.rows.length === 1 && r.detail && <details className="text-[12px] text-slate-500 mt-1" style={{ maxWidth: 420 }}><summary>Details</summary><pre style={{ whiteSpace: "pre-wrap", wordBreak: "break-all" }}>{r.detail.slice(0, 1500)}</pre></details>}
                         </td>
                       </tr>
-                    ))}
-                    {rows && !rows.length && <tr><td colSpan={4} className="text-sm text-slate-500">Nothing recorded yet.</td></tr>}
+                      {open && g.rows.map(x => (
+                        <tr key={x.id} className="align-top" data-act-sub={key}>
+                          <td className="text-sm text-slate-500 whitespace-nowrap">{fmtWhen(x.at)}</td><td></td>
+                          <td className="text-sm text-slate-600">{describeActivity(x)}</td>
+                        </tr>))}
+                      </React.Fragment>); })}
+                    {rows && !shown.length && <tr><td colSpan={3} className="text-sm text-slate-500">{what ? "Nothing of that kind in these rows." : "Nothing recorded yet."}</td></tr>}
                   </tbody>
                 </table>
               </div>
-            </>
-          )}
+              {rows && rows.length >= actLimit && (
+                <div className="flex flex-wrap items-center gap-2 mt-3" data-act-older="1">
+                  <button type="button" className="btn-sec" onClick={() => setActLimit(n => n + ACT_PAGE)}>Show older</button>
+                  {oldest && <span className="text-[13px] text-slate-500">since {actDayWords(oldest)}</span>}
+                </div>
+              )}
+            </>); })()}
         </>
       )}
     </div>
@@ -11776,6 +11908,13 @@ function ConfigPage({ meta, who, access }){
 
       {!doc ? <SkeletonTable cols={["Vehicle", "Payload t", "GVW t", `kg CO₂e / ${PER_DIST()}`]} rows={5} caption="Configuration · loading" /> : (
         <div className="cfg-grid">
+          {/* 2 Dec 2026 (L4 T59, G8 card 58c, Q-G8a): a tablet picks the section from one select (CSS shows it below 1,025 px only) */}
+          <div className="field cfg-sel" data-cfg-section-pick="1">
+            <label htmlFor="cfg-section">Section</label>
+            <select id="cfg-section" className="ctl" value={tab} onChange={e => setTab(e.target.value)} data-cfg-section="1">
+              {TABS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+            </select>
+          </div>
           <nav className="cfg-nav" aria-label="Configuration sections">
             {TABS.map(([k, l]) => (
               <button key={k} type="button" onClick={() => setTab(k)} className={"cfg-nav-item" + (tab === k ? " is-on" : "")} aria-current={tab === k ? "page" : undefined}>{l}</button>
@@ -11848,7 +11987,7 @@ function ConfigPage({ meta, who, access }){
                     return (
                     <React.Fragment key={k}>
                     <tr className="align-top">
-                      <td className="font-medium text-slate-800" style={{ whiteSpace: "normal", minWidth: 136 }}>{k}{c.retired === true && <span className="block mt-1"><RowStatus word="Older: pick one of the three" tone="warn" /></span>}{/* 18 Oct 2026 (decision 12): a long name wraps; 29 Oct 2026 (3b): a retired category says so. 9 Nov 2026: the comment inside the cell (the spaces before it were a text node in the row) */}</td>
+                      <td className="font-medium text-slate-800" style={{ whiteSpace: "normal", minWidth: 136 }}>{k}{c.retired === true && !ro && <span className="block mt-1"><RowStatus word="Older: pick one of the three" tone="warn" /></span>}{/* 18 Oct 2026 (decision 12): a long name wraps; 29 Oct 2026 (3b): a retired category says so. 9 Nov 2026: the comment inside the cell (the spaces before it were a text node in the row) */}</td>
                       <td className="num w-28"><input className={inp + " text-right"} value={c.density_t_per_m3 ?? ""} aria-label={`${k} density`} onChange={e => upd(d => { d.material_categories[k].density_t_per_m3 = num(e.target.value); })} /></td>
                       <td style={{ minWidth: 118 }}>   {/* 9 Nov 2026 (card 10): wide enough for "tonnes" and "vehicles" (was cut to "tonne", "vehic") */}
                         <select className={inp} style={{ minWidth: 104 }} value={c.default_unit || "t"} aria-label={`${k} default unit`} disabled={isTonnesOnly(c)} onChange={e => upd(d => { d.material_categories[k].default_unit = e.target.value; })}>
@@ -12029,6 +12168,14 @@ function ConfigPage({ meta, who, access }){
                       {Object.entries(RETURN_WORDS).map(([val, words]) => <option key={val} value={val}>{words}</option>)}
                     </select>
                   </label>);
+                // 2 Dec 2026 (L4 T59, G8 card 58a): a reader reads the choices as words at the label's edge, the share with its unit
+                if(ro) return (
+                  <div data-cfg="return-journeys" data-cfg-ro-view="1">
+                    <h4 className="cfg-ro-sec">Return journeys</h4>
+                    {[["supplier", "From a supplier's yard, quarry or plant"], ["scheme", "From a site, compound or stockpile"], ["mixers", "Concrete mixers"]].map(([k, l]) => (
+                      <div key={k} className="field" data-cfg-kv={k}><span>{l}</span><span>{RETURN_WORDS[RJ[k]] || "—"}</span></div>))}
+                    <div className="field" data-cfg-kv="part_share_pct"><span>May take other work</span><span>{RJ.part_share_pct == null ? "—" : `${RJ.part_share_pct} % of the way back is charged`}</span></div>
+                  </div>);
                 return (
                   <div className="field" data-cfg="return-journeys">
                     <label>Return journeys<InfoTip id="cfg.return" /></label>
@@ -12046,7 +12193,10 @@ function ConfigPage({ meta, who, access }){
                   </div>);
               })()}
               {/* 9 Nov 2026 (v2.1 2.1-11b, John's Q1: a per-organisation setting, default 2 movements a visit) */}
-              <div className="field" data-cfg="count-visit-as" role="radiogroup" aria-labelledby="cfg-count-label">
+              {/* 2 Dec 2026 (L4 T59, G8 card 58a): a reader reads the count in words, "(the default)" said in words */}
+              {ro && <div className="field" data-cfg-kv="count-visit-as"><span>A lorry coming and going</span>
+                <span>{countPV(cfgCountMeta(doc)) === 2 ? "2 movements, in and out (the default)" : "1 visit"}</span></div>}
+              {!ro && <div className="field" data-cfg="count-visit-as" role="radiogroup" aria-labelledby="cfg-count-label">
                 <label id="cfg-count-label">Count a lorry coming and going as</label>
                 <div className="flex flex-wrap gap-4">
                   {[[2, "2 movements, in and out"], [1, "1 visit"]].map(([pv, words]) => (
@@ -12056,7 +12206,7 @@ function ConfigPage({ meta, who, access }){
                     </label>))}
                 </div>
                 <div className="hint">Councils count 2. Changes the map, bulletin and Dashboard figures.</div>
-              </div>
+              </div>}
               {/* 31 Oct 2026 (task 4a, PR 3a; approved 30 Oct): the CLP document's programme type and its stages, each made of
                   Wayscope's kinds of work (planning.clp; backend clp_doc.settings). Absent = the template's stages for the type
                   (meta.clp_stage_defaults). Checked by the server on Save. */}
@@ -12075,6 +12225,19 @@ function ConfigPage({ meta, who, access }){
                   const c = d.planning.clp = d.planning.clp || { programme: prog };
                   if(!c.stages) c.stages = (DEF[c.programme || "infrastructure"] || []).map(x => ({ name: x.name, disciplines: [...(x.disciplines || [])] }));
                   fn(c); c.stages.forEach((x, i) => { x.number = `${c.programme === "building" ? "3.1" : "3.2"}.${i + 1}`; }); });
+                // 2 Dec 2026 (L4 T59, G8 card 58a): a reader reads the programme type in words and the stages as a ruled table, the
+                // kinds of work joined by " · " in the case they are written in ("—" for a stage with none)
+                if(ro) return (
+                  <div data-cfg="clp-stages-read" data-cfg-ro-view="1">
+                    <h4 className="cfg-ro-sec">CLP document</h4>
+                    <div className="field" data-cfg-kv="clp-programme"><span>Programme type</span><span>{prog === "building" ? "Building" : "Infrastructure"}</span></div>
+                    <table className="tbl mt-1" data-clp-stage-read="1">
+                      <thead><tr><th scope="col">Stage</th><th scope="col">Kinds of work in it</th></tr></thead>
+                      <tbody>{stages.map((st, i) => { const ks = (st.disciplines || []).map(dLabel).filter(Boolean);
+                        return <tr key={i} data-clp-stage-r={i}><td style={{ whiteSpace: "normal" }}>{prefix}.{i + 1} {st.name || ""}</td>
+                          <td style={{ whiteSpace: "normal" }}>{ks.length ? ks.join(" · ") : <span className="text-slate-500">—</span>}</td></tr>; })}</tbody>
+                    </table>
+                  </div>);
                 return (
                   <div className="field" data-cfg="clp-stages">
                     <label>CLP document</label>
@@ -12124,7 +12287,7 @@ function ConfigPage({ meta, who, access }){
                   "Report a concern" on the public map. An empty box leaves its line out. Checked by the server on Save. */}
               <div data-cfg="contact-lines" className="mb-6 pb-5 border-b border-slate-200">
                 <h3 className="text-[15px] font-semibold text-slate-800 mb-1">Contact lines</h3>
-                <p className="text-[14px] text-slate-600 mb-3">Printed on the bulletin and its one-page version. Leave a box empty to leave its line out.</p>
+                <p className="text-[14px] text-slate-600 mb-3" data-ro-hide="1">Printed on the bulletin and its one-page version. Leave a box empty to leave its line out.</p>
                 {[["concern_email", "cfg-contact-email", "Where to report a lorry or a concern (one email address)", 254, "name@scheme.example", "Also the address behind Report a concern on the public map."],
                   ["contact_phone", "cfg-contact-phone", "Phone number (optional)", 40, "0116 000 0000", ""],
                   ["working_hours", "cfg-contact-hours", "Working hours", 160, "Monday to Friday 07:30–18:00", "As in the scheme's consent."],
@@ -12168,7 +12331,7 @@ function ConfigPage({ meta, who, access }){
               </div>
               <div data-cfg="council-breaks">
               <h3 className="text-[15px] font-semibold text-slate-800 mb-1">Council colours</h3>
-              <p className="text-[14px] text-slate-600 mb-4">Colours for By council on the public map and in the bulletin. Three rising figures; blank keeps the defaults.</p>
+              <p className="text-[14px] text-slate-600 mb-4" data-ro-hide="1">Colours for By council on the public map and in the bulletin. Three rising figures; blank keeps the defaults.</p>
               {[["movements", `Movements by council: ${countLabel(cfgCountMeta(doc)).toLowerCase()}`, `The blue colours. Defaults ${COUNCIL_BREAKS_DEFAULT.movements.map(x => x * countPV(cfgCountMeta(doc))).join(", ")} a day.`],
                 ["carbon", "Carbon by council: t CO₂e in the month", "The orange colours. Defaults 50, 100, 200 t. Pick figures that spread your districts across the four colours."]].map(([m, l, help]) => {
                 const cur = (m === "movements" ? breaksIn(doc, countPV(cfgCountMeta(doc))) : ((doc.tenant || {}).council_breaks || {})[m]) || [];

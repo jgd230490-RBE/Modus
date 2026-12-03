@@ -634,6 +634,8 @@ def preview(clp_id, acc, factors, working_days):
             "sent": rec["status"] == "sent", "sent_by": rec.get("sent_by"), "sent_at": rec.get("sent_at"),
             "sent_note": rec.get("sent_note"), "changes": changes(prev, summary(data)),
             "tasks": __import__("clp_notes").open_summary(rec["id"]),
+            # T1 (2 Dec 2026): the parts still to complete in the last file built, with its day (None: none built yet)
+            "gaps": __import__("clp_notes").gaps(rec["id"]),
             # PR 3c: the approve card's "Send to the client's reviewers" ticks (a group that had the last issue ticked)
             "review_groups": __import__("clp_reviews").groups_for_send(rec["id"])}
 
@@ -679,7 +681,20 @@ def approve(clp_id, note, acc, factors, working_days, build):
     import clp_notes
     clp_notes.add_step(rec["id"], "approved", by, at, note or None, issue_no=no)
     clp_notes.keep_lines(rec["id"], data.get("todos"))
-    return get(rec["id"], acc, factors)
+    return dict(get(rec["id"], acc, factors), gaps=len(data.get("todos") or []))   # T1: exact, from the file just built
+
+
+def gaps_in_file(body):
+    """How many "To complete" paragraphs a stored Word file holds (the yellow lines, the cover's included). The file is
+    only read: a stored issue never changes, so the count needs no date."""
+    import re
+    import zipfile
+    import io
+    try:
+        xml = zipfile.ZipFile(io.BytesIO(body)).read("word/document.xml").decode("utf-8", "replace")
+    except (KeyError, zipfile.BadZipFile, OSError):
+        return None
+    return len(re.findall(r'<w:pStyle w:val="Tocomplete"\s*/>', xml))
 
 
 def issue_file(clp_id, issue_no, acc, factors=None):
