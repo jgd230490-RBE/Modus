@@ -183,7 +183,10 @@ ok("🔴 33d: a traffic limit's state is a shape and a sentence-case word, never
    code.includes('<RowStatus tone={t.state === "over" ? "bad" : "warn"} word={t.state === "over" ? "Over the limit" : "Near the limit"} />') && !code.includes('"OVER" : "NEAR"'));
 ok("🔴 33d: a row with a queue is ink; its Waiting cell carries the square and the count",
    css.includes(".sim-now tr.sim-q td{color:var(--ink);}") && !/\.sim-now tr\.sim-q td\{[^}]*var\(--red\)/.test(css)
-   && (code.match(/<RowStatus tone="bad" word=\{`\$\{n\.w\} waiting`\} \/>/g) || []).length === 2);
+   // NARROWED 3 Dec 2026 (L4 G8 card 62a): the side's Gates now carries the shape beside the gate's name (a diamond while lorries
+   // wait, the ok dot while none) and the count plain; the big screen's table keeps the square and "n waiting"
+   && (code.match(/<RowStatus tone="bad" word=\{`\$\{n\.w\} waiting`\} \/>/g) || []).length === 1
+   && code.includes('<span className={"row-st sim-now-st rs-" + (n.w > 0 ? "warn" : "ok")} data-row-status={n.w > 0 ? "warn" : "ok"}>'));
 ok("🔴 33d: 'checked in after the last open minute' takes the diamond and amber words on its line",
    code.includes('<div className="sim-sub sim-warn warn-line" data-sim-late={g.late}><span>{g.late} checked in after the last open minute</span></div>'));
 ok("🔴 33e: Abnormal loads' category words are the text colour, bold kept; no purple, cyan or sign blue",
