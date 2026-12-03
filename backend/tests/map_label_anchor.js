@@ -308,7 +308,8 @@ ok("C6 OVER_LINES lists the shared sections first, then the rails, the abnormal 
    // (the closure plate is NOT in it: NARROWED 30 Nov 2026 (S1, the plan session's review 5): its one place is just under
    // the site marks, kept there by raiseMarks with the marks, never a move of its own)
    // NARROWED 2 Dec 2026 (S1, John: "Over the marks"): still not in it; its one place is now just OVER the site marks, the top
-   && /const present = MARK_LAYERS\.concat\(\['div-plate'\]\)/.test(html) && !/moveLayer\('div-plate'/.test(html)
+   // NARROWED 2 Dec 2026 (L4 T18): the over-capacity ring rides with the marks, under the plate
+   && /const present = MARK_LAYERS\.concat\(\['cond-ring', 'div-plate'\]\)/.test(html) && !/moveLayer\('div-plate'/.test(html)
    && !/'div-plate'/.test(olm[0])
    && !/'sel-core', 'abnormal-public-casing'/.test(olm[0])
    && html.includes("A NEW layer\n    // that must draw over the month's lines joins OVER_LINES here"));

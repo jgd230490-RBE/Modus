@@ -2836,7 +2836,7 @@ ok("reduced motion: no motion while playing when it matches — the arrowheads s
     ok("⭐ the zone popup's kind names are the legend's (the popup said 'Zone' where the legend says 'Advisory')",
        keys.every(k => popup[k] && popup[k] === legend[k]), JSON.stringify({ popup, legend }));
     ok("...and 'Routing avoids this area' is ink, not the selection red (red is kept for a clash or a cap breach)",
-       code.includes("(p.affects_routing === true || p.affects_routing === 'true' ? '#1F2024' : 'var(--muted)')")   // NARROWED 24 Nov 2026 (own look, B2): the caption token, not a stock grey
+       code.includes("(p.affects_routing === true || p.affects_routing === 'true' ? 'var(--ink)' : 'var(--muted)')")   // NARROWED 24 Nov 2026 (own look, B2): the caption token, not a stock grey; NARROWED 2 Dec 2026 (L4 T18, card 2): the ink TOKEN, so Dark reads it
        && !code.includes("p.affects_routing === 'true' ? CONFIG.COLORS.selection"));
   }
   // the matrix fetch in flight is shared
@@ -3286,7 +3286,8 @@ ok("reduced motion: no motion while playing when it matches — the arrowheads s
   ok("⭐ §2.2b: the group carries the mockup's two sub-heads and the county's own figure on a line under its box",
      /<div class="area-legend-title area-sub" id="area-mode-title">Colour the districts by<\/div>\s*<div class="kpi-switch area-mode" id="area-mode"><\/div>/.test(group)
      && /<div class="area-legend-title area-sub">Highway authority<\/div>\s*<div class="control-item"><label><input type="checkbox" id="layer-areas-county"[^\n]*<\/div>\s*<div class="area-county-fig" id="area-county-fig"><\/div>/.test(group)
-     && /if \(cf\) cf\.textContent = counties\.length === 1 \? areaRowFigure\(counties\[0\]\.name \+ ' (?:·|\\u00b7) ' \+ areaFigureText\(counties\[0\], AREAS\.mode, ''\)\)/.test(blk));
+     // NARROWED 2 Dec 2026 (L4 T18, card 4): "reading…" while the month loads, and the figure names its month (when)
+     && /if \(cf\) cf\.textContent = counties\.length === 1 \? areaRowFigure\(counties\[0\]\.name \+ ' (?:·|\\u00b7) ' \+ \(reading \? 'reading…' : areaFigureText\(counties\[0\], AREAS\.mode, when\)\)\)/.test(blk));
   ok("§2.2b: the colour-by switch belongs to the districts — hidden with their box, and the hidden attribute beats .kpi-switch's flex",
      /if \(sw\) sw\.hidden = !areaTierOn\('district'\);/.test(blk) && /if \(swT\) swT\.hidden = !areaTierOn\('district'\);/.test(blk)
      && /#council-group \[hidden\]\{ display:none; \}/.test(html));
@@ -3297,7 +3298,7 @@ ok("reduced motion: no motion while playing when it matches — the arrowheads s
     const rf = new Function((blk.match(/function areaRowFigure\(t\) \{[^\n]*\}/) || ["function areaRowFigure(){}"])[0] + "; return areaRowFigure;")();
     ok("§2.2b: ...and breaks only at its ' · ', never inside a figure ('130 t CO2e' stays whole)",
        rf("257 a day · 16 routes") === "257 a day · 16 routes" && rf("130 t CO₂e") === "130 t CO₂e"
-       && /esc\(areaRowFigure\(areaFigureText\(a, AREAS\.mode, ''\)\)\)/.test(blk));
+       && /esc\(reading \? 'reading…' : areaRowFigure\(areaFigureText\(a, AREAS\.mode, ''\)\)\)/.test(blk));   // NARROWED 2 Dec 2026 (L4 T18, card 4): "reading…" while the month loads
   }
   ok("⭐ §2.2b: ONE label per area, on the server's label point (a polygon label repeats on every tile: Harborough twice in Chrome)",
      /if \(Array\.isArray\(a\.label_point\)\) feats\.push\(\{ type: 'Feature', geometry: \{ type: 'Point', coordinates: a\.label_point \}, properties: props \}\);/.test(blk)
@@ -6299,7 +6300,7 @@ ok("D115: the old flow (a 2 px white [0,4,3] on routes-source, on top of both le
   ok("🔴 #26: each team row of the legend is a <label> round its box (24 px by a stylesheet rule — not inline, so the phone block's 48 px wins — and a pointer cursor), so the whole row ticks it and a screen reader names the box by the team; no bare div row is left in renderIptLegend",
      code.includes('return `<label style="display:flex;align-items:center;gap:6px;font-size:12.5px;line-height:1.7;cursor:pointer;${r.muted ? \'opacity:.7;\' : \'\'}" title="${r.labels.join(\' · \').replace(/"/g, \'&quot;\')}">`')
      && /#ipt-legend label\{ min-height:24px; \}/.test(html) && !/<label style="[^"]*min-height/.test(code)
-     && code.includes("+ `<span style=\"color:#8a9099;\">${label}</span></label>`;")
+     && code.includes("+ `<span style=\"color:var(--muted);\">${label}</span></label>`;")   // NARROWED 2 Dec 2026 (L4 T18, card 5): the caption grey
      && !/return `<div style="display:flex;align-items:center;gap:6px;font-size:12\.5px/.test(code)
      && /type="checkbox" id="\$\{iptCheckboxId\(r\.ipt\)\}" checked/.test(code));
   ok("#26: on a phone the legend rows are the Layers sheet's 48 px rows with 20 px boxes, like every other row there",
@@ -8726,7 +8727,7 @@ ok("BUSY HOURS (Q16): the flow lanes and the busiest roads stay on the main road
   }
   // the figures bar: one ruled strip at a desk
   ok("⭐ OWN LOOK (map): the figures bar is one ruled strip at a desk: a hairline between every figure, the group line folded in, one label weight",
-     html.includes("#kpi-cards .kpi-card{ display:flex; flex-direction:column; justify-content:center; padding:0 10px; border-left:1px solid var(--line); }")
+     html.includes("#kpi-cards .kpi-card{ display:flex; flex-direction:column; justify-content:flex-start; padding:6px 10px 0; border-left:1px solid var(--line); }")   // NARROWED 2 Dec 2026 (L4 T18, card 8): top-aligned always
      && html.includes("#kpi-cards .kpi-sep{ display:none; }") && html.includes("#kpi-cards .kpi-card[hidden]{ display:none; }")
      && html.includes(".kpi-card.lead .kpi-label{ color:var(--muted); font-weight:400; }") && !/#kpi-hud\{[^}]*border-(top|bottom):\s?[2-9]px/.test(html));
   // 24 Nov 2026 (John: "Fix it tonight"): with the conditions chip showing, a card keeps its own width (two label lines at most),
