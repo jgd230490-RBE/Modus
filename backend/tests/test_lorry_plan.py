@@ -621,8 +621,10 @@ ok("7: the panel: the week's By lorry view, the three views, the day tabs, the s
    and 'data-lp-sheets="1"' in APP and "<LpSheetsMenu " in panel and 'data-lp-apply="1"' in panel  and 'disabled={!!busy || weekConfirmed || !mv.length}' in panel
    and 'const canApply = !!(access && (access.role === "planner" || access.role === "admin"));' in panel)
 # NARROWED 9 Nov 2026 (2.1-9b): the track is role=img for a reader of the plan and a named group for a planner, whose trips are controls
+# NARROWED 2 Dec 2026 (T23 · 3, card 3): a wait before loading is hatched as the break is, with its own word
 ok("7: one row a lorry, its trips as blocks across the day, the break hatched, the free words at the end",
-   'role={can ? "group" : "img"}' in APP and 'className={"lp-blk" + (b.kind === "break" ? " is-break" : "")}' in APP and 'data-lp-free={r.free_minutes}' in APP)
+   'role={can ? "group" : "img"}' in APP and 'className={"lp-blk" + (hatch ? " is-break" : "")}' in APP
+   and 'const hatch = b.kind === "break" || b.kind === "wait";' in APP and 'data-lp-free={r.free_minutes}' in APP)
 ok("7: the panel sits under Gates this week; the KPI caption gains the chained figure; the phone reads it",
    # NARROWED 11 Nov 2026 (CLOCS card C-F7): the Look-ahead passes its today
    # NARROWED 25 Nov 2026 (C1): drawn only in the week's By lorry view, the view switch handed in
@@ -926,9 +928,11 @@ ok("9 (Q7): a trip calling off at the holding area (Tilton) is later by the area
            if b["route_id"] not in _hold or blk["vehicle"] in _exempt),
    str([(b["route_id"], _R.holding(b["route_id"], blk["vehicle"])) for d, blk, b in _h9][:3]))
 _words9 = {b["gate_word"] for d, blk, r, b in _trips9}
-ok("9 (Q7): each trip's word is gate_time.word_at of its delivery gate at its gate time; both words occur this week",
+# NARROWED 2 Dec 2026 (T23 · 3, plan C): the plan is now made round the gate hours, so on this week no trip is left at a
+# shut gate or in a no-delivery time (both words occurred while the plan ignored them; §10 pins where a word is still left)
+ok("9 (Q7): each trip's word is gate_time.word_at of its delivery gate at its gate time; the plan leaves none this week",
    all(b["gate_word"] == gt.word_at(gt._mins(b["gate_at"]), _R.gate(b["route_id"]), F9, datetime.date.fromisoformat(d).weekday())
-       for d, blk, r, b in _trips9) and {"gate shut", "no deliveries", None} <= _words9, str(_words9))
+       for d, blk, r, b in _trips9) and _words9 == {None}, str(_words9))
 ok("9 (Q7): each lorry counts its trips outside delivery hours",
    all(r["outside"] == sum(1 for b in r["blocks"] if b["kind"] == "trip" and b["gate_word"]) for d in DAYS for blk in C9["days"][d] for r in blk["lorries"]))
 ok("9 (Q7): the compressed view carries gate times too",
@@ -1031,8 +1035,14 @@ def diamond_count(pdf):
 
 
 _n_out = sum(1 for pg in SALL["pages"] for x in pg["rows"] if x.get("gate_word"))
+# NARROWED 2 Dec 2026 (T23 · 3, plan C): the plan now leaves no trip outside delivery hours on this week, so the diamonds
+# are counted on a copy of the sheet with two words written in (what the plan cannot fix, G6, prints the same way)
+_SW = copy.deepcopy(SALL)
+_swt = [x for pg in _SW["pages"] for x in pg["rows"] if x["kind"] == "trip"]
+_swt[0]["gate_word"], _swt[1]["gate_word"] = gt.SHUT, gt.NO_DELIVERIES
 ok("9 (Q7): the PDF draws one warning diamond a trip outside delivery hours, as a shape, and none on a sheet with none",
-   _n_out > 0 and diamond_count(_pdfm) == _n_out and diamond_count(lp.build_pdf(D, "chained", DAY)) == 0, str((diamond_count(_pdfm), _n_out)))
+   _n_out == 0 and diamond_count(_pdfm) == 0 and diamond_count(lp.build_pdf(DM, "chained", _md, sheet=_SW)) == 2
+   and diamond_count(lp.build_pdf(D, "chained", DAY)) == 0, str((diamond_count(_pdfm), _n_out)))
 
 
 def stamp_fills(pdf):
@@ -1072,13 +1082,142 @@ _ok9, _n9 = gt.day_count(DM["chained"]["days"][_md])
 ok("9 (Q7 / Q8): the XLSX: 'Leave', 'At the gate', 'Gate' and 'Confirmed' columns, one value a trip; the title says the day's count",
    _h9x == ["Yard", "Lorry type", "Lorry", "Order", "Leave", "At the gate", "Gate", "Route", "To", "Load", "Unit", "Round trip (min)",
             "Free (min)", "Confirmed"]
-   and all(re.match(r"^\d\d:\d\d$", str(x[5])) and x[13] in ("yes", "no") for x in _rows9 if x[7] != "Break")
-   and all(x[5] is None and x[13] is None for x in _rows9 if x[7] == "Break")
+   # NARROWED 2 Dec 2026 (T23 · 3): a wait before loading is a row of its own, as the break is
+   and all(re.match(r"^\d\d:\d\d$", str(x[5])) and x[13] in ("yes", "no") for x in _rows9 if x[7] not in ("Break", "Wait before loading"))
+   and all(x[5] is None and x[13] is None for x in _rows9 if x[7] in ("Break", "Wait before loading"))
    and sum(1 for x in _rows9 if x[13] == "yes") == _ok9
    and f"DRAFT · {_ok9} of {_n9} trips confirmed" in str(_wb9.cell(row=1, column=1).value) and 0 < _ok9 < _n9   # NARROWED 30 Nov 2026 (Q-P7): a middle dot, was a comma
    and "DRAFT," not in str(_wb9.cell(row=1, column=1).value),
    str((_h9x, _wb9.cell(row=1, column=1).value)))
 ok("9 (Q7 / Q8): plan() still leaves its page unchanged", PG == PG_COPY)
+
+# --------------------------------------------------------------------------- 10. the plan made round the gate hours (2 Dec 2026)
+# T23 · 3, "the hold", plan C (mockup notes/lorry-plan-gate-hours-mockup-1128, John: "Yes, as recommended" to G1-G7).
+# The rule on made-up trips with a stand-in for the gate reads: a gate open 07:30-18:00, no deliveries 08:00-09:00 and
+# 15:00-16:00, the yard open from 06:00. The cards' own cases (Kilby lorry 1, the mixer, Northfield's lorries) in small.
+class _Reads10:
+    def __init__(self, legs, gate=None, factors=None):
+        self.legs, self._g, self.factors = legs, gate, factors or F9
+
+    def leg_minutes(self, rid, prof, day, minute):
+        return self.legs.get(rid)
+
+    def holding(self, rid, prof):
+        return 0.0
+
+    def gate(self, rid):
+        return self._g
+
+
+G10 = {"id": "G10", "open_from": "07:30", "open_to": "18:00", "open_days": "1111100", "shut_windows": None}
+THU = "2026-11-26"
+
+
+def clk10(legs, gate=G10, day=THU, yard=360, shift=600.0, reads=None):
+    return lp.GateClock(reads or _Reads10(legs, gate), "tipper", day, yard, shift)
+
+
+def T10(route, cyc, drive, other=None, dest="Site", lk=None):
+    return T(route, cyc, drive=drive, other=(cyc - drive) if other is None else other, dest=dest, lk=lk)
+
+
+# card 2 (Kilby lorry 1): four 125-minute trips, a 44-minute loaded leg: the lorry leaves at 06:46, not the yard's 06:00
+_k = lp.pack_gates([T10("K", 125.3, 88)] * 4, clk10({"K": 44.0}))
+_kr = lp._gate_rows(_k, clk10({"K": 44.0}))
+_kt = [b for b in _kr[0]["blocks"] if b["kind"] == "trip"]
+ok("⭐ 10 (G2): a lorry leaves so its first load reaches its gate as the gate opens (06:46 for 07:30), not at the yard's 06:00",
+   len(_k) == 1 and _kr[0]["start"] == "06:46" and _kt[0]["start"] == "06:46" and _k[0]["trips"][0]["at"] == 7 * 60 + 30, str(_kr[0]["start"]))
+ok("10 (G2): each later trip leaves at the lorry's clock while its gate time is open (no wait)",
+   [b["start"] for b in _kt][:2] == ["06:46", "08:52"] and _kr[0]["wait_minutes"] == 0
+   and not any(b["kind"] == "wait" for b in _kr[0]["blocks"]), str([b["start"] for b in _kt]))
+ok("10: the day is counted from the lorry's own start: free = the shift less start to end", _kr[0]["free_minutes"]
+   == int(round(600 - (lp._minutes_of(_kr[0]["end"]) - lp._minutes_of(_kr[0]["start"])))), str(_kr[0]))
+
+# card 3 (mixer 2): 42-minute trips, a one-minute drive to the gate: a wait before loading for 09:00 and for 16:00
+_mc = clk10({"M": 1.0})
+_m = lp.pack_gates([T10("M", 41.7, 20)] * 10, _mc)
+_mr = lp._gate_rows(_m, _mc)[0]
+_mw = [b for b in _mr["blocks"] if b["kind"] == "wait"]
+ok("⭐ 10 (G3): the mixer leaves at 07:29 and waits before loading, at the yard, until its load reaches the gate as 09:00 and 16:00 come",
+   _mr["start"] == "07:29" and [(w["start"], w["minutes"], w["until"]) for w in _mw] == [("08:11", 48, "09:00"), ("15:05", 54, "16:00")],
+   str((_mr["start"], [(w["start"], w["minutes"], w["until"]) for w in _mw])))
+ok("⭐ 10 (G3): the wait's sheet words are the card's: 'Wait before loading, 48 min. No deliveries until 09:00.'",
+   _mw and _mw[0]["text"] == "Wait before loading, 48 min. No deliveries until 09:00." and _mw[0]["why"] == gt.NO_DELIVERIES)
+ok("10 (G3): a wait comes BEFORE the trip it holds, the trip leaving as the wait ends; it counts in the day, never as the break",
+   all(_mr["blocks"][i + 1]["kind"] == "trip" and lp._minutes_of(_mr["blocks"][i + 1]["start"]) == lp._minutes_of(w["start"]) + w["minutes"]
+       for i, w in enumerate(_mr["blocks"]) if w["kind"] == "wait")
+   and _mr["wait_minutes"] >= 102 and _mr["break_minutes"] == dh.break_minutes(_m[0]["drive"], _m[0]["work"])
+   and _mr["free_minutes"] == int(round(600 - (lp._minutes_of(_mr["end"]) - lp._minutes_of(_mr["start"])))))
+ok("10: every trip of the mixer reaches its gate at a time the gate takes",
+   all(_mc.word("M", p["at"]) is None for L in _m for p in L["trips"]))
+ok("10 (G3): a wait under 5 minutes is a gap, not a row; 'The gate opens at …' when the gate is shut rather than in a no-delivery time",
+   lp.WAIT_SHOWN_MIN == 5 and lp.wait_words(30, "07:30", gt.SHUT) == "Wait before loading, 30 min. The gate opens at 07:30."
+   and lp.wait_words(54, "16:00", gt.NO_DELIVERIES) == "Wait before loading, 54 min. No deliveries until 16:00.")
+
+# card 4 (Northfield): a fifth 104-minute load would wait out 15:00-16:00 and pass the ten hours, so a lorry does four
+_nc = clk10({"N": 34.0})
+_n = lp.pack_gates([T10("N", 104.1, 70)] * 9, _nc)
+_nr = lp._gate_rows(_n, _nc)
+ok("⭐ 10 (G1): a load that would wait past the shift goes on another lorry: nine 104-minute loads need three lorries, not two",
+   len(lp.pack([T10("N", 104.1, 70)] * 9, 600.0)) == 2 and len(_n) == 3 and [r["trips"] for r in _nr] == [4, 4, 1], str([r["trips"] for r in _nr]))
+ok("10 (G4): 'room for n more' is counted by the same rule: a full lorry has 2 h 16 free and no room; the last has room",
+   _nr[0]["room_for"] == 0 and _nr[0]["free_words"].startswith("2 h 16 free") and "room" not in _nr[0]["free_words"]
+   and _nr[2]["room_for"] == 3, str([r["free_words"] for r in _nr]))
+ok("10 (G1): nothing the plan lays reaches a shut gate or a no-delivery time",
+   all(_nc.word("N", p["at"]) is None for L in _n for p in L["trips"]))
+
+# the break placed once, at its full length, where it falls (the mockup drew 30 then 15 at the day's end; the build does not)
+_b = lp.pack_gates([T10("B", 110, 60)] * 5, clk10({}))
+_bb = [b for b in lp._gate_rows(_b, clk10({}))[0]["blocks"] if b["kind"] == "break"]
+ok("10: the day's break is placed once at its full length (45 min, not 30 then 15)",
+   len(_b) == 1 and [b["minutes"] for b in _bb] == [45.0], str([b["minutes"] for b in _bb]))
+
+# no stored line: no gate time, nothing guessed; the lorries leave at the yard's opening, packed by the drivers' hours alone
+_z = lp.pack_gates([T10("Z", 91, 64)] * 14, clk10({}))
+ok("10: with no stored line the rule reads no gate: the lorries leave at the yard's opening, as many as pack() needs",
+   len(_z) == len(lp.pack([T10("Z", 91, 64)] * 14, 600.0)) and all(L["start"] == 360 and L["wait"] == 0 for L in _z)
+   and all(p["at"] is None for L in _z for p in L["trips"]))
+
+# a closed day (G6): no minute the gate takes; laid as before on a lorry of its own, at the yard's opening, the word kept
+_cc = clk10({"C": 30.0}, day="2026-11-28")     # a Saturday: the gate's open days are Monday to Friday
+_c = lp.pack_gates([T10("C", 90, 60)] * 2, _cc)
+ok("⭐ 10 (G6): a load with no minute its gate takes (a closed day) is laid at the yard's opening, a lorry of its own, its word kept",
+   len(_c) == 2 and all(L["start"] == 360 and L["forced"] == 1 and L["room"] == 0 for L in _c)
+   and all(_cc.word("C", p["at"]) == gt.SHUT for L in _c for p in L["trips"]))
+
+# G5: Move trips are answered by the same rule, waits counted
+ok("⭐ 10 (G5): a move onto a full lorry is refused with the reason, the waits counted ('would pass the 10 h shift by … min')",
+   re.match(r"^would pass the 10 h shift by \d+ min$", lp._gate_refusal(_nc, _n[0]["trips"], T10("N", 104.1, 70)))
+   and lp._gate_refusal(_nc, _n[2]["trips"], T10("N", 104.1, 70)) == "", lp._gate_refusal(_nc, _n[0]["trips"], T10("N", 104.1, 70)))
+ok("10 (G5): driving past 9 h is named as such",
+   lp._gate_refusal(clk10({}, shift=780.0), [T10("D", 100, 95)] * 5, T10("D", 100, 95)) == "would pass 9 h of driving by 30 min",
+   lp._gate_refusal(clk10({}, shift=780.0), [T10("D", 100, 95)] * 5, T10("D", 100, 95)))
+ok("10 (G5): a load whose gate takes no minute that day is refused in words",
+   lp._gate_refusal(_cc, [], T10("C", 90, 60)) == "its gate takes no load that late in the day")
+
+# the plan read: every lorry row carries its answers for the page's drop check; the page reads them first
+_tk = [r.get("takes") for d in DAYS for blk in C9["days"][d] for r in blk["lorries"]]
+ok("10 (G5): every chained row carries `takes` (a line's answer: '' or the reason), for the lines of its yard that day",
+   _tk and all(isinstance(t, dict) and t and all(v == "" or v.startswith("would pass") or v.startswith("its gate") for v in t.values()) for t in _tk))
+ok("10 (G5): the page's drop check reads the plan's answer first (it holds no road minutes)",
+   'if(row && row.takes && b && b.lk in row.takes) return row.takes[b.lk] ? { ok: false, words: row.takes[b.lk] } : { ok: true, words: "" };' in APP)
+_wt = [(d, b) for d in DAYS for blk in C9["days"][d] for r in blk["lorries"] for b in r["blocks"] if b["kind"] == "wait"]
+ok("10: the plan's rows carry a wait's start, minutes, until, why and words (the sheet and the bar read them)",
+   all(set(("start", "minutes", "until", "why", "text")) <= set(b) and b["minutes"] >= 5 for d, b in _wt))
+ok("10: each lorry row says when IT leaves (its first trip), never before the yard opens",
+   all(r["start"] == next(b["start"] for b in r["blocks"] if b["kind"] == "trip") for d in DAYS for blk in C9["days"][d] for r in blk["lorries"]))
+ok("10 (G3): the bar draws a wait as the break's hatch with the word 'wait'; the sheet gives it the break's muted row",
+   '{hatch ? <span className="lp-name lp-brk">{b.kind}</span>' in APP
+   and '(pg.rows || []).map((b, i) => b.kind === "break" || b.kind === "wait" ? (' in APP)
+_sw10 = [x for pg in SALL["pages"] for x in pg["rows"] if x["kind"] == "wait"]
+ok("10 (G3): the driver sheet's wait rows read as the card's words",
+   all(re.match(r"^Wait before loading, \d+ min\. (No deliveries until|The gate opens at) \d\d:\d\d\.$", x["text"]) for x in _sw10), str(_sw10[:2]))
+ok("10: the user guide no longer says the plan does not move a trip for the gate's hours, and says how it waits",
+   "The plan does not yet move a trip" not in read("frontend/help/index.html")
+   and "waits before loading, at the yard" in read("frontend/help/index.html"))
+ok("10: the drivers' hours rule is untouched (its limits read from drivers_hours, never typed here)",
+   "dh.DRIVING_MAX_MIN" in read("backend/lorry_plan.py") and "dh.break_minutes(" in read("backend/lorry_plan.py"))
+
 db.execute("DELETE FROM route_geometry WHERE tenant_id = ?", (db.current_tenant(),))
 db.execute("UPDATE location_gates SET safety_minutes = NULL WHERE tenant_id = ? AND location_id = ?", (db.current_tenant(), "L020"))
 

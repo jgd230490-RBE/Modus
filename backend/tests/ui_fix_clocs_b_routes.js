@@ -47,13 +47,14 @@ const compile = (src, names) => {
   const none = r({ id: "R001", route_reason: "", permitted_deviations: null }, true);
   ok("⭐ B-F2: a route with neither typed: 'No reason or diversions typed · Add' (Add for an admin, named for the route)",
      // NARROWED 30 Nov 2026 (L4 T32): the words sit in the warning diamond's first span (.warn-line), then " · Add"
-     /><span>No reason or diversions typed<\/span> · <button/.test(none) && />Add<\/button>/.test(none)
+     // REVERSED 2 Dec 2026 (L4 T42, data pages finding 9): the toolbar names the form's own field, "Permitted diversions"
+     /><span>No reason or permitted diversions typed<\/span> · <button/.test(none) && />Add<\/button>/.test(none)
      && none.includes('aria-label="Add the route sheet words for R001"') && none.includes('data-sheet-words-missing="R001"'), none);
   ok("...only the reason missing: 'No reason typed'; only the diversions: 'No diversions typed'",
      /No reason typed/.test(r({ id: "R2", route_reason: " ", permitted_deviations: "Signed diversion only." }, true))
-     && /No diversions typed/.test(r({ id: "R3", route_reason: "Agreed in the CLP.", permitted_deviations: "" }, true)));
+     && /No permitted diversions typed/.test(r({ id: "R3", route_reason: "Agreed in the CLP.", permitted_deviations: "" }, true)));
   ok("...both typed (R030 on the demo): nothing at all", r({ id: "R030", route_reason: "Hot load.", permitted_deviations: "The signed diversion." }, true) === "");
-  ok("...a reader (not an admin) is told, with no Add", /No reason or diversions typed/.test(r({ id: "R1" }, false)) && !/<button/.test(r({ id: "R1" }, false)));
+  ok("...a reader (not an admin) is told, with no Add", /No reason or permitted diversions typed/.test(r({ id: "R1" }, false)) && !/<button/.test(r({ id: "R1" }, false)));
   ok("...no route picked: nothing", r(undefined, true) === "" && r({}, true) === "");
   ok("...amber words (the text-grade warn token), 12 px, on one line", fnSrc("SheetWordsNote").includes('className="text-xs warn-line sheet-words"')   // NARROWED 30 Nov 2026 (L4 T32): + the warning diamond
      && fnSrc("SheetWordsNote").includes('color: "var(--warn-text)", whiteSpace: "nowrap"'));
@@ -103,11 +104,11 @@ const compile = (src, names) => {
 // ---------------------------------------------------------------- B-F6: the network jobs in one menu; the row's Route asks
 {
   const bar = slice("<RouteSheetButton routeId={selected} />\n            <SheetWordsNote", "</RoutingMenu>}");
-  ok("⭐ B-F6: Both legs, Route all, Busy-hour times and Clear all routes are inside one RoutingMenu, an admin's only",
+  ok("⭐ B-F6: Both legs, Route all, Peak-hour times and Clear all routes are inside one RoutingMenu, an admin's only",
      bar.includes("{canEdit && <RoutingMenu busy={routeBusy}>") && bar.includes("<select value={bakeLegs}") && bar.includes("onClick={bulkBake}")
      && bar.includes("onClick={hourBake}") && bar.includes("onClick={clearRoutes}")
      && bar.indexOf("<RoutingMenu") < bar.indexOf("onClick={bulkBake}"));
-  ok("...each job still asks first (Route all, Busy-hour times, Clear all routes keep their own confirm)",
+  ok("...each job still asks first (Route all, Peak-hour times, Clear all routes keep their own confirm)",
      /const bulkBake = async[\s\S]{0,4000}?confirm\(/.test(code) && /const hourBake = async[\s\S]{0,3000}?confirm\(/.test(code)
      && /const clearRoutes = async[\s\S]{0,2000}?confirm\(/.test(code));
   ok("...nothing outside the menu routes the network: one bulkBake / hourBake / clearRoutes button in the page",

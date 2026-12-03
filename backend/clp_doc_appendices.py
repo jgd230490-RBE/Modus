@@ -364,7 +364,7 @@ def _h_collisions(d, ctx):
                 since = str(u.get("decided_at") or "")[:10]
                 in_use.append({"route_id": rid, "alt": u["alt"], "from": u["from"], "to": u["to"], "since": since, "kg": kg})
     except Exception as e:                             # noqa: BLE001  the sentence is an extra
-        print("clp appendix H: busy-hours uses left out:", str(e)[:160])
+        print("clp appendix H: peak-hour uses left out:", str(e)[:160])
     return {"routes": [r["route_id"] for r in co["rows"]], "busy": out, "in_use": in_use, "period": co.get("period") or ""}
 
 

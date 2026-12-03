@@ -21,7 +21,9 @@ read what annotate() writes on the plan; nothing is worked out a second time, on
 * THE STAMP a lorry: every trip confirmed "CONFIRMED", none "DRAFT · not confirmed", some "DRAFT · n of m trips
   confirmed" (the Day sheet's three states, said of trips). The screen says the same in sentence case.
 
-Plan Q9 (start the lorries round the delivery gate hours) is a later task: this module only says what the plan does.
+Plan Q9 (2 Dec 2026, T23 · 3): the Lorry plan itself is now made round these words (lorry_plan.GateClock, pack_gates): a
+lorry leaves so its first load arrives as its gate opens and a load waits at the yard for a time its gate takes; this
+module still only says what the plan does, and a word left on a trip is what the plan could not fix (a closed day).
 """
 import gate_hours
 

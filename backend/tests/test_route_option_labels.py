@@ -141,9 +141,9 @@ ok("⭐ 3. an option the rule rules out reads 'ruled out'", said(R021) == ["In u
 R013 = demo(M(51, 2, 16, 26, 9.9, 6, 80.29, 88.5, 127.5, 4, 54.7),
             [(1, M(62, 4, 14, 25, 9.29, 4, 89.6, 90.4, 129.4, 4, 60.5)), (2, M(25, 0, 21, 23, 10.93, 4, 71.18, 86.8, 125.8, 4, 48.4))],
             busy=[{"hour": "17:00", "pair": [2, 2], "label": "Alt 2"}])
-ok("⭐ 4. Q4: a busy-hours road in use reads 'busy hours', not its time; the other alternative its own words",
-   said(R013) == ["In use · 127.5 min", "Alt 1 · similar", "Alt 2 · busy hours"] and R013["lines"][2]["state"] == "busy", said(R013))
-ok("4. a busy-hours road that is ALSO the line in use all day is the line in use, said once",
+ok("⭐ 4. Q4: a peak-hour road in use reads 'peak hours', not its time; the other alternative its own words",
+   said(R013) == ["In use · 127.5 min", "Alt 1 · similar", "Alt 2 · peak hours"] and R013["lines"][2]["state"] == "busy", said(R013))
+ok("4. a peak-hour road that is ALSO the line in use all day is the line in use, said once",
    said(demo(M(51, 2, 16, 26, 9.9, 6, 80.29, 88.5, 127.5, 4, 54.7), [], busy=[{"hour": "17:00", "pair": [0, 0], "label": "x"}]))
    == ["In use · 127.5 min"])
 

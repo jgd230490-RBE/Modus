@@ -4221,7 +4221,7 @@ def busy_hours_use(route_id: str, body: dict, request: Request = None):
     leg that has its own Alt N; or {stop: true, from} to stop it. Planners and admins (Q13); audited like every write.
     Use needs the band to be offered now (collisions.busy_hours) or to be in use / paused already (Use again).
     """
-    _require_planner_or_admin("use another road in the busy hours")
+    _require_planner_or_admin("use another road in the peak hours")
     import route_choice
     if not db.query("SELECT id FROM routes WHERE tenant_id = ? AND id = ?", (db.current_tenant(), route_id)):
         raise HTTPException(404, "That route is not here.")
@@ -4247,7 +4247,7 @@ def busy_hours_use(route_id: str, body: dict, request: Request = None):
         import limits
         limits.store_checks([route_id])   # the busy-hours road's lorry limits are checked like a diversion's
     except Exception as e:
-        print("busy hours: lorry limits not re-checked:", str(e)[:120])
+        print("peak hours: lorry limits not re-checked:", str(e)[:120])
     return _with_busy_uses(route_id, collisions.busy_hours(route_id, acc=access.current()))
 
 

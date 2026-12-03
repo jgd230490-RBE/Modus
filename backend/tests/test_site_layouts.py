@@ -704,6 +704,88 @@ st, rk = read_ep(fx("tilton-logistics.kml"), "tilton-logistics.kml")
 st, other = http(main.place_site_layout, "L001", main.SiteLayoutPlaceIn(import_id=rk["import_id"]))
 ok("4. a drawing held for one site cannot be placed on another", st == 400 and "no longer held" in other)
 
+# 2 Dec 2026 (the L4 critique, data pages finding 4): the audit's "Place it" answered 500 and kept the phase it had
+# written, and the drawing stayed held, so "Try again" placed a second copy. Reproduced here with a failure AFTER the
+# phase is written (the organisation's table's save, as SQLite's "database is locked") and one BEFORE it (the phase).
+def _ph_ids():
+    return [r["id"] for r in db.query("SELECT id FROM site_layout_phases WHERE tenant_id = ?", (db.current_tenant(),))]
+
+
+def _im_ids():
+    return [r["id"] for r in db.query("SELECT id FROM site_layout_imports WHERE tenant_id = ?", (db.current_tenant(),))]
+
+
+_ph0, _im0 = _ph_ids(), _im_ids()
+
+
+def _place_kml(name):
+    st_, rd_ = read_ep(fx("tilton-logistics.kml"), "tilton-logistics.kml")
+    body = main.SiteLayoutPlaceIn(import_id=rd_["import_id"], where="new", phase={"name": name})
+    try:
+        return http(main.place_site_layout, "L019", body) + (body,)
+    except Exception as ex:          # an uncaught error is the 500 the page shows ("Try again in a minute")
+        return (500, f"{type(ex).__name__}: {ex}", body)
+
+
+class _Locked(Exception):
+    pass
+
+
+_real_save_map = SL._save_map
+
+
+def _locked_save_map(*a, **k):
+    raise _Locked("database is locked")
+
+
+SL._save_map = _locked_save_map
+st, ans, body = _place_kml("Locked after")
+SL._save_map = _real_save_map
+ok("⭐ 4b. a failure after the phase is written does not answer 500: the drawing is placed, once, and says so",
+   st == 200 and ans["placed"] == 32 and ans["phase"]["name"] == "Locked after"
+   and len(_ph_ids()) == len(_ph0) + 1, f"{st} {str(ans)[:160]}")
+st, again = http(main.place_site_layout, "L019", body)
+ok("⭐ 4b. ...and a retry of that press never places a second copy (the drawing was claimed by the first)",
+   st == 400 and "Bring the file in again" in again and len(_ph_ids()) == len(_ph0) + 1, f"{st} {again}")
+_real_add = SL.add_phase
+
+
+def _locked_add(*a, **k):
+    raise _Locked("database is locked")
+
+
+SL.add_phase = _locked_add
+st, ans, body = _place_kml("Locked before")
+SL.add_phase = _real_add
+ok("4b. a failure before the phase is written places nothing and leaves the drawing held",
+   st == 500 and "database is locked" in ans and len(_ph_ids()) == len(_ph0) + 1, f"{st} {ans}")
+st, again = http(main.place_site_layout, "L019", body)
+ok("⭐ 4b. ...so Try again places it once", st == 200 and again["placed"] == 32 and len(_ph_ids()) == len(_ph0) + 2,
+   f"{st} {str(again)[:160]}")
+st, third = http(main.place_site_layout, "L019", body)
+ok("4b. ...and only once", st == 400 and "Bring the file in again" in third and len(_ph_ids()) == len(_ph0) + 2)
+_real_exec = db.execute
+
+
+def _locked_log(sql, params=()):
+    if "INSERT INTO site_layout_imports" in sql:
+        raise _Locked("database is locked")
+    return _real_exec(sql, params)
+
+
+SL.db.execute = _locked_log
+try:
+    st, ans, body = _place_kml("Log refused")
+finally:
+    SL.db.execute = _real_exec
+ok("4b. the import's log row refused: still placed once, the phase named in the answer",
+   st == 200 and ans["placed"] == 32 and ans["phase"]["name"] == "Log refused" and len(_ph_ids()) == len(_ph0) + 3,
+   f"{st} {str(ans)[:160]}")
+for _p in set(_ph_ids()) - set(_ph0):          # the rest of this file counts the phases and imports it made itself
+    db.execute("DELETE FROM site_layout_phases WHERE tenant_id = ? AND id = ?", (db.current_tenant(), _p))
+for _i in set(_im_ids()) - set(_im0):
+    db.execute("DELETE FROM site_layout_imports WHERE tenant_id = ? AND id = ?", (db.current_tenant(), _i))
+
 # the site grid through the endpoints
 st, rs = read_ep(fx("tilton-logistics-site-grid.dxf"), "tilton-logistics-site-grid.dxf")
 ok("4. the site-grid DXF: held, three survey points, no gate check until it is placed",

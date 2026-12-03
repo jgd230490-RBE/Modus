@@ -586,11 +586,14 @@ def _hold_put(entry):
         return key
 
 
+GONE = "This drawing is no longer held. Bring the file in again."
+
+
 def _hold_get(key, location_id):
     with _HOLD_LOCK:
         e = _HOLD.get(str(key or ""))
     if not e or time.time() - e["at"] > HOLD_S or e["tenant"] != db.current_tenant() or e["location_id"] != location_id:
-        raise Problem("This drawing is no longer held. Bring the file in again.")
+        raise Problem(GONE)
     return e
 
 
@@ -790,32 +793,54 @@ def place(location_id, body, by):
     if not out:
         raise Problem("Nothing to place: every row is set to Leave out.")
     where = body.get("where") or "new"
-    if where == "new":
-        ph = body.get("phase") or {}
-        if len(out) > MAX_PHASE:
-            raise Problem(f"A phase holds at most {MAX_PHASE:,} things; this drawing has {len(out):,}. Leave some rows out.")
-        pid = add_phase(location_id, {"name": ph.get("name") or ("Imported · " + str(e["file"]))[:MAX_NAME],
-                                      "month_from": ph.get("month_from"), "month_to": ph.get("month_to"),
-                                      "features": out}, by)
-        phase = _phase_out(_phase_row(pid), with_things=False)
-    else:
-        cur = _phase_row(where)
-        lay = _layout_row(location_id)
-        if not lay or cur["layout_id"] != lay["id"]:
-            raise Problem("That phase is not on this site's layout.")
-        have = json.loads(cur.get("features_json") or "{}").get("features") or []
-        if len(have) + len(out) > MAX_PHASE:
-            raise Problem(f"A phase holds at most {MAX_PHASE:,} things; this would make {len(have) + len(out):,}.")
-        phase = save_things(where, {"version": body.get("version"), "features": have + out}, by)
-        phase.pop("features", None)
-        phase.pop("left_out", None)
-    lay = _layout_row(location_id)
-    rep_keep = {k: v for k, v in rep.items() if k not in ("control",)}
-    db.execute("INSERT INTO site_layout_imports (tenant_id, id, layout_id, phase_id, file_name, format, report_json, "
-               "things, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-               (db.current_tenant(), _next_id("site_layout_imports", "IM"), lay["id"], phase["id"], str(e["file"])[:200],
-                rep.get("format"), json.dumps(rep_keep), len(out), by, _now()))
-    _save_map(choice, by)
+    # 2 Dec 2026 (the L4 critique, data pages finding 4): the held drawing is CLAIMED before anything is written, so a
+    # second press, or a retry while this place still runs, cannot place it again; it is handed back only when the phase
+    # was not written, so "Try again" then places it once. After the phase is written nothing can fail the place: the
+    # import's log row and the organisation's table are kept when they can be (a failure there is logged, not answered).
+    key = str(body.get("import_id") or "")
     with _HOLD_LOCK:
-        _HOLD.pop(str(body.get("import_id")), None)
+        if _HOLD.get(key) is not e:
+            raise Problem(GONE)
+        _HOLD.pop(key, None)
+    try:
+        if where == "new":
+            ph = body.get("phase") or {}
+            if len(out) > MAX_PHASE:
+                raise Problem(f"A phase holds at most {MAX_PHASE:,} things; this drawing has {len(out):,}. Leave some rows out.")
+            pid = add_phase(location_id, {"name": ph.get("name") or ("Imported · " + str(e["file"]))[:MAX_NAME],
+                                          "month_from": ph.get("month_from"), "month_to": ph.get("month_to"),
+                                          "features": out}, by)
+        else:
+            cur = _phase_row(where)
+            lay = _layout_row(location_id)
+            if not lay or cur["layout_id"] != lay["id"]:
+                raise Problem("That phase is not on this site's layout.")
+            have = json.loads(cur.get("features_json") or "{}").get("features") or []
+            if len(have) + len(out) > MAX_PHASE:
+                raise Problem(f"A phase holds at most {MAX_PHASE:,} things; this would make {len(have) + len(out):,}.")
+            phase = save_things(where, {"version": body.get("version"), "features": have + out}, by)
+            phase.pop("features", None)
+            phase.pop("left_out", None)
+            pid = phase["id"]
+    except Exception:
+        with _HOLD_LOCK:
+            _HOLD.setdefault(key, e)
+        raise
+    rep_keep = {k: v for k, v in rep.items() if k not in ("control",)}
+    try:
+        if where == "new":
+            phase = _phase_out(_phase_row(pid), with_things=False)
+        lay = _layout_row(location_id)
+        db.execute("INSERT INTO site_layout_imports (tenant_id, id, layout_id, phase_id, file_name, format, report_json, "
+                   "things, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                   (db.current_tenant(), _next_id("site_layout_imports", "IM"), lay["id"], pid, str(e["file"])[:200],
+                    rep.get("format"), json.dumps(rep_keep), len(out), by, _now()))
+    except Exception as ex:
+        print("⚠️  site layout: placed on", pid, "but the import was not logged:", type(ex).__name__, ex)
+        if where == "new":
+            phase = {"id": pid, "name": (body.get("phase") or {}).get("name") or ("Imported · " + str(e["file"]))[:MAX_NAME]}
+    try:
+        _save_map(choice, by)
+    except Exception as ex:
+        print("⚠️  site layout: placed on", pid, "but the table of choices was not kept:", type(ex).__name__, ex)
     return {"phase": phase, "placed": len(out), "left_out": len(things) - len(out), "report": rep_keep}

@@ -67,7 +67,7 @@ ok("⭐ SRC: the route in use's bar is always the light grey; the option's is th
 }
 ok("SRC: the rule names the five marks and its row words (the page has none of them)",
    rule.includes('ROW_MARKS = ("ok", "warn", "none", "plain", "off")') && rule.includes('ROW_NOT_COUNTED = "Not counted yet"')
-   && !html.includes('"Not counted yet"') && !html.includes("Not compared: no busy-hour times held"));
+   && !html.includes('"Not counted yet"') && !html.includes("Not compared: no peak-hour times held"));
 
 // ---------------- the card in a DOM ----------------
 const dom = new JSDOM(`<!doctype html><html><head></head><body><div id="root"></div></body></html>`,
@@ -149,7 +149,7 @@ if (hasCard) {
   ok("⭐ TINT: the option's column (head and cells) carries bo-pick; no other cell does",
      m.host.querySelector("thead th.bo-pick") && [...m.host.querySelectorAll("tbody tr")].every(tr => tr.querySelectorAll(".bo-pick").length === (tr.querySelector("td.bo-none") ? 0 : 1)));
   ok("⭐ NOT COMPARED: the busy row and the limits row are one cell across, in the rule's words, with no bar",
-     row(m.host, "busy").querySelector("td.bo-none[colspan='3']").textContent === "Not compared: no busy-hour times held for Alt 1."
+     row(m.host, "busy").querySelector("td.bo-none[colspan='3']").textContent === "Not compared: no peak-hour times held for Alt 1."
      && row(m.host, "limits").querySelector("td.bo-none").textContent === "None" && !row(m.host, "busy").querySelector(".bo-bar"));
   ok("NO OLD PARTS: no 'People' heading, no chip, no pill, no sentence row in the schedule",
      !/People/.test(t.textContent) && !t.querySelector(".row-st,.rs-ok,.rs-warn,.rs-none,.al-chip") && !t.querySelector("p")
