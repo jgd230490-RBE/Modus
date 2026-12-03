@@ -22872,7 +22872,7 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
                           {a.level && <span className="text-slate-500">{a.level}</span>}
                           {!a.point && <span style={{ color: "var(--red)" }}>not placed</span>}
                           {!a.active && <span style={{ color: "var(--red)" }}>inactive</span>}
-                          {canEdit && !areaForm && <button onClick={() => editArea(a)} className="ml-auto text-[13px] font-semibold text-[color:var(--navy)] hover:underline">Edit</button>}
+                          {canEdit && !areaForm && <button onClick={() => editArea(a)} className="ml-auto py-1 text-[13px] font-semibold text-[color:var(--navy)] hover:underline" data-area-edit="1">Edit</button>}
                         </li>))}
                     </ul>
                   )}

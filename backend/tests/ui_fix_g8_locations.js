@@ -56,6 +56,8 @@ ok("⭐ 64b / Q-G8g: Save and Cancel come before the Site layout card (they were
 ok("⭐ 64b: the import box is scrolled into view when it opens",
    html.includes('data-site-layout-import="1" ref={impRef}>') && html.includes('impRef.current.scrollIntoView({ block: "start", behavior: "smooth" })'));
 ok("⭐ 64b: the table's '+ Add location' is hidden while a form is open", html.includes('{canEdit && !form && <button onClick={startAdd} className="btn-out btn-xs" data-loc-add-table="1">'));
+ok("64b: the site layout's area 'Edit' link is 24 px tall (py-1; it was 16 px, shown by the import box's scroll)",
+   html.includes('className="ml-auto py-1 text-[13px] font-semibold text-[color:var(--navy)] hover:underline" data-area-edit="1">Edit</button>'));
 // ---- 64d ----
 ok("⭐ 64d / Q-G8h: a haul road's name is its own line-placed layer, in the haul words' colour, off Routes",
    /id: "haul-name", type: "symbol", source: "haulnames",\s+layout: \{ "text-field": \["get", "name"\], "text-size": 12, "symbol-placement": "line"/.test(html)
