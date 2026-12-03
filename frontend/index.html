@@ -1655,6 +1655,8 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
     .tab-cards>tbody>tr:not(.rd-details):not(.al-det-row):not(:has(>td[colspan])){position:relative;display:grid;grid-template-columns:repeat(var(--tc-n,4),minmax(0,1fr));gap:8px 16px;align-items:start;margin:10px 12px 0;padding:10px 14px;border:1px solid var(--line);border-radius:6px;background:var(--surface);}
     .tab-cards>tbody>tr[hidden]{display:none !important;}
     .tab-cards>tbody>tr.tc-has-tri{padding-left:46px !important;}   /* !important: the row rule's :not() chain outweighs a class */
+    /* 3 Dec 2026 (L4 G8 T65, cards 64a, 64c): a picked row as a tablet card keeps the 6 % tint, laid over the card's own ground */
+    .tab-cards>tbody>tr.row-pick{background-image:linear-gradient(var(--navy-soft-col),var(--navy-soft-col)) !important;}
     .tab-cards>tbody>tr>td.tc-tri>button{width:28px;height:28px;}
     .tab-cards>tbody>tr.rd-row.is-open,.tab-cards>tbody>tr.al-open{border-bottom-left-radius:0;border-bottom-right-radius:0;}
     .tab-cards>tbody>tr>td{display:block;order:3;width:auto !important;min-width:0 !important;height:auto;padding:0;border:0;white-space:normal;text-align:left;position:static;box-shadow:none;background:none !important;vertical-align:top;}

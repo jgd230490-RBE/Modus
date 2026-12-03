@@ -33,6 +33,8 @@ ok("⭐ 64a: a reader's tap on a dot picks the place (it did nothing: the dots a
 ok("⭐ 64a: the picked row is the 6 % sign-blue tint with its name in sign blue, for every role (no bg-blue-50 there)",
    html.includes("tr.row-pick{background:var(--navy-soft-col);}") && html.includes("tr.row-pick .row-open{color:var(--navy);}")
    && html.includes('(locPicked(l.id) ? "row-pick" : "hover:bg-slate-50")') && !html.includes('((form && form.id === l.id) ? "bg-blue-50"'));
+ok("⭐ 64a / 64c: at tablet width (cards) the picked row keeps the tint over the card's ground (the card rule paints the row's background)",
+   html.includes(".tab-cards>tbody>tr.row-pick{background-image:linear-gradient(var(--navy-soft-col),var(--navy-soft-col)) !important;}"));
 // ---- 64a: the names ----
 ok("⭐ 64a: a place's name beside its dot, in the zone names' paint (zoneLabelPaint), anchored left of the name",
    /id: "node-label", type: "symbol", source: "nodes",\s+layout: \{ "text-field": \["get", "name"\], "text-size": 12, "text-anchor": "left"/.test(html)
