@@ -126,7 +126,6 @@ const PLATED = [
   ["Simulation traffic limits on this day", '{roadPlates(t.name)}: {tlNum(t.value)}'],
   ["Simulation stations now, a gate's line", '{r.gate ? roadPlates(r.sub) : r.sub}'],
   ["Simulation gates table", '<div className="sim-sub">{roadPlates(g.gate_name)}</div>'],
-  ["Simulation phone card", '<div className="sim-pline">{roadPlates(g.gate_name)} · '],
   ["Simulation on-site table, a gate station", 'st.kind === "gate" ? roadPlates(st.name) : st.name}</b>'],
   ["Simulation haul roads table", '<td><b>{roadPlates(h.name)}</b></td>'],
   ["Routes diversions table", '{roadPlates((p.zone_names || []).join(", "))}'],
@@ -137,6 +136,10 @@ const PLATED = [
   ["Data → Zones table (one span inside the inline-flex button, so the plate sits in the line)", 'openZoneFromKeys(z); }}><span>{roadPlates(z.name)}</span></button>'],
 ];
 for (const [label, s] of PLATED) ok(`⭐ 4 places: ${label} plates the name`, html.includes(s));
+// REVERSED 3 Dec 2026 (L4 G8 card 62b): the Simulation's phone card names its gate as the desk's Gates now does (simGateName),
+// with the page's status; the gate's own name and plate left the card with its long line
+ok("4 places: the Simulation's phone card no longer carries the gate's plate line",
+   !html.includes('<div className="sim-pline">{roadPlates(g.gate_name)} · ') && html.includes('<div className="sim-pc-h"><b>{simGateName(g)}</b><RowStatus word={simWord(g)} tone={simTone(g)} /></div>'));
 ok("4 places: roadPlates is called at exactly these places (a new one is added here)",
    (html.match(/roadPlates\(/g) || []).length === PLATED.length + 1, String((html.match(/roadPlates\(/g) || []).length));
 const PLAIN = [

@@ -652,7 +652,8 @@ async function simDom(){
      && !!m.el.querySelector('button[aria-label="About: Simulation"]') && !m.el.querySelector(".sim-chip"));
   const lead = (m.el.querySelector("[data-sim-lead]") || {}).textContent || "";
   ok("⭐ SIM DOM: the day is drawn from the reply: the figures line, eleven gate rows, the three checks all ticked on one line",
-     m.el.querySelector('[data-sim-state="set"]') && lead.startsWith("Sep 2026 · an average working day · 312 loads · 646 arrivals, 22 of them mixers · spread evenly")
+     m.el.querySelector('[data-sim-state="set"]') && lead.startsWith("Sep 2026 · an average working day · 312 loads, 22 of them mixers")   /* NARROWED 3 Dec 2026 (L4 G8 card 62a): the arrivals and "spread evenly" in the "i" */
+     && !lead.includes("646 arrivals") && !lead.includes("spread evenly") && !!m.el.querySelector('[data-sim-lead] button[data-info="sim.day"]')
      && m.el.querySelectorAll("[data-sim-table] tr[data-sim-gate]").length === 11
      && [...m.el.querySelectorAll("[data-sim-checks] .sim-ok")].length === 3 && !m.el.querySelector("[data-sim-checks] .sim-bad")
      && m.el.querySelector("[data-sim-checks]").getAttribute("data-sim-checks-ok") === "3/3" && m.el.querySelector("[data-sim-checks]").textContent.includes("Checks: the day adds up (3 of 3)"), lead);
@@ -704,7 +705,9 @@ async function simDom(){
   await settle(20);
   const g7now = m.el.querySelector('[data-sim-now-gate="G007"]');
   ok("⭐ SIM DOM: Jump to 12:40 — the clock reads 12:40 and Harborough has lorries waiting in Gates now",
-     clock() === "12:40" && !!g7now && g7now.className.includes("sim-q") && /\d+ waiting/.test(g7now.textContent), g7now && g7now.textContent);
+     // NARROWED 3 Dec 2026 (L4 G8 card 62a): the row's shape says lorries wait (a diamond), the Waiting cell the count
+     clock() === "12:40" && !!g7now && g7now.className.includes("sim-q") && !!g7now.querySelector('[data-row-status="warn"]')
+     && +g7now.querySelectorAll("td")[1].textContent > 0, g7now && g7now.textContent);
 
   // a scenario: the pour switched on reads the day again, without the lines, with the pour as query parameters
   const pourBox = [...m.el.querySelectorAll("[data-sim-scenario] label.sim-check")].find(l => /Concrete pour/.test(l.textContent)).querySelector("input");
@@ -777,9 +780,11 @@ async function simDom(){
   for (let i = 0; i < 40 && !calls.some(c => c.url.startsWith("/api/sim/day")); i++) await settle(50);   // after the busiest-month read
   await settle(60);
   ok("⭐ SIM DOM: on a phone the day is read without the lines; one card a gate, read-only, with the one-line note",
+     // NARROWED 3 Dec 2026 (L4 G8 card 62b): the caveat at the foot; the busiest hour left the cards for the strip; "up to N at HH:MM"
      simCalls().length === 1 && simCalls()[0].url === `/api/sim/day?month=${thisMonth}` && !!p.el.querySelector('[data-sim-phone="1"]')
+     && p.el.querySelector('[data-sim-phone="1"]').textContent === "A planning view, not a record." 
      && !p.el.querySelector("[data-sim-player]") && p.el.querySelectorAll("[data-sim-table] li[data-sim-gate]").length === 11
-     && (p.el.querySelector('li[data-sim-gate="G007"] [data-sim-busy]') || {}).textContent === "16 at 10:00"
+     && !p.el.querySelector('li[data-sim-gate] [data-sim-busy]') && (p.el.querySelector('li[data-sim-gate="G007"] [data-sim-pwait]') || {}).textContent === "up to 12 at 12:38"
      && !p.el.querySelector("[data-sim-table] input") && !p.el.querySelector("[data-sim-scenario]")
      && !!p.el.querySelector("[data-sim-scale]") && !!p.el.querySelector('select[aria-label="Simulation month"]')
      // the fold shows only when a gate has fewer than 5 lorries a day (none in the fixture)

@@ -2496,7 +2496,7 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
     // 13 Oct 2026 (W6, narrowed): LineFlags and StatusChip gave way to ONE RowStatus a row; the flags are words in the
     // status and in the details (flagWord with the grid's own word table)
     !/text-\[(9|10|11)px\]/.test(_laGrid) && /function laStatus\(flags, w\)\{[\s\S]*?word: flagWord\(f, LINE_FLAG_LABEL\)/.test(code)
-    && _laGrid.includes("{laFlagGroups(lf).map(g => <RdItem key={g.code} t={g.word} wide bad={g.tone === \"bad\"}>")
+    && _laGrid.includes("{laFlagGroups(lf).map(g => <RdItem key={g.code + g.where} t={g.word} wide bad={g.tone === \"bad\"}>")
     && /function laFlagGroups\(flags\)\{[\s\S]*?word: flagWord\(f, LINE_FLAG_LABEL\)[\s\S]*?const t = teamText\(f\.text \|\| ""\)/.test(code));
   // NARROWED 25 Nov 2026 (task A): the rail card became the flags line: how many flags, then each kind as a shape and its
   // word; "+N more" is gone (REVERSED, see the rail's ONE-line check)
@@ -2897,7 +2897,8 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
   // RE-PINNED 29 Oct 2026 (the page, cards 3 and 15): one tag + the i box instead of three chips; "Staff only." in the subtitle;
   // 29 Oct 2026 (task 3c): the holding area switch is LIVE (no "coming", no version code on screen)
   ok("⭐ S7: the words — staff only, a planning view (one tag + the i box), congestion not modelled in the i box; the holding area switch live; no hourly HERE switch (D92)",
-    simSrc.includes('subtitle="An average working day, lorry by lorry, at every gate and on site. Staff only."') && simSrc.includes('<span className="sim-tag" data-sim-tag="1">Planning view · not a record</span><InfoTip id="dash.sim" />')   /* NARROWED 1 Dec 2026 (L4 T33, G5 card 33d): caption words joined by a dot */
+    // NARROWED 3 Dec 2026 (L4 G8 card 62a): "Plan" over the title; "Staff only." leaves the subtitle (the "i" still says it)
+    simSrc.includes('<PageHeader title="Simulation" kicker="Plan" subtitle="An average working day, lorry by lorry, at every gate and on site."') && simSrc.includes('{!phone && <span className="sim-tag" data-sim-tag="1">Planning view · not a record</span>}<InfoTip id="dash.sim" />')   /* NARROWED 3 Dec 2026 (L4 G8 card 62b): on a phone the caveat is said once, at the foot */   /* NARROWED 1 Dec 2026 (L4 T33, G5 card 33d): caption words joined by a dot */
     && !panelSrc.includes("sim-chip") && /"dash\.sim": \{[^\n]*Staff only\. Nothing is saved\./.test(src) && /"dash\.sim": \{[\s\S]{0,1400}Congestion on the public road is not modelled/.test(src)
     && simSrc.includes('<span>Holding area: lorries wait off the highway</span>') && !simSrc.includes('className="sim-tag">coming')
     && !/\(V1\)|\bV1\b/.test(simc) && !/\bHERE\b/.test(simc) && !/hour of day|hourly drive/i.test(simc));
@@ -2907,8 +2908,10 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
     && simSrc.includes("teamText(x)") && simSrc.includes("${Math.round(speed(h.speed_kph))} ${SPD()}") && simSrc.includes("${fmtDist(h.length_km, 1)} ${DU()}")
     && simSrc.includes("D.mixer.vehicle_label") && !/IPT ?[1-6]/.test(simSrc));
   // RE-PINNED 29 Oct 2026 (the page, card 12): one card a site with its stations nested, one short line; the scenario controls are not there
+  // NARROWED 3 Dec 2026 (L4 G8 card 62b): the caveat once, at the FOOT ("A planning view, not a record."); a team reads whose lorries
   ok("S7: below 768 px one card a gate, read-only, and the one-line note; the scenario controls are not there",
-    panelSrc.includes("? <><div className=\"ct-note\" data-sim-phone=\"1\">The plan's day, read-only here.</div><SimPhoneList D={D} /></>")
+    panelSrc.includes('<SimPhoneList D={D} /><div className="ct-note" data-sim-phone="1">A planning view, not a record.</div></>')
+    && !panelSrc.includes("The plan's day, read-only here.") && panelSrc.includes("{`Every ${TEAM().toLowerCase()}'s lorries at each gate.`}")
     && !fn("SimPhoneList", "// ---- 29 Oct 2026: the Simulation's own PAGE").includes("<input") && fn("SimPhoneList", "// ---- 29 Oct 2026: the Simulation's own PAGE").includes('<ul className="sim-pstations"'));
   // 17 Oct 2026 (found on live): the pour's gates and default are the server's (working sites only); the gate access roads
   // are not listed with the haul roads, and the screen says so in one line
@@ -3061,7 +3064,9 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
     && scnSrc.includes("The plan's first trips: about {g.first_trip_pct} % at {simGateName(g)}, {g.gate_name}."));
   // RE-PINNED 29 Oct 2026 (the page, card 3): the lead is a short figures line; "spread evenly" for the even day, the server's words under a rush
   ok("SIM RUSH: the day's figures line prints the server's pattern words under a rush and 'spread evenly' otherwise; no 'predict' word",
-    panelSrc.includes('{(D.arrival_pattern && D.arrival_pattern.kind === "rush") ? D.arrival_pattern.words : "spread evenly"}')
+    // NARROWED 3 Dec 2026 (L4 G8 card 62a): the pattern's words only under a rush; "spread evenly" (and the arrivals count) went to the "i"
+    panelSrc.includes('${(D.arrival_pattern && D.arrival_pattern.kind === "rush") ? ` · ${D.arrival_pattern.words}` : ""}')
+    && !panelSrc.includes(': "spread evenly"}') && /"sim\.day": \{[^\n]*spread evenly over its open hours/.test(src)
     && !/\b(predict\w*|expected|likely)\b/i.test(scnSrc.slice(scnSrc.indexOf('className="sim-arrivals"'), scnSrc.indexOf('className="sim-arrivals"') + 2500)));
 }
 
@@ -4992,7 +4997,9 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      _sp.includes("const canPlan = !!(access && access.can_approve);") && _sp.includes("const canCap = isAdminLogin(access);")
      && _sp.includes("{canPlan ? <input") && _sp.includes("{canPlan && pastWeeks.length > 0 && (") && _sp.includes("{canCap ? <span"));
   ok("STOCKPILES: the planned use is a year of months, plus 'Same each month from … to …' (one PUT for the range)",
-     _sp.includes('Planned use <span className="font-normal text-slate-500">{u} a month, laid on the works</span>')
+     // NARROWED 3 Dec 2026 (L4 G8 card 62c): "· tonnes a month" (the unit in words), never "t a month"
+     _sp.includes('Planned use <span className="font-normal text-slate-500">· {stockUnitWords(u)} a month, laid on the works</span>')
+     && !_sp.includes('{u} a month, laid on the works')
      && _sp.includes("Same each month from") && _sp.includes("from_month: Math.min(a, b), to_month: Math.max(a, b), planned_qty: q"));
   ok("STOCKPILES: an emptied month clears it (null, not 0); a negative figure is refused in words",
      _sp.includes('const q = String(v).trim() === "" ? null : stockNum(v);')   /* NARROWED 9 Nov 2026: typed with spaces ("11 000") is read */ && _sp.includes('say(false, "Planned use must be a number, 0 or more.")'));
