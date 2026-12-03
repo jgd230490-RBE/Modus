@@ -1041,13 +1041,18 @@ ok("the panel says it is advisory and not fed to the router",
 ok("a partial fetch is declared rather than passing as a clean check",
   code.includes("fetch_errors") && src.includes("Not a complete check: some data could not be read."));
 // NARROWED (H1): the provider's short name comes from TENANT.restrictions, never a literal.
+// NARROWED 3 Dec 2026 (L4 T21 · 3, John's yes to G3's card): a failure is one plain sentence through errSay, naming no
+// source and never the server's own words (they go to the console)
 ok("an unreachable service degrades to a note, not an error banner",
-  src.includes("Road restrictions unavailable — {prov} could not be reached") && !src.includes("Tark Tee could not be reached"));
+  src.includes('{errSay(dated ? "Planned closures could not be checked." : "Road restrictions could not be checked.", err === true ? null : err)}')
+  && src.includes('if(j.error){ errLog("restrictions", 200, j.error); setErr(true); }')
+  && !src.includes("could not be reached ({err})") && !src.includes("Tark Tee could not be reached"));
 ok("a route with no hits says so explicitly rather than rendering nothing — closures or restrictions by provider",
   // NARROWED 22 Oct 2026 (UI fix 7, fewer words)
-  src.includes("`No ${prov} restrictions within ${data.match_m} m of this route.`")
-  && src.includes("`No ${prov} planned closures within ${data.match_m} m of this route.`")
-  && !src.includes("No Tark Tee restrictions"));
+  // NARROWED 3 Dec 2026 (L4 T21 · 3): the line names no source ("No National Highways planned closures …" went)
+  src.includes("`No restrictions within ${data.match_m} m of this route.`")
+  && src.includes("`No planned closures within ${data.match_m} m of this route.`")
+  && !src.includes("No ${prov}") && !src.includes("No Tark Tee restrictions"));
 ok("H1: the panel's source line is the API's attribution, and the panel is absent for a tenant with no provider",
   src.includes("Source: {data.attribution || (TENANT.restrictions && TENANT.restrictions.attribution) || prov}.")
   && src.includes("if(!TENANT.restrictions) return null;") && !src.includes("Estonian Transport Administration"));

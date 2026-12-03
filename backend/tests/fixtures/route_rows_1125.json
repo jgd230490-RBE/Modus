@@ -326,7 +326,7 @@
       "mark": "ok",
       "none": null,
       "option": 8.0,
-      "option_text": "8",
+      "option_text": "8.0",
       "sub": false,
       "unit": "kg",
       "words": "1.6 kg less"
@@ -621,7 +621,7 @@
      {
       "bars": "ink",
       "in_use": 48.0,
-      "in_use_text": "48",
+      "in_use_text": "48.0",
       "key": "round_trip",
       "label": "Round trip, min",
       "mark": "none",
@@ -757,7 +757,7 @@
      {
       "bars": "ink",
       "in_use": 48.0,
-      "in_use_text": "48",
+      "in_use_text": "48.0",
       "key": "round_trip",
       "label": "Round trip, min",
       "mark": "none",
@@ -931,7 +931,7 @@
      {
       "bars": "ink",
       "in_use": 48.0,
-      "in_use_text": "48",
+      "in_use_text": "48.0",
       "key": "round_trip",
       "label": "Round trip, min",
       "mark": "none",
@@ -1108,7 +1108,7 @@
      {
       "bars": "ink",
       "in_use": 48.0,
-      "in_use_text": "48",
+      "in_use_text": "48.0",
       "key": "round_trip",
       "label": "Round trip, min",
       "mark": "none",
@@ -1244,7 +1244,7 @@
      {
       "bars": "ink",
       "in_use": 48.0,
-      "in_use_text": "48",
+      "in_use_text": "48.0",
       "key": "round_trip",
       "label": "Round trip, min",
       "mark": "warn",
