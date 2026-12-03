@@ -46,7 +46,9 @@ ok("the server sends busiest_detail (the facts of the note, no lead-in) and busi
 ok("Dashboard: the panel's busiest-hour note reads 'Busiest hour · N loads a day' with a box that prints the server's specifics (busiest_detail)",
    html.includes('Busiest hour{ga.busiest_loads != null ? ` · ${grp(ga.busiest_loads)} loads a day` : ""}<InfoTip id="dash.busiest" value={ga.busiest_detail} />') && !html.includes("{ga.busiest_note}</div>"));
 ok("Submit: the other-lines note keeps the list and puts the advice in a box", html.includes('<InfoTip id="submit.siblings" />') && html.includes("This route already carries {siblings.length} other forecast line"));
-ok("Routes: the key is two short chips' worth of words plus a box", html.includes('Green chip: both legs. <span className="font-semibold">Amber ↦</span>: out only.<InfoTip id="routes.legs" />'));
+// REVERSED 2 Dec 2026 (L4 T42, data pages finding 9): the vehicles line has been a dot or a diamond with its word since 24 Nov
+ok("Routes: the key is two short chips' worth of words plus a box", html.includes('Green dot: both legs. <span className="font-semibold">Amber diamond ↦</span>: out only.<InfoTip id="routes.legs" />')
+   && !html.includes("Green chip: both legs."));
 ok("Config → Vehicles: no note under the table; the English, load / unload and Euro class headers carry the boxes",
    !html.includes("Blank load or unload minutes use the Planning defaults") && html.includes('<InfoTip id="cfg.veh.english" />') && html.includes('<InfoTip id="cfg.veh.minutes" />') && html.includes('<InfoTip id="cfg.veh.euro" />'));
 ok("Users: 'Shared codes are still on.' and a link to the guide, still a note with the gold border",
