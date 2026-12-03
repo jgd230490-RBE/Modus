@@ -35,7 +35,7 @@ const prelude = [
   "const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];",
   "const TENANT = { team_label: 'Package' }; const TEAM = () => TENANT.team_label || 'Team';",
   (code.match(/\nconst grp = [\s\S]*?;\n/) || [""])[0],
-  constLine("monthAxis"), constLine("ctT"), constLine("ctOk"), constLine("ctTeam"),
+  constLine("monthAxis"), constLine("monthLabelAbs"), constLine("ctT"), constLine("ctOk"), constLine("ctTeam"),
 ].join("\n");
 const js = ts.transpileModule(prelude + "\n" + NAMES.map(fn).join("\n") + "\nreturn { " + NAMES.join(", ") + ", grp };",
   { compilerOptions: { jsx: ts.JsxEmit.React, target: ts.ScriptTarget.ES2019, module: ts.ModuleKind.None } }).outputText;
@@ -64,15 +64,15 @@ const over = { limits: [
 ] };
 const sOver = P.dashLimitStatus(over, 2026);
 ok("⭐ any month over a limit → the square, 'Over a road limit'; the WORST month (highest share of its limit) is named: road · movements/limit · month",
-   sOver && sOver.tone === "bad" && sOver.word === "Over a road limit" && sOver.line === "B6047 · 159/150 · Apr '27" && sOver.m === 16, sOver);
+   sOver && sOver.tone === "bad" && sOver.word === "Over a road limit" && sOver.line === "B6047 · 159/150 · Apr 2027" && sOver.m === 16, sOver);
 const sNear = P.dashLimitStatus({ limits: [lim("B6047 Melton Road", 150, { 12: { value: 140, state: "near" }, 13: { value: 146, state: "near" } }), lim("A606", 400, { 3: { value: 100, state: "ok" } })] }, 2026);
-ok("⭐ only near a limit → the diamond, 'Near a road limit', the nearest month named", sNear && sNear.tone === "warn" && sNear.word === "Near a road limit" && sNear.line === "B6047 · 146/150 · Jan '27" && sNear.m === 13, sNear);
+ok("⭐ only near a limit → the diamond, 'Near a road limit', the nearest month named", sNear && sNear.tone === "warn" && sNear.word === "Near a road limit" && sNear.line === "B6047 · 146/150 · Jan 2027" && sNear.m === 13, sNear);
 const sOk = P.dashLimitStatus({ limits: [lim("B6047", 150, { 3: { value: 90, state: "ok" } })] }, 2026);
 ok("⭐ limits drawn, none near → the dot, 'Within road limits', no line", sOk && sOk.tone === "ok" && sOk.word === "Within road limits" && sOk.line === null && sOk.m === null, sOk);
 ok("⭐ no limit drawn, no read yet, or a refused read (a team login) → no status at all",
    P.dashLimitStatus({ limits: [] }, 2026) === null && P.dashLimitStatus(null, 2026) === null && P.dashLimitStatus(undefined, 2026) === null && P.dashLimitStatus({}, 2026) === null);
 ok("...a limit with no value counts for nothing (no divide by zero)", P.dashLimitStatus({ limits: [lim("B1", 0, { 2: { value: 5, state: "over" } })] }, 2026).tone === "ok");
-ok("...whole movements with commas in the line (1,203/1,200)", P.dashLimitStatus({ limits: [lim("M1", 1200, { 1: { value: 1203.4, state: "over" } })] }, 2026).line === "M1 · 1,203/1,200 · Jan '26");
+ok("...whole movements with commas in the line (1,203/1,200)", P.dashLimitStatus({ limits: [lim("M1", 1200, { 1: { value: 1203.4, state: "over" } })] }, 2026).line === "M1 · 1,203/1,200 · Jan 2026");
 
 // ------------------------------------------------------------------ 3. Planned this week against last week's lines
 ok("⭐ last week's lines short past the share (the server's short_flagged) → the diamond, 'N short last week'",
