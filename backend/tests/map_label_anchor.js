@@ -300,8 +300,17 @@ ok("⭐ C5 raiseMarks() (every forecast re-add) and selectRoute() both put the s
    fnSrc("raiseMarks").includes("restackOverLines();") && fnSrc("selectRoute").includes("restackOverLines();")
    && !fnSrc("selectRoute").includes("['busy-casing', 'busy-core', 'sel-glow', 'sel-casing', 'sel-core', 'busy-hours-at'].forEach"));
 // REVERSED 26 Nov 2026 (the plan session): it pinned 74f506e's list (the busy road and the pick before the abnormal loads)
-ok("C6 OVER_LINES lists the shared sections first, then the rails, the abnormal loads, a limit's fill / band / edge, the busy road, the pick and the limit's badge last, as the comment says",
-   !!olm && /'road-load-casing', 'road-load-line', 'diversion-edge', 'abnormal-public-casing', 'abnormal-public-lines',\s+'traffic-limit-fill', 'traffic-limit-band', 'traffic-limit-edge', 'busy-casing', 'busy-core',\s+'sel-glow', 'sel-casing', 'sel-core', 'traffic-limit-badge'\]/.test(olm[0])
+// NARROWED 28 Nov 2026 (build S1): the set-hours road's end bars ('busy-ends', a new layer over the month's lines) join
+// the list right after the road itself, as the comment asks of a new layer; the order is otherwise unchanged
+ok("C6 OVER_LINES lists the shared sections first, then the rails, the abnormal loads, a limit's fill / band / edge, the busy road and its end bars, the pick and the limit's badge last, as the comment says",
+   // NARROWED 28 Nov 2026 (build S1, the independent review): each second edge (hairline) just under its casing
+   !!olm && /'road-load-casing-hair', 'road-load-casing', 'road-load-line', 'diversion-edge', 'abnormal-public-casing', 'abnormal-public-lines',\s+'traffic-limit-fill', 'traffic-limit-band', 'traffic-limit-edge', 'busy-casing-hair', 'busy-casing', 'busy-core', 'busy-ends',\s+'sel-glow', 'sel-casing', 'sel-core', 'traffic-limit-badge'\]/.test(olm[0])
+   // (the closure plate is NOT in it: NARROWED 30 Nov 2026 (S1, the plan session's review 5): its one place is just under
+   // the site marks, kept there by raiseMarks with the marks, never a move of its own)
+   // NARROWED 2 Dec 2026 (S1, John: "Over the marks"): still not in it; its one place is now just OVER the site marks, the top
+   // NARROWED 2 Dec 2026 (L4 T18): the over-capacity ring rides with the marks, under the plate
+   && /const present = MARK_LAYERS\.concat\(\['cond-ring', 'div-plate'\]\)/.test(html) && !/moveLayer\('div-plate'/.test(html)
+   && !/'div-plate'/.test(olm[0])
    && !/'sel-core', 'abnormal-public-casing'/.test(olm[0])
    && html.includes("A NEW layer\n    // that must draw over the month's lines joins OVER_LINES here"));
 ok("⭐ C11 the two month functions put the stack back in the one order right after their own move (the flip over the pick ends)",

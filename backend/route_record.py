@@ -484,7 +484,7 @@ def per_trip(side_b, side_a, profile, month_index, cost, factors):
     def eur(s):
         c = fairprice.trip_cost({"baked": True, "distance_km": s.get("loaded_km"), "return_km": s.get("return_km"),
                                  "cycle_min": float(s.get("cycle_min") or 0), "payload_t": payload,
-                                 "vehicle_class": cls}, cal, cost.get("index_eur_per_l"), cost.get("fair_params") or {})
+                                 "vehicle_class": cls}, cal, fairprice.fair_index(cost), cost.get("fair_params") or {})
         return c["eur_trip"] if c else None
     eb, ea = eur(side_b), eur(side_a)
 

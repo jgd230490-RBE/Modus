@@ -72,7 +72,8 @@ ok("3 tags: a tag in the warning or bad words carries the status shape (diamond 
 // NARROWED 26 Nov 2026 (the five amber words): 23 -> 22, the Routes "Diverted" chip is the status chip
 ok("3 tags: every former pill span carries .tg (22), none is left without it; the two controls with a chip's classes (a season month, a button) do not",
    count(code, /className=\{?"tg /g) === 22 && !/<span[^>]*className=\{?"(?!tg )[^"]*\bpx-1\.5 (py-0\.5 )?rounded\b/.test(code)
-   && /<label key=\{m\} className=\{"text-xs px-1\.5 py-0\.5 rounded border cursor-pointer/.test(code));
+   // NARROWED 1 Dec 2026 (L4 T33, G5 card 33b): the season months are ONE month picker (MonthPick, .mo-pick labels), still a control and no tag
+   && code.includes('return <label key={m} className={"mo-pick" + (c ? " mo-on" : "")}>') && !/className="tg mo-pick/.test(code));
 ok("3 tags: the CSS pills are plain words: abnormal-load categories, the row details' chips (joined by a dot), the CLP organisation, the lorry plan's badge, the Simulation's chips, the record's end word",
    /\.al-chip\{display:inline-block;font-size:12px;font-weight:600;white-space:nowrap;margin-right:8px;\}/.test(css) && !/\.al-(so|vr1|stgo|cu|warn|bad|grey|okc)\{[^}]*background/.test(css)
    && !/\.(rd-chip|clp-org|lp-badge|sim-chip|rc-end)\{[^}]*(background|border-radius|padding)/.test(css) && css.includes('.rd-chips .rd-chip+.rd-chip::before{content:"\\00B7";')
@@ -133,7 +134,7 @@ ok("7 bars: the Dashboard's week bars and the gates' peak bars (and their key) a
    && !css.includes(".ga-key-bar{") && !/\.ga-key-(near|cap)\{[^}]*var\(--(red|gold|warn|bad)/.test(css));
 // ---------------------------------------------------------------- stage 8: a chosen tab or day is an underline only
 ok("8 select: a chosen tab is sign blue words on a 2 px sign blue underline, no tint or outline; a chosen day the same with 3 px",
-   css.includes('.ws-tab[aria-selected="true"],.ws-tab[aria-current="page"],.ws-tab[aria-pressed="true"],.ws-on{background:var(--surface);color:var(--navy);border-color:var(--line-2);box-shadow:inset 0 -2px 0 var(--navy);}')
+   css.includes('.ws-tab[aria-selected="true"],.ws-tab[aria-current="page"],.ws-tab[aria-pressed="true"],.ws-on{background:none;color:var(--navy);box-shadow:inset 0 -2px 0 var(--navy);}')   /* NARROWED 1 Dec 2026 (L4 T33, G5 card 33a) */
    && css.includes('.ph-day[aria-pressed="true"]{box-shadow:inset 0 -3px 0 var(--navy);color:var(--navy);}')
    && !/\.ws-tab\[aria-selected="true"\][^{]*\{[^}]*navy-soft/.test(css));
 ok("8 warning: a warning sentence carries the diamond (every amber block sentence and the road-closures line when not checked)",
@@ -149,6 +150,8 @@ ok("8 warning: a warning sentence carries the diamond (every amber block sentenc
 // 3, and keeps those three tokens beside its rules, 3)
 // RAISED 26 Nov 2026 (taking main 4159b66 in), by exactly its count: cssBoxes 16 -> 17, the Simulation full screen's "Key"
 // list .sim-key-box (PR #324, a 1 px line and the 6 px corner over the map); counted, not restyled
+// RAISED 30 Nov 2026 (L4 T35), by exactly its count: cssBoxes 17 -> 19, the phone Look-ahead's line card .ph-line.ph-lcard
+// and lorry card .ph-lp (John's "Yes, as recommended" to T27 card 2, Q2 and Q5: "a card a row", the look's own row, 30 Nov)
 // LOWERED 26 Nov 2026: roundedLgBox 52 -> 49, the open route's Vehicles, Gates and haul roads are ruled sections
 // LOWERED 28 Nov 2026 (the L4 critique's ratchet: a ceiling above its count lets a box back in): roundedLgBox 49 -> 46,
 // the count on main e1175d4 after the Routes and Look-ahead rethinks; no screen changes with this line
@@ -160,7 +163,7 @@ const CEIL = {
   boxedFigureTiles: 0,     // a figure tile with its own box ("card px-4 py-3 min-w-0", a strip cell with a 1 px border)
   roundedXlBox: 0,         // "rounded-xl border" section boxes in the markup
   roundedLgBox: 46,        // "rounded-lg border" boxes: notices, form sub-panels and segmented controls, not sections (listed for John)
-  cssBoxes: 17,            // stylesheet rules with a 1 px line border AND the 6 px corner (controls, the sign-in card, the tablet cards)
+  cssBoxes: 19,            // stylesheet rules with a 1 px line border AND the 6 px corner (controls, the sign-in card, the tablet cards)
   smallCaps: 18,  // capital labels left (the rail's groups and the demo bar, kept; menus' heads, notices' heads: listed for John)
 };
 const radiiNow = [...new Set((css.match(/border-radius:[^;}"]*/g) || []).map(r => r.slice(14).trim()))];
@@ -178,7 +181,7 @@ const now = {
 for (const k of Object.keys(CEIL)) ok(`9 ceiling: ${k} ${now[k]} ≤ ${CEIL[k]} (may only come down)`, now[k] <= CEIL[k], { now: now[k], ceiling: CEIL[k] });
 ok("9 ceiling: the ceilings themselves are at or under the branch's measured figures (a raised ceiling fails here first)",
    CEIL.cornerSizes <= 11 && CEIL.css999 <= 1 && CEIL.inline999 <= 1 && CEIL.tintedStatus <= 6 && CEIL.boxedFigureTiles === 0 && CEIL.roundedXlBox === 0
-   && CEIL.roundedLgBox <= 46 && CEIL.cssBoxes <= 17 && CEIL.smallCaps <= 18);
+   && CEIL.roundedLgBox <= 46 && CEIL.cssBoxes <= 19 && CEIL.smallCaps <= 18);
 // 24 Nov 2026: with the carbon target flush to the column, its fold's summary (21 px) met the note's "i" at 390 px (the
 // UI audit's targets-24px): 2 px above and below make it 25 px
 ok("5 carbon target: the decisions fold's summary is at least 24 px tall", css.includes(".ct-more>summary{cursor:pointer;font-size:14px;font-weight:500;padding:2px 0;width:fit-content;}"));

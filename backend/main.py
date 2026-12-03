@@ -25,6 +25,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 import conversions
+import fairprice   # 2 Dec 2026: /api/costing's summary.fair
 import counting    # 9 Nov 2026 (v2.1 2.1-11b): the organisation's movement count
 import db
 import route_compare  # 29 Oct 2026: the route options compared (a study read, admin)
@@ -371,6 +372,20 @@ _MAP_UNCONFIGURED_PAGE = """<!doctype html><html lang="en"><meta charset="utf-8"
   to anyone without a staff sign-in. This is the safe state, not a fault.</p>
   <div class="foot">Set <code>MAP_PASSWORD</code> in the environment to open it. Staff can
   still see the map by signing in at <a href="/">the main page</a>.</div>
+</div></html>""" % (_GATE_HEAD, _GATE_CSS, _GATE_LOGO)
+
+
+# 2 Dec 2026 (T56, John's yes to T30 card 6): the "page not found" page, made from the gate pages' own parts, with the
+# markup of the "map closed" page. Three texts only. It answers an unmatched PAGE address (a browser asking for HTML);
+# /api, /tools' own 404 and a missing picture or script keep their short JSON answer.
+_NOT_FOUND_PAGE = """<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wayscope — page not found</title>%s<style>%s</style>
+%s
+<div class="box">
+  <h1>This page is not here</h1>
+  <p>The address may be old, or typed wrong.</p>
+  <div class="foot"><a href="/">Go to the main page</a></div>
 </div></html>""" % (_GATE_HEAD, _GATE_CSS, _GATE_LOGO)
 
 
@@ -2075,7 +2090,7 @@ def lookahead_page(bucket: str = "commit", route_id: Optional[str] = None,
 
 
 @app.get("/api/lookahead/geometry")
-def lookahead_geometry(ids: str = "", vehicles: str = "", bucket: str = "commit"):
+def lookahead_geometry(ids: str = "", vehicles: str = "", bucket: str = "commit", day: str = ""):
     """
     10 Sep — the Commit view's week map. `ids` = comma-separated route ids (the lines the
     caller already sees), `vehicles` = the matching vehicle types, aligned by position and
@@ -2093,8 +2108,16 @@ def lookahead_geometry(ids: str = "", vehicles: str = "", bucket: str = "commit"
         wk = days.bucket_dates(mi, wi) if mi is not None else None
     except Exception:
         wk = None
-    return _staff_json("lookahead/geometry", {"ids": id_list, "veh": veh, "bucket": bucket},
-                       lambda: {"routes": lookahead.week_geometry(id_list, veh, days=wk)})
+    # 30 Nov 2026 (S3 review): `day` (the Dashboard's Today map only, an ISO date): the way back's rails are worked out
+    # and the rails drawn only where a closure's way round is in force that day; the Look-ahead sends none (the week)
+    import datetime as _dt
+    try:
+        on = _dt.date.fromisoformat(day) if day else None
+    except ValueError:
+        on = None
+    return _staff_json("lookahead/geometry", {"ids": id_list, "veh": veh, "bucket": bucket, "day": on.isoformat() if on else ""},
+                       lambda: {"routes": lookahead.week_geometry(id_list, veh, days=wk, way_round=True,
+                                                                  way_back=on is not None, on_day=on)})
 
 
 @app.get("/api/forecast-weeks/restrictions")
@@ -2589,8 +2612,12 @@ def _costing_payload():
     s = costing.settings(use_cache=False)
     country = fuel.norm_country(s["fuel"].get("country"))
     idx = fuel.get_index(country)
-    out = {"target": s["target"], "fuel": s["fuel"], "index": fuel.state(country),
-           "summary": costing.summary(idx)}
+    summ = costing.summary(idx)
+    # 2 Dec 2026 (found in passing in T38): Config's "In use now (saved)" line reads summary.fair, which this read never
+    # carried, so the line never showed: the fair price's saved coefficients and the price it is worked from
+    summ["fair"] = fairprice.summary(fairprice.params(conversions.load_factors()), fairprice.fair_index(summ),
+                                     ex_vat=summ.get("fair_index_ex_vat"))
+    out = {"target": s["target"], "fuel": s["fuel"], "index": fuel.state(country), "summary": summ}
     return out
 
 
@@ -8123,6 +8150,25 @@ def frontend_index():
     # the build and the commit were all correct.
     return FileResponse(str(ROOT / "frontend" / "index.html"),
                         headers={"Cache-Control": "no-cache"})
+
+
+# 2 Dec 2026 (T56): an address no route answers (Starlette's own "Not Found", capital N; this app's own 404s say "not found"
+# or a sentence) from a browser asking for a page gets the page above, status 404. /api keeps its JSON.
+# Registered by status number so no Starlette import is needed; the stand-in apps of the stubbed harnesses have no
+# exception_handler, so it is skipped there.
+async def _page_not_found(request, exc):
+    path = request.url.path
+    if (exc.status_code == 404 and exc.detail == "Not Found" and request.method in ("GET", "HEAD")
+            and not (path == "/api" or path.startswith("/api/"))
+            and "text/html" in (request.headers.get("accept") or "")):
+        return Response(content=_NOT_FOUND_PAGE, status_code=404, media_type="text/html",
+                        headers={"Cache-Control": "no-cache"})
+    from fastapi.exception_handlers import http_exception_handler
+    return await http_exception_handler(request, exc)
+
+
+if hasattr(app, "exception_handler"):
+    app.exception_handler(404)(_page_not_found)
 
 
 if __name__ == "__main__":

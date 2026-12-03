@@ -396,7 +396,8 @@ if (loaded) {
       dOut.includes(">" + sumTrips.toLocaleString("en-US") + "<") && dOut.includes("planned €") && dOut.includes("fair € (model)")
       && dOut.includes("€" + fairPerT.toFixed(2)));
     ok("...the diesel index is in the header, and IPT / discipline filters exist",
-      dOut.includes("€" + (+cl.costing.index_eur_per_l).toFixed(3) + " per litre") && dOut.includes("All Teams") && dOut.includes("All disciplines"));
+      // NARROWED 30 Nov 2026 (L4 T33, T26 card 9b): the Team filter has its word over it and reads "Any" when nothing is picked
+      dOut.includes("€" + (+cl.costing.index_eur_per_l).toFixed(3) + " per litre") && dOut.includes('<option value="All">Any</option>') && !dOut.includes("All Teams") && dOut.includes("All disciplines"));
     // 13 Oct 2026 (W3, narrowed): "not baked" reads "not routed"
     ok("...the route table prints planned € with a 'target' chip, fair € and fair €/t, and 'not routed' on the unbaked route",
       // 13 Oct 2026 (W6, narrowed): "not routed" is the unrouted line's status word, "Not routed"
@@ -858,7 +859,7 @@ if (loaded) {
       ok("⭐ SIM: its own page (data-page=simulation) with the header, the subtitle, ONE tag and the i box; the Dashboard holds one line with a button and no section",
         sP.startsWith('<div class="max-w-7xl mx-auto p-6 pb-2" data-page="simulation" data-sim="1">')
         && sP.includes(">Simulation</h2>") && sP.includes("An average working day, lorry by lorry, at every gate and on site. Staff only.")
-        && sP.includes('data-sim-tag="1">Planning view, not a record<') && !sP.includes("sim-chip") && sP.includes('aria-label="About: Simulation"')
+        && sP.includes('data-sim-tag="1">Planning view · not a record<')   /* NARROWED 1 Dec 2026 (L4 T33, G5 card 33d) */ && !sP.includes("sim-chip") && sP.includes('aria-label="About: Simulation"')
         && dOut.includes("data-sim-dash=") && dOut.includes(">Open the Simulation</button>") && !dOut.includes('data-sim="1"')
         && dOut.indexOf("data-sim-dash=") > dOut.indexOf("data-gate-arrivals") && dOut.indexOf("data-sim-dash=") < dOut.indexOf("<summary>This week and today"));
       ok("⭐ SIM: the figures line, the controls row (scale, month, Play, Restart, speed, the clock), the Now card's jump slider, the scenario band and the map's key as a row",
@@ -1177,16 +1178,18 @@ if (loaded) {
       h(LookAhead, { meta: laMeta, who: "t", initialPage: spreadFix, initialView: "account", initialAcctShow: "cost" }));   // NARROWED 11 Nov 2026 (C-F10)
     // NARROWED 25 Nov 2026 (the Look-ahead rethink, task C2): the row sits under its site, so its class may carry la-xsite /
     // la-xln (and a one-row site its data-la-site); the wash is the same inline style
-    const _spAt = spOut.search(/<tr class="border-t border-slate-100 align-middle( la-xsite| la-xln)?"( data-la-site="[^"]*")? style="background:rgba\(217,119,6,\.06\)">/);
+    // REVERSED 30 Nov 2026 (L4 T35, T27 card 1, Q-A6): no wash; the short row is found by its data mark (data-la-short="1")
+    const _spAt = spOut.search(/<tr class="border-t border-slate-100 align-middle( la-xsite| la-xln)?"( data-la-site="[^"]*")? data-la-short="1">/);
     const spRow = _spAt < 0 ? "" : spOut.slice(_spAt);
     ok("⭐ UI FIX 6 card 2: the short line's 'spread on this week' is the standard small button (btn-pri btn-sm), same words and title; the 11 px white one-off is gone",
-      spOut.includes('style="background:rgba(217,119,6,.06)"') && spRow.includes('<button class="btn-sec btn-sm disabled:opacity-40" title="Add 12.5 t to this week, divided over its remaining weekdays. Refused if that week is confirmed.">Add to this week</button>')
+      !spOut.includes("rgba(217,119,6") && _spAt >= 0 && spRow.includes('<button class="btn-sec btn-sm disabled:opacity-40" title="Add 12.5 t to this week, divided over its remaining weekdays. Refused if that week is confirmed.">Add to this week</button>')
       && !spOut.includes("rounded-lg text-white") && (spOut.match(/>Add to this week</g) || []).length === 1);   // NARROWED 10 Nov 2026 (wave 3, 16 Oct item 24, mockup card 2); REVERSED 11 Nov 2026 (D-F4): btn-sec, an outline button
     ok("⭐ UI FIX 6 cards 1 and 2: the table keeps 1,220 px in its padded scroller under 13 px headings (la-acct-head); the Action heading and every Action cell are pinned (la-pin), the short line's cell painting the row's rose (la-pin-short)",
       spOut.includes('<div class="overflow-auto la-acct-scroll"><table class="text-sm w-full" style="min-width:1220px" data-acct-cols="cost"><thead class="la-acct-head">')   // NARROWED 11 Nov 2026 (C-F10)
       && spOut.includes('<th class="px-2 py-2 text-right font-semibold la-pin">Action<button')
-      && (spOut.match(/<td class="px-2 py-2 text-right whitespace-nowrap la-pin( la-pin-short)?">/g) || []).length === spreadFix.account.rows.length
-      && (spOut.match(/la-pin la-pin-short/g) || []).length === 1 && spRow.includes('<td class="px-2 py-2 text-right whitespace-nowrap la-pin la-pin-short">')
+      // REVERSED 30 Nov 2026 (L4 T35, T27 card 1): every Action cell the same plain pinned cell, the short row's too (no la-pin-short)
+      && (spOut.match(/<td class="px-2 py-2 text-right whitespace-nowrap la-pin">/g) || []).length === spreadFix.account.rows.length
+      && !spOut.includes("la-pin-short") && spRow.includes('<td class="px-2 py-2 text-right whitespace-nowrap la-pin">')
       && !acctOut.includes("la-pin-short") && !/<thead class="[^"]*text-\[10px\] uppercase[^"]*"><tr><th class="px-3 py-2 text-left font-semibold">Line</.test(spOut));
     // 10 Nov 2026 (wave 3, finding 5): a spread line under the share keeps its button, with no wash and no pinned tint
     const quietFix = JSON.parse(JSON.stringify(spreadFix));

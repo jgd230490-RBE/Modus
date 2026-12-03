@@ -390,7 +390,8 @@ ok("...the grid's Flags, Week and Status columns, ▶ to expand, ✎ for a typed
    and "Press the arrow (<strong>›</strong>) at the left of a row, or move to it with Tab and press Enter or Space, to open its details" in src
    and "The day shows ✎" in src and "<strong>Show</strong> above the grid switches every day cell between <strong>Tonnes</strong>" in src
    and "The <strong>Flags</strong> column" not in src and "Press <strong>▶</strong> at the left of a row" not in src and "17 tr · 3 veh" not in src
-   and "<strong>Fuel</strong> sheet" in src and "DRAFT — not confirmed" in src and "Click a row</strong> to see" not in src)
+   and "<strong>Fuel</strong> sheet" in src and "<strong>DRAFT · not confirmed</strong> in red" in src   # NARROWED 30 Nov 2026 (Q-P7): one stamp, a middle dot, red
+   and "DRAFT — not confirmed" not in src and "Click a row</strong> to see" not in src)
 # 13 Oct 2026 (W6): the other three tables and the marks, as the screens now show them
 ok("W6: the guide tells the route table, Forecasts and the marks as they are: the switch, the arrow and its details, one status, no hover",
    "<strong>Sort by</strong>, to sort" in src and "Click Route or the total to sort, or pick Total, Months or Route from <strong>Sort by</strong>" in src
@@ -895,8 +896,9 @@ ok("⭐ W10: the guide offers the CLP pack beside the month and says what it hol
 # NARROWED 24 Nov 2026 (John: "Yes, as recommended" to the route lines mockup, Q1): the legs are dark and grey, not green and
 # amber; each is still left of the way its lorries drive
 ok("17 Oct: the guide's dotted-lines row says each line sits left of the way its lorries drive, the two side by side (NARROWED 24 Nov 2026: was green and amber)",
-   "Each line sits just to the left of the way its lorries drive, so where a route comes back along the same road "
-   "its two lines run side by side; they close onto the road as you zoom right in." in src
+   # NARROWED 28 Nov 2026 (build S1, Q10): zoomed out the pair is ONE line on the road (it was: they close up zoomed right in)
+   "Zoomed in, each line sits just to the left of the way its lorries drive, so where a route comes back along the same road "
+   "its two lines run side by side; zoomed out, the two are one line on the road." in src
    and "its green and amber run side by side" not in src)
 ok("17 Oct: ...and no longer says that nothing shows direction",
    "Nothing shows direction — the colours do." not in src)
@@ -1542,13 +1544,16 @@ ok3("WORKS AREA (2.1-12): technical T1 has the two addresses, the outline rule a
 
 # 8 Nov 2026 (v2.1 task 2.1-13): the two week maps' words (no team colours, no dark / red dot pair any more)
 # REVERSED 26 Nov 2026 (lines-prints Q1, Q2; John: "Yes, as recommended"): dark grey out, light grey back, the week paler
-ok("2.1-13 (REVERSED 26 Nov): the guide says what the Dashboard's Today map shows: bold today, dark grey out / light grey back, the week paler, names, gates, tags, the key",
-      all(w in _ug0d for w in ("<strong>Today on the map</strong>", "out (loaded) in dark grey and back (empty) in light grey",
-                               "lines later this week thinner and paler", "zoom in for the gates", "The key is under the map."))
+# REVERSED 28 Nov 2026 (S3, claude/lines-language-small): a full blue line out, a hollow one back, the week in grey, amber rails
+ok("2.1-13 (REVERSED 26 Nov, again 28 Nov): the guide says what the Dashboard's Today map shows: bold today, full blue out / hollow blue back, the week in grey, the rails, names, gates, tags, the key",
+      all(w in _ug0d for w in ("<strong>Today on the map</strong>", "out (loaded) a full blue line and back (empty) a hollow blue one",
+                               "lines later this week thinner, in grey", "thin amber rails along it", "zoom in for the gates", "The key is under the map."))
+      and "out (loaded) in dark grey and back (empty) in light grey" not in _ug0d
       and "out (loaded) in green and back (empty) in amber" not in _ug0d and "lines later this week faded grey" not in _ug0d)
 ok("2.1-13: the Look-ahead's week map no longer reads as team colours with a dark and a red dot",
       "draws this week's lines in their team colour, with a dark dot at the origin and a red dot" not in _ug0d
-      and "draws this week's lines, out (loaded) in dark grey, with the week's load on a tag" in _ug0d   # REVERSED 26 Nov (was "in green")
+      and "draws this week's lines, out (loaded) a full blue line, with the week's load on a tag" in _ug0d   # REVERSED 26 Nov (was "in green"), 28 Nov (S3: was "in dark grey")
+      and "draws this week's lines, out (loaded) in dark grey" not in _ug0d
       and "draws this week's lines, out (loaded) in green" not in _ug0d)
 # 8 Nov 2026 (v2.1 tasks 2.1-5 + 2.1-7 + 2.1-8): 9.2's map item, few words, no back end; technical T1 "The Routes page's map"
 _ug25 = open(os.path.join(ROOT, "frontend", "help", "index.html"), encoding="utf-8").read()

@@ -189,7 +189,10 @@ ok("Q1: the app says Peak hours / Peak-hour times / Peak-hour road",
    "Peak hours: Alt" in FE and "Peak-hour times" in FE and "Peak-hour road" in FE and "the peak-hour times for" in FE)
 ok("Q1: the rule, the file and the Working list say it too",
    '"Peak hours"' in BR and 'LINE_BUSY = "peak hours"' in BR and "Peak-hour times" in RAR and '"name": "Peak-hour times"' in WK)
-ok("the public map's key says 'Used in peak hours only'", "Used in peak hours only" in MAP)
+# NARROWED 3 Dec 2026 (main 239869d, the lines language S1, PR #368): the key's row now reads 'Lorries at set hours only',
+# John's words for it; the check keeps that no old word is in the key
+ok("the public map's key says 'Lorries at set hours only' and never 'Used in busy hours only'",
+   "'Lorries at set hours only'" in MAP and "Used in busy hours only" not in MAP)
 ok("Q2: the two windows are the peak-hour window, in the guide and the technical guide",
    "peak-hour window" in TG and "busy band" not in TG)
 ok("Q3: 'Busiest hour' at a gate stays (Dashboard, Simulation fold, guide)",

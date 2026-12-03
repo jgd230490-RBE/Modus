@@ -58,6 +58,15 @@ OUTCOMES = {
 }
 #: how one came in: the map, or typed by staff from an email, a call or a visit
 SOURCES = {"map": "the public map", "email": "email", "phone": "phone", "person": "in person"}
+#: 1 Dec 2026 (L4 T37, L1): the same, made for a sentence ("Received … in person.", "added by phone"); "by in person" and
+#: "added from in person" read wrong. A history line stored in the older words is reworded as it is read (`_history_words`)
+SOURCE_HOW = {"map": "from the public map", "email": "by email", "phone": "by phone", "person": "in person"}
+_OLD_ADDED = {f"added from {w}": f"added {SOURCE_HOW[k]}" for k, w in SOURCES.items() if k != "map"}
+
+
+def _history_words(h):
+    """A history list with any "added from <source>" stored before 1 Dec 2026 read in today's words."""
+    return [dict(e, what=_OLD_ADDED[e["what"]]) if isinstance(e, dict) and e.get("what") in _OLD_ADDED else e for e in h]
 STATUSES = ("new", "answered", "closed")
 
 MAX_LEN = {"words": 1000, "name": 120, "email": 200, "phone": 30, "registration": 10, "reply": 1000}
@@ -341,7 +350,7 @@ def _insert(c, now, by, iph=None, fictional=0):
     if c["route_id"]:
         route = c["route_id"]
     at = _iso(now)
-    history = [_event(at, by, "received" if c["source"] == "map" else f"added from {SOURCES[c['source']]}")]
+    history = [_event(at, by, "received" if c["source"] == "map" else f"added {SOURCE_HOW[c['source']]}")]
     for attempt in range(3):
         cid = _next_id()
         try:
@@ -412,6 +421,7 @@ def _row(r, reply_days=None):
                 and waited is not None and waited > float(reply_days))
     return {
         "id": r["id"], "received_at": r["received_at"], "source": r["source"], "source_text": SOURCES.get(r["source"], r["source"]),
+        "source_how": SOURCE_HOW.get(r["source"], r["source"]),
         "kind": r["kind"], "kind_text": KINDS.get(r["kind"], r["kind"]),
         "happened_on": r["happened_on"], "happened_time": r.get("happened_time"),
         "lat": r.get("lat"), "lon": r.get("lon"), "route_id": r.get("route_id"), "route_set_by": r.get("route_set_by"),
@@ -423,7 +433,7 @@ def _row(r, reply_days=None):
         "first_reply_days": first, "close_days": working_days(r.get("received_at"), r.get("closed_at")),
         "waiting_days": waited, "late": late,
         "personal_deleted_at": r.get("personal_deleted_at"), "contact_deleted_at": r.get("contact_deleted_at"),
-        "history": h, "fictional": bool(r.get("fictional")),
+        "history": _history_words(h), "fictional": bool(r.get("fictional")),
     }
 
 

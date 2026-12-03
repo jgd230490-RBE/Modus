@@ -648,7 +648,7 @@ async function simDom(){
      simCalls().length === 1 && simCalls()[0].url === `/api/sim/day?month=${thisMonth}&legs=1` && simCalls()[0].method === "GET"
      && !m.el.querySelector("details[data-sim]") && !!m.el.querySelector('[data-page="simulation"][data-sim="1"]'), JSON.stringify(calls));
   ok("SIM DOM: the page's header, the one tag and the i box (no chips)",
-     (m.el.querySelector('[data-guide="page-header"] h2') || {}).textContent === "Simulation" && (m.el.querySelector('[data-sim-tag]') || {}).textContent === "Planning view, not a record"
+     (m.el.querySelector('[data-guide="page-header"] h2') || {}).textContent === "Simulation" && (m.el.querySelector('[data-sim-tag]') || {}).textContent === "Planning view · not a record"   /* NARROWED 1 Dec 2026 (L4 T33, G5 card 33d) */
      && !!m.el.querySelector('button[aria-label="About: Simulation"]') && !m.el.querySelector(".sim-chip"));
   const lead = (m.el.querySelector("[data-sim-lead]") || {}).textContent || "";
   ok("⭐ SIM DOM: the day is drawn from the reply: the figures line, eleven gate rows, the three checks all ticked on one line",
@@ -1314,8 +1314,9 @@ async function configEstonianColumn(){
      // NARROWED 14 Oct 2026: the first column is "Vehicle" (the name), no longer "Vehicle (id)"
      ee.th.includes("Vehicle") && !ee.th.includes("Vehicle (id)") && ee.th.includes("Estonian") && ee.inputs === 2, JSON.stringify(ee));
   const gb = await mount("GB");
-  ok("CONFIG (11 Oct 2026 review): ...a GB tenant does not (the country rule stands), English column only",
-     gb.th.includes("English") && !gb.th.includes("Estonian") && gb.inputs === 1, JSON.stringify(gb));
+  // NARROWED 1 Dec 2026 (L4 T33, T26 card 2, Q-F10): the English name is typed in the first column ("Vehicle"), so no "English" header; still one name box
+  ok("CONFIG (11 Oct 2026 review): ...a GB tenant does not (the country rule stands), the name typed in the first column only",
+     gb.th[0] === "Vehicle" && !gb.th.includes("English") && !gb.th.includes("Estonian") && gb.inputs === 1, JSON.stringify(gb));
   const gbRead = await mount("GB", plannerAcc);
   ok("CONFIG (9 Nov 2026, card 10): ...a planner reads the table — the English column (a typing column) is left out",
      gbRead.th.includes("Vehicle") && !gbRead.th.includes("English") && gbRead.inputs === 0, JSON.stringify(gbRead));
@@ -1658,8 +1659,11 @@ async function rowDetailsDom(){
     const fu = c.fair != null ? { eur: c.fair, per_t: c.t > 0 ? c.fair / c.t : null, per_trip: c.trips > 0 ? c.fair / c.trips : null, per_km: c.bkm > 0 ? c.fair / c.bkm : null } : null;
     const facts = [["route id", r.route_id], ["discipline", r.discipline], ["section", r.section_id], ["origin", rt.origin], ["destination", rt.dest],
       ["team", r.ipt ? F.teamText(r.ipt) : "No team"], ["material", r.material_type], ["description (old title)", r.material_description],
-      ["vehicle", F.vehLabel(r.vehicle_type)], ["vehicle (full name, old title)", r.vehicle_type], ["months", `${g.n}, ${years}`],
-      ["total as typed", `${F.fmt(g.q, r.unit)} ${r.unit === "m3" ? "m³" : r.unit}`],
+      ["vehicle", F.vehLabel(r.vehicle_type)], ["vehicle (full name, old title)", r.vehicle_type],
+      /* NARROWED 1 Dec 2026 (L4 finding 5): the months as a count and the month they start ("3 months · Mar 2026"), not "3, 2026";
+         a line typed in tonnes shows its figure once, on the Tonnes row, which must then be the typed figure */
+      ["months (count)", `${g.n} month${g.n === 1 ? "" : "s"} · `], ["months (first year)", String(yr(g.min))],
+      ["total as typed", r.unit === "t" && fc[k] && F.grp(c.t) === F.fmt(g.q, "t") ? F.grp(c.t) : `${F.fmt(g.q, r.unit)} ${r.unit === "m3" ? "m³" : r.unit}`],
       ["planned", c.planned == null ? "rate not set" : `${cur}${F.grp(c.planned)}`], ["target tag", c.source === "target" ? "target" : null],
       ["fair", c.fair == null ? (c.baked < c.n ? "Not routed yet for this vehicle, so no distance and no fair price" : "No diesel index") : `${cur}${F.grp(c.fair)}`],
       ["status", status], ["reject reason (old title, full)", r.reject_reason], ["submitted by (old row title)", "tester (you)"]];
@@ -1994,14 +1998,17 @@ async function abnormalDom(){
      && rowOf(p.el, "AL001").textContent.includes("3 Mar 2027") && rowOf(p.el, "AL001").querySelector(".al-flag .row-st.rs-bad").textContent === "Notice late" /* NARROWED 24 Nov 2026 (own look): no glyph */ /* NARROWED 10 Nov 2026 (wave 2, card 12): the one status chip, its words in sentence case */
      && rowOf(p.el, "AL002").querySelector(".al-chip.al-so").textContent === "Special Order" && rowOf(p.el, "AL002").textContent.includes("apply by 1 Feb 2027")
      && rowOf(p.el, "AL002").querySelector(".al-flag .row-st.rs-bad").textContent === "SO lead time" && !/IPT[12]/.test(p.el.textContent));
+  /* NARROWED 1 Dec 2026 (L4 finding 16): a figure and its unit are joined by a no-break space, read here as a space */
+  const nb = (el) => el.textContent.replace(/ /g, " ");
   ok("AL DOM: the window reads as one span (8–12 Mar 2027, day, 3 movements) and the size line as the figures typed",
      rowOf(p.el, "AL001").textContent.includes("8–12 Mar 2027") && rowOf(p.el, "AL001").textContent.includes("day · 3 movements")
-     && rowOf(p.el, "AL001").textContent.includes("Low-loader · 4.6 × 3.9 × 16.5 m · 40 t · 6 axles · 9 t axle"));
+     && nb(rowOf(p.el, "AL001")).includes("Low-loader · 4.6 × 3.9 × 16.5 m · 40 t · 6 axles · 9 t axle"));
   // NARROWED 27 Oct 2026 (the final UI pass, card 1): one filled button for the forward step, the rest in the row's "⋯"; REVERSED: no ESDAL sheet
   const menuOf = (row) => [...row.querySelectorAll(".row-menu-list button")].map(b => b.textContent).join("|");
   ok("⭐ AL DOM: a planner's actions follow the server's transitions — the filled button is the forward step (Approve on a pending movement, Mark notified on an approved one), the menu holds Edit, Draw, the other steps, then Withdraw… and Delete…",
-     rowOf(p.el, "AL002").querySelector(".btn-pri").textContent === "Approve" && menuOf(rowOf(p.el, "AL002")) === "Edit|Draw the route|Withdraw…|Delete…"
-     && rowOf(p.el, "AL001").querySelector(".btn-pri").textContent === "Mark notified" && menuOf(rowOf(p.el, "AL001")) === "Edit|Draw the route again|Mark moved|Reopen|Withdraw…|Delete…"
+     // NARROWED 30 Nov 2026 (L4 T33, T26 card 1): a row's next step is a sign-blue OUTLINE (.btn-out), the one fill is the page's own
+     !rowOf(p.el, "AL002").querySelector(".btn-pri") && rowOf(p.el, "AL002").querySelector(".btn-out").textContent === "Approve" && menuOf(rowOf(p.el, "AL002")) === "Edit|Draw the route|Withdraw…|Delete…"
+     && rowOf(p.el, "AL001").querySelector(".btn-out").textContent === "Mark notified" && menuOf(rowOf(p.el, "AL001")) === "Edit|Draw the route again|Mark moved|Reopen|Withdraw…|Delete…"
      && !rowOf(p.el, "AL001").querySelector("button.link-btn") && rowOf(p.el, "AL001").querySelector(".row-menu summary").getAttribute("aria-label") === "More actions for Modular office units (4.6 m wide)"
      && !rowOf(p.el, "AL001").querySelector(".row-menu-note"), menuOf(rowOf(p.el, "AL001")));   // the fixture types no planner, so the menu has no note
   await act(async () => { rowOf(p.el, "AL002").querySelector("button.al-tri").dispatchEvent(new w.MouseEvent("click", { bubbles: true })); });
@@ -2009,8 +2016,9 @@ async function abnormalDom(){
   ok("⭐ AL DOM: the chevron opens the row: the server's advice lines word for word, the category words, the typed figures, the references, the advice footer",
      !!det && rowOf(p.el, "AL002").querySelector("button.al-tri").getAttribute("aria-expanded") === "true"
      && det.textContent.includes("Special Order needed: length 36 m is over 30 m.") && det.textContent.includes("Special Order (outside the STGO categories)")
-     && det.textContent.includes("78 t") && det.textContent.includes("(spacings not typed)") && det.textContent.includes("(not applied for)")
-     && det.textContent.includes("Check with the haulier"));
+     && nb(det).includes("78 t") && det.textContent.includes("(spacings not typed)") && det.textContent.includes("(not applied for)")
+     /* NARROWED 1 Dec 2026 (L4 finding 11): the advice line once, under the table, not again in the open row */
+     && !det.textContent.includes("Check with the haulier") && p.el.querySelector("[data-al-words]").textContent.includes("Check with the haulier"));
   await act(async () => { byText(p.el, "button", "Approve").dispatchEvent(new w.MouseEvent("click", { bubbles: true })); });
   await settle(20);
   ok("AL DOM: Approve posts the status and reads the page again; the note says so",
@@ -2099,7 +2107,7 @@ async function abnormalDom(){
   const t = await mount(TEAM_N);
   ok("⭐ AL DOM: a team login sees its own movement only, no Approve or Reopen (the planner's), Delete only while pending; its Settings card has no Fetch and no Add",
      !!rowOf(t.el, "AL002") && !rowOf(t.el, "AL001")
-     && !rowOf(t.el, "AL002").querySelector(".btn-pri") && menuOf(rowOf(t.el, "AL002")) === "Edit|Withdraw…|Delete…"   // NARROWED 27 Oct 2026: no forward step for a team login; the menu holds Edit, Withdraw…, Delete…
+     && !rowOf(t.el, "AL002").querySelector(".btn-pri") && !rowOf(t.el, "AL002").querySelector(".btn-out") && menuOf(rowOf(t.el, "AL002")) === "Edit|Withdraw…|Delete…"   // NARROWED 27 Oct 2026: no forward step for a team login; the menu holds Edit, Withdraw…, Delete…
      && !btns(t.el).includes("Update the bank holidays") && !btns(t.el).includes("Fetch now from gov.uk"));
   await act(async () => { byText(t.el, "button", "Plan an abnormal load").dispatchEvent(new w.MouseEvent("click", { bubbles: true })); });
   ok("AL DOM: a team login's form has the team locked to its own", t.el.querySelector('select[aria-label="Team"]').disabled && t.el.querySelector('select[aria-label="Team"]').value === "IPT1");
@@ -3925,10 +3933,11 @@ async function clpDocsDom(){
   ok("⭐ CLP ROW (card 1): an issued CLP with a reviewers' group and no review has no button on its row (only the \"⋯\")",
      !!r1row() && !r1row().querySelector("[data-clp-primary]") && ![...r1row().querySelectorAll("td:last-child > div > button")].length,
      r1row() ? r1row().textContent : "no row");
-  ok("⭐ CLP ROW (card 1): its \"⋯\" reads first (Download draft, Notes and tasks, Document history), then a line, then Send Issue 1 to reviewers… and Approve as Issue 2…",
-     r1words() === "Download draft · Notes and tasks (1 open) · Document history · | · Send Issue 1 to reviewers… · Approve as Issue 2… · Edit", r1words());
+  // NARROWED 1 Dec 2026 (L4 T37, Q-F21, John: yes): an issued CLP's "⋯" holds "Download Issue N (Word)" second, after Download draft
+  ok("⭐ CLP ROW (card 1): its \"⋯\" reads first (Download draft, Download Issue 1 (Word), Notes and tasks, Document history), then a line, then Send Issue 1 to reviewers… and Approve as Issue 2…",
+     r1words() === "Download draft · Download Issue 1 (Word) · Notes and tasks (1 open) · Document history · | · Send Issue 1 to reviewers… · Approve as Issue 2… · Edit", r1words());
   ok("🔴 CLP ROW (card 1): nothing that writes is next to Download draft (the item after it only reads)",
-     r1menu()[0].textContent === "Download draft" && r1menu()[1].textContent.startsWith("Notes and tasks"));
+     r1menu()[0].textContent === "Download draft" && r1menu()[1].textContent === "Download Issue 1 (Word)" && r1menu()[2].textContent.startsWith("Notes and tasks"));
   await press([...r1row().querySelectorAll("button")].find(b => b.textContent === "Send Issue 1 to reviewers…"));
   ok("CLP ROW (card 1): \"⋯ → Send Issue 1 to reviewers…\" still opens the send card (it reads; nothing is sent)",
      !!r1.el.querySelector("[data-clp-review-send]") && !calls.some(c => /review-send$/.test(c.url) && c.method === "POST" && c.body && c.body.issue_no === 1 && c.url.includes("IPT2")));

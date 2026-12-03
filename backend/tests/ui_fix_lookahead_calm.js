@@ -105,11 +105,15 @@ ok("🔴 ...no green for over, no red for short, no bare \"+45.0\" left in the V
    !acct.includes('r.variance > 0 && !r.held ? "var(--bad-text)" : "var(--ok-text)"') && !acct.includes('(r.variance > 0 ? "+" : "") + grp(r.variance, 1)'));
 // NARROWED 25 Nov 2026 (the Look-ahead rethink, B1, card 2, Q8, Q9): "Short · 575 t · not yet added"
 // NARROWED 30 Nov 2026 (G1 card A8): the figure in ink, no amber edge; its second line counts the lines short past the share, amber
-ok("...Account's shortfall card is the same tonnes, amber", acct.includes('<LaKpi label="Short" value={grp(laShortT(account))} unit="t"')
-   && acct.includes('sub={(account.short_flagged || 0) > 0 ? `${account.short_flagged} line${account.short_flagged === 1 ? "" : "s"} short` : laShortT(account) > 0 ? "not yet added" : null}')
-   && acct.includes("warn={(account.short_flagged || 0) > 0} />") && !/LaKpi label="Short"[^>]*tone=/.test(acct));
+// NARROWED 30 Nov 2026 (L4 T35, T27 card 4, Q4 (a)): Short is a quantity in ink with "not yet added"; the status (the diamond,
+// "3 short", the 4 px amber edge) moves to Delivered, as This week's "Delivered last week"
+ok("...Account's shortfall card is the same tonnes, amber", acct.includes('<LaKpi label="Short" value={grp(laShortT(account))} unit="t" sub={laShortT(account) > 0 ? "not yet added" : null} />')
+   && !/LaKpi label="Short"[^>]*(tone|warn|edge)=/.test(acct)
+   && acct.includes('sub={(account.short_flagged || 0) > 0 ? `${account.short_flagged} short` : "within 2 % of plan"}')
+   && acct.includes('warn={(account.short_flagged || 0) > 0} edge={(account.short_flagged || 0) > 0 ? "warn" : null} />'));
+// REVERSED 30 Nov 2026 (L4 T35, T27 card 1, Q-A6): no row is washed; a short row past the share carries a data mark only
 ok("...a row is washed (amber) only when it is short past the share", acct.includes('const short = r.action === "spread" && !!r.short_flag;')
-   && acct.includes('style={short ? { background: "rgba(217,119,6,.06)" } : {}}'));
+   && !acct.includes("rgba(217,119,6,.06)") && acct.includes('data-la-short={short ? "1" : undefined}>'));
 
 // the gate charts
 ok("⭐ 5: a gate chart's Copy / Download sit in its title row: ChartCanvas takes `head` and draws the buttons in the flow beside it",
@@ -208,7 +212,9 @@ ok("🔴 24: no \"BAF:\", \"no base locked\", \"Yard £/L\" or \"Fuel share %\" 
 // NARROWED 25 Nov 2026 (the Look-ahead rethink, B1, card 2, Q8, Q9): Last week's four as "Delivered · 19 of 22 lines · within 2 % of plan",
 // "Moved · 7,891 t · 22 of 22 reported", "Short · 575 t · not yet added", "Can be added · 3 lines"
 ok("⭐ 24: the Account's cards in words — \"within 2 % of plan\", \"reported\", \"not yet added\", \"Can be added\"",
-   acct.includes('<LaKpi label="Delivered" value={account.lines ? `${account.delivered} of ${account.lines}` : "—"} unit={account.lines ? "lines" : null} sub="within 2 % of plan" />')
+   // NARROWED 30 Nov 2026 (L4 T35, T27 card 4): "within 2 % of plan" unless lines are short past the share ("3 short", the edge)
+   acct.includes('<LaKpi label="Delivered" value={account.lines ? `${account.delivered} of ${account.lines}` : "—"} unit={account.lines ? "lines" : null}')
+   && acct.includes('sub={(account.short_flagged || 0) > 0 ? `${account.short_flagged} short` : "within 2 % of plan"}')
    // NARROWED 30 Nov 2026 (G1 card A4): with concrete counted in tonnes, Moved's second line says so in place of the count reported
    && acct.includes('<LaKpi label="Moved" value={grp(account.actual_t)} unit="t"')
    && acct.includes("sub={laMixWords((account.rows || []).filter(r => r.actual_qty != null)) || `${account.reported || 0} of ${account.lines || 0} reported`} />")

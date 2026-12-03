@@ -937,7 +937,8 @@ def build_pdf(page):
     # summary and the bulletin; this sheet's values, drawn in the same order as before
     on_page = page_frame(W, H, lm, rm, title, rule_y=H - 8 * mm, title_font=("Helvetica-Bold", 14),
                          title_y=H - 14 * mm,
-                         right=("CONFIRMED" if confirmed_all else "DRAFT — not confirmed", "Helvetica-Bold", 9,
+                         # 30 Nov 2026 (Q-P7, John's "Yes, as recommended"): one stamp on the four papers, "DRAFT · …" in red
+                         right=("CONFIRMED" if confirmed_all else "DRAFT · not confirmed", "Helvetica-Bold", 9,
                                 NAVY_RGB if confirmed_all else RED_RGB),
                          sub=("Commitment sheet · not a delivery note · planning payloads, not plated · Mon–Fri only",
                               "Helvetica", 7.5, GREY, H - 18 * mm),
@@ -1297,14 +1298,16 @@ WARN_TEXT_RGB = (0xB4 / 255, 0x53 / 255, 0x09 / 255)
 
 def day_sheet_stamp(tot):
     """11 Nov 2026 (CLOCS card C-F2, John's yes): the Day sheet's top-right word and its colour. "CONFIRMED" (navy) when
-    every line of the day is, "DRAFT - not confirmed" (red) when none is, else "18 of 22 lines confirmed" (amber): the
-    sheet printed DRAFT while 18 of its 22 lines were confirmed."""
+    every line of the day is, "DRAFT · not confirmed" (red) when none is, else "DRAFT · 18 of 22 lines confirmed" (red):
+    the sheet printed DRAFT while 18 of its 22 lines were confirmed. 30 Nov 2026 (Q-P7, John's "Yes, as recommended"): one
+    stamp on the four Look-ahead papers, "DRAFT · …" with a middle dot in red; a part-confirmed day is still a draft (it
+    was "18 of 22 lines confirmed" in amber, and "DRAFT - not confirmed" with a hyphen)."""
     n, k = tot.get("lines") or 0, tot.get("n_confirmed") or 0
     if tot.get("confirmed"):
         return "CONFIRMED", NAVY_RGB
     if k <= 0:
-        return "DRAFT - not confirmed", RED_RGB
-    return f"{k} of {n} lines confirmed", WARN_TEXT_RGB
+        return "DRAFT · not confirmed", RED_RGB
+    return f"DRAFT · {k} of {n} lines confirmed", RED_RGB
 
 
 def day_sheet_not_confirmed_words(tot):

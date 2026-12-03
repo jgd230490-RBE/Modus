@@ -62,6 +62,7 @@ import access
 import conversions
 import db
 import derived
+import fairprice
 import limits
 import weeks
 
@@ -392,6 +393,8 @@ def preview(route_id, vehicle_type, material_type, unit, cells, factors=None):
     return {"route_id": route_id, "vehicle_type": vehicle_type, "vehicle_class": vehicle_class, "baked": baked,
             "cells": out, "totals": totals, "fair_reason": reason,
             "index_eur_per_l": (cost or {}).get("index_eur_per_l"), "index_bulletin_date": (cost or {}).get("index_bulletin_date"),
+            # 1 Dec 2026 (T38): the price the fair figures above were worked from, and whether it is without VAT
+            "fair_index_per_l": fairprice.fair_index(cost), "fair_index_ex_vat": bool((cost or {}).get("fair_index_ex_vat")),
             "carbon": carbon_block}
 
 
