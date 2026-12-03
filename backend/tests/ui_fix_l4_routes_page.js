@@ -66,8 +66,11 @@ const ra = fnSrc("RouteAnalysis");
 ok("⭐ 4 SRC: the turnaround says 'min' (it read '63m'), t/day and t/month through grp() at one decimal",
    ra.includes('{Math.round((r.turnaround_hr || 0) * 60)}{"\\u00a0"}min') && !/\* 60\)\}m\n/.test(ra)
    && ra.includes("{grp(r.tonnes_per_day, 1)}") && ra.includes("{grp(r.tonnes_per_month, 1)}") && !ra.includes("{r.tonnes_per_month}"));
-ok("⭐ 4 SRC: '†' only where a haul road is linked (haulMark reads the row's own haul_zones, never the organisation's list), '‡' keyed under the table",
-   ra.includes("const haulMark = (r) => !!(r && r.haul_speed_applied && (r.haul_zones || []).length);") && !/haulMark[^\n]*haulRoads/.test(ra)
+ok("⭐ 4 SRC: '†' only where a haul road is linked (haulMark reads the route's own links, haulLinked, passed from the list row's haul_roads at both places; never the organisation's list nor haul_zones), '‡' keyed under the table",
+   ra.includes("const haulMark = (r) => !!(r && r.haul_speed_applied && +haulLinked > 0);")
+   && html.includes("gateBlockers={r.gate_blockers} haulLinked={(r.haul_roads || []).length}")
+   && html.includes("haulLinked={(((status || []).find(r => r.id === selected) || {}).haul_roads || []).length}")
+   && !/haulMark[^\n]*haul_zones/.test(ra) && !/haulMark[^\n]*haulRoads/.test(ra)
    && !/\{r\.haul_speed_applied \?/.test(ra) && ra.includes("data.rows.some(haulMark)") && ra.includes("`‡ includes ${gateKey} time · `"));
 ok("⭐ 4 SRC: no 'vehicle(s)' anywhere on the page; a count of vehicles says its own word (nVeh)",
    !/\} vehicle\(s\)/.test(src) && src.includes('const nVeh = (n) => `${n} vehicle${+n === 1 ? "" : "s"}`;')
@@ -140,16 +143,16 @@ w.fetch = (url) => { const u = String(url);
   if (!loaded || typeof w.RouteAnalysis !== "function") { ok("RouteAnalysis is defined", false); return finish(); }
   try {
     // ---- card 4: R001, no haul road linked, an access road timed at its speed ----
-    // the organisation HAS haul roads (haulRoads) in both cases; only the rows' own haul_zones differ
-    const open = async (zones) => {
-      DATA.rows.forEach(r => { r.haul_zones = zones; r.haul_km = zones.length ? 0.5 : 0; });
+    // the organisation HAS haul roads (haulRoads) and every row passes an access road (haul_zones) in both cases; only
+    // the route's own links (haulLinked) differ
+    const open = async (linked) => {
       const m = await mount(E(w.RouteAnalysis, { routeId: "R001", token: "t", onFocus(){}, onPromote(){}, promoting: "", leg: "loaded",
-                                                 haulRoads: [{ id: "Z007", name: "Langton haul road" }] }));
+                                                 haulRoads: [{ id: "Z007", name: "Langton haul road" }], haulLinked: linked }));
       const btn = m.host.querySelector("button[data-bo-all]");
       if (btn) { await act(async () => { btn.dispatchEvent(new w.MouseEvent("click", { bubbles: true })); }); for (let i = 0; i < 4; i++) await tick(); }
       return m;
     };
-    const m = await open([]);
+    const m = await open(0);
     const rows = [...m.host.querySelectorAll("table[data-bo-table] tbody tr")];
     const heads = [...m.host.querySelectorAll("table[data-bo-table] thead th")].map(th => th.textContent.trim());
     const cellOf = (tr, h) => tr.children[heads.indexOf(h)].textContent.replace(NB, " ");
@@ -164,7 +167,7 @@ w.fetch = (url) => { const u = String(url);
     ok("⭐ DOM 4: '‡' is keyed under the table", TRY(() => m.host.querySelector("[data-fig-marks]").textContent.includes("‡ includes gate check-in time")),
        TRY(() => m.host.querySelector("[data-fig-marks]").textContent));
     await m.done();
-    const m2 = await open(["Z007"]);
+    const m2 = await open(1);
     ok("DOM 4: with a haul road linked the '†' shows on the cycle and in the key",
        m2.host.querySelector("table[data-bo-table]").textContent.includes("†") && m2.host.querySelector("[data-fig-marks]").textContent.includes("† haul road at its set speed"));
     await m2.done();

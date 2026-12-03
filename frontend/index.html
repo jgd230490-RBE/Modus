@@ -19443,7 +19443,7 @@ function BestOption({ best, routeId, showAll, onAll, onFocus, onPromote, promoti
 // in the order they are read either way. `onShow` is the card's "Show Alt N on map" where it differs from a table
 // row's click (Q4: the page moves up to the map).
 function RouteAnalysis({ routeId, active, onFocus, onShow, onPromote, promoting, promoted, leg, wide, side, diversions,
-                        haulRoads, token, onHaulChanged, originId, destId, gateBlockers, onBusyChanged, onBest }){
+                        haulRoads, token, onHaulChanged, originId, destId, gateBlockers, onBusyChanged, onBest, haulLinked }){
   const [data, setData] = useState(null);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(null);
@@ -19544,10 +19544,11 @@ function RouteAnalysis({ routeId, active, onFocus, onShow, onPromote, promoting,
   // 3 Dec 2026 (L4 T21 · 4, John's "Yes, as recommended" to G3's card): All figures keeps the number rules. Every hour
   // figure in a row at two decimals (the cycle came as the server's 2.355 beside 2.42); "†" only on a route with a linked
   // haul road (an access road timed at its speed set it on nearly every route, beside "haul roads: None"); "‡" keyed
-  // from the parts the server adds (gate check-in, gate to face). The haul road is the ROW's own (haul_zones, the
-  // zones its two legs were timed through), never the organisation's list of haul roads (haulRoads)
+  // from the parts the server adds (gate check-in, gate to face). "A linked haul road" is the route's own links, as the
+  // list's "haul ×n" counts them (haulLinked, from the row's haul_roads): never the organisation's list of haul roads
+  // (haulRoads), nor the row's haul_zones (every stored line passes the sites' access roads, timed at their speed)
   const figHr = (v) => (v == null || isNaN(+v)) ? "—" : `${(Math.round(+v * 100 + 1e-6) / 100).toFixed(2)}\u00a0h`;
-  const haulMark = (r) => !!(r && r.haul_speed_applied && (r.haul_zones || []).length);
+  const haulMark = (r) => !!(r && r.haul_speed_applied && +haulLinked > 0);
   const figGate = (r) => { const tp = (r && r.turnaround_parts) || {}; return !!(tp.safety_minutes || tp.internal_travel_minutes); };
   const gateKey = (() => {
     const rows = (data && data.rows) || [];
@@ -22261,6 +22262,7 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
             analysis={selected ? <RouteAnalysis routeId={selected}
               originId={((status || []).find(r => r.id === selected) || {}).origin_id} destId={((status || []).find(r => r.id === selected) || {}).dest_id}
               gateBlockers={((status || []).find(r => r.id === selected) || {}).gate_blockers}
+              haulLinked={(((status || []).find(r => r.id === selected) || {}).haul_roads || []).length}
               active={activeGeom} leg={showLeg} onFocus={focusGeom} onPromote={canEdit ? promoteAlt : null} onBest={onCardBest}
               onBusyChanged={loadDiversions} promoting={promoting} promoted={promoted} haulRoads={haulRoadList} token={tokenRef.current}
               onHaulChanged={rebakeAfterZone} diversions={routeDiversions(selected)} /> : null} />
@@ -23552,7 +23554,7 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
           <div className="px-4 pt-3 pb-1">
             <RouteAnalysis routeId={r.id} wide={roWide}
               originId={r.origin_id} destId={r.dest_id}
-              gateBlockers={r.gate_blockers}
+              gateBlockers={r.gate_blockers} haulLinked={(r.haul_roads || []).length}
               active={selected === r.id ? activeGeom : null}
               leg={showLeg}
               onFocus={focusR}
