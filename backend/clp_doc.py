@@ -10,7 +10,8 @@ A .docx a planner downloads, completes and signs. It keeps the section numbers a
 template (so a reviewer finds each part) and copies none of its guidance sentences and no logo; every placeholder is in
 Wayscope's own words. Three kinds of text, visibly different:
   * filled by Wayscope: normal text and real Word tables, each block with a small grey source line;
-  * "To complete": the paragraph style TODO_STYLE (an amber margin line, no fill; 2 Dec 2026), listed again under "Still to complete";
+  * "To complete": the paragraph style TODO_STYLE (an amber margin line, no fill; 2 Dec 2026), counted under "Still to complete"
+    (page 2: one row a section, 3 Dec 2026);
   * signatures and dates: empty boxes on the cover.
 A figure is read from the platform or it is a placeholder, never invented. It is a dated snapshot and says so on the
 cover and in every footer; a demo tenant's notice heads every page.
@@ -43,6 +44,7 @@ RULES
 * PR 2 adds the charts, the three plans and §2.3 / §2.4 from the map layers; PR 3 the CLP records, the cover fields
   and the issue record; PR 4 the appendices.
 """
+import collections
 import datetime
 import io
 import re
@@ -698,6 +700,8 @@ class _Doc:
         src.font.size = Pt(SOURCE_PT)
         src.font.color.rgb = RGBColor.from_string(CAPTION)
         self.todos = []
+        self.gaps = []           # (where, what) for each line of todos, for page 2's one row a section
+        self.sections = {}       # "1" -> "1 Introduction": each section's heading
         self.section = ""
         self.pictures = 0
 
@@ -765,6 +769,8 @@ class _Doc:
     # -- text ---------------------------------------------------------------------------------------------------- #
     def h(self, text, level=1):
         self.section = text.split(" ")[0]
+        if level == 1 and self.section.isdigit():
+            self.sections[self.section] = text           # page 2's rows name each section as its heading does
         para = self.d.add_heading(text, level=level)
         if getattr(self, "_break_next", False):
             para.paragraph_format.page_break_before = True
@@ -788,13 +794,14 @@ class _Doc:
         return self.d.add_paragraph(text, style=SOURCE_STYLE)
 
     def todo(self, what, where=None):
-        """A 'To complete' paragraph; `where` is the line under Still to complete (defaults to the section number)."""
+        """A 'To complete' paragraph; `where` is where it stands, its kept line's start (defaults to the section number)."""
         para = self.d.add_paragraph(style=TODO_STYLE)
         r = para.add_run("To complete: ")
         r.bold = True
         r.italic = False
         para.add_run(what)
         self.todos.append(f"{where or self.section}: {what}")
+        self.gaps.append((where or self.section, what))
         return para
 
     # -- tables -------------------------------------------------------------------------------------------------- #
@@ -854,6 +861,7 @@ class _Doc:
         r.bold = True
         para.add_run(what)
         self.todos.append(f"{where}: {what}")
+        self.gaps.append((where, what))
 
     def field(self, para, code, placeholder=""):
         """A Word field (PAGE, TOC …) with the text shown until Word updates it."""
@@ -894,6 +902,86 @@ class _Doc:
         if caption:
             self.src(caption)
         return para
+
+
+# 3 Dec 2026 (task T16, John: "the mix design"; column R of notes/clp-builder-plan-1202/design): page 2's "Still to
+# complete" is one row a section, not one numbered line a gap. Every gap is still marked where it stands (the "To
+# complete" style) and still kept line by line (data["todos"], clp_notes.keep_lines); the page counts them. The table's
+# cells are plain text, never the gap style, so a count of the gap style (the notes, group 1's gaps_in_file) is unchanged.
+STILL_HEAD = ("Section", "To complete", "What is needed")
+STILL_WIDTHS = (6.4, 2.2, 8.4)
+#: what a section's gaps need, in R's own words, where the section's gaps are the same in every file
+STILL_NEEDED = {
+    "1": "Aims, site context, what is being built",
+    "2": "Policy, plans, traffic orders, rail, bus, cycling, waterways, each council's code, sensitive places",
+    "3": "The programme, then each stage's works and plant",
+    "5": "How each measure is carried out here, or why it is not used",
+    "6": "Planned arrivals by hour, if not spread evenly",
+}
+#: the cover's gaps, in R's order: where -> words (two contacts blank read "two contacts")
+STILL_COVER = (("Cover, site address", "address"), ("Cover, site postcode", "postcode"), ("Cover, landowner", "landowner"),
+               ("Cover, existing site use", "site use"), ("Cover, summary of works", "summary of works"))
+STILL_CONTACTS = (("Cover, construction logistics manager", "the logistics manager's contact"),
+                  ("Cover, logistics provider contact", "the logistics provider's contact"))
+
+
+def _gap_section(where):
+    """'Cover, landowner' -> 'Cover'; '2.4.1' -> '2'; '3.2.3 Sub-structure' -> '3'; '5.1.1 Vehicle choice' -> '5'."""
+    return "Cover" if where.startswith("Cover") else where.split(" ")[0].split(".")[0]
+
+
+def _needed(sec, gaps):
+    """The row's "What is needed" for one section's gaps [(where, what)]: R's words, built from the gaps the file has
+    where a section's gaps differ from file to file (the cover, 4, 7)."""
+    wheres = [w for w, _ in gaps]
+    whats = [what for _, what in gaps]
+    join = ", "
+    if sec in STILL_NEEDED:
+        return STILL_NEEDED[sec]
+    if sec == "Cover":
+        words = [x for w, x in STILL_COVER if w in wheres]
+        people = [x for w, x in STILL_CONTACTS if w in wheres]
+        words += ["two contacts"] if len(people) == 2 else people
+    elif sec == "4":                        # R: "The site layout; hoarding and gates"
+        join = "; "
+        words = (["the site layout"] if any(x.startswith("No site layout drawn") for x in whats) else []) \
+            + (["hoarding and gates"] if any(not x.startswith("No site layout drawn") for x in whats) else [])
+    elif sec == "7":                        # R: "How the plan is run, checked and reviewed"
+        join = "; "
+        run = [x for x in whats if not x.startswith("a CLP cap")]
+        words = (["how the plan is run, checked and reviewed"
+                  + (", and how complaints are answered" if any("complaints" in x for x in run) else "")] if run else []) \
+            + (["a CLP cap, if one is agreed"] if len(run) < len(whats) else [])
+    else:                                   # a kind of gap this table does not know yet: its own words, never nothing
+        words = list(dict.fromkeys(x.rstrip(".") for x in whats))
+    text = join.join(words)
+    return text[:1].upper() + text[1:]
+
+
+def still_rows(gaps, sections):
+    """[(section name, count, what is needed)] in the file's order (the cover, then 1 to 7), one row a section with a
+    gap, and the total. `sections` maps "1" to the section's heading."""
+    by = collections.OrderedDict()
+    for where, what in gaps:
+        by.setdefault(_gap_section(where), []).append((where, what))
+    order = sorted(by, key=lambda k: (k != "Cover", int(k) if k.isdigit() else 99, k))
+    rows = [(("Cover" if k == "Cover" else sections.get(k, k)), len(by[k]), _needed(k, by[k])) for k in order]
+    return rows, sum(len(v) for v in by.values())
+
+
+def still_to_complete(D, anchor):
+    """Page 2's table, put where `anchor` (an empty paragraph under the page's sentence) stands; the anchor stays as the
+    space after it, as every other table has."""
+    rows, total = still_rows(D.gaps, D.sections)
+    t = D.table(list(STILL_HEAD), [[name, str(n), what] for name, n, what in rows] + [["All", str(total), ""]],
+                widths=list(STILL_WIDTHS), numeric=(1,))
+    for c in t.rows[-1].cells[:2]:
+        for r in c.paragraphs[0].runs:
+            r.bold = True
+    after = t._tbl.getnext()                # the empty paragraph D.table leaves under a table
+    anchor._p.addprevious(t._tbl)
+    after.getparent().remove(after)
+    return t
 
 
 def concern_words(d):
@@ -1442,11 +1530,9 @@ def build(data, impact="higher", pictures=True, acc=None, appendices=True):
         d["appendix_letters"] = APR.render(D, d, A)
         d["appendices_skipped"] = A.get("_skipped") or []
 
-    # the Still to complete list, now every placeholder is known: inserted before the Contents heading
+    # Still to complete, now every placeholder is known: one row a section, before the Document history and Contents
     data["todos"] = list(D.todos)   # 31 Oct 2026 (PR 3b): kept after the build, so a task can start from a line
-    for item in D.todos:
-        anchor.insert_paragraph_before(item, style="List Number")
-    anchor._p.getparent().remove(anchor._p)
+    still_to_complete(D, anchor)
     D.rows_whole()
     D.update_fields_on_open()
     D.d.core_properties.title = f"Construction Logistics Plan: {title}"

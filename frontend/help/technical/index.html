@@ -620,7 +620,7 @@ the plan (the team's logins, planners, admins); a demo lead is offered no names 
 <code>clp_issues</code> and the record's <code>sent_*</code> / <code>changes_*</code>, leaving out any that match a written step.
 <code>POST …/changes</code> with <code>{"task": {"due": …}}</code> adds its note as a task for the plan's team (the planners and
 admins on an every-team plan); a bad date is refused before anything moves.</p>
-<p><strong>Kept lines.</strong> <code>clp_doc.build</code> leaves its Still to complete list in <code>data["todos"]</code>; the
+<p><strong>Kept lines.</strong> <code>clp_doc.build</code> leaves one line a gap in <code>data["todos"]</code> (page 2 of the file counts them, one row a section: <code>still_rows</code>); the
 draft download and approve keep it as one <code>lines</code> row a plan (<code>keep_lines</code>, written only when it moved).
 A task whose <code>from_line</code> is missing from the kept list has <code>line_gone_at</code>; it is never ticked by itself.
 A listed row (<code>auto-…</code>) keeps its notes by its id without becoming a saved record (the mockup's card 7 said it

@@ -1285,6 +1285,11 @@ ok3("⭐ CLP DOCS (the mix look): chapter 18 never calls a gap yellow; a blank c
     "yellow" not in _ch18.lower() and "Anything left blank stays a <strong>To complete</strong> line in the document" in _ch18
     and "a task can start from a <strong>To complete</strong> line of the last draft or issue downloaded" in _ch18,
     str([m.start() for m in re.finditer("yellow", _ch18.lower())]))
+# 3 Dec 2026 (task T16, John: "the mix design"): the file's page 2 counts the gaps, one row a section, no longer lists each
+ok3("⭐ CLP DOCS (page 2 as one row a section): a blank cover detail is counted under Still to complete, not listed again; "
+    "the technical guide names the kept lines and still_rows",
+    "is counted under <em>Still to complete</em>" in _ch18 and "listed again under <em>Still to complete</em>" not in _ch18
+    and "<code>still_rows</code>" in _tgv2)
 # ---- 31 Oct 2026 (task 4a, PR 3b): notes and tasks — 18.5 in plain words; T1 #t1-clp-notes the detail
 ok3("⭐ CLP NOTES: 18.5 'Notes and tasks' in the nav and the text — everyone who can see a plan, a team its own only; For; ticks; from a To complete line, never ticked by itself; notes deleted not edited; the grey steps; the Tasks column and filter; never blocking; one email; delete vs clear; never in the Word file",
     '<a href="#18-5-notes-and-tasks">18.5 Notes and tasks</a>' in _ug and '<h2 id="18-5-notes-and-tasks">18.5 Notes and tasks</h2>' in _ch18

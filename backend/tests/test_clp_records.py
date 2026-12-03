@@ -445,8 +445,12 @@ ok("⭐ the file says Issue 1 · issued on every page, not DRAFT", "Issue 1 · i
 ok("🔴 F5 the cover: 'issued by Pat Planner', 'Issued by the contractor. Not a planning or client approval.' once, "
    "the history column 'Issued by'", "Issue 1 · issued by Pat Planner on " in _t1 and "approved by" not in _t1.lower()
    and _t1.count("Issued by the contractor. Not a planning or client approval.") == 1 and "Issued by" in _t1, _t1[:600])
+# NARROWED 3 Dec 2026 (task T16, John's "the mix design"): page 2 is one row a section; the cover's row names the blank
+# landowner and not the typed address or postcode (it listed "Cover, landowner: …" line by line before)
+_cov1 = next((x for x in _t1.splitlines() if x.startswith("Cover | ")), "")
 ok("...the typed cover details fill the cover (no 'To complete' for them)", "1 Yard Lane" in _t1 and "LE7 9XX" in _t1
-   and "A. Example · 07700 900123" in _t1 and "Cover, site address" not in _t1 and "Cover, landowner" in _t1)
+   and "A. Example · 07700 900123" in _t1 and "Cover, site address" not in _t1 and "landowner" in _cov1.lower()
+   and "address" not in _cov1.lower() and "postcode" not in _cov1.lower(), _cov1)
 # NARROWED 31 Oct 2026 (John: the issued file goes to the client's reviewers, so the team's note to the approver
 # comes out of it): the history row is the changes + the APPROVER's note only
 ok("...its Document history: Issue 1, First issue, the approver's note", "Document history" in _t1

@@ -627,18 +627,57 @@ ok("⭐ the build's list of gaps (what clp_notes.keep_lines keeps) has one line 
    len(D1["todos"]) == len(todo_paras) + len(todo_cells)
    and all(any(x.endswith(": " + p.text[len("To complete: "):]) for x in D1["todos"]) for p in todo_paras + todo_cells),
    f"{len(D1['todos'])} vs {len(todo_paras) + len(todo_cells)}")
-listed = [p.text for p in paras if p.style.name == "List Number"]
-ok("⭐ ...each one listed once under Still to complete, which comes before the contents and section 1",
-   len(listed) == len(todo_paras) + len(todo_cells)
-   and all(any(x.endswith(": " + p.text[len("To complete: "):]) for x in listed) for p in todo_paras)
-   and all(any(x.endswith(": " + c.text[len("To complete: "):]) for x in listed) for c in todo_cells)
-   and paras.index(next(p for p in paras if p.style.name == "List Number"))
-   < paras.index(next(p for p in paras if p.text == "Contents")),
-   f"{len(listed)} vs {len(todo_paras) + len(todo_cells)}")
-ok("...the list says where each one stands", "Cover, landowner: who owns the land the site sits on." in listed
-   and "5.1.1 Vehicle choice: how this measure will be carried out here, or why it is not used." in listed
-   and "3.2.3 Sub-structure: the plant used and the works in this stage." in listed
-   and "5.1.2 Freight by rail: how this measure will be carried out here, or why it is not used." in listed)
+# REVERSED 3 Dec 2026 (task T16, John's "the mix design", column R): page 2 is one row a section with its count, not one
+# numbered line a gap. Each gap is still listed once: in the kept list (data["todos"], what clp_notes.keep_lines keeps)
+# and counted once on page 2, which comes before the contents and section 1.
+_body = list(W.element.body.iterchildren())
+_still = next((t for t in W.tables if [c.text for c in t.rows[0].cells] == ["Section", "To complete", "What is needed"]),
+              None)
+_rows = {r.cells[0].text: r.cells[1].text for r in _still.rows[1:]} if _still else {}
+_sec = lambda w: "Cover" if w.startswith("Cover") else w.split(" ")[0].split(".")[0]   # noqa: E731
+_want = {}
+for _x in D1["todos"]:
+    _k = _sec(_x.split(": ", 1)[0])
+    _want[_k] = _want.get(_k, 0) + 1
+ok("⭐ ...each one counted once under Still to complete (one row a section, its count; 'All' the total), which comes "
+   "before the contents and section 1",
+   _still is not None and _rows.get("All") == str(len(todo_paras) + len(todo_cells))
+   and sum(int(v) for k, v in _rows.items() if k != "All") == len(todo_paras) + len(todo_cells)
+   and {("Cover" if k == "Cover" else k.split(" ")[0]): int(v) for k, v in _rows.items() if k != "All"} == _want
+   and _body.index(next(p._p for p in paras if p.text == "Still to complete"))
+   < _body.index(_still._tbl) < _body.index(next(p._p for p in paras if p.text == "Contents")),
+   f"{_rows} vs {_want}")
+ok("...the kept list says where each one stands", "Cover, landowner: who owns the land the site sits on." in D1["todos"]
+   and "5.1.1 Vehicle choice: how this measure will be carried out here, or why it is not used." in D1["todos"]
+   and "3.2.3 Sub-structure: the plant used and the works in this stage." in D1["todos"]
+   and "5.1.2 Freight by rail: how this measure will be carried out here, or why it is not used." in D1["todos"])
+ok("⭐ no numbered list of gaps anywhere in the file (it was 47 lines on page 2)",
+   not [p for p in paras if p.style.name == "List Number"])
+_sr = [[c.text for c in r.cells] for r in _still.rows] if _still else []
+ok("⭐ page 2's rows: each section named as its heading, R's words for what is needed, in the file's order",
+   len(_sr) == 10 and [r[0] for r in _sr[1:]] == ["Cover", "1 Introduction", "2 Context, considerations and challenges",
+                               "3 Construction programme and methodology", "4 Vehicle routing and site access",
+                               "5 Strategies to reduce impacts", "6 Estimated vehicle movements",
+                               "7 Implementing, monitoring and updating", "All"]
+   and _sr[2][2] == "Aims, site context, what is being built"
+   and _sr[3][2] == "Policy, plans, traffic orders, rail, bus, cycling, waterways, each council's code, sensitive places"
+   and _sr[4][2] == "The programme, then each stage's works and plant"
+   and _sr[6][2] == "How each measure is carried out here, or why it is not used"
+   and _sr[7][2] == "Planned arrivals by hour, if not spread evenly" and _sr[-1][2] == "", str(_sr))
+_still_cells = [c for r in _still.rows for c in r.cells] if _still else []
+ok("⭐ page 2's table carries no gap style (a count of the gap style is unchanged) and is a table of the look: rules only, "
+   "head row repeated over an ink line, its figures and their head to the right, 'All' and its total bold, 17 cm",
+   _still is not None
+   and not [p for c in _still_cells for p in c.paragraphs if p.style.name == clp_doc.TODO_STYLE]
+   and _still.rows[0]._tr.trPr.find(qn("w:tblHeader")) is not None
+   and _still._tbl.tblPr.find(qn("w:tblBorders")).find(qn("w:insideV")).get(qn("w:val")) == "nil"
+   and all(r.cells[1].paragraphs[0].alignment == 2 for r in _still.rows)
+   and all(r.bold for c in _still.rows[-1].cells[:2] for r in c.paragraphs[0].runs)
+   and abs(sum(c.width for c in _still.rows[0].cells) / 360000 - 17.0) < 0.01)
+_after = _still._tbl.getnext() if _still is not None else None
+ok("...one empty line after it, as after every table, then the next heading",
+   _after is not None and _after.tag == qn("w:p") and not "".join(_after.itertext()).strip()
+   and _after.getnext() in [p._p for p in paras if p.text in ("Document history", "Contents")])
 ok("no other placeholder anywhere (no empty brackets, no TBC, no XXX, no lorem)",
    not re.search(r"\[\s*\]|\bTBC\b|XXX|lorem", JOINED, re.IGNORECASE))
 _z = zipfile.ZipFile(io.BytesIO(B1))
@@ -721,9 +760,30 @@ config.invalidate()
 
 # ---- 5b. §4 and the site layout (31 Oct 2026, task 4c PR 5) -------------------------------------------------------
 NO_LAYOUT = "To complete: No site layout drawn for Yard East. Draw one on Locations, or attach the contractor's drawing."
-ok("⭐ §4 with no layout drawn: 'No site layout drawn for Yard East' to complete, listed in Still to complete",
+# NARROWED 3 Dec 2026 (T16): page 2 counts it in section 4's row ("The site layout; hoarding and gates"); the kept list
+# holds its line
+ok("⭐ §4 with no layout drawn: 'No site layout drawn for Yard East' to complete, counted in Still to complete",
    NO_LAYOUT in [p.text for p in paras]
-   and any(x.endswith(": " + NO_LAYOUT[len("To complete: "):]) for x in JOINED.split("\n")))
+   and "4: " + NO_LAYOUT[len("To complete: "):] in D1["todos"]
+   and len(_sr) > 5 and _sr[5] == ["4 Vehicle routing and site access", "2", "The site layout; hoarding and gates"])
+
+# the row's words follow the gaps a file has where they differ from file to file (the cover, 4, 7); R's words otherwise
+_S = {"1": "1 Introduction", "4": "4 Vehicle routing and site access", "7": "7 Implementing, monitoring and updating"}
+_still_rows = getattr(clp_doc, "still_rows", lambda g, s: ([], 0))   # a FAIL, not a crash, on the old code
+_r, _n = _still_rows([("Cover, site postcode", "the postcode."), ("Cover, logistics provider contact", "x"),
+                             ("4", "hoarding lines and gates …"), ("7", "a CLP cap (lorry visits a day) for A …"),
+                             ("7", "how this plan is put in place on site, … how complaints are taken and answered, …"),
+                             ("1.2", "where the site is …")], _S)
+ok("⭐ still_rows: a cover with one field and one contact blank names those two; 4 with a layout drawn names hoarding "
+   "only; 7 names complaints and the cap; sections in the file's order with their counts and the total",
+   _n == 6 and _r == [("Cover", 2, "Postcode, the logistics provider's contact"), ("1 Introduction", 1,
+                       "Aims, site context, what is being built"), ("4 Vehicle routing and site access", 1, "Hoarding and gates"),
+                      ("7 Implementing, monitoring and updating", 2, "How the plan is run, checked and reviewed, and how "
+                       "complaints are answered; a CLP cap, if one is agreed")], str(_r))
+_r, _n = _still_rows([("Cover, site address", "a"), ("Cover, construction logistics manager", "b"),
+                             ("Cover, logistics provider contact", "c"), ("9.1", "something new to type.")], {})
+ok("...both contacts read 'two contacts'; a kind of gap the table does not know keeps its own words, never an empty cell",
+   _r == [("Cover", 3, "Address, two contacts"), ("9", 1, "Something new to type")], str(_r))
 import site_layouts as SL  # noqa: E402
 _lay_things = [
     {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[-0.8830, 52.6440], [-0.8815, 52.6440]]},
