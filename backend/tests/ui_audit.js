@@ -1190,11 +1190,18 @@ async function deepStops(page, store, meta, id, w) {
     } else note('deep stop NOT taken: lookahead+bylorry (no [data-la-by-btn="lorry"] on the Look-ahead)');
   }
   if (id === "config") {
+    // 2 Dec 2026 (L4 T59, G8 card 58c): below 1,025 px the side list is hidden and a "Section" select ([data-cfg-section]) picks
+    const cfgPick = async (t) => {
+      if (await clickText(page, ".cfg-nav-item", t)) return true;
+      const sel = page.locator("[data-cfg-section]").first();
+      if (!(await sel.count())) return false;
+      try { await sel.selectOption({ label: t }, { timeout: 5000 }); await page.waitForTimeout(800); return true; } catch (e) { return false; }
+    };
     for (const t of CONFIG_TABS.slice(1)) {
-      if (await clickText(page, ".cfg-nav-item", t)) await audit(page, store, meta("config-" + t.toLowerCase().replace(/[^a-z]+/g, "-").replace(/-$/, ""), w));
-      else note(`deep stop NOT taken: Config's "${t}" (no .cfg-nav-item with those words)`);   // 29 Nov 2026: a stop that is not taken says so
+      if (await cfgPick(t)) await audit(page, store, meta("config-" + t.toLowerCase().replace(/[^a-z]+/g, "-").replace(/-$/, ""), w));
+      else note(`deep stop NOT taken: Config's "${t}" (no .cfg-nav-item or Section option with those words)`);   // 29 Nov 2026: a stop that is not taken says so
     }
-    await clickText(page, ".cfg-nav-item", CONFIG_TABS[0]);
+    await cfgPick(CONFIG_TABS[0]);
     // Save, on the copy: the page's saved state (its status line) is a screen too. 27 Oct 2026 (F3 c / P5): only an admin
     // LOGIN has Save (no token box any more), so this stop is taken only when the run signs in as one.
     // 29 Nov 2026 (the L4 critique): Save sits in the save bar ([data-cfg-savebar]) since 9 Nov, not in the page header, so this

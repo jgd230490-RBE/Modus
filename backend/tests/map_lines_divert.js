@@ -220,14 +220,14 @@ ok("⭐ B2 gone: no band width in the diversion code (no dv_gap, no cut by width
 }
 ok("B8 a mode change (a council view) sets the gap again (applyCarbonMode)",
    fnSrc("applyCarbonMode").includes("map.setPaintProperty('diversion-edge', 'line-gap-width', divEdgeGap());"));
-ok("B9 amber is the way round's alone: the busy-hours road and its hours carry none",
+ok("B9 amber is the way round's alone: the peak-hour road and its hours carry none",
    !/#F59E0B|#f59e0b|amber/i.test(fnSrc("busyInk") + fnSrc("busySample"))
    // NARROWED 27 Nov 2026 (claude/route-line-spec): the table's sign blue (was CONFIG.COLORS.brand, the same #0B4EA2)
    // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128): the route blue #0051C4
    && html.includes("const BUSY_ROAD_COLOR = RLSP.peak_hours_road.color;") && RLSP.peak_hours_road.color === '#0051C4');
 
 // ---------------------------------------------------------------------------------------------------------------
-console.log("C. Busy hours with no click (card 5, Q9)");
+console.log("C. Peak hours with no click (card 5, Q9)");
 // REVERSED 28 Nov 2026 (build S1, Q3, Q12): on the road in the band of its route's count (Off: the route blue #0051C4),
 // 4 px on the ground's 6.6 px edge, a bar across each end; its hours on ONE plate
 ok("C1 in its route's band (Off: the route blue), 4 px on the ground's edge, on the road; bars at its ends; its words in ink",
@@ -246,12 +246,12 @@ ok("C1 in its route's band (Off: the route blue), 4 px on the ground's edge, on 
   const passAll = { key: '*', ok: p => !!p.is_forecast };
   const L = (type, extra) => ({ type: 'Feature', properties: Object.assign({ type, route_id: 'R13', is_forecast: true }, extra || {}), geometry: { type: 'LineString', coordinates: mainL } });
   const B = (legName) => ({ type: 'Feature', properties: { type: 'BusyHours', route_id: 'R13', leg: legName, from: '16:00', to: '19:00' }, geometry: { type: 'LineString', coordinates: divL } });
-  ok("⭐ C2 a route on the month's forecast draws its busy-hours roads, both legs, with no pick",
+  ok("⭐ C2 a route on the month's forecast draws its peak-hour roads, both legs, with no pick",
      busy({ on: true }, false, passAll, [L('Inbound Highway'), L('Outbound Highway'), B('loaded'), B('return')]).length === 2);
   ok("C3 a route not on the month's forecast, or with the timeline shut, draws none",
      busy({ on: true }, false, passAll, [L('Inbound Highway', { is_forecast: false }), B('loaded')]).length === 0
      && busy({ on: false }, false, passAll, [L('Inbound Highway'), B('loaded')]).length === 0);
-  ok("⭐ C4 a dated diversion wins on its days: a diverted leg draws no busy-hours road",
+  ok("⭐ C4 a dated diversion wins on its days: a diverted leg draws no peak-hour road",
      busy({ on: true }, false, passAll, [L('Inbound Highway', { div_when: '1–31 Dec 2027' }), L('Outbound Highway'), B('loaded'), B('return')]).length === 1);
   ok("C5 the overlay filter and a council view leave it out",
      busy({ on: true }, false, { key: 'x', ok: () => false }, [L('Inbound Highway'), B('loaded')]).length === 0
@@ -278,7 +278,7 @@ console.log("D. The key");
     { shown: busy }, () => '', 5, { COLORS: { forecast: '#1F5FD6' } }, s => s);
   const bf = (f, t) => ({ properties: { from: f, to: t } });
   const r1 = rows(true, true, [bf('16:00', '19:00'), bf('16:00', '19:00')]);
-  ok("⭐ D1 three rows, each only when its thing is on the map: the way round, the usual road, the busy hours with their hours",
+  ok("⭐ D1 three rows, each only when its thing is on the map: the way round, the usual road, the peak hours with their hours",
      // NARROWED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128): the key's one set of words
      r1.includes('The way round a closure') && r1.includes('Usual road, not used now') && r1.includes('Lorries 16:00 to 19:00 only'), r1);
   ok("D2 roads with different hours read 'Lorries at set hours only'; nothing on the map, no row",
@@ -380,8 +380,8 @@ console.log("G. The closure plate on a narrow screen");
 
 // ---------------------------------------------------------------------------------------------------------------
 console.log("E. The guides");
-ok("E1 the user guide's key row and busy-hours item say what the map now draws",
-   help.includes("Where a route goes round a closure") && help.includes("Usual road, not used now") && /busy hours[\s\S]{0,400}without a click|with no click/i.test(help));
+ok("E1 the user guide's key row and peak-hour item say what the map now draws",
+   help.includes("Where a route goes round a closure") && help.includes("Usual road, not used now") && /peak hours[\s\S]{0,400}without a click|with no click/i.test(help));
 ok("E2 the technical guide says how the rails sit outside the line, and no band width", /line-gap-width/.test(tech) && /div-usual/.test(tech) && !/dv_gap|DIV_GAP_NEAR_M/.test(tech));
 
 for (const f of fail) console.log("  FAIL: " + f);

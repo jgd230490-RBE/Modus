@@ -53,7 +53,7 @@ SUMMARY_ROWS = [
     ("schools_health", "Schools · health within 250 m"),
     ("collisions", "Injury collisions on the route (killed or seriously injured)"),
     ("cycle", "Beside a cycle route ({du}) · left-hand turns"),
-    ("busy", "Busy-hours road in use (weekdays)"),
+    ("busy", "Peak-hour road in use (weekdays)"),
     ("diversions", "Dated diversions"),
 ]
 # the questions for the assessor (CLOCS Standard v5; not a CLOCS form). Each points at its sections.
@@ -815,7 +815,7 @@ def _hr_words(h):
 def page_hours(doc, R):
     D, E = doc.D, R["hours"]
     c = doc.c
-    title = "Busy-hour times"
+    title = "Peak-hour times"
     credits = ["Drive times: HERE, worked out for a weekday from the route's stored road."]
     doc.landscape_page(credits)
     doc._cont = False
@@ -841,7 +841,7 @@ def page_hours(doc, R):
     c.setFillColorRGB(*NAVY_RGB); c.setFont(doc.B, 9.5); c.drawString(px, y - 9.5, "Round trip by the hour it sets off, weekdays"); y -= 13
     y = doc.para(f"The {E['profile']}: drive time both ways plus loading, tipping and turnaround.", px, y, pw, 6.8, GREY) - 3
     if not E["worked_out"]:
-        y = doc.para("The busy-hour times are not worked out for this route yet (Data → Routes, Busy-hour times).",
+        y = doc.para("The peak-hour times are not worked out for this route yet (Data → Routes, Peak-hour times).",
                      px, y, pw, 7.4) - 4
     else:
         hrs = ["08:00", "12:00", "17:00"]
@@ -879,7 +879,7 @@ def page_hours(doc, R):
             y -= 10.5
         y = doc.para("Green, bold: the quicker option at that hour. \"—\": not worked out at that hour. Plan: the figure the "
                      "plan uses.", px, y - 2, pw, 6.4, GREY) - 4
-    c.setFillColorRGB(*NAVY_RGB); c.setFont(doc.B, 8.4); c.drawString(px, y - 8.4, "Another road in the busy hours"); y -= 12
+    c.setFillColorRGB(*NAVY_RGB); c.setFont(doc.B, 8.4); c.drawString(px, y - 8.4, "Another road in the peak hours"); y -= 12
     lines = []
     for u in E["uses"]:
         s = u.get("savings") or {}
@@ -1184,7 +1184,7 @@ SUM_HOW = "How the answer was reached"
 SUM_SHOWN_ROW = "other places near (shown)"
 SUM_KM_ROW = "Length, km a round trip"
 SUM_OUT = "ruled out"
-SUM_NO_BUSY = "No busy-hour times are worked out for this route."
+SUM_NO_BUSY = "No peak-hour times are worked out for this route."
 SUM_STEP, SUM_PAD = 7.8, 4.4      # a schedule row: a line of 7.8 pt, 4.4 pt of air
 #: the order of the rows (the rule's keys; "shown" and "km" are the page's own)
 SUM_ORDER = ("collisions", "goods", "left_turns", "cycle_meets", "cycle_beside_km", "places", "shown", "round_trip",
@@ -1273,7 +1273,7 @@ def schedule(B):
         elif key == "km":
             label, sub = SUM_KM_ROW, False
         elif key == "busy":
-            label, sub = "Busy hours", False
+            label, sub = "Peak hours", False
         else:
             label, sub = SUM_LABELS.get(key, key), False
         cells = []
@@ -1920,11 +1920,11 @@ def build_xlsx(D):
                             + [r_["at"].get(h) for h in E["hours"]] + [r_["plan_hr"]])
             for u in E["uses"]:
                 p = ((u.get("savings") or {}).get("planned") or {})
-                rows.append([R["id"], f"Busy-hours road: Alt {u['alt']}, weekdays {u['from']}–{u['to']} ({u['status'].replace('_', ' ')})",
+                rows.append([R["id"], f"Peak-hour road: Alt {u['alt']}, weekdays {u['from']}–{u['to']} ({u['status'].replace('_', ' ')})",
                              None, None] + [None] * len(E["hours"]) + [None, p.get("trips"), p.get("of"), p.get("km"),
                                                                        p.get("min"), p.get("kg"), p.get("eur")])
         hrs = D["routes"][0]["hours"]["hours"] if D["routes"] else []
-        sheet("E Busy-hour times", ["Route", "Option", f"Out ({du})", f"Back ({du})"] + [f"Round trip at {h} (h)" for h in hrs]
+        sheet("E Peak-hour times", ["Route", "Option", f"Out ({du})", f"Back ({du})"] + [f"Round trip at {h} (h)" for h in hrs]
               + ["Plan (h)", "Trips in the hours, planned", "Of all planned trips", "km (− = less)", "Minutes (− = less)",
                  "kg CO₂e (− = less)", f"Cost {X._cur()} (− = less)"], rows, {2: 40})
     if "diversions" in D["sections"]:

@@ -278,7 +278,7 @@ const pickRight = p => p && p.overAbnormal === true && p.overLimitFillBandEdge =
     s.api.restackOverLines();
     r = { pillOverNames: s.at("busy-hours-at") > s.at("road-label-simple"), order: inOrder(s, ["forecast-layer", "road-load-casing", "road-load-line", "busy-casing", "busy-core"], "road-label-simple") };
   } catch (e) { r = "threw " + e; }
-  ok("C3 with no pick the busy-hours pill keeps its place over the names, and the shared sections still go under the busy road",
+  ok("C3 with no pick the peak-hour pill keeps its place over the names, and the shared sections still go under the busy road",
      r && r.pillOverNames === true && r.order === true, { r, ids: s && s.ids() });
 }
 {

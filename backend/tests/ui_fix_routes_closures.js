@@ -50,7 +50,7 @@ ok("⭐ SRC: BO_CL_SHOWN is the rule's CLOSURES_SHOWN (2)",
    /const BO_CL_SHOWN = 2;/.test(html) && /^CLOSURES_SHOWN = 2$/m.test(rule));
 ok("⭐ GONE (25 Nov, Q5): the card no longer writes 'In use: …, the diversion' or 'Compared with it.'",
    !live.includes("Compared with it.") && !/data-bo-in-use="diversion"|"data-bo-in-use": "diversion"/.test(live) && !html.includes("function boDate("));
-ok("⭐ SRC: the busy-hours and in-use limit lines are margin lines (bo-cl), no box (bo-state) any more",
+ok("⭐ SRC: the peak-hour and in-use limit lines are margin lines (bo-cl), no box (bo-state) any more",
    bo.includes('<p className="bo-cl" data-bo-in-use="busy">') && bo.includes('className="bo-cl bo-grey" data-bo-in-use-limit="1"')
    && !/bo-state[^"]*" data-bo-in-use/.test(bo));
 {
@@ -255,10 +255,10 @@ if (hasCard) {
   }
   {
     const m = mount(B(route()), { busyUses: [{ alt: 2, from: "16:00", to: "19:00", status: "in_use" }] });
-    ok("NONE: no closure: no closure line and no more line; the busy-hours line is a margin line with its words",
+    ok("NONE: no closure: no closure line and no more line; the peak-hour line is a margin line with its words",
        !m.host.querySelector("[data-bo-closure]") && !m.host.querySelector("[data-bo-closure-more]")
        && m.host.querySelector('[data-bo-in-use="busy"]').className === "bo-cl"
-       && m.host.querySelector('[data-bo-in-use="busy"]').textContent === "Busy hours: Alt 2 is in use on weekdays 16:00–19:00.");
+       && m.host.querySelector('[data-bo-in-use="busy"]').textContent === "Peak hours: Alt 2 is in use on weekdays 16:00–19:00.");
     m.done();
   }
   {

@@ -695,7 +695,7 @@ ok("10: the Submit picker, a location's supplies and receives, and a site area's
    and "{pickMaterials(materials, meta, form.receives).map(cat => (" in APP10
    and "{pickMaterials(materials, meta, areaForm.materials).map(cat =>" in APP10)
 ok("10: Config → Materials marks a retired category 'Older: pick one of the three' and lists it last",
-   "{c.retired === true && <span" in APP10 and "Older: pick one of the three" in APP10
+   "{c.retired === true && !ro && <span" in APP10   # NARROWED 2 Dec 2026 (L4 T59, card 58a): the admin's how-to chip, hidden from a reader and "Older: pick one of the three" in APP10
    and ".sort((x, y) => ((doc.material_categories[x] || {}).retired === true) - ((doc.material_categories[y] || {}).retired === true))" in APP10)
 ok("10: no screen source names a steel category (they come from Config)",
    not any(x in APP10 for x in ('"Steel / rail"', '"Structural steel / rebar"', '"Structural steel"', '"Reinforcement"')))

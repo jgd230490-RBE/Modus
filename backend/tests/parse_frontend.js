@@ -4405,7 +4405,7 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
      mat.includes('style={h === "Volume ↔ weight" ? { whiteSpace: "normal", minWidth: 92 } : ["Density t/m³", "Tonnes only"].includes(h) ? { whiteSpace: "normal", width: 1 } : undefined}>{h}</th>')
      && mat.includes('["Material", "Density t/m³", "Default unit", "Tonnes only", "Volume ↔ weight", "Vehicles used"].map(h =>')
      // NARROWED 29 Oct 2026 (3b, the steel split): the name cell also carries the retired category's "Older" chip
-     && mat.includes('<td className="font-medium text-slate-800" style={{ whiteSpace: "normal", minWidth: 136 }}>{k}{c.retired === true && <span className="block mt-1"><RowStatus word="Older: pick one of the three" tone="warn" />'));   // NARROWED 10 Nov 2026 (wave 2, card 12): the one status chip, its words in sentence case
+     && mat.includes('<td className="font-medium text-slate-800" style={{ whiteSpace: "normal", minWidth: 136 }}>{k}{c.retired === true && !ro && <span className="block mt-1"><RowStatus word="Older: pick one of the three" tone="warn" />'));   // NARROWED 2 Dec 2026 (L4 T59, card 58a): an admin's how-to line, not shown to a reader   // NARROWED 10 Nov 2026 (wave 2, card 12): the one status chip, its words in sentence case
   ok("🔴 #13: the Seasonal restrictions' vehicle rows, the Locations form's two material lists and the Routes form's vehicle list are 24 px rows (min-h-6) — four lists, no 16 px tick row left among them",
      code.includes('<label key={v} className="flex items-center gap-1 min-h-6 text-[13px] text-slate-600 whitespace-nowrap">')
      // NARROWED 28 Oct 2026 (simulation v2): a third list — the materials a site area takes (the same 24 px rows)
@@ -4704,12 +4704,12 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
   ok("BUSY HOURS: the line shows only when every collision has its hour and an alternative is offered",
      ra.includes("busy && busy.shown && (busy.offers || []).map(") && ra.includes("data-busy-hours={o.alt}"));
   ok("BUSY HOURS: counts against counts with the years, in a few words",
-     ra.includes("Busy hours, weekdays: ") && ra.includes("had\n                fewer collisions on it.")
+     ra.includes("Peak hours, weekdays: ") && ra.includes("had\n                fewer collisions on it.")
      && ra.includes("`${b.from}–${b.to}: ${b.alt} against ${b.route}.`") && ra.includes("{busy.period}."));
   ok("BUSY HOURS: offered, never applied: no button and no write in the line (task 0c's choice comes later)",
      !/Use (Alt|it) in these hours/.test(src) && !/collision-hours[^\n]*method/.test(ra));
   ok("BUSY HOURS: no rate, score or verdict word in the line",
-     !/(risk|safer|safest|dangerous|rate\b|per (km|mile)|predict)/i.test(ra.slice(ra.indexOf("Busy hours, weekdays"), ra.indexOf("Busy hours, weekdays") + 400)));
+     !/(risk|safer|safest|dangerous|rate\b|per (km|mile)|predict)/i.test(ra.slice(ra.indexOf("Peak hours, weekdays"), ra.indexOf("Peak hours, weekdays") + 400)));
   ok("BUSY HOURS: a failed read shows nothing and goes to the console only", ra.includes('.catch(e => { console.warn("Wayscope:", e); });'));
 }
   for (const f of ["const ERR_WORDS = {", "function errSentence(", "function errWords(", "function errLog(", "function errOf(",
@@ -4787,8 +4787,9 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
   ok("🔴 UI fix 8: no 'btn-secondary' (a class the app never defines) anywhere in the app", !/btn-secondary/.test(html));
   ok("🔴 UI fix 8: the app defines no '.btn{' / '.btn-secondary' rule either (btn-sec is the secondary button)", !/\.btn\{|\.btn-secondary\b/.test(html) && /\.btn-sec\{display:inline-block;/.test(html));
   for (const [nm, body] of [["CommunityPanel", _cp], ["CollisionPanel", _hp]]) {
-    ok(`⭐ UI fix 8: ${nm}'s Fetch now / Fetch again is a btn-sec button, disabled while a fetch runs`,
-       body.includes('<button type="button" className="btn-sec" disabled={st.state === "running"} onClick={start}>{st.fetched_at ? "Fetch again" : "Fetch now"}</button>'));
+    // NARROWED 2 Dec 2026 (L4 T59, G8 card 58b): the community panel's button is an outline (btn-out), the page's one fill being Save
+    ok(`⭐ UI fix 8: ${nm}'s Fetch now / Fetch again is a ${nm === "CommunityPanel" ? "btn-out" : "btn-sec"} button, disabled while a fetch runs`,
+       body.includes(`<button type="button" className="${nm === "CommunityPanel" ? "btn-out" : "btn-sec"}" disabled={st.state === "running"} onClick={start}>{st.fetched_at ? "Fetch again" : "Fetch now"}</button>`));
     ok(`UI fix 8: ${nm} has no bare 'btn' class left`, body.length > 0 && !/className="btn[ "]/.test(body));
   }
 }
@@ -5414,7 +5415,10 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      && cp.includes('It stays in the list, blank${also ? `, with its ${also}` : ""}.'));
   ok("CLP NOTES: the thread's CSS lives in the page", html.includes(".clp-thread{") && html.includes(".clp-step{") && html.includes(".clp-line{"));
   // Config → Planning → CLP document
-  const cf = src.slice(src.indexOf('data-cfg="clp-stages"') - 2500, src.indexOf('data-cfg="clp-stages"') + 6000);
+  // NARROWED 2 Dec 2026 (L4 T59, G8 card 58a): a reader's own view (data-cfg="clp-stages-read") sits before the editor and has its own
+  // two-column table; these checks read the EDITOR, from the IIFE's start to its end
+  const cf = src.slice(src.indexOf("const DEF = (meta && meta.clp_stage_defaults) || {};"), src.indexOf('data-cfg="clp-stages"') + 6000);
+  const cfEd = src.slice(src.indexOf('data-cfg="clp-stages"'), src.indexOf('data-cfg="clp-stages"') + 6000);
   ok("⭐ CLP STAGES: Config → Planning has the CLP document card — the programme type, the stages table (No., name, the kinds of work), + Add a stage up to 8, the template's stages from meta until changed",
      src.includes('data-cfg="clp-stages"') && cf.includes('const DEF = (meta && meta.clp_stage_defaults) || {};')
      && cf.includes('{[["infrastructure", "Infrastructure"], ["building", "Building"]].map(') && cf.includes("{stages.length < 8 && (")
@@ -5425,7 +5429,7 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      && cf.includes("(st.disciplines || []).filter(dd => discs.some(x => x.id === dd)).map(dd => (")
      && cf.includes("discs.filter(x => !used.has(x.id)).map(x => <option key={x.id} value={x.id}>{x.label}</option>)"));
   ok("CLP STAGES: a stage's kinds of work sit under its name in one cell, so the name box takes the card's width (the UI audit read the template's 45-character name clipped beside a third column)",
-     cf.includes('<th scope="col">Stage and the kinds of work in it</th>') && !cf.includes('<th scope="col">Kinds of work in it</th>')
+     cfEd.includes('<th scope="col">Stage and the kinds of work in it</th>') && !cfEd.includes('<th scope="col">Kinds of work in it</th>')
      && cf.includes('<td style={{ whiteSpace: "normal", width: "100%" }}><input className="ctl w-full" value={st.name || ""} aria-label={`Stage ${i + 1} name`}')
      && cf.includes('<div className="flex flex-wrap items-center gap-1.5 mt-1.5">'));
 }
@@ -5562,16 +5566,16 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      && code.includes("return { adds: false, mixed: words, text: list(words.map(x => x.w)) };")
      && code.includes('<span style={x.more ? { color: "var(--bad-text)" } : {}} data-busy-more={x.more ? "1" : undefined}>{x.w}</span>')
      && code.includes("{sw.mixed ? <BusyMixed words={sw.mixed} /> : sw.text} over the approved plan"));
-  ok("BUSY HOURS: the Routes row's chip 'Busy hours: Alt N' (hover: the hours; amber while paused) from the diversions read; the Look-ahead's chip from the line context",
+  ok("BUSY HOURS: the Routes row's chip 'Peak hours: Alt N' (hover: the hours; amber while paused) from the diversions read; the Look-ahead's chip from the line context",
      code.includes("setBusyUses(dv.busy || [])") && code.includes('data-route-busy={r.id} title={`Weekdays ${u.from}–${u.to}')
      // NARROWED 26 Nov 2026 (own look B1): paused is the one status chip (amber, a shape and the same words), in use the house chip
-     && code.includes("Busy hours: Alt {u.alt}</span>") && code.includes('<RowStatus word={`Busy hours: Alt ${u.alt}`} tone="warn" /></span>))}') && code.includes("(c.busy_hours && (c.busy_hours.options || []).length) ? `Busy hours: Alt ${c.busy_hours.options[0].alt}` : null"));
+     && code.includes("Peak hours: Alt {u.alt}</span>") && code.includes('<RowStatus word={`Peak hours: Alt ${u.alt}`} tone="warn" /></span>))}') && code.includes("(c.busy_hours && (c.busy_hours.options || []).length) ? `Peak hours: Alt ${c.busy_hours.options[0].alt}` : null"));
   ok("BUSY HOURS: the Carbon planner's 'Route choices' block reads /api/busy-hours, shows nothing with no use, sums them, and says it is already in the total (Q17)",
      code.includes("function CarbonRouteChoices(){") && code.includes("fetch(`${API}/busy-hours`)") && code.includes("if(!uses.length) return null;")
      && code.includes("All route choices") && code.includes("Planned, to the end of the approved plan. Already inside the carbon total and the target.")
      && code.includes("<CarbonRouteChoices />"));
-  ok("BUSY HOURS: the Forecasts spreadsheet gains the two busy-hours columns, summed over the line's months",
-     code.includes('"Busy-hours road: trips", `Busy-hours road: saved / added ${CUR()}, kg CO2e`') && code.includes("const b = e.busy || (e.busy = { trips: 0, kg: 0, eur: 0 });"));
+  ok("BUSY HOURS: the Forecasts spreadsheet gains the two peak-hour columns, summed over the line's months",
+     code.includes('"Peak-hour road: trips", `Peak-hour road: saved / added ${CUR()}, kg CO2e`') && code.includes("const b = e.busy || (e.busy = { trips: 0, kg: 0, eur: 0 });"));
   // NARROWED 27 Nov 2026 (claude/route-line-spec): the opacities are the route-line table's (RLS_S), today's pinned here
   const RLS_S_ = require("./lib/route_line_styles").load("frontend").simulation_map;
   // REVERSED 28 Nov 2026 (S3, Q9; John: "Yes, as recommended"): the busy road in the ONE grey at full strength, NO glow (was
@@ -5584,11 +5588,11 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      && RLS_S_.peak_hours_road.color === RLS_S_.simulation_route.color
      && code.includes("if(sig !== busyOn.current){") && code.includes("if(lg.alt) return;") && code.includes("if(!busyMain[k]) lines.push("));
   ok("BUSY HOURS, Simulation: a notice when the hours start or end that fades after 4.5 s (a status region), the band and both marks on the timeline, one key line",
-     code.includes("lorries now take Alt ${on[0].alt} (busy hours, weekdays)`") && code.includes("back on ${off.length === 1 ? \"its\" : \"their\"} usual road`")
+     code.includes("lorries now take Alt ${on[0].alt} (peak hours, weekdays)`") && code.includes("back on ${off.length === 1 ? \"its\" : \"their\"} usual road`")
      && code.includes("noteTimer.current = setTimeout(() => setNote(n => ({ ...n, on: false })), 4500);")
      && code.includes('<div className={"sim-busy-note" + (note.on ? " on" : "")} role="status" aria-live="polite" data-sim-busy-note="1">')
      && code.includes("data-sim-tl-busy={u.band}") && code.includes("`${u.from} ${u.route} Alt ${u.alt}`") && code.includes("`${u.to} back`")
-     && code.includes("`Busy-hours road (${simBusyUses(D).map(u => `${u.route} Alt ${u.alt}, weekdays ${u.from}–${u.to}`).join(\"; \")})`")
+     && code.includes("`Peak-hour road (${simBusyUses(D).map(u => `${u.route} Alt ${u.alt}, weekdays ${u.from}–${u.to}`).join(\"; \")})`")
      // NARROWED 28 Nov 2026 (S3, Q9): the key's line is the table's grey, no shadow
      // NARROWED 30 Nov 2026 (S3 review): its width is the table's key_width (3 px), not typed
      && /\.sim-busy-note\{position:absolute;/.test(html) && html.includes(".sim-line-busy{border-top:var(--rl-simulation-map-peak-hours-road-key-width) solid var(--rl-simulation-map-peak-hours-road-color);}")
