@@ -747,7 +747,7 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   .chart-card>.chart-box{flex:1 1 auto;}
   /* REVERSED 25 Nov 2026 (the Dashboard rethink, B; Q8, Q9): the working view's charts are two rows that follow their
      OWN width (.dash-charts-box is a size container, as the top strip's is). The three key charts (Material demand,
-     Delivered against plan, Vehicles needed) share one line from 1,000 px, two then one from 640 px (a tablet), one under
+     Delivered against plan, Lorries needed) share one line from 1,000 px, two then one from 640 px (a tablet), one under
      another below (a phone). Cost over time and Top routes are one row after the carbon target, 3 : 2 from 640 px. */
   .dash-charts-box{container-type:inline-size;}
   .dash-charts,.dash-charts2{display:grid;gap:16px 22px;grid-template-columns:minmax(0,1fr);}
@@ -758,7 +758,7 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
   @container (min-width:1000px){.dash-charts{grid-template-columns:repeat(3,minmax(0,1fr));} .dash-charts>.c-fleet{grid-column:auto;}}
   .dash-more-charts{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);}
   @media (min-width:768px){.dash-more-charts{grid-template-columns:repeat(2,minmax(0,1fr));}}
-  @media (min-width:1280px){.dash-more-charts{grid-template-columns:repeat(3,minmax(0,1fr));}}   /* 25 Nov 2026 (B): three charts now (Vehicles needed moved up) */
+  @media (min-width:1280px){.dash-more-charts{grid-template-columns:repeat(3,minmax(0,1fr));}}   /* 25 Nov 2026 (B): three charts now (Lorries needed moved up) */
   .dash-wall .chart-box{height:clamp(240px,30vh,560px);}
   .dash-wall .chart-box.is-lg{height:clamp(260px,34vh,620px);}
   /* the big screen, one section at a time: the page is exactly the screen's height and the Charts grid shares it */
@@ -2354,11 +2354,11 @@ const INFO = {
   // stays behind its fold. Used by the strip only (the big screen's figures have their own entries).
   "dash.deliveries": { title: "Lorry movements a day", text: "Deliveries in view divided by their working days, counted as Config → Planning says. The status sets each month against the traffic limits on Data → Zones.",
     how: "Trips are worked out for each month of each line: tonnes ÷ the vehicle's payload, rounded up. The working days in a month are set on Config → Planning.", guide: "3-1-filters-and-the-six-cards", tech: "t1-trips" },
-  "dash.vehicles": { title: "Vehicles needed", text: "The most vehicles any one month needs, adding up every line in view. A line whose route is not worked out yet has no figure, so it is left out, never guessed.",
+  "dash.vehicles": { title: "Lorries needed", text: "The most vehicles any one month needs, adding up every line in view. A line whose route is not worked out yet has no figure, so it is left out, never guessed.",
     how: "For each line: its trips a day ÷ the trips one vehicle can do in a driver's day on its route (there, back and the time to load and unload): the shift less the break the UK drivers' hours rules require, with at most 9 hours of driving.", guide: "3-1-filters-and-the-six-cards", tech: "t1-vehicles" },
   // 24 Nov 2026 (the Dashboard rethink, A1): the strip's own "i" boxes, each at most 2 sentences and 30 words; the big
   // screen keeps the older entries above and below
-  "dash.fig.vehicles": { title: "Vehicles needed", text: "The most vehicles any one month needs, adding up every line in view. A line with no route worked out yet is left out.", guide: "3-1-filters-and-the-six-cards", tech: "t1-vehicles" },
+  "dash.fig.vehicles": { title: "Lorries needed", text: "The most vehicles any one month needs, adding up every line in view. A line with no route worked out yet is left out.", guide: "3-1-filters-and-the-six-cards", tech: "t1-vehicles" },
   "dash.fig.delivered": { title: "Delivered against plan", text: "Tonnes reported against tonnes planned, both to the last whole week reported. Within the shortfall share on Config → Planning it is on plan; further under, it is flagged.", guide: "6-4-account-view-what-actually-happened-last-week", tech: "t1-delivered" },
   "dash.fig.target": { title: "Carbon target", text: "How far the approved plan is under or over the carbon target with the agreed Carbon planner decisions, then as forecast. All-in: making the material, transport and waste disposal.", guide: "6-5-reading-the-carbon-target", tech: "t1-carbon" },
   "dash.week": { title: "Planned this week", text: "The tonnes and loads planned for the Look-ahead's This week. The status counts last week's lines short by more than the share set on Config → Planning.", guide: "6-3-commit-view-this-week-by-day" },
@@ -2455,7 +2455,7 @@ const INFO = {
   "dash.chart.progress": { title: "Delivered against plan", text: "Planned and reported tonnes, month by month. A month nobody has reported has no delivered bar: it is not counted as zero.", tech: "t1-delivered" },
   "dash.chart.cost": { title: "Cost over time", text: "The planned cost (route rates or the target rate) beside the fair cost (the model), month by month.", tech: "t1-fair" },
   "dash.chart.trips": { title: "Trips over time", text: "Loaded trips in each month, rounded up for each line.", tech: "t1-trips" },
-  "dash.chart.fleet": { title: "Vehicles needed over time", text: "The vehicles needed in each month, adding up the routed lines.", tech: "t1-vehicles" },
+  "dash.chart.fleet": { title: "Lorries needed over time", text: "The vehicles needed in each month, adding up the routed lines.", tech: "t1-vehicles" },
   "dash.chart.co2": { title: "Carbon over time", text: "Transport carbon in each month, in tonnes of CO₂e, on routed lines.", tech: "t1-carbon" },
   "dash.chart.split": { title: "Material split", text: "The share of the planned quantity taken by each material, for the lines in view." },
   "dash.col.dist": { title: "Distance per trip", text: "The route's distance for one trip: the round trip, unless the route says loaded only.", tech: "t1-distance" },
@@ -3943,8 +3943,8 @@ function Dashboard({ meta, initialData, initialWeek, initialTarget, initialGates
       lo, hi, labels, mats, demand, tripsM, co2M, tonnesM, plannedM, fairM, vehM, actualM, split, routeRows,
       kpis: { totT: T.t, totTrips: T.trips, totKm: T.km, totCo2: T.co2, totCo2L: T.co2L, totCo2E: T.co2E, totTkm: T.tkm,
               intensity: T.bakedT > 0 ? T.co2 * 1000 / T.bakedT : null,
-              peakMonth: tonnesM.some(x => x > 0) ? labels[peakIdx] : "—", peakMonthT: tonnesM[peakIdx],
-              peakFleet: vehM.some(x => x > 0) ? vehM[fleetIdx] : 0, peakFleetMonth: vehM.some(x => x > 0) ? labels[fleetIdx] : "—",
+              peakMonth: tonnesM.some(x => x > 0) ? monthLabelAbs(lo + peakIdx, months.start_year) : "—", peakMonthT: tonnesM[peakIdx],
+              peakFleet: vehM.some(x => x > 0) ? vehM[fleetIdx] : 0, peakFleetMonth: vehM.some(x => x > 0) ? monthLabelAbs(lo + fleetIdx, months.start_year) : "—",
               planned: per(T.plannedN ? T.planned : null, T.plannedT, T.plannedTrips, T.plannedKm), plannedN: T.plannedN, targetN: T.targetN,
               fair: per(T.fairN ? T.fair : null, T.fairT, T.fairTrips, T.fairKm), fairN: T.fairN,
               // delivered against plan: both sides to the latest complete reported week (an unreported line counts as not
@@ -4249,7 +4249,7 @@ function Dashboard({ meta, initialData, initialWeek, initialTarget, initialGates
                   bar={<DashBars values={D.tripsM} cur={dcCur} mark={dcLim && dcLim.m != null && dcLim.tone === "bad" && dcLim.m >= D.lo && dcLim.m <= D.hi ? dcLim.m - D.lo : null} />}
                   st={dcLim} lines={[dcLimWait ? <span data-dash-lim-wait="1">Checking road limits…</span> : dcLim && dcLim.line, countPV(meta) === 2 ? `${grp(Math.round(loadsPerDay))} deliveries in and out` : `${grp(K.totTrips)} deliveries over ${grp(nMonths * wdPerMonth)} working days`]}
                   info={{ id: "dash.deliveries", value: `${countPV(meta) === 2 ? "2 × " : ""}${grp(K.totTrips)} deliveries ÷ (${nMonths} month${nMonths === 1 ? "" : "s"} × ${wdPerMonth} working days)` }} />
-            <Card k="vehicles" label="Vehicles needed" value={K.peakFleet ? grp(K.peakFleet) : "—"}
+            <Card k="vehicles" label="Lorries needed" value={K.peakFleet ? grp(K.peakFleet) : "—"}
                   bar={K.peakFleet ? <DashBars values={D.vehM} cur={dcCur} /> : null}
                   lines={[K.peakFleet ? `peak · ${K.peakFleetMonth}` : "needs routes worked out"]}
                   info={{ id: "dash.fig.vehicles", value: K.peakFleet ? `${grp(K.peakFleet)} vehicles in ${K.peakFleetMonth}` : NO_ROUTES_YET }} />
@@ -4270,7 +4270,7 @@ function Dashboard({ meta, initialData, initialWeek, initialTarget, initialGates
             action={<button type="button" className="btn-sec" data-dash-empty-go="clear" onClick={() => { clearAll(); setFromM(1); setToM(months.count); }}>Clear the filters</button>} />)}
           {/* 25 Nov 2026 (the Dashboard rethink, B; John's "the rest as your recommendation", Q8 and Q9): the page reads
               figures, then the three key charts on ONE line sharing the months (Material demand, Delivered against plan,
-              Vehicles needed; this month marked on all three), then Gate arrivals, then the carbon target, then Cost over
+              Lorries needed; this month marked on all three), then Gate arrivals, then the carbon target, then Cost over
               time and Top routes. REVERSES 11 Oct (the carbon target under the six cards) and BENDS 14 Oct (four key
               charts on the first screen, Gate arrivals below them). The rows follow their OWN width (.dash-charts-box). */}
           {!D.empty && <div className="dash-charts-box"><div className="dash-charts" data-dash-charts="1">
@@ -4284,8 +4284,8 @@ function Dashboard({ meta, initialData, initialWeek, initialTarget, initialGates
           <ChartCanvas config={progressCfg} size="key" htmlKey title={"Delivered against plan (tonnes)"} scope={dashScope} />
         </div>
             <div className="card p-4 chart-card c-fleet">
-          <div className="text-sm font-semibold text-slate-700 mb-1 chart-title">Vehicles needed <span className="text-slate-400 font-normal">(routed lines)</span><InfoTip id="dash.chart.fleet" /></div>
-          <ChartCanvas config={fleetCfg} size="key" htmlKey title={"Vehicles needed"} scope={dashScope} />
+          <div className="text-sm font-semibold text-slate-700 mb-1 chart-title">Lorries needed <span className="text-slate-400 font-normal">(routed lines)</span><InfoTip id="dash.chart.fleet" /></div>
+          <ChartCanvas config={fleetCfg} size="key" htmlKey title={"Lorries needed"} scope={dashScope} />
         </div>
           </div></div>}
           <GateArrivalsPanel ga={gaShown} err={gaErr} month={gaMonth} months={months} onMonth={setGaMonth} sited={sites.length ? sitesWords(sites, locList) : ""} phone={!!phone} onOpen={canApprove ? onOpen : null} queue={gaQueue} sites={sites} />
@@ -4551,7 +4551,7 @@ function Dashboard({ meta, initialData, initialWeek, initialTarget, initialGates
           <ChartCanvas config={tripsCfg} />
         </div>
         <div className="card p-4 chart-card">
-          <div className="text-sm font-semibold text-slate-700 mb-1 chart-title">Vehicles needed over time <span className="text-slate-400 font-normal">(routed lines)</span><InfoTip id="dash.chart.fleet" /></div>
+          <div className="text-sm font-semibold text-slate-700 mb-1 chart-title">Lorries needed over time <span className="text-slate-400 font-normal">(routed lines)</span><InfoTip id="dash.chart.fleet" /></div>
           {fill && <ChartHead value={K.peakFleet ? grp(K.peakFleet) : "—"} label="vehicles at the peak" note={K.peakFleet ? `in ${K.peakFleetMonth}` : "needs the routes worked out"} />}
           <ChartCanvas config={fleetCfg} />
         </div>
@@ -7083,7 +7083,7 @@ function PoursPage({ meta, access, who }){
                     <td className="num tabular-nums" data-label="Mixers">{f ? (f.booked && f.booked < f.needed ? `${f.booked} of ${f.needed}` : grp(f.needed)) : "—"}</td>
                     <td className="num tabular-nums" data-label="Gap">{f ? pourHm(f.real_gap) : "—"}</td>
                     <td className="rd-status"><RowStatus word={st.word} tone={st.tone} more={st.more} /></td>
-                    <td className="rd-actions"><RowMenu name={p.place || p.id}>
+                    <td className="rd-actions tc-wide"><RowMenu name={p.place || p.id}>
                       <button type="button" onClick={() => open(p)}>Edit</button>
                       {p.status === "cancelled" ? <button type="button" onClick={() => setStatus(p, "planned")}>Plan again</button>
                                                 : <button type="button" onClick={() => setStatus(p, "cancelled")}>Cancel the pour</button>}
@@ -7563,8 +7563,8 @@ They print as yellow lines in the file the client downloads.`)) return;
   );
   // 9 Nov 2026 (card 11): the Covers column is gone — the CLP's own line says whose lorries it counts
   const sub = (c) => [c.types.join(", "), appr ? teamWord(c).replace(/^All/, "all") : null, appr ? (c.impact === "medium" ? "Medium impact" : "Higher impact") : null,
-                      c.busiest_label ? `busiest ${c.busiest_label}` : "no approved lorries"].filter(Boolean).join(" · ");
-  const subKid = (c) => ["Team CLP", c.busiest_label ? `busiest ${c.busiest_label}` : "no approved lorries"].join(" · ");
+                      c.busiest_label ? `busiest ${c.busiest_label.replace(/ /g, "\u00a0")}` : "no approved lorries"].filter(Boolean).join(" · ");
+  const subKid = (c) => ["Team CLP", c.busiest_label ? `busiest ${c.busiest_label.replace(/ /g, "\u00a0")}` : "no approved lorries"].join(" · ");
   const statusLine = (c) => c.status === "sent" ? `by ${c.sent_by || "the team"} · ${clpDay(c.sent_at)}`
     : c.status === "changes" ? (c.changes_note ? `“${c.changes_note}”` : "") : "";
   // PR 3c: where the last issue sent to each client group stands (Returned in red)
@@ -9870,7 +9870,7 @@ function dashLimitStatus(tl, sy){
     }));
     return best;
   };
-  const line = (b) => `${dashRoadShort(b.name)} · ${grp(Math.round(b.value))}/${grp(Math.round(b.limit))} · ${monthAxis(b.m, sy)}`;
+  const line = (b) => `${dashRoadShort(b.name)} · ${grp(Math.round(b.value))}/${grp(Math.round(b.limit))} · ${monthLabelAbs(b.m, sy)}`;
   const over = worst("over");
   if(over) return { tone: "bad", word: "Over a road limit", line: line(over), m: over.m };
   const near = worst("near");
@@ -10216,6 +10216,22 @@ function Portal({ role, who, meta, metaErr, vehLang, onPage }){
   }, [railOver]);
   const railOpen = tablet ? railOver : railDesk;
   const railShown = railOpen;
+  // 3 Dec 2026 (L4 T41, rail-picked-in-view): on a window too short for the whole rail, bring the page you are on into the
+  // rail's own scroll box (nearest edge, the rail's list only; nothing else moves) on load and on every page change
+  useEffect(() => {
+    // the rail may not be drawn, or its window not settled, at the first look: look again over the first seconds
+    const bring = () => {
+      const on = document.querySelector('[data-guide="rail"] .rail-item.is-on');
+      const box = on && on.closest(".overflow-y-auto");
+      if(!on || !box) return;
+      const b = box.getBoundingClientRect(), r = on.getBoundingClientRect();
+      if(r.bottom > b.bottom) box.scrollTop += r.bottom - b.bottom + 8;
+      else if(r.top < b.top) box.scrollTop -= b.top - r.top + 8;
+    };
+    bring();
+    const ts = [250, 800, 2000, 4000].map(ms => setTimeout(bring, ms));
+    return () => ts.forEach(clearTimeout);
+  }, [page, railShown, narrow]);
   const toggleRail = () => {
     if(tablet){ const v = !railOver; setRailOver(v); setRailTip(null); if(v) setTimeout(() => navRef.current && navRef.current.focus(), 0); return; }
     const v = !railDesk; setRailOpen(v); try { localStorage.setItem("modus_rail", v ? "open" : "closed"); } catch(e){}
@@ -10339,7 +10355,7 @@ function Portal({ role, who, meta, metaErr, vehLang, onPage }){
             <NavIcon id="guide" />
             {railShown && <span className="truncate">User guide</span>}
           </a>}
-          <button onClick={toggleRail} className="w-full text-xs text-slate-400 hover:text-slate-700 py-1" title={railShown ? "Collapse" : "Expand"}
+          <button onClick={toggleRail} className="w-full text-xs text-slate-400 hover:text-slate-700 py-1" title={railShown ? "Collapse" : "Expand"} aria-label={railShown ? "Collapse menu" : "Open menu"}
             aria-expanded={tablet ? (railOver ? "true" : "false") : undefined} data-rail-toggle="1">
             {railShown ? "‹ Collapse" : "›"}
           </button>
@@ -11092,15 +11108,15 @@ function Matrix({ meta, who, editTarget, vehLang, access, initialCost, initialTa
             </span>
           </div>
           <div className="fig-strip grid grid-cols-2 md:grid-cols-6 kpi-num" data-fig-strip="submit">
-            {/* Movements = loads per working day. Vehicles needed = movements ÷ what one
+            {/* Movements = loads per working day. Lorries needed = movements ÷ what one
                 vehicle can do per day on this route (the baked cycle), rounded up. The
                 second is a property of the ROUTE, which is why it reads "not baked"
                 until HERE geometry exists for this vehicle. */}
             {[
               ["Avg movements / day",  fmt(perDay.avgTrips, "vehicles")],
               ["Peak movements / day", fmt(perDay.peakTrips, "vehicles")],
-              ["Vehicles needed (avg)",  fleetOf(perDay.avgTrips) == null ? (notRouted ? "not routed" : "—") : String(fleetOf(perDay.avgTrips))],
-              ["Vehicles needed (peak)", fleetOf(perDay.peakTrips) == null ? (notRouted ? "not routed" : "—") : String(fleetOf(perDay.peakTrips))],
+              ["Lorries needed (avg)",  fleetOf(perDay.avgTrips) == null ? (notRouted ? "not routed" : "—") : String(fleetOf(perDay.avgTrips))],
+              ["Lorries needed (peak)", fleetOf(perDay.peakTrips) == null ? (notRouted ? "not routed" : "—") : String(fleetOf(perDay.peakTrips))],
               [`Avg ${unit === "m3" || conc ? "m³" : unit === "t" ? "t" : "loads"} / day`,  fmt(perDay.avgQty, conc ? "m3" : unit)],
               [`Peak ${unit === "m3" || conc ? "m³" : unit === "t" ? "t" : "loads"} / day`, fmt(perDay.peakQty, conc ? "m3" : unit)],
             ].map(([label, value]) => (
@@ -12755,7 +12771,7 @@ function CarbonPage({ meta, access, who, initialData, initialTarget }){
     const f = sc.fleet || {};
     return (
       <div className="text-sm text-slate-700 mt-1">
-        Lorry loads (deliveries): <b className="tabular-nums">{f.trips == null ? "no data" : grp(f.trips)}</b> · lorries needed in the busiest month: <b className="tabular-nums">{f.lorries_peak == null ? "no data" : f.lorries_peak}</b>
+        Lorry loads (deliveries): <b className="tabular-nums">{f.trips == null ? "no data" : grp(f.trips)}</b> · lorries needed in the busiest month{f.lorries_peak != null && f.peak_month ? ` (${monthLabelAbs(f.peak_month, ((meta && meta.months) || {}).start_year || 2026)})` : ""}: <b className="tabular-nums">{f.lorries_peak == null ? "no data" : f.lorries_peak}</b>
       </div>
     );
   };

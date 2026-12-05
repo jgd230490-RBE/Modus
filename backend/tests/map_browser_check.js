@@ -507,7 +507,7 @@ function ok(label, cond, extra) { if (cond) pass++; else fail.push(label + (extr
   ok("⭐ closing the timeline removes every end emphasis", (await endState()).length === 0);
   ok("...and still no rail overlay (REVERSED 28 Oct 2026 (task 0a: the rail option off the panel, the railway no longer drawn))", await page.evaluate(() => !map.getLayer("evr-rail-flow")));
   ok("⭐ ...and the vehicles caveat from the last month goes with it",
-    await page.evaluate(() => document.getElementById("kpi-vehicles-label").textContent) === "Vehicles needed",
+    await page.evaluate(() => document.getElementById("kpi-vehicles-label").textContent) === "Lorries needed",
     await page.evaluate(() => document.getElementById("kpi-vehicles-label").textContent));
   await shot("05-closed");
 
