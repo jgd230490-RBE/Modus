@@ -184,11 +184,16 @@ ok("⭐ card 7: the phone's Play frame is the sheet's surface, not white",
    html.includes(".m-chips-row .m-play{ position:sticky; left:0; z-index:1; box-shadow:0 0 0 8px var(--surface); }") && !/\.m-play\{[^}]*box-shadow:0 0 0 8px #fff/.test(html));
 {
   const ph = html.slice(html.indexOf("@media (max-width:767px){\n            #kpi-hud, #menu-toggle"), html.indexOf("@media (max-width:767px){\n            #kpi-hud, #menu-toggle") + 4000);
-  ok("⭐ card 7: Dark, phone: the library's buttons on the surface / line tokens with light marks, inside the phone block only (light unchanged)",
-     /html\[data-look="dark"\] \.mapboxgl-ctrl-group\{ background:var\(--surface\); box-shadow:0 0 0 1px var\(--line\); \}/.test(ph)
-     && /html\[data-look="dark"\] \.mapboxgl-ctrl-group button \.mapboxgl-ctrl-icon\{ filter:invert\(1\) brightness\(1\.6\); \}/.test(ph)
-     && /html\[data-look="dark"\] \.secsel-ctrl-btn::before\{ border-color:var\(--ink\); \}/.test(ph)
-     && (html.match(/html\[data-look="dark"\] \.mapboxgl-ctrl-group\{/g) || []).length === 1);
+  // NARROWED 5 Dec 2026 (L4 T74): the same four rules now hold at EVERY width (at a desk in Dark the buttons stayed white),
+  // so they sit outside the phone block, once, at the top level of the page's style
+  const top = html.slice(0, html.indexOf("@media (max-width:767px){\n            #kpi-hud, #menu-toggle"));
+  ok("⭐ card 7 (every width since L4 T74): Dark: the library's buttons on the surface / line tokens with light marks, once, outside the phone block (light unchanged)",
+     /html\[data-look="dark"\] \.mapboxgl-ctrl-group\{ background:var\(--surface\); box-shadow:0 0 0 1px var\(--line\); \}/.test(top)
+     && /html\[data-look="dark"\] \.mapboxgl-ctrl-group button \.mapboxgl-ctrl-icon\{ filter:invert\(1\) brightness\(1\.6\); \}/.test(top)
+     && /html\[data-look="dark"\] \.secsel-ctrl-btn::before\{ border-color:var\(--ink\); \}/.test(top)
+     && !/html\[data-look="dark"\] \.mapboxgl-ctrl-group/.test(ph)
+     && (html.match(/html\[data-look="dark"\] \.mapboxgl-ctrl-group\{/g) || []).length === 1
+     && (html.match(/html\[data-look="dark"\] \.secsel-ctrl-btn::before\{/g) || []).length === 1);
 }
 
 // ---------------------------------------------------------------- card 8
