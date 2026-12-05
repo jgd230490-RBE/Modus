@@ -980,6 +980,13 @@
         .secsel-btn:hover{ background:var(--surface-2); }
         .secsel-btn.secsel-copy, .secsel-btn.secsel-sum-btn{ background:var(--action); border-color:var(--action); color:var(--action-fg); }
         .secsel-ctrl-btn::before{ content:""; display:block; width:14px; height:12px; margin:auto; border:2px dashed #1F2024; border-radius:3px; }
+        /* 2 Dec 2026 (L4 T18, card 7), every width since 5 Dec 2026 (L4 T74, found while drawing card 73i: at a desk in Dark
+           the plus, minus, compass and area buttons stayed white): the map library's buttons take the tokens "Layers" uses
+           (surface, line, ink); light is unchanged */
+        html[data-look="dark"] .mapboxgl-ctrl-group{ background:var(--surface); box-shadow:0 0 0 1px var(--line); }
+        html[data-look="dark"] .mapboxgl-ctrl-group button + button{ border-top-color:var(--line); }
+        html[data-look="dark"] .mapboxgl-ctrl-group button .mapboxgl-ctrl-icon{ filter:invert(1) brightness(1.6); }
+        html[data-look="dark"] .secsel-ctrl-btn::before{ border-color:var(--ink); }
         .secsel-ctrl-btn[aria-pressed="true"]{ background:var(--navy-soft) !important; }
         .secsel-rect{ position:absolute; border:2px dashed #1D4ED8; background:rgba(29,78,216,.06); pointer-events:none; z-index:5; }
         .secsel-hint{ position:absolute; top:10px; left:50%; transform:translateX(-50%); z-index:6; background:var(--surface); border:1px solid var(--line);
@@ -1117,12 +1124,8 @@
             .light-btn{ min-height:44px; }                   /* 28 Oct 2026 (8d): the Light buttons are finger-sized on a phone */
             .mapboxgl-ctrl-top-right{ top:calc(var(--notice-h, 0px) + 64px) !important; }
             .mapboxgl-ctrl-group button{ width:44px; height:44px; }
-            /* 2 Dec 2026 (L4 T18, card 7): Dark, phone: the map library's plus, minus, compass and area buttons take the tokens
-               "Layers" uses (surface, line, ink), not white; light is unchanged */
-            html[data-look="dark"] .mapboxgl-ctrl-group{ background:var(--surface); box-shadow:0 0 0 1px var(--line); }
-            html[data-look="dark"] .mapboxgl-ctrl-group button + button{ border-top-color:var(--line); }
-            html[data-look="dark"] .mapboxgl-ctrl-group button .mapboxgl-ctrl-icon{ filter:invert(1) brightness(1.6); }
-            html[data-look="dark"] .secsel-ctrl-btn::before{ border-color:var(--ink); }
+            /* 2 Dec 2026 (L4 T18, card 7): the Dark rules for the map library's buttons moved out of this phone block on
+               5 Dec 2026 (L4 T74): they now hold at every width, beside .secsel-ctrl-btn::before */
             /* wording review (12 Oct): the bottom sheet sits over the map's foot, where Mapbox draws its logo and the
                attribution (Mapbox, OpenStreetMap and, with a council layer on, the ONS / OS licence lines): both ride
                above the sheet, at its measured height (syncSheetHeight) */

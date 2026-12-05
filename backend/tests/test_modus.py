@@ -1045,10 +1045,19 @@ ok("🔴 the gate serves the page through _map_password_page(embedded), not the 
 ok("⭐ embedded (the app's iframe), the demo tenant's password page has no notice pill and no leftover marker",
    'class="demo-notice"' not in _emb_pg and "<!--demo-notice-->" not in _emb_pg
    and "Fictional demo scheme" not in _emb_pg)
-ok("...but it is still the whole password page: the form, the eye, the logo, the posting script",
-   'id="p" name="p" type="password"' in _emb_pg and 'class="pw-eye"' in _emb_pg and 'class="logo"' in _emb_pg
-   and "'/api/map-auth'" in _emb_pg and "<h1>Public map</h1>" in _emb_pg
-   and _emb_pg.replace("\n", "") == main._MAP_PASSWORD_PAGE.replace("<!--demo-notice-->", "").replace("\n", ""))
+# NARROWED 5 Dec 2026 (L4 T74, card 74a; John "Yes, as recommended" to Q-G9a): inside the app the page also leaves out
+# its own logo and its staff line (the app's bar above carries the logo, the scheme and "Staff sign in"); the rest is whole.
+ok("...but it is still the password page: the form, the eye, the posting script; no logo and no staff line of its own (L4 T74)",
+   'id="p" name="p" type="password"' in _emb_pg and 'class="pw-eye"' in _emb_pg and 'class="logo"' not in _emb_pg
+   and "'/api/map-auth'" in _emb_pg and "<h1>Public map</h1>" in _emb_pg and "Staff: sign in" not in _emb_pg
+   and 'class="foot"' not in _emb_pg and '<button type="submit">Open the map</button>' in _emb_pg
+   and _emb_pg.replace("\n", "") == main._MAP_PASSWORD_PAGE.replace("<!--demo-notice-->", "").replace(main._GATE_LOGO, "")
+       .replace(main._GATE_STAFF_LINE, "").replace("\n", ""))
+ok("⭐ L4 T74: the map page on its own keeps its logo and staff line, and the staff link opens the app in the whole window",
+   'class="logo"' in _real_pg and "Staff: sign in" in _real_pg and 'class="logo"' in _demo_pg and "Staff: sign in" in _demo_pg
+   and '<a href="/" target="_top">the main page</a>' in main._MAP_PASSWORD_PAGE and '<a href="/">the main page</a>' not in main._MAP_PASSWORD_PAGE)
+ok("L4 T74: the staff line left out inside the app is the page's own line, word for word, once",
+   main._MAP_PASSWORD_PAGE.count(main._GATE_STAFF_LINE) == 1 and main._MAP_PASSWORD_PAGE.count(main._GATE_LOGO) == 1)
 ok("...and the default (no flag) is the standalone page, pill kept: _map_password_page() is unchanged",
    "def _map_password_page(embedded=False):" in main_code
    and "if (dn and not embedded) else \"\"" in main_code)

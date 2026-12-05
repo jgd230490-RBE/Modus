@@ -282,7 +282,7 @@ _MAP_PASSWORD_PAGE = """<!doctype html><html lang="en"><meta charset="utf-8">
     <button type="submit">Open the map</button>
     <div class="err" id="e">That password was not recognised.</div>
   </form>
-  <div class="foot">Staff: sign in to the app at <a href="/">the main page</a> and
+  <div class="foot">Staff: sign in to the app at <a href="/" target="_top">the main page</a> and
   the map opens with it.</div>
 </div>
 <script>
@@ -307,6 +307,9 @@ document.getElementById('f').addEventListener('submit', async function (ev) {
   if (r.ok) { location.reload(); } else { e.style.display = 'block'; }
 });
 </script></html>""" % (_GATE_HEAD, _GATE_CSS, _GATE_LOGO)
+_GATE_STAFF_LINE = """  <div class="foot">Staff: sign in to the app at <a href="/" target="_top">the main page</a> and
+  the map opens with it.</div>"""   # left out inside the app (_map_password_page; 5 Dec 2026, L4 T74)
+assert _GATE_STAFF_LINE in _MAP_PASSWORD_PAGE
 
 
 def _map_password_page(embedded=False):
@@ -324,7 +327,13 @@ def _map_password_page(embedded=False):
     except Exception:
         dn = None
     note = '<div class="demo-notice">%s</div>' % _html_escape(dn) if (dn and not embedded) else ""
-    return _MAP_PASSWORD_PAGE.replace("<!--demo-notice-->", note, 1)
+    page = _MAP_PASSWORD_PAGE.replace("<!--demo-notice-->", note, 1)
+    if embedded:
+        # 5 Dec 2026 (L4 T74, card 74a; John "Yes, as recommended" to Q-G9a): inside the app the app's own bar already
+        # carries the logo, the scheme's name and "Staff sign in", so the page in the frame leaves out its own logo and
+        # its staff line too, as it leaves out the demo notice. /map/ on its own keeps both.
+        page = page.replace(_GATE_LOGO, "", 1).replace(_GATE_STAFF_LINE, "", 1)
+    return page
 
 
 def _embedded_request(request):
