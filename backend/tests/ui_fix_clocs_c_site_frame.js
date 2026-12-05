@@ -20,7 +20,7 @@ ok("⭐ C-X1: one ref for it, beside the layout card's other refs", html.include
 const mounts = html.split("<SiteLayoutCard ").slice(1).map(x => x.slice(0, x.indexOf("\n")));
 ok("⭐ C-X1: both layout cards (an editor's and a reader's) are given the ref",
    mounts.length === 2 && mounts.every(x => x.includes("frameRef={layoutFrameRef}")), JSON.stringify(mounts));
-ok("C-X1: the card takes frameRef", html.includes("function SiteLayoutCard({ locId, mapRef, mapReady, handleRef, pickRef, reinstallRef, frameRef, drawing, onDraw, onZones }){"));
+ok("C-X1: the card takes frameRef", html.includes("function SiteLayoutCard({ locId, mapRef, mapReady, handleRef, pickRef, reinstallRef, frameRef, drawing, onDraw, onZones, onHull }){"));   // NARROWED 3 Dec 2026 (L4 G8 T65, card 64d): + onHull
 
 const a = html.indexOf("function SiteLayoutCard(");
 const card = html.slice(a, html.indexOf("\nfunction ", a + 10));

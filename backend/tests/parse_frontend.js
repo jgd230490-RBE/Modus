@@ -4286,7 +4286,9 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
   ok("decision 3: the Submit strip's peak values carry no colour of their own (the label says Peak)",
      !code.includes("text-[color:var(--gold)]") && code.includes('<div className="text-lg font-bold tabular-nums text-[color:var(--navy-deep)]">{value}</div>') /* NARROWED 24 Nov 2026 (own look, B1 stage 4): the strip's figure colour, no longer the fill's white */ && code.includes(".map(([label, value]) => (") && !code.includes('"peak"]'));
   ok("decision 2: the green status WORDS read --ok-text, never --green — In force, Delivered %, the CatChips 'in' chip, the Routes vehicle chips, the set / held / routed tags, the simulation's checks; the red chip words read --bad-text; the stale chip --warn-text",
-     code.includes('<span className="font-semibold" style={{ color: "var(--ok-text)" }}>In force</span>') && !code.includes("text-emerald-600")
+     /* REVERSED 3 Dec 2026 (L4 G8 T65, card 64c; John's yes to l4-g8's five answers): In force on Zones is the status part (a shape and a word), never a green word alone */
+     !code.includes('<span className="font-semibold" style={{ color: "var(--ok-text)" }}>In force</span>') && code.includes("{(() => { const st = zoneState(z); return <RowStatus tone={st.tone} word={st.word} />; })()}")
+     && !code.includes("text-emerald-600")
      /* REVERSED 2 Dec 2026 (L4 card T19 · 5): the route table's Delivered % is a figure with no status, so ink (it was green at ANY value) */
      && code.includes('<span>{r.deliveredPct.toFixed(0)} %</span>') && !code.includes('<span style={{ color: "var(--ok-text)" }}>{r.deliveredPct.toFixed(0)} %</span>')
      && _cat.includes('const fg = dir === "in" ? "var(--ok-text)" : "var(--navy)";')
@@ -4344,7 +4346,8 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
      && html.includes('.sim-hold-row{flex-wrap:wrap;') && !code.includes('className="sim-lbl" data-sim-holding='));   // the CSS is in html, not in the script's code
   ok("after the first compare: the two slate-100 chips on Zones (Advisory, Not open) read slate-600 (slate-500 on slate-100 is 4.34:1), and the compact fuel card's two captions no longer truncate at 12 px (the BAF line carries its own hover title) — finding 11's clipped captions, brought forward because the 12 px made the clipping worse",
      !/bg-slate-100 text-slate-500|text-slate-500 bg-slate-100/.test(code)
-     && code.includes('<span className="tg text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600">Advisory</span>') /* NARROWED 24 Nov 2026 (own look): + the tag class */
+     /* REVERSED 3 Dec 2026 (L4 G8 T65, card 64c; John's yes to l4-g8's five answers): the Routing cell is plain words in the text colour, no chip: Advisory and Not open have no slate-100 left */
+     && !code.includes('bg-slate-100 text-slate-600">Advisory</span>') && code.includes("if(!z.affects_routing) return <span>Advisory</span>;")
      // NARROWED 24 Nov 2026 (own look, B1 stage 4): the caption in sentence case (no small capitals), the words unchanged
      // REVERSED 25 Nov 2026 (the Look-ahead rethink, B1, card 2): the compact card is the strip's "Diesel, per litre" cell, its
      // one second line the price's date ("23 Nov"); the country and the surcharge base left the strip (its "i", Last week's card)
@@ -4589,17 +4592,21 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      && /\n  \.dash-wall\.dash-fill \.today-lines\{max-height:none !important;overflow:hidden;\}\n/.test(html));
   // card 6 (decision 13) + the user's extra (the Avoided chip)
   ok("⭐ UI FIX 6 card 6: ZONE_HAUL is the map paint only — it appears in its definition and the Zones map's line colour, nowhere else",
-     (code.match(/ZONE_HAUL/g) || []).length === 2 && code.includes('const ZONE_HAUL = "#C2790B";')
+     /* NARROWED 3 Dec 2026 (L4 G8 T65, card 64c; John's yes to l4-g8's five answers): 3: + the Zones key's swatch, which draws the map's own line colour */
+     (code.match(/ZONE_HAUL/g) || []).length === 3 && code.includes('const ZONE_HAUL = "#C2790B";')
+     && code.includes('data-zone-key-row="haul"><span style={{ background: ZONE_HAUL, width: 14, height: 3,')
      && code.includes('paint: { "line-color": ["case", ["get", "is_haul"], ZONE_HAUL,'));
   ok("⭐ UI FIX 6 card 6: the 12 haul-road words and fills read var(--haul-text) — four buttons, eight words — and the two chips sit on a solid var(--haul-soft); the see-through tint is gone",
      // NARROWED 28 Oct 2026 (simulation v2): the Zones table's "Inside a site" chip is a third haul-soft / haul-text pair (12 reads, 3 chips)
      // NARROWED 30 Nov 2026 (L4 T33, T26 card 6): the four haul buttons are sign-blue outlines with a dashed haul sample (.btn-haul), so no
      // fill reads var(--haul-text) (3 -> 0) and Stop placing keeps ZONE_ROUTING only for a routing zone; the words and chips stay (12 -> 8)
-     (code.match(/var\(--haul-text\)/g) || []).length === 8 && (code.match(/background: "var\(--haul-text\)"/g) || []).length === 0   // NARROWED 27 Oct 2026: the Zones panel's haul-road box is gone (11 reads, not 12)
+     // NARROWED 3 Dec 2026 (L4 G8 T65, card 64c; John's yes to l4-g8's five answers): the Zones table's Routing cell is plain words (Inside a site, Routes go through it) and "no routes" a plain
+     // caption, so the two Zones chips and one word leave haul brown: 8 -> 5 reads, 3 -> 1 chip (the Routes table's "haul ×N")
+     (code.match(/var\(--haul-text\)/g) || []).length === 5 && (code.match(/background: "var\(--haul-text\)"/g) || []).length === 0   // NARROWED 27 Oct 2026: the Zones panel's haul-road box is gone (11 reads, not 12)
      && code.includes('className={zoneDraw && isHaul(zoneForm) ? "btn-out btn-xs btn-haul" :') && code.includes('style={zoneDraw && !isHaul(zoneForm) ? { background: ZONE_ROUTING } : undefined}>')
      && html.includes(".btn-haul::before{") && (code.match(/btn-haul/g) || []).length === 4
-     && (code.match(/style=\{\{ background: "var\(--haul-soft\)", color: "var\(--haul-text\)" \}\}/g) || []).length === 3
-     && !code.includes("rgba(194,121,11") && (code.match(/var\(--haul-soft\)/g) || []).length === 3);
+     && (code.match(/style=\{\{ background: "var\(--haul-soft\)", color: "var\(--haul-text\)" \}\}/g) || []).length === 1
+     && !code.includes("rgba(194,121,11") && (code.match(/var\(--haul-soft\)/g) || []).length === 1);
   ok("UI FIX 6 card 6: the tokens — haul-text #9A5F08 and haul-soft #FBF0DF in :root, #F0A838 and #3A2E1C in the dark block — and the dark rule that gives the four fills the control's own text colour (the navy / blue rule kept as it was)",
      /--ok-text:#047857; --warn-text:#B45309; --bad-text:#B91C1C;\n[\s\S]{0,900}?--haul-text:#9A5F08; --haul-soft:#FBF0DF;/.test(html)
      && html.includes("--ok-text:#34D399; --warn-text:#FBBF24; --bad-text:#F87171;\n    --haul-text:#F0A838; --haul-soft:#3A2E1C;")
@@ -4610,7 +4617,8 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
   ok("⭐ UI FIX 6 card 6 (the user's extra): the 'Avoided' chip is #B91C1C on its pink #FDE8EE (5.53:1, was #DC2626 at 4.13:1) — a fixed pair, not var(--bad-text) (#F87171 in the dark look would fail on the pink)",
      // REVERSED 24 Nov 2026 (own look, B1 stage 3): no pink tint, so no fixed pair: the plain word in --bad-text, which reads on the
      // surface in every look (light #B91C1C on white 6.47, Dark #F87171 on #1F2024 5.88); .tg-ns: no status shape, "Avoided" is a kind, not a fault
-     code.includes('<span className="tg tg-ns text-xs font-semibold px-2 py-0.5 rounded" style={{ color: "var(--bad-text)" }}>Avoided</span>') && !code.includes("#FDE8EE")
+     /* REVERSED 3 Dec 2026 (L4 G8 T65, card 64c; John's yes to l4-g8's five answers): no "Avoided" chip: the Routing cell reads "Routes avoid it" in the text colour (Q-G8i, answer 3) */
+     !code.includes('style={{ color: "var(--bad-text)" }}>Avoided</span>') && code.includes("return <span>Routes avoid it{nDiv > 0 && <>") && !code.includes("#FDE8EE")
      && !code.includes('color: ZONE_ROUTING }}>Avoided'));
 }
 
@@ -4829,10 +4837,13 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
   ok("UI FIX 9: the three row clicks are kept for a mouse (locateNode, selectRoute, editZone on the <tr>)",
      dm.includes("<tr key={l.id} onClick={() => locateNode(l.id)}") && dm.includes("<tr onClick={() => selectRoute(r.id)}") && dm.includes("<tr key={z.id} onClick={() => editZone(z)}"));
   ok("UI FIX 9: the open row's button says so (aria-current) in all three tables",
-     dm.includes('aria-current={(form && form.id === l.id) ? "true" : undefined}') && dm.includes('aria-current={selected === r.id ? "true" : undefined}')
+     // NARROWED 3 Dec 2026 (L4 G8 T65, card 64a): Locations' picked row is locPicked (an admin's open row OR a reader's pick)
+     dm.includes('aria-current={locPicked(l.id) ? "true" : undefined}') && dm.includes("const locPicked = (id) => !!((form && form.id === id) || (!form && readLoc && readLoc.id === id));")
+     && dm.includes('aria-current={selected === r.id ? "true" : undefined}')
      && dm.includes('aria-current={zoneSel === z.id ? "true" : undefined}'));
   ok("UI FIX 9: both editor headings take the focus (ref + tabIndex -1 + ed-head); the zones panel's only while a zone is open",
-     dm.includes('<div ref={locHeadRef} tabIndex={-1} className="ed-head ') && dm.includes('<div ref={zoneHeadRef} tabIndex={zoneForm ? -1 : undefined} className="ed-head '));
+     // NARROWED 3 Dec 2026 (L4 G8 T65, cards 64a, 64b): the Locations panel's own head is the editor's heading while a form is open
+     dm.includes('<div ref={form ? locHeadRef : undefined} tabIndex={form ? -1 : undefined} className={"text-sm font-semibold text-slate-700" + (form ? " ed-head" : "")}') && dm.includes('<div ref={zoneHeadRef} tabIndex={zoneForm ? -1 : undefined} className="ed-head '));
   ok("UI FIX 9: the focus goes back when an editor closes: to the name it was opened from, else the table (Locations) or the first zone",
      dm.includes("const el = document.querySelector(back.sel) || (back.fallback && document.querySelector(back.fallback));")
      && dm.includes(`fallback: '[aria-label="Locations table"]'`) && dm.includes('fallback: "[data-zone-open]"'));
@@ -5067,7 +5078,8 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      /function ZoneDiversions\(/.test(src) && src.includes(">Keep the main route</button>;")
      && src.includes("Find a way round (") && src.includes("routing call"));
   ok("0c: the Used by column says what a dated zone diverts, and when a route has no way round",
-     src.includes("Diverts {zoneDiv[z.id].routes.length} route") && src.includes("`${n} route${n === 1 ? \"\" : \"s\"}`; })()}: no way round")   // NARROWED 10 Nov 2026 (UI critique 23): "route(s)" is a plural
+     // NARROWED 3 Dec 2026 (L4 G8 T65, card 64c; John's yes to l4-g8's five answers): "diverts N routes" is the Routing cell's sign-blue link; "no way round" keeps Used by, as the status part
+     src.includes(">diverts {nDiv} route{nDiv === 1 ? \"\" : \"s\"}</button>") && src.includes("<RowStatus tone=\"bad\" word={`${n} route${n === 1 ? \"\" : \"s\"}: no way round`} />")   // NARROWED 10 Nov 2026 (UI critique 23): "route(s)" is a plural
      // the link is named by its visible words: an aria-label that said something else failed axe (label-content-name-mismatch)
      && src.includes("data-zone-div={z.id}>") && !src.includes("Show the routes ${z.name} diverts"));
   ok("⭐ 0c: a diverted route carries a chip with its months; a route a zone crosses with no way round reads Not diverted",
@@ -5119,7 +5131,7 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      // NARROWED 12 Nov 2026 (CLOCS card C-X1): + frameRef (a site's row click frames its layout)
      card.length > 3000 && src.includes('{form.id && <SiteLayoutCard locId={form.id} mapRef={mapObj} mapReady={mapReady} handleRef={layoutHandle} pickRef={layoutPickRef} reinstallRef={layoutReinstallRef} frameRef={layoutFrameRef}\n')
      // NARROWED 8 Nov 2026 (task 2.1-12): + onZones (the Zones list read again after a works area is saved)
-     && src.includes('drawing={!!drawing} onDraw={ACCESS.info && ACCESS.info.can_approve ? (pid) => setDrawing({ locId: form.id, phaseId: pid }) : null}\n                  onZones={() => reloadZones().catch(e => console.warn("Wayscope:", e))} />}')
+     && src.includes('drawing={!!drawing} onDraw={ACCESS.info && ACCESS.info.can_approve ? (pid) => setDrawing({ locId: form.id, phaseId: pid }) : null}\n                  onZones={() => reloadZones().catch(e => console.warn("Wayscope:", e))} onHull={setLayoutHull} />}')   // NARROWED 3 Dec 2026 (T65, card 64d): + onHull
      && src.lastIndexOf("<SiteLayoutCard ") > src.indexOf('data-site-areas="1"') && card.includes('data-site-layout="1"'));
   ok("SITE LAYOUT: a reader (no Locations editor, P5) gets the card for the site they located, so a planner can change it (seen in Chrome)",
      src.includes("if(!canEdit && feat) setReadLoc({ id, name: feat.properties.name || id });")
@@ -5147,7 +5159,9 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      && card.includes("/site-layout/phases`") && card.includes('method: "PATCH"') && card.includes("?version=${p.version}`, { method: \"DELETE\" }")
      && card.includes("version: edit.version") && card.includes("if(j.ask_grid){"));
   ok("SITE LAYOUT: every failure through errSay / errMsg (no status number, no raw reply)",
-     (card.match(/errSay\("/g) || []).length === 11 &&   // NARROWED 8 Nov 2026 (task 2.1-12): 11 — the works area's plan read and its save
+     // NARROWED 3 Dec 2026 (L4 G8 T65, card 64d): 10 — a failed place is the one warning sentence on a margin line with the diamond
+     (card.match(/errSay\("/g) || []).length === 10 && card.includes('setWarn("The drawing was not placed. Try again, or bring in the file again.")')
+     && card.includes('<div className="note-line warn-line text-[13px] mt-1.5" role="status" data-layout-warn="1"><span>{warn}</span></div>') &&   // NARROWED 8 Nov 2026 (task 2.1-12): 11 — the works area's plan read and its save
    // NARROWED 31 Oct 2026 (PR 5): 9 — the Print panel's settings read and sheet. NARROWED 31 Oct 2026: 7 — PR 2's "Not copied." and PR 4's "Not changed." (the public switch)
  card.includes("setFit({ error: errMsg(e) })") && !/\$\{e\}|\.status\b|r\.status/.test(card));
   ok("SITE LAYOUT: the words are few and name no back end (no transform, grid file, library or endpoint)",
