@@ -117,8 +117,9 @@ ok("🔴 3 selection: the three 'Place on map' toggles and the drawing palette's
 // Routes card's schedule (.bo-sch .bo-pick), the same 6 % tint for a table column.
 // NARROWED 26 Nov 2026 (the Look-ahead batch with main e20c6f4 taken in): main's nine + the batch's two site-heading
 // cells = eleven, measured on the merged page
-ok("3 selection: a table column (today, the commit week, the picked option in the Routes schedule) is the 6 % tint: eleven column washes, none on the 10 % tint",
-   (html.match(/var\(--navy-soft-col\)/g) || []).length === 11 && !/\{ background: "var\(--navy-soft\)" \}/.test(html));
+// NARROWED 3 Dec 2026 (L4 G8 T65, cards 64a, 64c): twelve: + a picked table row on Locations and Zones (tr.row-pick), the same 6 % tint
+ok("3 selection: a table column (today, the commit week, the picked option in the Routes schedule) is the 6 % tint: twelve washes (+ the Data tables' picked row), none on the 10 % tint",
+   (html.match(/var\(--navy-soft-col\)/g) || []).length === 14 && html.includes("tr.row-pick{background:var(--navy-soft-col);}") /* 14: + the tablet card's picked row, the tint over the card (T65) */ && !/\{ background: "var\(--navy-soft\)" \}/.test(html));
 ok("3 figures: the Cost groups and their planned and fair £, today's vehicles, the Submit page's loads and fair £ and the Today heading read the ink, not the sign blue",
    (html.match(/<Group title="Cost" tone="var\(--navy-deep\)">/g) || []).length === 2 && !/tone="var\(--navy\)"/.test(html) /* NARROWED 24 Nov 2026 (own look, B1 stage 7): the Last week bar is ink now, no tone */
    && html.includes('fig-group" style={{ color: "var(--navy-deep)" }}>Today'));

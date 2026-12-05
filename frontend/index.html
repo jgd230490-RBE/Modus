@@ -453,6 +453,9 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
      the same line with the diamond and its amber words (.note-line.warn-line), never an amber ground. */
   .note-line{border-left:2px solid var(--line-2);padding:2px 0 2px 10px;font-size:14px;color:var(--ink);margin:0 0 12px;}
   .note-line.warn-line{color:var(--warn-text);}
+  /* 3 Dec 2026 (L4 G8 T65, cards 64a and 64c): a picked table row is the 6 % sign-blue tint with its name in sign blue, never a fill */
+  tr.row-pick{background:var(--navy-soft-col);}
+  tr.row-pick .row-open{color:var(--navy);}
   /* 1 Dec 2026 (L4 T33, G5 card 33b): a month picker: chosen = the 10 % sign blue tint, a sign blue line and sign blue words */
   /* 1 Dec 2026 (L4 T33, G5 card 33f): the Carbon planner starts at the same left edge as Forecasts (the 7xl column), still one 56rem column */
   .carbon-col>*{max-width:56rem;}
@@ -1668,6 +1671,8 @@ catch(e){d.setAttribute("data-theme","ink");}})();</script>
     .tab-cards>tbody>tr[hidden]{display:none !important;}
     .tab-cards>tbody>tr.is-picked{background:linear-gradient(var(--navy-soft),var(--navy-soft)),var(--surface) !important;}   /* 3 Dec 2026 (L4 G8 card 62d): a card's cells drop their own fill, so the picked row's tint is the card's */
     .tab-cards>tbody>tr.tc-has-tri{padding-left:46px !important;}   /* !important: the row rule's :not() chain outweighs a class */
+    /* 3 Dec 2026 (L4 G8 T65, cards 64a, 64c): a picked row as a tablet card keeps the 6 % tint, laid over the card's own ground */
+    .tab-cards>tbody>tr.row-pick{background-image:linear-gradient(var(--navy-soft-col),var(--navy-soft-col)) !important;}
     .tab-cards>tbody>tr>td.tc-tri>button{width:28px;height:28px;}
     .tab-cards>tbody>tr.rd-row.is-open,.tab-cards>tbody>tr.al-open{border-bottom-left-radius:0;border-bottom-right-radius:0;}
     .tab-cards>tbody>tr>td{display:block;order:3;width:auto !important;min-width:0 !important;height:auto;padding:0;border:0;white-space:normal;text-align:left;position:static;box-shadow:none;background:none !important;vertical-align:top;}
@@ -2392,6 +2397,8 @@ const INFO = {
   "submit.siblings": { title: "Other lines on this route", text: "Different disciplines can share a route. Check that the same loads are not entered twice.", guide: "ug-submit-siblings" },
   // 16 Nov 2026 (step 1b, John's yes to the third draft): the best option card on Data -> Routes
   // 24 Nov 2026 (the Routes page rethink, Q9): "Route options" (it read "Best option"); Q8: no "ahead" or "behind"
+  // 3 Dec 2026 (L4 G8 T65, card 64a): the Locations key's basemap tip, in an "i" (it was a line under the key)
+  "locations.basemap": { title: "Basemap", text: "Switch the basemap to an aerial or satellite view to see routes sit exactly on the roads." },
   "routes.best": { title: "Route options", text: "Each option is compared with the route in use. One is suggested only when clearly better on one measure and worse on none.", guide: "ug-best-option" },
   "routes.legs": { title: "Legs of a route", text: "A route is a loaded leg out and an empty leg back. Open a row for its cycle figures.", guide: "ug-routes-legs" },
   "cfg.veh.english": { title: "English name", text: "The name every screen shows for this vehicle.", guide: "ug-config-vehicles" },
@@ -18392,6 +18399,8 @@ const MAP_H = "62vh";     // map height — the right-hand column matches it and
 // this object.
 const NODE_COLORS = { "Holding area": "#1D4ED8", "Quarry": "#C6841D", "Port": "#2563EB", "Compound": "#059669",
                       "Site": "#6D28D9", "Railhead": "#0F766E", "Stockpile": "#78350F" };
+// 3 Dec 2026 (L4 G8 T65, card 64a): any other kind of place: the map's fallback dot, now keyed as "Other"
+const NODE_OTHER = "#64748B";
 
 // Phase 3 zones. The colour carries the only distinction that matters at a glance:
 // red means the router is steered away from this area, grey means it is drawn for
@@ -18405,6 +18414,11 @@ const ZONE_ADVISORY = "#64748B";
 // words and as a button fill it failed (white on it 3.48:1), so every heading, label, mark, chip and button reads
 // var(--haul-text), the same brown darker (#9A5F08; #F0A838 in the dark look), and a chip sits on var(--haul-soft).
 const ZONE_HAUL = "#C2790B";
+// 3 Dec 2026 (L4 G8 T65, card 64a, Q-G8f): a picked place's dot is ringed in ink, white on a dark map (the route lines' map
+// exception, from a line to a dot: sign blue cannot ring a blue dot). It was status red for an admin's pick and nothing for a reader's
+const PICK_RING = "#1F2024", PICK_RING_DARK = "#FFFFFF";
+// 3 Dec 2026 (T65, card 64d): a haul road's name, along its own line in the haul words' colour, on the zone names' halo
+const HAUL_NAME = "#9A5F08", HAUL_NAME_DARK = "#F0A838";
 const HAUL_KIND = "haul_road";
 const ZONE_KINDS = [
   ["closure", "Road closure"],
@@ -18426,6 +18440,47 @@ const limitChip = (lim) => (lim && lim.value != null) ? `Limit ${limitNum(lim.va
 // (a confident wrong route through roads HERE does know) is not.
 // 2 Dec 2026 (the L4 critique, data pages finding 2): where routes go at a place, as gates.py resolves it: its active
 // gate rows first, then the old single gate pair, then the marker. `gs` = the place's active gates.
+// 3 Dec 2026 (L4 G8 T65, card 64d, Q-G8h; a NEW PART, allowed only here): a haul road's name is never drawn inside a site
+// layout's outline. The outline is the convex outline of every thing on the shown phase (as works_from_layout draws a works
+// area, without its margin); the name goes once, on the longest piece of the road outside it, along that piece. A road wholly
+// inside has no name on the map. Pure, so a harness can call it: wsHull(points), wsInRing(pt, ring), haulOutside(coords, hull)
+function wsHull(pts){
+  const p = (pts || []).filter(c => Array.isArray(c) && isFinite(c[0]) && isFinite(c[1])).map(c => [+c[0], +c[1]])
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if(p.length < 3) return null;
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for(const c of p){ while(lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], c) <= 0) lo.pop(); lo.push(c); }
+  for(let i = p.length - 1; i >= 0; i--){ const c = p[i]; while(up.length >= 2 && cross(up[up.length - 2], up[up.length - 1], c) <= 0) up.pop(); up.push(c); }
+  const ring = lo.slice(0, -1).concat(up.slice(0, -1));
+  return ring.length >= 3 ? ring : null;
+}
+function wsInRing(pt, ring){
+  let inside = false;
+  for(let i = 0, j = ring.length - 1; i < ring.length; j = i++){
+    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+    if(((yi > pt[1]) !== (yj > pt[1])) && (pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi)) inside = !inside;
+  }
+  return inside;
+}
+function haulOutside(coords, hull){
+  const c = (coords || []).filter(x => Array.isArray(x) && isFinite(x[0]) && isFinite(x[1]));
+  if(c.length < 2) return null;
+  if(!hull) return c;
+  // the road in short steps (about 5 m), each step kept where it lies outside the outline; the longest run outside wins
+  const runs = []; let run = [];
+  const len = (r) => r.reduce((t, q, i) => i ? t + Math.hypot(q[0] - r[i - 1][0], q[1] - r[i - 1][1]) : 0, 0);
+  for(let i = 1; i < c.length; i++){
+    const a = c[i - 1], b = c[i], k = Math.min(400, Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.00005)));
+    for(let j = (i === 1 ? 0 : 1); j <= k; j++){
+      const q = [a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k];
+      if(wsInRing(q, hull)){ if(run.length >= 2) runs.push(run); run = []; } else run.push(q);
+    }
+  }
+  if(run.length >= 2) runs.push(run);
+  if(!runs.length) return null;
+  return runs.reduce((best, r) => len(r) > len(best) ? r : best);
+}
 function locGateWords(L, gs){
   const names = (gs || []).map(g => g.name || "a gate");
   if(names.length === 1) return `Routes go to ${names[0]}`;
@@ -18460,7 +18515,7 @@ const EMPHASIS = {
 function nodeExpr(){
   const e = ["match", ["get", "loc_type"]];
   Object.entries(NODE_COLORS).forEach(([k, v]) => { e.push(k, v); });
-  e.push("#64748B");
+  e.push(NODE_OTHER);
   return e;
 }
 
@@ -19927,6 +19982,8 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
   const olOpenRef = useRef(null), olOthersRef = useRef(false);
   const newFC = useRef({ type: "FeatureCollection", features: [] });   // provisional add marker
   const zonesFC = useRef({ type: "FeatureCollection", features: [] }); // saved zones (Phase 3)
+  const haulNameFC = useRef({ type: "FeatureCollection", features: [] }); // 3 Dec 2026 (T65, card 64d): haul roads' names, outside a layout
+  const [layoutHull, setLayoutHull] = useState(null);                     // the shown site layout's outline (wsHull), or null
   const drawFC = useRef({ type: "FeatureCollection", features: [] });  // the shape being drawn
   const geoCache = useRef({});
   const [mapReady, setMapReady] = useState(false);
@@ -20283,6 +20340,17 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
       if(m.getLayer("ol-use-line")) m.setPaintProperty("ol-use-line", "line-width", E.route);
       if(m.getLayer("ol-use-arrows")) m.setLayoutProperty("ol-use-arrows", "visibility", subTabRef.current === "routes" ? "visible" : "none");
     } catch(e){}
+    nameLook(m);
+  };
+  // 3 Dec 2026 (T65, cards 64a and 64d): place names on Locations, zone names on Zones (Routes as before: the zones' names,
+  // a haul road's at its point); off Routes a haul road's name is the line-placed haul-name, never a point name
+  const nameLook = (m) => {
+    const t = subTabRef.current;
+    const vis = (l, on) => { try { if(m.getLayer(l)) m.setLayoutProperty(l, "visibility", on ? "visible" : "none"); } catch(e){} };
+    vis("node-label", t === "locations");
+    vis("zone-label", t !== "locations");
+    vis("haul-name", t !== "routes");
+    olScope(m);
   };
   // 17 Nov 2026 (route option labels): while the open route's line IN USE is drawn by the ol-use layers, the three
   // route layers give that one route up (they draw option 0, which a dated diversion is not)
@@ -20310,6 +20378,8 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
     set("ol-usual-line", "line-color", dark ? OL_DIV.coreDark : OL_DIV.core);
     set("ol-usual-x", "text-color", dark ? OL_DIV.xDark : OL_DIV.x); set("ol-usual-x", "text-halo-color", dark ? OL_DIV.casingDark : OL_DIV.casing);
     set("sel-line", "line-color", sign); set("sel-halo", "line-color", sign);
+    set("selnode-ring", "circle-stroke-color", dark ? PICK_RING_DARK : PICK_RING);   // 64a: ink, white on a dark map
+    set("haul-name", "text-color", dark ? HAUL_NAME_DARK : HAUL_NAME);
     set("sel-arrows", "icon-halo-color", sign); set("sel-arrows", "icon-color", dark ? AR.fill_dark : AR.fill);
   };
   // 24 Nov 2026 (Routes rethink, Q2 A): with a route open, only its two ends among the locations and only the zones its
@@ -20325,7 +20395,9 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
       const z = sc ? ["in", ["get", "id"], ["literal", sc.zones]] : null;
       if(m.getLayer("zone-fill")) m.setFilter("zone-fill", z ? ["all", poly, z] : poly);
       if(m.getLayer("zone-outline")) m.setFilter("zone-outline", z);
-      if(m.getLayer("zone-label")) m.setFilter("zone-label", z);
+      // 64d: off Routes a haul road's name is haul-name's (along its line), so zone-label leaves haul roads out there
+      const noHaul = subTabRef.current !== "routes" ? ["!", ["get", "is_haul"]] : null;
+      if(m.getLayer("zone-label")) m.setFilter("zone-label", z && noHaul ? ["all", z, noHaul] : (z || noHaul));
       // 25 Nov 2026 (the Routes page rethink, card 3, Q5): with a route open a closure over its lines reads the rule's
       // name and dates on two lines (route_best.closures); any other zone's name is cut at its first colon. Closed: as before
       if(m.getLayer("zone-label")) m.setLayoutProperty("zone-label", "text-field", sc ? olZoneText(olClosRef.current) : ["get", "name"]);
@@ -20433,7 +20505,7 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
                "line-offset": LEG_OFFSET } }, "route-casing");
     legLook(m);
     if(!m.getLayer("selnode-ring")) m.addLayer({ id: "selnode-ring", type: "circle", source: "selnode",
-      paint: { "circle-radius": 11, "circle-color": "rgba(0,0,0,0)", "circle-stroke-width": 3, "circle-stroke-color": "#DC2626" } });
+      paint: { "circle-radius": 11, "circle-color": "rgba(0,0,0,0)", "circle-stroke-width": 3, "circle-stroke-color": PICK_RING } });
     if(!m.getLayer("node-dots")) m.addLayer({ id: "node-dots", type: "circle", source: "nodes",
       paint: { "circle-radius": 5, "circle-color": nodeExpr(), "circle-stroke-width": 1.5, "circle-stroke-color": "#fff" } });
     if(!m.getLayer("newnode-dot")) m.addLayer({ id: "newnode-dot", type: "circle", source: "newnode",
@@ -20461,6 +20533,20 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
       layout: { "text-field": ["get", "name"], "text-size": 12, "symbol-placement": "point" },
       paint: zonePaint });
     Object.keys(zonePaint).forEach(k => { try { m.setPaintProperty("zone-label", k, zonePaint[k]); } catch(e){} });
+    // 3 Dec 2026 (T65, card 64a): a place's name beside its dot, in the zone names' paint, on the Locations tab only
+    if(!m.getLayer("node-label")) m.addLayer({ id: "node-label", type: "symbol", source: "nodes",
+      layout: { "text-field": ["get", "name"], "text-size": 12, "text-anchor": "left", "text-offset": [0.9, 0],
+                "text-optional": true, visibility: subTabRef.current === "locations" ? "visible" : "none" },
+      paint: zonePaint });
+    Object.keys(zonePaint).forEach(k => { try { m.setPaintProperty("node-label", k, zonePaint[k]); } catch(e){} });
+    // 3 Dec 2026 (T65, card 64d, Q-G8h, a NEW PART): a haul road's name along its own line, never inside a site layout's
+    // outline: haulNameFC holds only the pieces outside the shown layout (haulOutside); a piece inside has no name
+    if(!m.getSource("haulnames")) m.addSource("haulnames", { type: "geojson", data: haulNameFC.current });
+    if(!m.getLayer("haul-name")) m.addLayer({ id: "haul-name", type: "symbol", source: "haulnames",
+      layout: { "text-field": ["get", "name"], "text-size": 12, "symbol-placement": "line", "symbol-spacing": 100000,
+                "text-max-angle": 30, visibility: subTabRef.current === "routes" ? "none" : "visible" },
+      paint: { ...zonePaint, "text-color": HAUL_NAME } });
+    Object.keys(zonePaint).forEach(k => { if(k !== "text-color") try { m.setPaintProperty("haul-name", k, zonePaint[k]); } catch(e){} });
     if(!m.getLayer("draw-line")) m.addLayer({ id: "draw-line", type: "line", source: "draw",
       paint: { "line-color": "#DC2626", "line-width": 2.5, "line-dasharray": [2, 1.5] } });
     if(!m.getLayer("draw-vertex")) m.addLayer({ id: "draw-vertex", type: "circle", source: "draw",
@@ -20473,6 +20559,7 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
     if(!m.getLayer("ol-sign")) m.addLayer({ id: "ol-sign", type: "symbol", source: "olsigns",
       layout: { "icon-image": ["concat", "rl-sign-", ["get", "sign"]], "icon-allow-overlap": true,
                 "icon-size": ["interpolate", ["linear"], ["zoom"], 9, 0.72, 14, 0.85] } });
+    legLook(m);         // 64a / 64d: the pick ring and the haul names follow the ground (added after the first legLook)
     applyEmphasis(m);   // a basemap switch resets paint, so re-lean towards the active sub-tab
     olRouteFilter(m);
     olScope(m);         // 24 Nov 2026 (Routes rethink): an open route keeps only its two ends and its own zones
@@ -20544,7 +20631,8 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
         if(justDragged.current) return;
         const box = [[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]];
         const hitNode = m.queryRenderedFeatures(box, { layers: ["node-dots"] });
-        if(hitNode.length) return;    // node taps are handled by mousedown/up
+        // node taps are handled by mousedown/up; 3 Dec 2026 (T65, card 64a): a reader has no drag, so a tap picks the place
+        if(hitNode.length){ if(!canEdit) (cbRef.current.selectNode || (()=>{}))(hitNode[0].properties.id); return; }
         // 17 Nov 2026 (route option labels): a ruled-out option's limit sign first; then a ticked layer's thing as
         // before (a collision's dot lies ON a line: it still opens its own box); then one of the open route's own
         // lines (the option is picked); then any other route's line
@@ -21113,6 +21201,8 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
     layoutFrameRef.current = id;   // C-X1 (a): a site with a layout is framed on it by SiteLayoutCard; one without stays as here
     if(feat && m) m.easeTo({ center: feat.geometry.coordinates, zoom: Math.max(m.getZoom(), 11), duration: 700 });
   };
+  // 3 Dec 2026 (T65, card 64a): the picked place, the same for every role: the row an admin edits or a reader picked
+  const locPicked = (id) => !!((form && form.id === id) || (!form && readLoc && readLoc.id === id));
   const openLocFromKeys = (id) => {
     locateNode(id);
     kbOpen.current = "loc";
@@ -21427,7 +21517,12 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
   // expose the latest closures to the once-bound map handlers
   cbRef.current.placeAt = (lng, lat) => setForm(f => f ? { ...f, lat: +(+lat).toFixed(6), lon: +(+lng).toFixed(6) } : f);
   // clicking the map follows the thing you clicked to its sub-tab
-  cbRef.current.selectNode = (id) => { setSubTab("locations"); openEditForNode(id); };
+  cbRef.current.selectNode = (id) => {
+    setSubTab("locations");
+    if(canEdit){ openEditForNode(id); return; }
+    const feat = nodesFC.current.features.find(f => f.properties.id === id);   // 64a: a reader's pick, one mark for every role
+    if(feat) setReadLoc({ id, name: feat.properties.name || id });
+  };
   cbRef.current.selectRoute = (id) => { setSubTab("routes"); selectRoute(id); };
   // 17 Nov 2026 (route option labels, Q6): on the Routes page a click on a route's line opens its panel and the page
   // stays at the map (in full screen the picked route IS the panel beside the map)
@@ -21863,6 +21958,18 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
   const todayISO = () => new Date().toISOString().slice(0, 10);
 
   // a zone is in force if it is active and today falls inside its (open-ended) window
+  // 3 Dec 2026 (L4 G8 T65, card 64c; John's yes to l4-g8's five answers): a zone's state for the Zones table, a shape and a word.
+  // Off: the ring ("Inactive", "Planned, from <date>", "Ended <date>"); in force: the diamond for a zone routes avoid, the dot
+  // "Open" for a haul road routes go through, the dot "In force" for the rest
+  const zoneState = (z) => {
+    const t = todayISO();
+    if(!z || !z.active) return { tone: "none", word: "Inactive" };
+    if(z.starts_on && t < z.starts_on) return { tone: "none", word: `Planned, from ${dayWords(z.starts_on)}` };
+    if(z.ends_on && t > z.ends_on) return { tone: "none", word: `Ended ${dayWords(z.ends_on)}` };
+    if(z.kind === HAUL_KIND) return z.affects_routing && !z.location_id ? { tone: "ok", word: "Open" } : { tone: "ok", word: "In force" };
+    if(z.kind !== LIMIT_KIND && z.affects_routing) return { tone: "warn", word: "In force" };
+    return { tone: "ok", word: "In force" };
+  };
   const zoneInForce = (z) => {
     if(!z || !z.active) return false;
     const t = todayISO();
@@ -22167,6 +22274,18 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
     };
     s.setData(zonesFC.current);
   }, [zoneList, zoneSel, mapReady]);
+  // 3 Dec 2026 (T65, card 64d): each haul road's name on its longest piece outside the shown layout's outline (none inside)
+  useEffect(() => {
+    const m = mapObj.current; if(!m || !mapReady) return;
+    const feats = [];
+    (zoneList || []).forEach(z => {
+      if(z.kind !== HAUL_KIND || !z.geometry || z.geometry.type !== "LineString" || !String(z.name || "").trim()) return;
+      const piece = haulOutside(z.geometry.coordinates, layoutHull);
+      if(piece) feats.push({ type: "Feature", properties: { id: z.id, name: z.name }, geometry: { type: "LineString", coordinates: piece } });
+    });
+    haulNameFC.current = { type: "FeatureCollection", features: feats };
+    const s = m.getSource("haulnames"); if(s) s.setData(haulNameFC.current);
+  }, [zoneList, layoutHull, mapReady]);
 
   // push the in-progress shape to the map: the outline plus a dot per corner
   useEffect(() => {
@@ -22226,12 +22345,16 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
     const m = mapObj.current; if(!m || !mapReady) return;
     const s = m.getSource("selnode"); if(!s) return;
     const lat = form ? parseFloat(form.lat) : NaN, lon = form ? parseFloat(form.lon) : NaN;
+    // 3 Dec 2026 (T65, card 64a): a reader's pick takes the same ring as an admin's
+    const rf = (!form && readLoc) ? nodesFC.current.features.find(f => f.properties.id === readLoc.id) : null;
     if(mode === "edit" && form && form.id && isFinite(lat) && isFinite(lon)){
       s.setData({ type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [lon, lat] } }] });
+    } else if(rf){
+      s.setData({ type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: rf.geometry }] });
     } else {
       s.setData({ type: "FeatureCollection", features: [] });
     }
-  }, [mode, form && form.id, form && form.lat, form && form.lon, mapReady]);
+  }, [mode, form && form.id, form && form.lat, form && form.lon, readLoc && readLoc.id, mapReady]);
 
   const sel = "border border-slate-200 rounded-lg px-2.5 py-1.5 text-sm bg-white";
   const bakedCount = (summary && summary.profiles && summary.profiles[showProfile]) ? summary.profiles[showProfile].baked : 0;
@@ -22385,7 +22508,12 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
           {onLoc && (
           <div className="card p-4">
             <div className="flex items-center justify-between mb-2">
-              <div className="text-sm font-semibold text-slate-700">Locations</div>
+              {/* 3 Dec 2026 (L4 G8 T65, cards 64a and 64b): the panel is headed by the picked place ("· editing" while an admin
+                  edits it); the head is the editor's focus target (it was a second line, "Editing <name>") */}
+              <div ref={form ? locHeadRef : undefined} tabIndex={form ? -1 : undefined} className={"text-sm font-semibold text-slate-700" + (form ? " ed-head" : "")} data-loc-panel-head="1">
+                {form ? (form.id ? <>{(locs.find(l => l.id === form.id) || {}).name || "Location"} <span className="font-normal text-slate-500">· editing</span></> : "New location")
+                  : readLoc ? readLoc.name : "Locations"}
+              </div>
               {mode === "view" && canEdit && (
                 <button onClick={startAdd} className="text-xs font-semibold px-2.5 py-1 rounded-md text-white" style={{ background: "var(--action)" }}>+ Add location</button>
               )}
@@ -22395,10 +22523,11 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
               <p className="text-[13px] text-slate-400">Click a marker to edit it, or drag it to move it. Deleting a location deletes its routes.</p>
             )}
 
+            {/* 3 Dec 2026 (T65, card 64a): before a pick a reader is told how to pick a place */}
+            {!canEdit && !form && !readLoc && <p className="text-[13px] text-slate-500" data-loc-pick-hint="1">Pick a place on the map or in the list.</p>}
             {/* 31 Oct 2026 (task 4c PR 1): a reader has no editor; the site they located shows its Site layout */}
             {!form && readLoc && (
               <div className="space-y-3" data-read-loc={readLoc.id}>
-                <div className="text-sm font-medium text-slate-700">{readLoc.name}</div>
                 {/* 10 Nov 2026 (UI critique 23): what the place is and which routes use it, for a reader (a planner's click was a dead end) */}
                 {(() => {
                   const L = locs.find(x => x.id === readLoc.id);
@@ -22428,12 +22557,11 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
                 })()}
                 <SiteLayoutCard locId={readLoc.id} mapRef={mapObj} mapReady={mapReady} handleRef={layoutHandle} pickRef={layoutPickRef} reinstallRef={layoutReinstallRef} frameRef={layoutFrameRef}
                   drawing={!!drawing} onDraw={ACCESS.info && ACCESS.info.can_approve ? (pid) => setDrawing({ locId: readLoc.id, phaseId: pid }) : null}
-                  onZones={() => reloadZones().catch(e => console.warn("Wayscope:", e))} />
+                  onZones={() => reloadZones().catch(e => console.warn("Wayscope:", e))} onHull={setLayoutHull} />
               </div>
             )}
             {form && (
               <div className="space-y-3">
-                <div ref={locHeadRef} tabIndex={-1} className="ed-head text-sm font-medium text-slate-700">{form.id ? `Editing ${(locs.find(l => l.id === form.id) || {}).name || "location"}` : "New location"}</div>
                 <label className="block">
                   <span className="block text-sm font-medium text-slate-700 mb-1">Name</span>
                   <input value={form.name} onChange={e => setField("name", e.target.value)} placeholder="e.g. Väo quarry"
@@ -22898,7 +23026,7 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
                           {a.level && <span className="text-slate-500">{a.level}</span>}
                           {!a.point && <span style={{ color: "var(--red)" }}>not placed</span>}
                           {!a.active && <span style={{ color: "var(--red)" }}>inactive</span>}
-                          {canEdit && !areaForm && <button onClick={() => editArea(a)} className="ml-auto text-[13px] font-semibold text-[color:var(--navy)] hover:underline">Edit</button>}
+                          {canEdit && !areaForm && <button onClick={() => editArea(a)} className="ml-auto py-1 text-[13px] font-semibold text-[color:var(--navy)] hover:underline" data-area-edit="1">Edit</button>}
                         </li>))}
                     </ul>
                   )}
@@ -22949,17 +23077,13 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
                   {areaMsg && <p className="text-[13px] text-slate-500 mt-1.5">{areaMsg}</p>}
                 </div>
                 )}
-                {/* 31 Oct 2026 (task 4c PR 1): the site's logistics layout, its phases and drawings brought in */}
-                {form.id && <SiteLayoutCard locId={form.id} mapRef={mapObj} mapReady={mapReady} handleRef={layoutHandle} pickRef={layoutPickRef} reinstallRef={layoutReinstallRef} frameRef={layoutFrameRef}
-                  drawing={!!drawing} onDraw={ACCESS.info && ACCESS.info.can_approve ? (pid) => setDrawing({ locId: form.id, phaseId: pid }) : null}
-                  onZones={() => reloadZones().catch(e => console.warn("Wayscope:", e))} />}
                 {!form.id && (
                   <p className="text-[13px] text-slate-400">
                     Gates can be added once the location has been created.
                   </p>
                 )}
-
-                <div className="flex items-center gap-2">
+                {/* 3 Dec 2026 (L4 G8 T65, card 64b, Q-G8g): Save and Cancel come before the Site layout card, in view */}
+                <div className="flex items-center gap-2" data-loc-save-row="1">
                   <button onClick={saveLoc} disabled={savingLoc}
                     className="px-4 py-2 rounded-lg text-white font-semibold text-sm disabled:opacity-50" style={{ background: "var(--action)" }}>
                     {savingLoc ? "Working…" : (form.id ? "Save changes" : "Create location")}
@@ -22970,6 +23094,11 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
                       className="ml-auto btn-sec" style={{ color: "var(--red)" }}>Delete</button>
                   )}
                 </div>
+                {/* 31 Oct 2026 (task 4c PR 1): the site's logistics layout, its phases and drawings brought in */}
+                {form.id && <SiteLayoutCard locId={form.id} mapRef={mapObj} mapReady={mapReady} handleRef={layoutHandle} pickRef={layoutPickRef} reinstallRef={layoutReinstallRef} frameRef={layoutFrameRef}
+                  drawing={!!drawing} onDraw={ACCESS.info && ACCESS.info.can_approve ? (pid) => setDrawing({ locId: form.id, phaseId: pid }) : null}
+                  onZones={() => reloadZones().catch(e => console.warn("Wayscope:", e))} onHull={setLayoutHull} />}
+
               </div>
             )}
             {locMsg && <p className="text-xs text-slate-500 mt-2">{locMsg}</p>}
@@ -23341,12 +23470,26 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
           )}
 
           {/* 10 Nov 2026 (UI critique 17): nothing is drawn on a new deployment, so no key for it */}
-          {(locs.length > 0 || (status || []).length > 0 || zoneList.length > 0) && (
-          <div className="card p-4">
-            <div className="text-sm font-semibold text-slate-700 mb-2">Legend</div>
+          {/* 3 Dec 2026 (L4 G8 T65, cards 64a and 64c; John's yes to l4-g8's answers 1 and 5): a key keys what is drawn on its
+              page. Zones: the zone kinds only (the map's own colours, unchanged); Locations: "Key", the place kinds and "Other", then
+              the lines, the basemap tip in an "i"; Routes: the Legend as it was */}
+          {onZones && zoneList.length > 0 && (
+          <div className="card p-4" data-zone-key="1">
+            <div className="text-sm font-semibold text-slate-700 mb-2">Key</div>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
-              {Object.entries(NODE_COLORS).map(([k, v]) => (
-                <span key={k} className="inline-flex items-center gap-1.5">
+              <span className="inline-flex items-center gap-1.5" data-zone-key-row="haul"><span style={{ background: ZONE_HAUL, width: 14, height: 3, borderRadius: 2, display: "inline-block" }} />Haul road</span>
+              <span className="inline-flex items-center gap-1.5" data-zone-key-row="avoid"><span style={{ background: "rgba(220,38,38,.22)", border: `2px solid ${ZONE_ROUTING}`, width: 14, height: 10, borderRadius: 3, display: "inline-block" }} />Routes avoid it</span>
+              <span className="inline-flex items-center gap-1.5" data-zone-key-row="advisory"><span style={{ background: "rgba(100,116,139,.22)", border: `2px solid ${ZONE_ADVISORY}`, width: 14, height: 10, borderRadius: 3, display: "inline-block" }} />Advisory</span>
+              <span className="inline-flex items-center gap-1.5" data-zone-key-row="dates"><span style={{ border: `2px dashed ${ZONE_ADVISORY}`, width: 14, height: 10, borderRadius: 3, display: "inline-block" }} />Dashed: outside its dates</span>
+            </div>
+          </div>
+          )}
+          {!onZones && (locs.length > 0 || (status || []).length > 0 || zoneList.length > 0) && (
+          <div className="card p-4" data-map-key={onLoc ? "locations" : "routes"}>
+            <div className="text-sm font-semibold text-slate-700 mb-2">{onLoc ? "Key" : "Legend"}</div>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+              {Object.entries(onLoc ? { ...NODE_COLORS, Other: NODE_OTHER } : NODE_COLORS).map(([k, v]) => (
+                <span key={k} className="inline-flex items-center gap-1.5" data-loc-key-other={k === "Other" ? "1" : undefined}>
                   <span style={{ background: v, width: 10, height: 10, borderRadius: 999, display: "inline-block" }} />{k}
                 </span>
               ))}
@@ -23372,10 +23515,11 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
                   backgroundImage: `repeating-linear-gradient(to right, ${FAILED_COLOR} 0 4px, transparent 4px 7px)` }} />No route found
               </span>
             </div>
-            <p className="text-[13px] text-slate-400 mt-1">
+            {onLoc ? <p className="text-[13px] text-slate-500 mt-1" data-loc-key-tip="1">Basemap<InfoTip id="locations.basemap" /></p>
+            : <><p className="text-[13px] text-slate-400 mt-1">
               Green dot: both legs. <span className="font-semibold">Amber diamond ↦</span>: out only.<InfoTip id="routes.legs" />
             </p>
-            <p className="text-[13px] text-slate-400 mt-1">Tip: switch the basemap to {String(TENANT.country || "").toUpperCase() === "GB" ? "Aerial" : String(TENANT.country || "").toUpperCase() === "EE" ? "Satellite or Estonia aerial photo" : "Satellite"} to see routes sit exactly on the roads.</p>
+            <p className="text-[13px] text-slate-400 mt-1">Tip: switch the basemap to {String(TENANT.country || "").toUpperCase() === "GB" ? "Aerial" : String(TENANT.country || "").toUpperCase() === "EE" ? "Satellite or Estonia aerial photo" : "Satellite"} to see routes sit exactly on the roads.</p></>}
           </div>
           )}
         </div>
@@ -23388,7 +23532,7 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
       <div className="card overflow-hidden">
         <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-3">
           <span className="text-sm font-semibold text-slate-700">Locations <span className="text-slate-400 font-normal">· click a row to locate it on the map{canEdit ? " and open it for editing" : ""}</span></span>
-          {canEdit && <button onClick={startAdd} className="btn-out btn-xs">
+          {canEdit && !form && <button onClick={startAdd} className="btn-out btn-xs" data-loc-add-table="1">
             + Add location
           </button>}
         </div>
@@ -23409,10 +23553,10 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
             <tbody>
               {locs.map(l => (
                 <tr key={l.id} onClick={() => locateNode(l.id)}
-                  className={"border-t border-slate-100 cursor-pointer " + ((form && form.id === l.id) ? "bg-blue-50" : "hover:bg-slate-50")}>
+                  className={"border-t border-slate-100 cursor-pointer " + (locPicked(l.id) ? "row-pick" : "hover:bg-slate-50")}>
                   <td className="px-3 py-2 font-medium text-slate-800 whitespace-nowrap rd-primary tc-span-all">
                     <button type="button" className="row-open" data-loc-open={l.id} aria-label={canEdit ? `Edit ${l.name}` : `Show ${l.name} on the map`}
-                      aria-current={(form && form.id === l.id) ? "true" : undefined}
+                      aria-current={locPicked(l.id) ? "true" : undefined}
                       onClick={(e) => { e.stopPropagation(); openLocFromKeys(l.id); }}>{l.name}</button>
                   </td>
                   <td className="px-3 py-2 text-slate-500 whitespace-nowrap" data-label="Type">{l.loc_type || "—"}</td>
@@ -23722,7 +23866,7 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
                 const force = zoneInForce(z);
                 return (
                   <tr key={z.id} onClick={() => editZone(z)}
-                      className={"cursor-pointer hover:bg-slate-50 " + (zoneSel === z.id ? "bg-slate-50" : "")}>
+                      className={"cursor-pointer " + (zoneSel === z.id ? "row-pick" : "hover:bg-slate-50")}>
                     <td className="px-3 py-2 font-medium rd-primary">
                       <button type="button" className="row-open" data-zone-open={z.id} aria-label={canEdit ? `Edit ${z.name}` : `Show ${z.name} on the map`}
                         aria-current={zoneSel === z.id ? "true" : undefined}
@@ -23730,60 +23874,48 @@ function DataManagement({ meta, who, subTab: propSubTab, onSubTab }){
                       {zoneFrom[z.id] && <span className="block text-xs font-normal text-slate-500" data-zone-from-layout={z.id}>From the {zoneFrom[z.id].site} site layout</span>}
                     </td>
                     <td className="px-3 py-2 text-slate-500" data-label="Kind">{(ZONE_KINDS.find(k => k[0] === z.kind) || [null, z.kind])[1]}</td>
-                    <td className="px-3 py-2" data-label="Routing">
-                      {/* 22 Oct 2026 (UI fix 6, card 6): "Routed through" on a solid var(--haul-soft) in var(--haul-text); the user's extra: "Avoided" is
-                          #B91C1C on its pink (5.53:1, was #DC2626 at 4.13:1), a fixed pair in every look */}
-                      {z.kind === HAUL_KIND
-                        ? (z.location_id
-                           /* 28 Oct 2026 (simulation v2): a road inside a site is never routed through */
-                           ? <span className="tg text-xs font-semibold px-2 py-0.5 rounded whitespace-nowrap" data-zone-inside={z.id}
-                               style={{ background: "var(--haul-soft)", color: "var(--haul-text)" }}
-                               title="A road inside a site: never routed through; the Simulation drives it between the gates, the areas and the wheel wash.">
-                               Inside a site{z.speed_kph ? ` @ ${Math.round(speed(z.speed_kph))} ${SPD()}` : ""}
-                             </span>
-                           : z.affects_routing
-                           ? <span className="tg text-xs font-semibold px-2 py-0.5 rounded whitespace-nowrap"
-                               style={{ background: "var(--haul-soft)", color: "var(--haul-text)" }}
-                               title="Routes attached to this road are sent through it.">
-                               Routed through{z.speed_kph ? ` @ ${Math.round(speed(z.speed_kph))} ${SPD()}` : ""}
-                             </span>
-                           : <span className="tg text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600" title="Drawn but not open to traffic">Not open</span>)
-                        : z.kind === LIMIT_KIND
-                        /* 9 Nov 2026 (2.1-1): a traffic limit never routes; its cell is the limit */
-                        ? <span className="tg text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700 whitespace-nowrap" data-zone-limit-chip={z.id}>{limitChip(z.limit) || "Limit"}</span>
-                        : z.affects_routing
-                        ? <span className="tg tg-ns text-xs font-semibold px-2 py-0.5 rounded" style={{ color: "var(--bad-text)" }}>Avoided</span>
-                        : <span className="tg text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600">Advisory</span>}
+                    <td className="px-3 py-2 text-slate-700" data-label="Routing" data-zone-routing={z.id}>
+                      {/* 3 Dec 2026 (L4 G8 T65, card 64c, Q-G8i; bends 22 Oct UI fix 6 card 6): routing in plain words in the text colour,
+                          no chip, no haul brown, no red; a zone that diverts routes says so as a sign-blue link that picks it and opens its diversions */}
+                      {(() => {
+                        const sp = z.speed_kph ? ` · ${Math.round(speed(z.speed_kph))} ${SPD()}` : "";
+                        const nDiv = z.kind !== HAUL_KIND && z.kind !== LIMIT_KIND && zoneDiv[z.id] ? (zoneDiv[z.id].routes || []).length : 0;
+                        if(z.kind === HAUL_KIND) return z.location_id
+                          ? <span data-zone-inside={z.id} title="A road inside a site: never routed through; the Simulation drives it between the gates, the areas and the wheel wash.">Inside a site{sp}</span>
+                          : z.affects_routing ? <span title="Routes attached to this road are sent through it.">Routes go through it{sp}</span>
+                          : <span title="Drawn but not open to traffic">Not open</span>;
+                        if(z.kind === LIMIT_KIND) return <span data-zone-limit-chip={z.id}>{limitChip(z.limit) || "Limit"}</span>;
+                        if(!z.affects_routing) return <span>Advisory</span>;
+                        return <span>Routes avoid it{nDiv > 0 && <> · <button type="button" className="link-btn text-[13px]"
+                          onClick={(e) => { e.stopPropagation(); setZoneSel(z.id); setDivZone(z.id); }} data-zone-div={z.id}>diverts {nDiv} route{nDiv === 1 ? "" : "s"}</button></>}</span>;
+                      })()}
                     </td>
                     <td className="px-3 py-2 text-slate-500" style={{ whiteSpace: "nowrap" }} data-label="From" data-zone-from={z.id}>{dayWords(z.starts_on) || "—"}</td>
                     <td className="px-3 py-2 text-slate-500" style={{ whiteSpace: "nowrap" }} data-label="To" data-zone-to={z.id}>{dayWords(z.ends_on) || "—"}</td>
-                    <td className="px-3 py-2 text-xs rd-status">
-                      {!z.active ? <span className="text-slate-400">Inactive</span>
-                        : force ? <span className="font-semibold" style={{ color: "var(--ok-text)" }}>In force</span>
-                        : <span className="text-slate-400">Out of window</span>}
+                    <td className="px-3 py-2 text-xs rd-status" data-zone-state={z.id}>
+                      {/* 3 Dec 2026 (L4 G8 T65, card 64c): the state as a shape and a word (it was colour alone) */}
+                      {(() => { const st = zoneState(z); return <RowStatus tone={st.tone} word={st.word} />; })()}
                     </td>
                     <td className="px-3 py-2 text-xs" data-label="Used by">
-                      {/* 22 Oct 2026 (UI fix 6, card 6): "no routes" reads var(--haul-text) */}
+                      {/* 3 Dec 2026 (L4 G8 T65, card 64c): "no routes" is a plain caption (it read var(--haul-text), 22 Oct UI fix 6) */}
                       {/* 28 Oct 2026 (task 0c): a dated routing zone says what it diverts, and what it cannot */}
                       {z.kind === LIMIT_KIND
                         /* 9 Nov 2026 (2.1-1): the routes that pass through it this month, from the traffic limits read */
                         ? (limitUse[z.id] && limitUse[z.id].length
                            ? <span className="text-slate-600" data-zone-limit-use={z.id} title={limitUse[z.id].join(", ")}>{limitUse[z.id].length} route{limitUse[z.id].length === 1 ? "" : "s"} this month</span>
                            : <span className="text-slate-500">—</span>)
-                        : z.kind !== HAUL_KIND && zoneDiv[z.id] && ((zoneDiv[z.id].routes || []).length
-                        || (zoneDiv[z.id].needs_route || []).length || (zoneDiv[z.id].no_way_round || []).length)
-                        ? <button type="button" className="row-open text-left" onClick={(e) => { e.stopPropagation(); setDivZone(z.id); }}
-                            data-zone-div={z.id}>   {/* named by its own words (axe label-content-name-mismatch, 28 Oct audit) */}
-                            {(zoneDiv[z.id].routes || []).length > 0 && <span className="text-slate-600 block">
-                              Diverts {zoneDiv[z.id].routes.length} route{zoneDiv[z.id].routes.length === 1 ? "" : "s"}</span>}
-                            {((zoneDiv[z.id].needs_route || []).length + (zoneDiv[z.id].no_way_round || []).length) > 0 &&
-                              <span className="block" style={{ color: "var(--bad-text)" }}>
-                                {(() => { const n = (zoneDiv[z.id].needs_route || []).length + (zoneDiv[z.id].no_way_round || []).length; return `${n} route${n === 1 ? "" : "s"}`; })()}: no way round</span>}
+                        : z.kind !== HAUL_KIND && zoneDiv[z.id] && ((zoneDiv[z.id].needs_route || []).length + (zoneDiv[z.id].no_way_round || []).length) > 0
+                        /* 3 Dec 2026 (L4 G8 T65, card 64c): "diverts N routes" is the Routing cell's link; what has no way round keeps
+                           its square and word here, and still opens the diversions */
+                        ? <button type="button" className="row-open text-left" onClick={(e) => { e.stopPropagation(); setZoneSel(z.id); setDivZone(z.id); }}
+                            data-zone-noway={z.id}>
+                            {(() => { const n = (zoneDiv[z.id].needs_route || []).length + (zoneDiv[z.id].no_way_round || []).length;
+                              return <RowStatus tone="bad" word={`${n} route${n === 1 ? "" : "s"}: no way round`} />; })()}
                           </button>
                         : z.kind !== HAUL_KIND ? <span className="text-slate-500">—</span>
                         : haulUse[z.id]
                         ? <span className="text-slate-600" style={{ whiteSpace: "nowrap" }}>{haulUse[z.id]} route{haulUse[z.id] === 1 ? "" : "s"}</span>
-                        : <span style={{ color: "var(--haul-text)" }}
+                        : <span className="text-slate-500"
                             title="Drawn, but on no route — so it changes nothing. Attach it by expanding a route on the Routes tab.">
                             no routes
                           </span>}
@@ -23839,7 +23971,7 @@ function slMonths(p){
 }
 // 31 Oct 2026 (task 4c PR 3): " · 1 picture" in a phase's row (its own pictures and those shown in every phase)
 const slPicWords = (n) => n ? ` · ${n} picture${n === 1 ? "" : "s"}` : "";
-function SiteLayoutCard({ locId, mapRef, mapReady, handleRef, pickRef, reinstallRef, frameRef, drawing, onDraw, onZones }){
+function SiteLayoutCard({ locId, mapRef, mapReady, handleRef, pickRef, reinstallRef, frameRef, drawing, onDraw, onZones, onHull }){
   const canLayout = !!(ACCESS.info && ACCESS.info.can_approve);
   const canWorks = isAdminLogin(ACCESS.info);     // 8 Nov 2026 (task 2.1-12, Q7): a works area is a zone: admins only
   const [styles, setStyles] = useState(SL_STYLES);
@@ -23848,6 +23980,7 @@ function SiteLayoutCard({ locId, mapRef, mapReady, handleRef, pickRef, reinstall
   const [askPub, setAskPub] = useState(false);   // 11 Nov 2026 (CLOCS card C-F6): ticking "Show on the public map" asks first     // 11 Nov 2026 (CLOCS card C-F8): "Loading…" until the first answer
   const [shown, setShown] = useState("");
   const [msg, setMsg] = useState("");
+  const [warn, setWarn] = useState("");          // 3 Dec 2026 (T65, card 64d): a warning, on a margin line with the diamond
   const [edit, setEdit] = useState(null);
   const [imp, setImp] = useState(null);
   const [choices, setChoices] = useState({});
@@ -23862,6 +23995,10 @@ function SiteLayoutCard({ locId, mapRef, mapReady, handleRef, pickRef, reinstall
   const [prt, setPrt] = useState(null);           // 31 Oct 2026 (4c PR 5): the Print panel {id, name, page, scale, style, pages}
   const [wa, setWa] = useState(null);             // 8 Nov 2026 (task 2.1-12): the Make a works area panel
   const fileRef = useRef(null);
+  // 3 Dec 2026 (T65, card 64b): the import box opens in view, under its button (it opened below the first screen)
+  const impRef = useRef(null);
+  const impId = imp && imp.import_id;
+  useEffect(() => { if(impId && impRef.current) try { impRef.current.scrollIntoView({ block: "start", behavior: "smooth" }); } catch(e){} }, [impId]);
 
   const load = async (keepShown) => {
     try {
@@ -23889,6 +24026,13 @@ function SiteLayoutCard({ locId, mapRef, mapReady, handleRef, pickRef, reinstall
       const h = handleRef.current;
       reinstallRef.current = () => { try { h.reinstall(); } catch(e){ console.warn("Wayscope:", e); } };
       const p = ((lay && lay.phases) || []).find(x => x.id === shown);
+      // 3 Dec 2026 (T65, card 64d): the shown phase's outline, so no haul road's name is drawn inside it
+      if(onHull){
+        const all = [], walk = (c) => { if(typeof c[0] === "number") all.push(c); else c.forEach(walk); };
+        const fc = (p && p.features) || [];
+        (Array.isArray(fc) ? fc : (fc.features || [])).forEach(f => { if(f && f.geometry) walk(f.geometry.coordinates); });
+        onHull(wsHull(all));
+      }
       h.ready.then(() => {
         if(gone) return;
         h.setData(p ? p.features : []); h.setVisible(!drawing);
@@ -23910,7 +24054,7 @@ function SiteLayoutCard({ locId, mapRef, mapReady, handleRef, pickRef, reinstall
   // the drawing tools closed: read the layout again (their saves), on the phase that was drawn
   const wasDrawing = useRef(null);
   useEffect(() => { if(wasDrawing.current && !drawing) load(wasDrawing.current); wasDrawing.current = drawing || null; }, [drawing]);
-  useEffect(() => () => { if(handleRef.current) handleRef.current.setData([]); pickRef.current = null; }, []);
+  useEffect(() => () => { if(handleRef.current) handleRef.current.setData([]); pickRef.current = null; if(onHull) onHull(null); }, []);
   useEffect(() => {
     pickRef.current = picking ? (lon, lat) => { setPts(p => ({ ...p, [picking]: { lon: +lon.toFixed(7), lat: +lat.toFixed(7) } })); setPicking(""); } : null;
     const m = mapRef.current;
@@ -23922,7 +24066,7 @@ function SiteLayoutCard({ locId, mapRef, mapReady, handleRef, pickRef, reinstall
 
   const readFile = async (file, grid) => {
     if(!file) return;
-    setBusy("read"); setMsg(""); setFit(null); setPts({}); setPicking("");
+    setBusy("read"); setMsg(""); setWarn(""); setFit(null); setPts({}); setPicking("");
     try {
       const q = new URLSearchParams({ location_id: locId, name: file.name, grid: grid || "auto" });
       const res = await fetch(`${API}/site-layouts/read?${q}`, { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: file });
@@ -23953,7 +24097,7 @@ function SiteLayoutCard({ locId, mapRef, mapReady, handleRef, pickRef, reinstall
   const canPlace = imp && imp.import_id && (!siteGrid || (fit && !fit.error && (!(fit.over || fit.scale_flag) || anyway))) && busy === "";
   const place = async () => {
     if(!canPlace) return;
-    setBusy("place"); setMsg("");
+    setBusy("place"); setMsg(""); setWarn("");
     const target = phases.find(p => p.id === where);
     const body = { import_id: imp.import_id, choices, keep_colours: keep, place_anyway: anyway, where,
       points: Object.entries(pts).map(([name, v]) => ({ name, lon: v.lon, lat: v.lat })),
@@ -23965,7 +24109,7 @@ function SiteLayoutCard({ locId, mapRef, mapReady, handleRef, pickRef, reinstall
       setImp(null); setFit(null); setPts({});
       setMsg(`Placed ${j.placed} thing${j.placed === 1 ? "" : "s"} on “${j.phase.name}”.`);   // 2 Dec 2026 (L4 finding 4): a whole sentence
       await load(j.phase.id);
-    } catch(e){ setMsg(errSay("Not placed.", e)); }
+    } catch(e){ console.warn("Wayscope:", e); setMsg(""); setWarn("The drawing was not placed. Try again, or bring in the file again."); }   // 3 Dec 2026 (T65, card 64d): one sentence, the diamond
     finally { setBusy(""); }
   };
 
@@ -24273,7 +24417,7 @@ function SiteLayoutCard({ locId, mapRef, mapReady, handleRef, pickRef, reinstall
         </div>
       )}
       {imp && imp.import_id && (
-        <div className="mt-2 rounded-lg border border-slate-200 bg-slate-50/60 p-2.5 space-y-2" data-site-layout-import="1">
+        <div className="mt-2 rounded-lg border border-slate-200 bg-slate-50/60 p-2.5 space-y-2" data-site-layout-import="1" ref={impRef}>
           <p className="text-[13px] text-slate-700"><strong>{imp.report.file}</strong>: {imp.report.things} things on {imp.report.layers} layers{imp.report.units ? `, in ${imp.report.units}` : ""}.</p>
           {leftOut.length > 0 && <p className="text-[13px] text-slate-500">Left out: {leftOut.map(([k, n]) => `${k} (${n})`).join(", ")}.</p>}
           {(imp.gate_check || []).map((g, i) => <p key={i} className="text-[13px] text-slate-500" data-gate-check="1">{g.thing} is {g.m.toFixed(2)} m from {g.gate}.</p>)}
@@ -24341,6 +24485,7 @@ function SiteLayoutCard({ locId, mapRef, mapReady, handleRef, pickRef, reinstall
         </div>
       )}
       {msg && <p className="text-[13px] text-slate-500 mt-1.5" role="status">{msg}</p>}
+      {warn && <div className="note-line warn-line text-[13px] mt-1.5" role="status" data-layout-warn="1"><span>{warn}</span></div>}
     </div>
   );
 }
