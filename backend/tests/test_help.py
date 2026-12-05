@@ -344,7 +344,7 @@ ok("⭐ the demo bar and its Guide button, the New here? box, the dots, Don't sh
 # the Dashboard after the UI pass
 ok("the Dashboard: the six cards by name, More filters, the four charts, the folded sections, Big screen",
    # REVERSED 9 Nov 2026 (v2.1 2.1-11b, question E): the second card is Lorry movements a day
-   all(s in src for s in ("Material in view", "Lorry movements a day", "Vehicles needed", "Planned this week",
+   all(s in src for s in ("Material in view", "Lorry movements a day", "Lorries needed", "Planned this week",
                            "Delivered against plan", "Transport carbon", "More filters ▾", "Cost over time",
                            "This week and today, with the Look-ahead's map", "Route planning detail",
                            # 14 Oct 2026 (narrowed): "All four" became "All sections" (a fifth section, More charts)
@@ -846,7 +846,7 @@ ok("the guide explains the gate chart: the track, the bar, the marker, capacity 
 # 25 Nov 2026 (the Dashboard rethink, B): the page's order, the three key charts with this month marked, the carbon target's four figures
 ok("⭐ the guide's Dashboard: the order from the top, the three key charts on one line with this month marked, Vehicles out of More charts",
    "From the top: the six figures, three key charts on one line, Gate arrivals, the carbon target, Cost over time and Top routes" in text
-   and "<strong>Material demand</strong>, <strong>Delivered against plan</strong> and <strong>Vehicles needed</strong>, over the same months, with this month marked on each by a dashed line" in src
+   and "<strong>Material demand</strong>, <strong>Delivered against plan</strong> and <strong>Lorries needed</strong>, over the same months, with this month marked on each by a dashed line" in src
    and "<li><strong>More charts</strong> — trips, carbon over time and the material split.</li>" in src and "Four charts follow" not in text)
 ok("⭐ the guide's carbon target: four figures (Target, As forecast, With the agreed decisions, Transport carbon, in view), each verdict a status, all-in in the i",
    all(f"<strong>{w}</strong>" in src for w in ("Target", "As forecast", "With the agreed decisions", "Transport carbon, in view"))

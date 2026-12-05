@@ -299,7 +299,8 @@ const SENT = "Peak-hour times are running. Route all can start when they finish.
   ok("⭐ 7. Route again: its row's line on the strip and on the route's own row; stopped if a lorry type failed",
      again.includes('job = await workStart("route_again", { subject: routeId, profiles: profs, via_holding: !!viaHolding, carry: carry ? carry.id : null });')
      && again.includes("const say = (line) => { setRouteMsg(line); setBakeLine(line); };") && again.includes('workEnd(job, failed.length ? "stopped" : "done");')
-     && again.includes("`${routeId} re-routed for ${profs.length} vehicle(s).`") && /data-route-busy=\{r\.id\}[^>]*>\{bakeLine\}<\/span>/.test(code)
+     // NARROWED 3 Dec 2026 (L4 T21 · 4): a count says its own word (nVeh), never "vehicle(s)"
+     && again.includes("`${routeId} re-routed for ${nVeh(profs.length)}.`") && /data-route-busy=\{r\.id\}[^>]*>\{bakeLine\}<\/span>/.test(code)
      && code.includes('if(job) q.set("job", job.id);'));
   ok("7. ...a new or edited route and a moved site bake with no row (they are not in the list)",
      code.includes("await bakeOneRoute(a.id, a.profiles);") && (code.match(/workStart\("route_again"/g) || []).length === 1);

@@ -126,7 +126,7 @@ const pours = between(code, "function PoursPage(", "\nfunction ");
 ok("⭐ 4: Pours are cards at 768–1024 (1024 too): the pour leads, m³ / Mixers / Gap labelled, the status top right, ⋯ at the foot",
    pours.includes('<table className="tbl tab-cards" data-pours-table="1" style={{ "--tc-n": 3 }}>')
    && pours.includes('<td className="rd-primary" style={{ whiteSpace: "normal" }}>') && ["m³", "Mixers", "Gap"].every(l => pours.includes(`data-label="${l}"`))
-   && pours.includes('<td className="rd-actions"><RowMenu name={p.place || p.id}>'));
+   && pours.includes('<td className="rd-actions tc-wide"><RowMenu name={p.place || p.id}>'));
 const clp = between(code, "function ClpPage(", "\nfunction ");
 ok("⭐ 4: CLP documents are cards: the CLP leads, its status top right, Last issue and Tasks labelled, the next step and ⋯ across the foot",
    clp.includes('<table className="tbl tab-cards" data-clp-table="1" style={{ "--tc-n": 2 }}>') && clp.includes('<td className="rd-primary" style={{ whiteSpace: "normal", minWidth: 220 }}>')
