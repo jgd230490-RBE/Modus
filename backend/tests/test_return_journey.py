@@ -366,7 +366,8 @@ ok("⭐ 6. the route's planning figures carry the Return journey choice: three w
    'data-route-return="1"' in fe and 'const RETURN_WORDS = { empty: "Comes back empty", part: "May take other work", oneway: "One way only" }' in fe
    and '<InfoTip id="routes.return" />' in fe and 'body.return_mode = v.return_mode || null' in fe and "Guess: ${RETURN_WORDS[route.return_default]" in fe)
 ok("6. the route row's chip: muted while guessed, navy once chosen", 'data-route-return-typed={typed ? "1" : "0"}' in fe
-   and "Part return · ${r.return_part_pct ?? 43} %" in fe)
+   # NARROWED 3 Dec 2026 (L4 T21 · 1): a no-break space keeps "43" with its "%" on a tablet card
+   and "Part return · ${r.return_part_pct ?? 43}\\u00a0%" in fe and "${r.return_part_pct ?? 43} %" not in fe)
 ok("6. Config → Planning: Return journeys, three choices and the share, one hint line, an i box",
    'data-cfg="return-journeys"' in fe and '<InfoTip id="cfg.return" />' in fe and "May take other work charges" in fe
    and "For routes with no choice of their own (Data → Routes)." in fe)

@@ -963,9 +963,10 @@ ok("9c collisions: both counts with grey bars, the rule's plain word only: no ma
    and _c1["collisions"]["cells"][1]["mark"] == "plain" and _c1["collisions"]["cells"][1]["words"] == "more"
    and not any("%" in cl["words"] or cl["mark"] in ("ok", "warn") for k in ("collisions", "goods")
                for cl in _c1[k]["cells"]), str(_c1["collisions"]))
+# NARROWED 3 Dec 2026 (L4 T21 · 4): a row's figures at the row's own precision, so the length reads "40.0" (it was "40")
 ok("9c page rows: shown and length are figures only, never marked or worded",
    all(not cl["mark"] and not cl["words"] for k in ("shown", "km") for cl in _c1[k]["cells"])
-   and _c1["km"]["cells"][0]["text"] == "40" and _c1["shown"]["label"] == RR.SUM_SHOWN_ROW)
+   and _c1["km"]["cells"][0]["text"] == "40.0" and _c1["shown"]["label"] == RR.SUM_SHOWN_ROW)
 ok("9c a measure no column has: said once across the row (as card 5 draws 'Not compared …', 'None')",
    _c1["busy"]["span"] == "Not compared: no peak-hour times held for Alt 1." and _c1["limits"]["span"] == "None")
 _SK = RR.schedule(KEEP)
@@ -978,7 +979,9 @@ ok("9c ruled out: no rows from the rule, so each ruled-out column keeps its figu
    and "limits" not in _ck and _ck["busy"]["span"] == RR.SUM_NO_BUSY, str(list(_ck)))
 _src_rows = inspect.getsource(route_best.option_rows)
 ok("9c labels: where the rule wrote no rows the page uses the rule's own labels (each found in option_rows)",
+   # NARROWED 3 Dec 2026 (L4 T21 · 2): the cycle route's distance label comes from route_best.beside_label (its unit)
    all(f'"{v}"' in _src_rows or v == f"Carbon, kg {route_best.CO2E} a trip" or v.startswith("Setting off at ")
+       or (v == route_best.beside_label("km") and "beside_label(du)" in _src_rows)
        for v in RR.SUM_LABELS.values()) and 'f"Setting off at {h}"' in _src_rows
    and 'f"Carbon, kg {CO2E} a trip"' in _src_rows and _ck["collisions"]["label"] == "Collisions on the road, 2021–2025"
    and _ck["goods"]["label"] == route_best.HGV_WORDS, str(RR.SUM_LABELS))
@@ -1083,7 +1086,8 @@ route_best.evaluate = _real_eval
 _c_r = {r["key"]: r for r in RR.schedule(_B_r)["rows"]}
 ok("9c gather: best() hands each option left in the rule's rows as they are, and the schedule prints them",
    _B_r["cols"][1]["rows"] == _rows_r and _B_r["cols"][0].get("rows") is None
-   and _c_r["left_turns"]["cells"][1]["words"] == "29 % fewer" and _c_r["busy_08:00"]["cells"][0]["text"] == "131"
+   # NARROWED 3 Dec 2026 (L4 T21 · 4): one precision a row ("131.0" beside "128.0"; it read "131")
+   and _c_r["left_turns"]["cells"][1]["words"] == "29 % fewer" and _c_r["busy_08:00"]["cells"][0]["text"] == "131.0"
    and _c_r["collisions"]["label"] == "Collisions on the road, 2021–2025", str(_B_r["cols"][1].get("rows"))[:300])
 ok("9c gather on the scratch DB: a ruled-out option carries no rows",
    all(c.get("rows") is None for c in _b9.get("cols", []) if c["ruled_out"]))
@@ -1102,6 +1106,34 @@ ok("9c XLSX: the Summary sheet keeps its rows and gains the differences in the r
    and _Sx[0][-1] is None and _Sx[1][-1].startswith("Collisions on the road, 2021–2025: more; Left-hand turns: 29 % fewer")
    and "involving an HGV" not in _Sx[1][-1] and "Peak hours" not in _Sx[1][-1]
    and RR.summary_rows(dict(R, best=KEEP))[1][-1] is None and _S[3][-1] == "Against the route in use", str(_Sx[1][-1]))
+
+# T21 (3 Dec 2026, L4 group G3, card #g3-routes-2; John: "Yes, as recommended"): the Route analysis file gives the distance
+# beside a cycle route in the organisation's unit, on the summary page's schedule and on the Summary sheet; and (card 4) a
+# schedule row's figures at one precision
+_SKmi = {r["key"]: r for r in RR.schedule(KEEP, "mi")["rows"]}
+_SKkm = {r["key"]: r for r in RR.schedule(KEEP)["rows"]}
+_km_of = lambda col: (col.get("counts") or {}).get("cycle_beside_km")
+ok("⭐ T21 2. the schedule at miles: the row reads 'mi beside a cycle route' and every column's figure in miles "
+   "(a ruled-out option's from its counts)",
+   _SKmi["cycle_beside_km"]["label"] == "mi beside a cycle route"
+   and [cl["text"] for cl in _SKmi["cycle_beside_km"]["cells"]]
+   == [f"{_km_of(c) / 1.609344:,.2f}" for c in KEEP["cols"]], str(_SKmi["cycle_beside_km"]))
+ok("T21 2. ...and at km as before (the default), the label the rule's own",
+   _SKkm["cycle_beside_km"]["label"] == "km beside a cycle route"
+   and [cl["text"] for cl in _SKkm["cycle_beside_km"]["cells"]] == [f"{_km_of(c):,.2f}" for c in KEEP["cols"]])
+ok("⭐ T21 2. the PDF's schedule reads the file's own unit (doc.D['unit'])",
+   'schedule(B, doc.D.get("unit", "km"))' in inspect.getsource(RR._sum_schedule))
+_Hmi, _Rmi = RR.summary_sheet_head("mi"), RR.summary_rows(dict(R, best=SUGG), "mi")
+_i_b = _Hmi.index("mi beside a cycle route")
+ok("⭐ T21 2. the Summary sheet at miles: 'mi beside a cycle route' and 'mi beside, %', the figure in miles to 2 decimals; "
+   "the headings otherwise as SUMMARY_SHEET_HEAD",
+   _Hmi[_i_b + 1] == "mi beside, %" and "km beside a cycle route" not in _Hmi and len(_Hmi) == len(RR.SUMMARY_SHEET_HEAD)
+   and RR.summary_sheet_head() == RR.SUMMARY_SHEET_HEAD
+   and [r[_i_b] for r in _Rmi] == [round(_km_of(c) / 1.609344, 2) for c in SUGG["cols"]]
+   and [r[_i_b] for r in RR.summary_rows(dict(R, best=SUGG))] == [_km_of(c) for c in SUGG["cols"]], str([r[_i_b] for r in _Rmi]))
+ok("⭐ T21 4. a count the schedule prints keeps its row's precision ('40.0', '1.20'; never a whole '40' beside '39.5')",
+   RR._sum_text(40.0, "km") == "40.0" and RR._sum_text(1.2, "cycle_beside_km") == "1.20" and RR._sum_text(1234, "collisions") == "1,234"
+   and RR._sum_text(None, "km") == "")
 
 remove_scratch_db(db, TMP)
 print(f"\n{PASS} passed, {len(FAIL)} failed")

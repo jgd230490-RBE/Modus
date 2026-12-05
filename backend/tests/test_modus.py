@@ -741,7 +741,8 @@ ok("frontend: the clash rail shows the code's name (the provider's for a restric
    and "<RowStatus word={flagWord(f)} tone={laTone(f.code)} />&nbsp;{teamText(f.text)}" not in fe_src
    # NARROWED 25 Nov 2026 (the Look-ahead rethink, B1): "<team word> share", through TEAM()
    and 'const t = teamText(f.text || "")' in fe_src and 'get IPT_SHARE(){ return TEAM() + " share"; }' in fe_src and 'IPT_SHARE: "Share"' not in fe_src
-   and 'const flagWord = (f, table) => (f && f.code === "RESTRICTION" && f.label) ? capsWord(f.label) : ((table || RAIL_LABEL)[f.code] || f.code);' in fe_src
+   # NARROWED 3 Dec 2026 (L4 Q-F19): a pour's band flag names its place ("At the plant" / "At the gate") through pourFlagWord
+   and 'const flagWord = (f, table) => (f && f.code === "RESTRICTION" && f.label) ? capsWord(f.label) : ((typeof pourFlagWord === "function" && pourFlagWord(f)) || (table || RAIL_LABEL)[f.code] || f.code);' in fe_src
    and "{f.code}</span> {f.text}" not in fe_src and 'TARK_TEE: "TARK TEE"' not in fe_src)
 ok("frontend: the map entry is not called public — the map is behind the gate",
    '{ id: "map", label: "Route map"' in fe_src and "Back to public map" not in fe_src and 'label: "Public route map"' not in fe_src)

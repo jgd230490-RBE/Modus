@@ -131,7 +131,8 @@ const col = (host, text) => [...host.querySelectorAll("table[data-bo-table] thea
        [cCycle, cTrips, cCo2].map(c => tipAlt.children[c].innerHTML.slice(0, 120)).join(" | "));
     ok("⭐ MARKS: the peak-hour cells take the rule's own marks: a dot at 08:00 (ok), a diamond at 17:00 (warn), the figure in ink",
        TRY(() => mk(tipAlt, c8).getAttribute("data-fig-mark") === "ok" && mk(tipAlt, c17).getAttribute("data-fig-mark") === "warn"
-         && mk(tipAlt, c8).classList.contains("bo-fm-hr") && mk(tipAlt, c8).textContent.includes("2.17 h")));
+         // NARROWED 3 Dec 2026 (L4 T21 · 4): the hour's no-break space (\u00a0) read as a space
+         && mk(tipAlt, c8).classList.contains("bo-fm-hr") && mk(tipAlt, c8).textContent.replace(/\u00a0/g, " ").includes("2.17 h")));
     ok("⭐ SHAPE FIRST: the shape comes before the figure; it is hidden from a reader and a hidden word names it ('Better: ' / 'Worse: ')",
        TRY(() => { const s = mk(tipAlt, c8); return s.firstElementChild.tagName === "I" && s.firstElementChild.getAttribute("aria-hidden") === "true"
          && s.children[1].classList.contains("sr-only") && s.children[1].textContent === "Better: " && mk(tipAlt, c17).children[1].textContent === "Worse: "; }));
@@ -153,8 +154,9 @@ const col = (host, text) => [...host.querySelectorAll("table[data-bo-table] thea
        TRY(() => { const g = read("frontend", "help", "index.html"); const p = g.split('id="ug-route-figures"')[1].split("</p>")[0];
          return !m.host.querySelector("[data-hour-note]") && /a dot before/.test(p) && /a diamond worse/.test(p)
            && !/green and bold/.test(g) && /collisions are never marked/.test(p); }));
-    ok("the table's other figures and the dagger / § signs still print (Cycle 2.3 h, trips 3, carbon 57)",
-       tipAlt.children[cCycle].textContent.replace("Worse: ", "").includes("2.3 h") && tipAlt.children[cTrips].textContent.replace("Worse: ", "").startsWith("3")
+    // NARROWED 3 Dec 2026 (L4 T21 · 4): an hour figure at two decimals with a no-break space before its unit (\u00a0, read as a space here)
+    ok("the table's other figures and the dagger / § signs still print (Cycle 2.30 h, trips 3, carbon 57)",
+       tipAlt.children[cCycle].textContent.replace("Worse: ", "").replace(/\u00a0/g, " ").includes("2.30 h") && tipAlt.children[cTrips].textContent.replace("Worse: ", "").startsWith("3")
        && tipAlt.children[cCo2].textContent.replace("Worse: ", "") === "57", [cCycle, cTrips, cCo2].map(c => tipAlt.children[c].textContent).join("|"));
     await m.done();
 
@@ -167,7 +169,7 @@ const col = (host, text) => [...host.querySelectorAll("table[data-bo-table] thea
          && t2.children[col(m2.host, "Cycle")].querySelector(".bo-fm").getAttribute("data-fig-mark") === "warn"
          && !t2.children[col(m2.host, "Trips/day")].querySelector(".bo-fm")));
     ok("⭐ no peak-hour rows held (the rule's 'off' row): the peak-hour cells are plain figures, no green",
-       TRY(() => !t2.children[col(m2.host, "08:00")].querySelector(".bo-fm") && t2.children[col(m2.host, "08:00")].textContent === "2.17 h"));
+       TRY(() => !t2.children[col(m2.host, "08:00")].querySelector(".bo-fm") && t2.children[col(m2.host, "08:00")].textContent.replace(/\u00a0/g, " ") === "2.17 h"));   // NARROWED 3 Dec 2026 (L4 T21 · 4): \u00a0
     await m2.done();
 
     // the card answers for another lorry: the Tipper's rows are plain and the Flatbed's Alt 1 carries the marks

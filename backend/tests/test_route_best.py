@@ -1414,6 +1414,49 @@ with open(os.path.join(ROOT, "backend", "tests", "fixtures", "route_rows_1125.js
               f_, sort_keys=True, ensure_ascii=False, indent=1)
     f_.write("\n")
 
+# =========================================================================== #
+#  T21. (3 Dec 2026, L4 group G3, cards #g3-routes-2 and #g3-routes-4; John: "Yes, as recommended") the distance beside #
+#  a cycle route in the organisation's unit; a schedule row's two figures at one precision                             #
+# =========================================================================== #
+ok("⭐ T21 2. the rule knows the organisation's unit: a context with unit 'mi' reads miles, one with none reads km",
+   RB.unit_of(types.SimpleNamespace(unit="mi")) == "mi" and RB.unit_of(Fake) == "km"
+   and abs(RB.in_unit(1.609344, "mi") - 1.0) < 1e-9 and RB.in_unit(2.5, "km") == 2.5 and RB.in_unit(None, "mi") is None)
+Fake.unit = "mi"
+L003mi = demo(M(23, 0, 9, 7, 4.7, 6, 14.79, 20.3, 81.4 / 60, 6, 9.6),
+              [(1, M(28, 0, 9, 9, 3.92, 9, 13.31, 23.3, 84.3 / 60, 6, 8.0)),
+               (2, M(26, 0, 7, 7, 3.38, 9, 12.84, 21.4, 82.4 / 60, 6, 7.5))], community_all=True)
+del Fake.unit
+_o3mi = next(o for o in L003mi["options"] if o["alt"] == 2)
+_o3km = next(o for o in L003["options"] if o["alt"] == 2)
+_r3mi = {r["key"]: r for r in _o3mi["rows"]}
+_r3km = {r["key"]: r for r in _o3km["rows"]}
+ok("⭐ T21 2. the card's row: 'mi beside a cycle route' in miles on an organisation that counts in miles (1.32 km less "
+   "is 0.82 mi less; 4.7 and 3.38 km are 2.92 and 2.10 mi)",
+   _r3mi["cycle_beside_km"]["label"] == "mi beside a cycle route" and _r3mi["cycle_beside_km"]["unit"] == "mi"
+   and _r3mi["cycle_beside_km"]["in_use_text"] == "2.92" and _r3mi["cycle_beside_km"]["option_text"] == "2.10"
+   and "km" not in _r3mi["cycle_beside_km"]["words"], str(_r3mi["cycle_beside_km"]))
+ok("T21 2. ...and in km, as before, where the organisation counts in km (the rule's own steps stay in km)",
+   _r3km["cycle_beside_km"]["label"] == "km beside a cycle route" and _r3km["cycle_beside_km"]["in_use_text"] == "4.70"
+   and _r3km["cycle_beside_km"]["option_text"] == "3.38" and _o3mi["parts"] == _o3km["parts"] and _o3mi["heads"] == _o3km["heads"],
+   str(_r3km["cycle_beside_km"]))
+ok("⭐ T21 2. the rule's sentences and its trade line say miles: 'runs 2.10 mi beside one against 2.92 mi', "
+   "'0.82 mi less beside a cycle route' (no 'km beside')",
+   any("runs 2.10 mi beside one against 2.92 mi" in t for t in _o3mi["sentences"])
+   and "0.82 mi less beside a cycle route" in L003mi["trade"] and "km beside" not in L003mi["trade"]
+   and not any("km beside" in t for t in _o3mi["sentences"]), str(L003mi["trade"]) + " | " + " ".join(_o3mi["sentences"]))
+ok("T21 2. ...the km wording is untouched where the organisation counts in km (the pinned 10c line holds)",
+   "1.32 km less beside a cycle route" in L003["trade"] and any("km beside one against" in t for t in _o3km["sentences"]))
+ok("⭐ T21 2. the shorter-but-slower sentence (N5) gives its distance in the organisation's unit too",
+   not any(" km less, " in t for t in _o3mi["sentences"]) and not [t for o in L003mi["options"] for t in o["sentences"]
+                                                                   if RB.N5_WORDS in t and " mi less, " not in t],
+   " ".join(t for o in L003mi["options"] for t in o["sentences"] if RB.N5_WORDS in t))
+ok("⭐ T21 4. a schedule row's two figures at one precision: the round trip '81.4' beside '84.3', carbon '9.6' beside "
+   "'14.8', never a whole figure without its '.0' beside a decimal one",
+   RB._fixed(82, 1) == "82.0" and RB._fixed(83.66, 1) == "83.7" and RB._fixed(4, 0) == "4" and RB._fixed(None, 1) == "–"
+   and all("." in r["in_use_text"] and "." in r["option_text"] for o in L001["options"] for r in o["rows"]
+           if r["none"] is None and r["key"] in ("round_trip", "carbon")),
+   str([(r["key"], r["in_use_text"], r["option_text"]) for o in L001["options"] for r in o["rows"] if r["key"] in ("round_trip", "carbon")]))
+
 print()
 for f_ in FAIL:
     print("  FAIL:", f_)
