@@ -6191,7 +6191,7 @@ def _clp_area_month(month):
 @app.get("/api/clp/document.docx")
 def clp_document_docx(locations: Optional[str] = None, impact: Optional[str] = None):
     """30 Oct 2026 (task 4a, PR 1) — the outline Construction Logistics Plan as a Word file for one location or a set
-    (`locations` = ids, comma-separated): every figure Wayscope holds filled in, a yellow "To complete" wherever only a
+    (`locations` = ids, comma-separated): every figure Wayscope holds filled in, a "To complete" line wherever only a
     person can write, a dated snapshot. Planner or admin. `impact` = higher (default) or medium picks §5's checklist.
     422 for no location, an unknown one or an unknown impact. Kept until the next write, like the CLP pack.
     PR 2: the charts, the three plans per site (the basemap) and §2.3 / §2.4 from the stored layers; built ALONE

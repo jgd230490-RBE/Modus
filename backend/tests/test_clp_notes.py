@@ -577,7 +577,28 @@ L1 = th(Y1, NORA)["lines"]
 ok("⭐ approving kept the issue's 'Still to complete' list, with each line's section",
    L1 and L1["at"] and len(L1["items"]) >= 5 and all(i["section"] and i["words"] for i in L1["items"]),
    str(L1)[:300])
-_cop = next((i for i in L1["items"] if i["section"].startswith("7")), L1["items"][0])
+# 2 Dec 2026 (task T15, the mix look): a gap is no longer yellow; the kept list must still hold every gap the issued file
+# shows in the "To complete" style, paragraphs and the cover's cells alike, and nothing else
+_IW = __import__("docx").Document(io.BytesIO(clp_records.issue_file(Y1, 1, PAT)[1]))
+_gaps = [p.text for p in _IW.paragraphs if p.style.name == clp_doc.TODO_STYLE] + [
+    p.text for t in _IW.tables for row in t.rows for c in row.cells for p in c.paragraphs if p.style.name == clp_doc.TODO_STYLE]
+ok("⭐ the kept list finds every gap in the issued file (one line each, in the new amber style)",
+   len(_gaps) >= 5 and len(_gaps) == len(L1["items"]) and all(g.startswith("To complete: ") for g in _gaps)
+   and all(any(i["line"].endswith(": " + g[len("To complete: "):]) for i in L1["items"]) for g in _gaps)
+   and "w:shd" not in _IW.styles[clp_doc.TODO_STYLE].element.xml, f"{len(_gaps)} gaps, {len(L1['items'])} kept")
+# the style's id stays "Tocomplete": a stored issue's gaps are counted from the raw XML by that id (group 1's count),
+# so only how the style looks changed, never its name or where it is used
+import re as _re, zipfile as _zf
+with _zf.ZipFile(io.BytesIO(clp_records.issue_file(Y1, 1, PAT)[1])) as _z:
+    _docx_xml, _sty_xml = _z.read("word/document.xml").decode("utf-8"), _z.read("word/styles.xml").decode("utf-8")
+_gap_ps = [p for p in _re.findall(r"<w:p[ >].*?</w:p>", _docx_xml, _re.S)
+           if "To complete: " in "".join(_re.findall(r"<w:t[^>]*>([^<]*)</w:t>", p))]
+ok("⭐ every gap paragraph in the issued file carries w:pStyle w:val=\"Tocomplete\" (the style keeps its id; only its look changed)",
+   _re.search(r'<w:style [^>]*w:styleId="Tocomplete"', _sty_xml) is not None
+   and len(_gap_ps) == len(_gaps) and all('<w:pStyle w:val="Tocomplete"/>' in p for p in _gap_ps)
+   and _docx_xml.count('<w:pStyle w:val="Tocomplete"/>') == len(_gaps),
+   f"{len(_gap_ps)} gap paragraphs, {_docx_xml.count('<w:pStyle w:val=\"Tocomplete\"/>')} styled, {len(_gaps)} gaps")
+_cop =next((i for i in L1["items"] if i["section"].startswith("7")), L1["items"][0])
 r = clp_notes.add_task(Y1, {"words": "Type the CLP cap", "for": "team", "from_line": _cop["line"]}, NORA, factors)
 T_LINE = r["id"]
 _tl = {t["id"]: t for t in r["thread"]["tasks"]}[T_LINE]

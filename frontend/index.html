@@ -7119,7 +7119,7 @@ const clpDay = (iso) => iso ? longDate(String(iso).slice(0, 10)) : "";
 function clpGroupOf(type){ const g = CLP_GROUPS.find(([, ts]) => ts.includes(type)); return g ? g[0] : "Quarries, plants and others"; }
 // 31 Oct 2026 (task 4a, PR 3b): notes and tasks on each CLP — the approved mockup notes\clp-notes-mockup-1031\ (Q1–Q12 as
 // recommended). Anyone who can see the CLP writes a note, adds a task and ticks one; its writer, a planner or an admin deletes a
-// note (never edits it) or changes a task. The chain's steps are grey lines in the thread. A task can start from a yellow "To
+// note (never edits it) or changes a task. The chain's steps are grey lines in the thread. A task can start from a "To
 // complete" line of the LAST draft or issue built (none is built for the list). The server decides who may do what; this panel
 // shows what the reply allows. Nothing here prints in the Word file.
 const clpShort = (ymd) => { if(!ymd) return ""; const d = new Date(String(ymd).slice(0, 10) + "T00:00:00"); return isNaN(d) ? "" : `${d.getDate()} ${MONTHS[d.getMonth()]}`; };
@@ -7239,7 +7239,7 @@ function ClpNotes({ clp, teamWord, headRef, onClose, onChanged }){
           </div>
           {!tf.id && !V.group && (
             <fieldset className="mt-3" data-clp-lines="1"><legend className="text-[13px] text-slate-500 mb-1">From a “To complete” line (optional)</legend>
-              {!lines.length ? <p className="text-[13px] text-slate-500">No draft built yet. Download the draft once, then its yellow lines are listed here.</p> : (<>
+              {!lines.length ? <p className="text-[13px] text-slate-500">No draft built yet. Download the draft once, then its "To complete" lines are listed here.</p> : (<>
                 {(allLines ? lines : lines.slice(0, 4)).map(l => (
                   <label key={l.line} className="clp-line"><input type="radio" name="clp-line" checked={tf.from_line === l.line}
                     onChange={() => setTf(f => ({ ...f, from_line: l.line, words: l.words }))} /> <b>{l.section}</b> <span>{l.words}</span></label>))}
@@ -7399,7 +7399,7 @@ function ClpPage({ access }){
     const g = pv && pv.gaps;
     if(g && g.count > 0 && !window.confirm(`Issue with ${g.count} part${g.count === 1 ? "" : "s"} to complete?
 
-They print as yellow lines in Issue ${c.next_issue}. Counted in the file built ${clpDay(g.at)}.`)) return;
+They print as "To complete" lines in Issue ${c.next_issue}. Counted in the file built ${clpDay(g.at)}.`)) return;
     setBuilding(c.id);
     fetch(`${API}/clp/documents/${encodeURIComponent(c.id)}/approve`, { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ note: form.note || null, send_to: (form.sendTo || []).length ? form.sendTo : null }) }).then(okJSON)
@@ -7411,7 +7411,7 @@ They print as yellow lines in Issue ${c.next_issue}. Counted in the file built $
     const c = panel.clp;
     if(pv && pv.gaps > 0 && !window.confirm(`Send Issue ${pv.issue_no} with ${pv.gaps} part${pv.gaps === 1 ? "" : "s"} to complete?
 
-They print as yellow lines in the file the client downloads.`)) return;
+They print as "To complete" lines in the file the client downloads.`)) return;
     fetch(`${API}/clp/documents/${encodeURIComponent(c.id)}/review-send`, { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ groups: form.sendTo || [], issue_no: pv.issue_no }) }).then(okJSON)
       .then(d => { say(true, `Issue ${pv.issue_no}:` + sentWords(d)); setTick(t => t + 1); close(); })
@@ -7471,7 +7471,7 @@ They print as yellow lines in the file the client downloads.`)) return;
         <div className="flex flex-wrap items-center gap-2 mt-3">
           <button type="button" className="btn-pri" onClick={save} data-clp-save="1">Save</button>
           <button type="button" className="btn-sec" onClick={close}>Cancel</button>
-          <span className="text-[13px] text-slate-500">Anything left blank stays a yellow "To complete" line.</span>
+          <span className="text-[13px] text-slate-500">Anything left blank stays a "To complete" line.</span>
         </div>
       </div>
     );
@@ -7503,7 +7503,7 @@ They print as yellow lines in the file the client downloads.`)) return;
       {!pv ? <p className="text-sm text-slate-500">Working out what changed…</p> : pv.problem ? <p className="text-sm" style={{ color: "var(--bad-text)" }}>{pv.problem}</p> : (
         <div className="text-sm">
           {pv.gaps === null && <p className="mb-2" data-clp-gaps="none"><RowStatus word="Parts to complete: not counted yet" tone="none" /><br /><span className="text-slate-500">Download draft counts them.</span></p>}
-          {pv.gaps && pv.gaps.count > 0 && <p className="mb-2" data-clp-gaps={pv.gaps.count}><RowStatus word={`${pv.gaps.count} part${pv.gaps.count === 1 ? "" : "s"} to complete`} tone="warn" /><br />They print as yellow lines. Counted in the file built {clpDay(pv.gaps.at)}.</p>}
+          {pv.gaps && pv.gaps.count > 0 && <p className="mb-2" data-clp-gaps={pv.gaps.count}><RowStatus word={`${pv.gaps.count} part${pv.gaps.count === 1 ? "" : "s"} to complete`} tone="warn" /><br />They print as "To complete" lines. Counted in the file built {clpDay(pv.gaps.at)}.</p>}
           {pv.sent && <p className="mb-2">From {pv.sent_by}, {clpDay(pv.sent_at)}{pv.sent_note ? <>: “{pv.sent_note}”</> : "."}</p>}
           {pv.tasks && pv.tasks.open > 0 && <p className="mb-2" data-clp-approve-tasks="1">
             <b>{pv.tasks.open} task{pv.tasks.open === 1 ? "" : "s"} still open</b>{pv.tasks.overdue ? <>, <span style={{ color: "var(--bad-text)" }}>{pv.tasks.overdue} overdue</span>{pv.tasks.first_overdue ? <>: “{pv.tasks.first_overdue}”</> : null}</> : null}.{" "}
@@ -7536,7 +7536,7 @@ They print as yellow lines in the file the client downloads.`)) return;
       <h2 className="text-lg font-semibold text-slate-800 mb-2" tabIndex={-1} ref={headRef}>Send {pv && pv.issue_no ? `Issue ${pv.issue_no}` : "the last issue"} to reviewers · {panel.clp.name} · {teamWord(panel.clp)}</h2>
       {!pv ? <p className="text-sm text-slate-500">Loading…</p> : pv.problem ? <p className="text-sm" style={{ color: "var(--bad-text)" }}>{pv.problem}</p> : (
         <>
-          {pv.gaps > 0 && <p className="text-sm mb-2" data-clp-gaps={pv.gaps}><RowStatus word={`Issue ${pv.issue_no} has ${pv.gaps} part${pv.gaps === 1 ? "" : "s"} to complete`} tone="warn" /><br />They print as yellow lines in the file the client downloads.</p>}
+          {pv.gaps > 0 && <p className="text-sm mb-2" data-clp-gaps={pv.gaps}><RowStatus word={`Issue ${pv.issue_no} has ${pv.gaps} part${pv.gaps === 1 ? "" : "s"} to complete`} tone="warn" /><br />They print as "To complete" lines in the file the client downloads.</p>}
           {(pv.groups || []).map(g => (
             <label key={g.id} className="flex items-center gap-1.5 text-sm py-0.5"><input type="checkbox" disabled={g.has_this} checked={g.has_this || (form.sendTo || []).includes(g.id)} onChange={e => tickGroup(g.id, e.target.checked)} />
               {g.name} <span className="text-slate-500">· {g.reviewers} reviewer{g.reviewers === 1 ? "" : "s"}{g.has_this ? ` · has Issue ${pv.issue_no}` : g.had_issue ? ` · had Issue ${g.had_issue}` : ""}</span></label>))}

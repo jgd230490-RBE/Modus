@@ -502,8 +502,131 @@ ok("⭐ every placeholder is in the 'To complete' style (paragraphs and the cove
    len(todo_paras) > 20 and all(p.style.name == clp_doc.TODO_STYLE for p in todo_paras)
    and len(todo_cells) == 7 and all(c.paragraphs[0].style.name == clp_doc.TODO_STYLE for c in todo_cells),
    f"{len(todo_paras)} {len(todo_cells)}")
-ok("...and the style itself is the yellow box with the left bar",
-   'w:fill="FFF6C8"' in W.styles[clp_doc.TODO_STYLE].element.xml and 'w:color="C89500"' in W.styles[clp_doc.TODO_STYLE].element.xml)
+# REVERSED 2 Dec 2026 (task T15, John: "the mix design"; notes/design-language-1123.md, the row "The CLP Word file"):
+# a gap was a yellow box with a left bar; it is now an amber margin line with NO fill, its words amber, not italic
+_TS = W.styles[clp_doc.TODO_STYLE]
+ok("⭐ ...and the style itself is an amber margin line (3 pt, D97706) with NO fill (it was the yellow box FFF6C8)",
+   "w:shd" not in _TS.element.xml and "FFF6C8" not in _TS.element.xml and "C89500" not in _TS.element.xml
+   and re.search(r'<w:left w:val="single" w:sz="24" w:space="6" w:color="D97706"/>', _TS.element.xml) is not None,
+   _TS.element.xml[-600:])
+ok("...its words amber 9A5B00, not italic, and 'To complete:' bold in every gap",
+   str(_TS.font.color.rgb) == "9A5B00" and _TS.font.italic is False
+   and all(p.runs[0].text == "To complete: " and p.runs[0].bold for p in todo_paras)
+   and all(any(r.text == "To complete: " and r.bold for r in c.paragraphs[0].runs) for c in todo_cells),
+   str([[(r.text, r.bold) for r in p.runs[:2]] for p in todo_paras if not (p.runs[0].text == "To complete: " and p.runs[0].bold)][:3]))
+
+
+# 2 Dec 2026 (T15): the look's values, set where the builder makes each part
+def _rfonts(el):
+    rf = el.find(".//" + qn("w:rFonts"))
+    return {k.split("}")[1]: v for k, v in rf.attrib.items()} if rf is not None else {}
+
+
+from docx.oxml.ns import qn  # noqa: E402
+_doc_defaults = W.styles.element.find(qn("w:docDefaults")).find(qn("w:rPrDefault")).find(qn("w:rPr"))
+_faced = {"defaults": _rfonts(_doc_defaults)}
+for _s in ("Normal", "Title", "Heading 1", "Heading 2", "Heading 3"):
+    _faced[_s] = _rfonts(W.styles[_s].element.get_or_add_rPr())
+ok("⭐ Arial on every script of the defaults, Normal, the title and the headings, and no theme face left to win over it",
+   all(f.get(a) == "Arial" for f in _faced.values() for a in ("ascii", "hAnsi", "cs", "eastAsia"))
+   and not any(k.lower().endswith("theme") for f in _faced.values() for k in f)        # cstheme is spelt in lower case
+   and not any(k.lower().endswith("theme") for e in W.styles.element.iter(qn("w:rFonts")) for k in e.attrib)
+   and "themeColor" not in "".join(W.styles[x].element.xml for x in ("Title Char", "Heading 1 Char", "Heading 2 Char")),
+   str(_faced))
+ok("...no Calibri anywhere in the styles", "Calibri" not in W.styles.element.xml)
+_N = W.styles["Normal"]
+ok("⭐ the body Arial 11 pt in the ink; the source line 9 pt in 62656B",
+   _N.font.size.pt == 11 and str(_N.font.color.rgb) == "1F2024"
+   and W.styles[clp_doc.SOURCE_STYLE].font.size.pt == 9 and str(W.styles[clp_doc.SOURCE_STYLE].font.color.rgb) == "62656B")
+_T = W.styles["Title"]
+ok("⭐ the title Arial 26 bold in the ink, with NO rule under it (the template's blue line is gone)",
+   _T.font.size.pt == 26 and _T.font.bold and str(_T.font.color.rgb) == "1F2024" and "w:pBdr" not in _T.element.xml
+   and "themeColor" not in _T.element.xml, _T.element.xml[-500:])
+_hv = {h: (W.styles[h].font.size.pt, W.styles[h].font.bold, str(W.styles[h].font.color.rgb),
+           W.styles[h].paragraph_format.space_before.pt, W.styles[h].paragraph_format.space_after.pt)
+       for h in ("Heading 1", "Heading 2", "Heading 3")}
+ok("⭐ headings bold in the ink at 16 / 13 / 11.5 pt (22, 14, 10 pt before; 6, 4, 3 after), no navy, no theme colour",
+   _hv == {"Heading 1": (16, True, "1F2024", 22, 6), "Heading 2": (13, True, "1F2024", 14, 4),
+           "Heading 3": (11.5, True, "1F2024", 10, 3)}
+   and not any("themeColor" in W.styles[h].element.xml for h in _hv) and "0B3B66" not in W.styles.element.xml
+   and not hasattr(clp_doc, "NAVY"), str(_hv))
+ok("⭐ a section (Heading 1) has a 1.5 pt ink line ABOVE it; Heading 2 and 3 none",
+   re.search(r'<w:top w:val="single" w:sz="12" w:space="6" w:color="1F2024"/>', W.styles["Heading 1"].element.xml)
+   is not None and "w:pBdr" not in W.styles["Heading 2"].element.xml and "w:pBdr" not in W.styles["Heading 3"].element.xml)
+ok("⭐ no rule in the page header (no orange line) and no border on its words",
+   all("w:pBdr" not in p._p.xml for p in W.sections[0].header.paragraphs)
+   and "FF8C14" not in W.sections[0].header._element.xml)
+
+
+def _tbl_borders(t):
+    b = t._tbl.tblPr.find(qn("w:tblBorders"))
+    return {e.tag.split("}")[1]: (e.get(qn("w:val")), e.get(qn("w:sz")), e.get(qn("w:color"))) for e in b} if b is not None else {}
+
+
+_SIGN = [t for t in W.tables if t.rows[0].cells[0].text in ("CLP produced by", "CLP reviewed by")]
+_OTHER = [t for t in W.tables if t._tbl not in [x._tbl for x in _SIGN]]
+_RULES = {"top": ("nil", None, None), "left": ("nil", None, None), "bottom": ("single", "4", "C6C8CC"),
+          "right": ("nil", None, None), "insideH": ("single", "4", "E1E2E4"), "insideV": ("nil", None, None)}
+ok("⭐ every table but the signature blocks has rules only: hairlines E1E2E4 between rows, C6C8CC under it, no upright "
+   "line and no box", len(_OTHER) >= 8 and all(_tbl_borders(t) == _RULES for t in _OTHER),
+   str([_tbl_borders(t) for t in _OTHER if _tbl_borders(t) != _RULES][:1]))
+ok("⭐ the cover's two signature blocks KEEP their boxes (people sign in them; the picture John chose drew none)",
+   len(_SIGN) == 2 and all(set(_tbl_borders(t)) == set(_RULES) and all(v == ("single", "4", "1F2024")
+                                                                       for v in _tbl_borders(t).values()) for t in _SIGN))
+ok("⭐ no cell anywhere has a fill (the grey EEF2F6 heads and labels are gone)",
+   not any(t._tbl.xpath(".//w:tcPr/w:shd") for t in W.tables) and "EEF2F6" not in W.element.xml)
+_KV = [t for t in W.tables if t.rows[0].cells[0].text in ("Development name", "Construction logistics manager")]
+_HEADED = [t for t in W.tables if t._tbl not in [x._tbl for x in _KV]]
+
+
+def _is_head(t):
+    tr = t.rows[0]._tr
+    return (tr.trPr is not None and tr.trPr.find(qn("w:tblHeader")) is not None
+            and all(c._tc.tcPr.find(qn("w:tcBorders")) is not None
+                    and c._tc.tcPr.find(qn("w:tcBorders")).find(qn("w:bottom")).get(qn("w:color")) == "1F2024"
+                    and c._tc.tcPr.find(qn("w:tcBorders")).find(qn("w:bottom")).get(qn("w:sz")) == "8"
+                    and all(r.bold for p in c.paragraphs for r in p.runs if r.text)   # cell.text = "" leaves an empty run
+                    and all(p.paragraph_format.keep_with_next for p in c.paragraphs) for c in t.rows[0].cells))
+
+
+ok("⭐ every table with a head marks its first row a header row (it repeats on a new page), its words bold over a 1 pt "
+   "ink line and kept with the first row", len(_HEADED) >= 8 and all(_is_head(t) for t in _HEADED),
+   str([t.rows[0].cells[0].text for t in _HEADED if not _is_head(t)]))
+ok("...the cover's two label | value tables have no head row; a label is grey 62656B and not bold",
+   len(_KV) == 2 and not any(t.rows[0]._tr.trPr is not None and t.rows[0]._tr.trPr.find(qn("w:tblHeader")) is not None
+                             for t in _KV)
+   and all(str(r.font.color.rgb) == "62656B" and not r.bold for t in _KV for row in t.rows
+           for r in row.cells[0].paragraphs[0].runs if r.text))
+_mat = next(t for t in W.tables if t.rows[0].cells[0].text == "Material")
+ok("⭐ figures AND their head words to the right (the materials table's Tonnes)",
+   _mat.rows[0].cells[1].paragraphs[0].alignment == 2 and _mat.rows[1].cells[1].paragraphs[0].alignment == 2
+   and _mat.rows[0].cells[0].paragraphs[0].alignment is None)
+_chk = next(t for t in W.tables if t.rows[0].cells[0].text.endswith("impact site planned measures"))
+ok("...the checklist's tick heads centred over their ticks; the route table's figure heads to the right; the route table "
+   "fits the 17 cm between the margins",
+   all(c.paragraphs[0].alignment == 1 for c in _chk.rows[0].cells[1:])
+   and all(next(t for t in W.tables if t.rows[0].cells[0].text == "Route" and len(t.columns) == 6).rows[0].cells[i]
+           .paragraphs[0].alignment == 2 for i in (2, 5))
+   and abs(sum(c.width for c in next(t for t in W.tables if t.rows[0].cells[0].text == "Route"
+                                    and len(t.columns) == 6).rows[0].cells) / 360000 - 17.0) < 0.01)
+ok("⭐ no row splits across two pages: every row of every table is kept whole (the checklist's rows added later too)",
+   all(r._tr.trPr is not None and r._tr.trPr.find(qn("w:cantSplit")) is not None for t in W.tables for r in t.rows)
+   and all(r._tr.trPr.find(qn("w:cantSplit")) is not None for r in _chk.rows[1:]))
+_brk = [p for p in W.paragraphs if p._p.xpath(".//w:br[@w:type='page']")]
+_starts = {p.text for p in W.paragraphs if p.paragraph_format.page_break_before}
+ok("⭐ no paragraph holds a page break (a full page before it printed a blank page): the cover's end, the contents' end and "
+   "the appendices start their page from the heading after them",
+   not _brk and {"Still to complete", "1 Introduction", "Appendices"} <= _starts, f"{len(_brk)} breaks, {sorted(_starts)}")
+_docpr = W.element.body.xpath(".//wp:docPr")
+ok("⭐ every picture carries a text alternative", len(_docpr) >= 3 and all((e.get("descr") or "").strip() for e in _docpr),
+   str(len(_docpr)))
+ok("⭐ no 'yellow' anywhere a person reads the file (a gap is no longer yellow)", "yellow" not in JOINED.lower()
+   and 'These parts need a person; each is marked "To complete" where it stands.' in JOINED)
+# the kept list the notes panel reads is D.todos, written as each gap is printed: one line for every gap the file shows
+ok("⭐ the build's list of gaps (what clp_notes.keep_lines keeps) has one line for each paragraph and cell in the gap style",
+   len(D1["todos"]) == len(todo_paras) + len(todo_cells)
+   and all(any(x.endswith(": " + p.text[len("To complete: "):]) for x in D1["todos"]) for p in todo_paras + todo_cells),
+   f"{len(D1['todos'])} vs {len(todo_paras) + len(todo_cells)}")
 listed = [p.text for p in paras if p.style.name == "List Number"]
 ok("⭐ ...each one listed once under Still to complete, which comes before the contents and section 1",
    len(listed) == len(todo_paras) + len(todo_cells)

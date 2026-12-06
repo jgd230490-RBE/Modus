@@ -92,7 +92,7 @@ def render(D, d, A):
             D.h("Holding areas", 3)
             D.table(["Holding area", "Spaces", "Called forward at a time", "Serves", "Goes straight to the gate"],
                     [[h["name"], _n(h["spaces"]), _n(h["call"]), ", ".join(h["serves"]),
-                      ", ".join(h["straight_to_gate"]) or "—"] for h in b["holding"]], widths=[4.4, 1.6, 2.6, 4.4, 4.0],
+                      ", ".join(h["straight_to_gate"]) or "—"] for h in b["holding"]], widths=[4.4, 1.8, 2.6, 4.2, 4.0],
                     numeric=(1, 2))
             D.src("Lorries wait in the holding area and are called to the gate when it has room. Section 6's arrivals are "
                   "the plan's spread, before any holding.")
@@ -133,7 +133,7 @@ def render(D, d, A):
                   _n(r["needed"]) if r["needed"] is not None else "—", (_n(r["booked"]) if r["booked"] is not None else "—"),
                   (f"{r['transit']:g}" if r["transit"] is not None else (r["problem"] or "—")),
                   ", ".join(r["flags"]) or "none"] for r in rows],
-                widths=[1.2, 2.3, 1.5, 1.2, 1.4, 1.5, 1.7, 2.9, 3.3], numeric=(3, 5, 6, 7))
+                widths=[1.35, 2.3, 1.5, 1.2, 1.5, 1.8, 1.8, 2.9, 2.65], numeric=(3, 5, 6, 7))
         _more_line(D, more)
         lim = next((r["limits"] for r in rows if r["limits"]), {})
         if lim:
