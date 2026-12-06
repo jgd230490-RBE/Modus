@@ -14,7 +14,7 @@ const slice = (from, to) => { const a = html.indexOf(from); const b = html.index
 
 const appr = slice("  const doApprove = () => {", "  const doReview = () => {");
 ok("T1: Approve asks first when the last file built had parts to complete",
-   /g && g\.count > 0 && !window\.confirm\(`Issue with \$\{g\.count\} part/.test(appr) && appr.includes("They print as yellow lines in Issue"), appr.slice(0, 200));
+   /g && g\.count > 0 && !window\.confirm\(`Issue with \$\{g\.count\} part/.test(appr) && appr.includes('They print as "To complete" lines in Issue') && !appr.includes("yellow"), appr.slice(0, 200));
 ok("T1: the question is asked BEFORE the build starts (setBuilding comes after it)",
    appr.indexOf("window.confirm") > 0 && appr.indexOf("window.confirm") < appr.indexOf("setBuilding(c.id)"));
 ok("🔴 T1: it never refuses: no return on a count alone, the button is not disabled by it",
