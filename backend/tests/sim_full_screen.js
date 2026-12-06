@@ -67,7 +67,7 @@ ok("FULL 1 (Q4): the type by the screen's height, the Big screen's values: sente
 ok("FULL 1: the bar's two lines are cut with … before they wrap; the bar is a 1 px ink rule, no box (the own look's sections)",
    /\.sim-full-head\{[^}]*white-space:nowrap;overflow:hidden;text-overflow:ellipsis;/.test(fullCss) && /\.sim-full-sub\{[^}]*white-space:nowrap;overflow:hidden;text-overflow:ellipsis;/.test(fullCss)
    && fullCss.includes("border-bottom:1px solid var(--ink)") && !/\.sim-full>\.sim-full-bar\{[^}]*(box-shadow|background)/.test(fullCss));
-ok("FULL 1: the Key button and its box sit at the map's TOP LEFT (10 / 10, the box at 46), clear of the logo and credit; the busy-hours note moves right of the button",
+ok("FULL 1: the Key button and its box sit at the map's TOP LEFT (10 / 10, the box at 46), clear of the logo and credit; the peak-hour note moves right of the button",
    /\.sim-key-btn\{position:absolute;left:10px;top:10px;/.test(fullCss) && /\.sim-key-box\{position:absolute;left:10px;top:46px;/.test(fullCss)
    && fullCss.includes(".sim-full .sim-busy-note{left:76px;"));
 const SLATE = ["#64748B", "#475569", "#94A3B8", "#CBD5E1", "#E2E8F0", "#F1F5F9", "#334155", "#1E293B", "#0F172A"];
@@ -234,7 +234,7 @@ if (HAS) {
     ok("⭐ FULL 2: the bar, first in the player: DEMO · Fictional scheme, the headline's words, the figures line's start, the tag, Leave full screen",
        !!bar && player().firstElementChild === bar && ($("[data-sim-full-demo]") || {}).textContent === "DEMOFictional scheme"
        && ($("[data-sim-full-head]") || {}).textContent === headTxt && headTxt.length > 10
-       && ($("[data-sim-full-sub]") || {}).textContent === "Sep 2026 · an average working day · 312 loads · 646 arrivals" && leadTxt.startsWith($("[data-sim-full-sub]").textContent)
+       && ($("[data-sim-full-sub]") || {}).textContent === "Sep 2026 · an average working day · 312 loads" /* NARROWED 3 Dec 2026 (L4 G8 card 62a): the arrivals in the "i" */ && leadTxt.startsWith($("[data-sim-full-sub]").textContent)
        && bar.querySelector(".sim-tag").textContent === "Planning view · not a record"   /* NARROWED 1 Dec 2026 (L4 T33, G5 card 33d) */ && ($("[data-sim-full-leave]") || {}).textContent === "Leave full screen", headTxt + " | " + leadTxt);
     ok("⭐ FULL 2: the page behind is inert (the header and the parts around the page), the player itself is not; focus is on Play",
        inertOf(fullBtn()) && inertOf($("#before")) && inertOf($("#after")) && !inertOf(player()) && w.document.activeElement === $("[data-sim-play]"));

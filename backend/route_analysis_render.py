@@ -53,7 +53,7 @@ SUMMARY_ROWS = [
     ("schools_health", "Schools · health within 250 m"),
     ("collisions", "Injury collisions on the route (killed or seriously injured)"),
     ("cycle", "Beside a cycle route ({du}) · left-hand turns"),
-    ("busy", "Busy-hours road in use (weekdays)"),
+    ("busy", "Peak-hour road in use (weekdays)"),
     ("diversions", "Dated diversions"),
 ]
 # the questions for the assessor (CLOCS Standard v5; not a CLOCS form). Each points at its sections.
@@ -815,7 +815,7 @@ def _hr_words(h):
 def page_hours(doc, R):
     D, E = doc.D, R["hours"]
     c = doc.c
-    title = "Busy-hour times"
+    title = "Peak-hour times"
     credits = ["Drive times: HERE, worked out for a weekday from the route's stored road."]
     doc.landscape_page(credits)
     doc._cont = False
@@ -841,7 +841,7 @@ def page_hours(doc, R):
     c.setFillColorRGB(*NAVY_RGB); c.setFont(doc.B, 9.5); c.drawString(px, y - 9.5, "Round trip by the hour it sets off, weekdays"); y -= 13
     y = doc.para(f"The {E['profile']}: drive time both ways plus loading, tipping and turnaround.", px, y, pw, 6.8, GREY) - 3
     if not E["worked_out"]:
-        y = doc.para("The busy-hour times are not worked out for this route yet (Data → Routes, Busy-hour times).",
+        y = doc.para("The peak-hour times are not worked out for this route yet (Data → Routes, Peak-hour times).",
                      px, y, pw, 7.4) - 4
     else:
         hrs = ["08:00", "12:00", "17:00"]
@@ -879,7 +879,7 @@ def page_hours(doc, R):
             y -= 10.5
         y = doc.para("Green, bold: the quicker option at that hour. \"—\": not worked out at that hour. Plan: the figure the "
                      "plan uses.", px, y - 2, pw, 6.4, GREY) - 4
-    c.setFillColorRGB(*NAVY_RGB); c.setFont(doc.B, 8.4); c.drawString(px, y - 8.4, "Another road in the busy hours"); y -= 12
+    c.setFillColorRGB(*NAVY_RGB); c.setFont(doc.B, 8.4); c.drawString(px, y - 8.4, "Another road in the peak hours"); y -= 12
     lines = []
     for u in E["uses"]:
         s = u.get("savings") or {}
@@ -1184,7 +1184,7 @@ SUM_HOW = "How the answer was reached"
 SUM_SHOWN_ROW = "other places near (shown)"
 SUM_KM_ROW = "Length, km a round trip"
 SUM_OUT = "ruled out"
-SUM_NO_BUSY = "No busy-hour times are worked out for this route."
+SUM_NO_BUSY = "No peak-hour times are worked out for this route."
 SUM_STEP, SUM_PAD = 7.8, 4.4      # a schedule row: a line of 7.8 pt, 4.4 pt of air
 #: the order of the rows (the rule's keys; "shown" and "km" are the page's own)
 SUM_ORDER = ("collisions", "goods", "left_turns", "cycle_meets", "cycle_beside_km", "places", "shown", "round_trip",
@@ -1212,12 +1212,16 @@ def _sum_safe(t):
     return _pdf_safe(t) if brand_pdf.fonts().get("fallback") else t
 
 
-def _sum_count(col, key):
-    """A column's figure for a row key, from its counts (None where it has none)."""
+def _sum_count(col, key, unit="km"):
+    """A column's figure for a row key, from its counts (None where it has none); the distance beside a cycle route in the
+    organisation's unit (3 Dec 2026, L4 T21 · 2), as the rule's own rows give it."""
     if key not in SUM_COUNT_OF:
         return None
     k, _d = SUM_COUNT_OF[key]
     v = (col.get("counts") or {}).get(k)
+    if key == "cycle_beside_km":
+        import route_best
+        return route_best.in_unit(v, unit)
     if key.startswith("busy_"):
         return (v or {}).get(key[5:]) if isinstance(v, dict) else None
     if key == "shown":
@@ -1226,10 +1230,21 @@ def _sum_count(col, key):
 
 
 def _sum_text(v, key):
-    return "" if v is None else _n(v, SUM_COUNT_OF.get(key, (None, 1))[1])
+    """A count as the schedule prints it: every figure of a row at the row's own precision, as the rule's rows are
+    (3 Dec 2026, L4 T21 · 4: "83.7 | 82" read two precisions side by side)."""
+    if v is None:
+        return ""
+    d = SUM_COUNT_OF.get(key, (None, 1))[1]
+    return f"{round(float(v), d):,.{d}f}" if d else f"{int(round(float(v))):,}"
 
 
-def schedule(B):
+def beside_head(unit="km"):
+    """The Summary sheet's two headings for the distance beside a cycle route, in the organisation's unit."""
+    u = "mi" if unit == "mi" else "km"
+    return [f"{u} beside a cycle route", f"{u} beside, %"]
+
+
+def schedule(B, unit="km"):
     """The schedule as data: {"cols", "rows", "diff_col"}. A column: {label, in_use, chosen, out (ruled out)}. A row:
     {key, label, sub, span (words across every figure cell, or None), cells: one a column {text, v, bar ("grey",
     "ink", "hatch" or None), mark, words, none}}. `diff_col`: the difference has its own last column (exactly one
@@ -1273,9 +1288,9 @@ def schedule(B):
         elif key == "km":
             label, sub = SUM_KM_ROW, False
         elif key == "busy":
-            label, sub = "Busy hours", False
+            label, sub = "Peak hours", False
         else:
-            label, sub = SUM_LABELS.get(key, key), False
+            label, sub = (route_best.beside_label(unit) if key == "cycle_beside_km" else SUM_LABELS.get(key, key)), False
         cells = []
         for c in cols:
             cell = {"text": "", "v": None, "bar": None, "mark": None, "words": "", "none": None}
@@ -1284,12 +1299,12 @@ def schedule(B):
                     cell.update(text=first["in_use_text"], v=first["in_use"], bar="grey")
                 elif key in ("shown", "km") or (not has_rows and key in SUM_COUNT_OF
                                                 and (hist or key not in ("collisions", "goods"))):
-                    v = _sum_count(c["src"], key)
+                    v = _sum_count(c["src"], key, unit)
                     cell.update(text=_sum_text(v, key), v=v, bar="grey" if v is not None else None)
             elif c["out"] or not by[id(c)]:
                 # a ruled-out option (hatched), or one left in with no rows: its figures from its counts, never marked
                 if key in SUM_COUNT_OF and (hist or key not in ("collisions", "goods")):
-                    v = _sum_count(c["src"], key)
+                    v = _sum_count(c["src"], key, unit)
                     kind = "hatch" if c["out"] else "grey" if key in ("collisions", "goods") else "ink"
                     cell.update(text=_sum_text(v, key), v=v, bar=kind if v is not None else None)
             else:
@@ -1297,7 +1312,7 @@ def schedule(B):
                 if r is None and key.startswith("busy_"):
                     r = by[id(c)].get("busy")
                 if r is None and key in ("shown", "km"):
-                    v = _sum_count(c["src"], key)
+                    v = _sum_count(c["src"], key, unit)
                     cell.update(text=_sum_text(v, key), v=v, bar="ink" if v is not None else None)
                 elif r is not None and r.get("none") is not None:
                     cell["none"] = r["none"]
@@ -1372,7 +1387,7 @@ def _sum_bar(c, x, y, w, kind):
 def _sum_schedule(doc, x, y, w, B):
     """Draws the schedule; returns the y below it."""
     c = doc.c
-    S = schedule(B)
+    S = schedule(B, doc.D.get("unit", "km"))
     cols, rows = S["cols"], S["rows"]
     nc = len(cols)
     lab_w = 168
@@ -1638,11 +1653,21 @@ def diff_words(col):
                      and r.get("none") is None)
 
 
-def summary_rows(R):
-    """One route's rows on the Summary sheet: the route in use, then each option (card 7)."""
+def summary_sheet_head(unit="km"):
+    """SUMMARY_SHEET_HEAD with the cycle route's distance in the organisation's unit (3 Dec 2026, L4 T21 · 2)."""
+    h = list(SUMMARY_SHEET_HEAD)
+    i = h.index("km beside a cycle route")
+    h[i:i + 2] = beside_head(unit)
+    return h
+
+
+def summary_rows(R, unit="km"):
+    """One route's rows on the Summary sheet: the route in use, then each option (card 7). The distance beside a cycle
+    route in the organisation's unit."""
     B = R.get("best") or {"error": RA.SUMMARY_UNAVAILABLE}
     if B.get("error"):
         return [[R["id"], None, None, B["error"]] + [None] * (len(SUMMARY_SHEET_HEAD) - 4)]
+    import route_best
     hist = B["history"] == "current"
     cnt = "yes" if B["counted"] else "no (shown only)"
     out = []
@@ -1657,7 +1682,9 @@ def summary_rows(R):
                     (B.get("why") or "") if k["in_use"] else "", "; ".join(k["ruled_out"] or []),
                     c.get("collisions") if hist else "not compared", c.get("goods") if hist else "not compared",
                     c.get("left_turns"), p.get("left_turns"), c.get("cycle_meets"), p.get("cycle_meets"),
-                    c.get("cycle_beside_km"), p.get("cycle_beside_km"), c.get("places"), p.get("places"),
+                    (None if c.get("cycle_beside_km") is None
+                     else round(route_best.in_unit(c["cycle_beside_km"], unit), 2)),
+                    p.get("cycle_beside_km"), c.get("places"), p.get("places"),
                     sum(shown.values()) if isinstance(shown, dict) else None, c.get("cycle_min"), c.get("trips"),
                     bm.get("08:00"), bm.get("17:00"), c.get("co2_kg"), c.get("km"), cnt, diff_words(k) or None])
     return out
@@ -1825,12 +1852,12 @@ def build_xlsx(D):
         ws["A2"] = "DEMO · " + D["demo_notice"]
         ws["A2"].font = Font(bold=True, color=X.DEMO_FG_HEX)
     ws["A3"] = SUM_COUNT_NOTE
-    for j, t in enumerate(SUMMARY_SHEET_HEAD, 1):
+    for j, t in enumerate(summary_sheet_head(D.get("unit", "km")), 1):
         cell = ws.cell(row=4, column=j, value=t)
         cell.font, cell.fill = head, fill
         ws.column_dimensions[get_column_letter(j)].width = {1: 10, 2: 22, 3: 22, 4: 60, 5: 40,
                                                                   len(SUMMARY_SHEET_HEAD): 70}.get(j, 14)
-    for i, r in enumerate((r for R in D["routes"] for r in summary_rows(R)), 5):
+    for i, r in enumerate((r for R in D["routes"] for r in summary_rows(R, D.get("unit", "km"))), 5):
         for j, v in enumerate(r, 1):
             ws.cell(row=i, column=j, value=v)
     ws.freeze_panes = "B5"
@@ -1920,11 +1947,11 @@ def build_xlsx(D):
                             + [r_["at"].get(h) for h in E["hours"]] + [r_["plan_hr"]])
             for u in E["uses"]:
                 p = ((u.get("savings") or {}).get("planned") or {})
-                rows.append([R["id"], f"Busy-hours road: Alt {u['alt']}, weekdays {u['from']}–{u['to']} ({u['status'].replace('_', ' ')})",
+                rows.append([R["id"], f"Peak-hour road: Alt {u['alt']}, weekdays {u['from']}–{u['to']} ({u['status'].replace('_', ' ')})",
                              None, None] + [None] * len(E["hours"]) + [None, p.get("trips"), p.get("of"), p.get("km"),
                                                                        p.get("min"), p.get("kg"), p.get("eur")])
         hrs = D["routes"][0]["hours"]["hours"] if D["routes"] else []
-        sheet("E Busy-hour times", ["Route", "Option", f"Out ({du})", f"Back ({du})"] + [f"Round trip at {h} (h)" for h in hrs]
+        sheet("E Peak-hour times", ["Route", "Option", f"Out ({du})", f"Back ({du})"] + [f"Round trip at {h} (h)" for h in hrs]
               + ["Plan (h)", "Trips in the hours, planned", "Of all planned trips", "km (− = less)", "Minutes (− = less)",
                  "kg CO₂e (− = less)", f"Cost {X._cur()} (− = less)"], rows, {2: 40})
     if "diversions" in D["sections"]:

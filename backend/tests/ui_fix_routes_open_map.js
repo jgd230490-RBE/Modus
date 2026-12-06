@@ -361,7 +361,8 @@ w.ResizeObserver = function(){ this.observe = () => {}; this.disconnect = () => 
       await act(async () => { root.render(w.React.createElement(w.DataManagement, { meta: META, who: "t", subTab: page, onSubTab(){} })); });
       await settle();
       ok(`DOM (a guard: main passes it too): on ${page[0].toUpperCase() + page.slice(1)} (the shared map) every route, location and zone is drawn: no open route's scope, no 'Other routes'`,
-         J(MAP.filt["route-line"]) === J(BASE) && MAP.filt["node-dots"] == null && MAP.filt["zone-label"] == null && MAP.filt["zone-outline"] == null
+         // NARROWED 3 Dec 2026 (L4 G8 T65, card 64d): off Routes zone-label leaves the haul roads to haul-name (their names along their lines)
+         J(MAP.filt["route-line"]) === J(BASE) && MAP.filt["node-dots"] == null && J(MAP.filt["zone-label"]) === J(["!", ["get", "is_haul"]]) && MAP.filt["zone-outline"] == null
          && J(MAP.filt["zone-fill"]) === J(["==", ["geometry-type"], "Polygon"]) && !others(), J([MAP.filt["route-line"], MAP.filt["node-dots"], MAP.filt["zone-label"]]));
     }
     await act(async () => { root.unmount(); });

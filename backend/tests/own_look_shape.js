@@ -67,11 +67,14 @@ ok("3 tags: a team, a workstream and a material are plain words in the second-te
    && !code.includes("IPT_PALETTE_C[k] || \"#62656B\" }}>{teamName(k)}"));
 ok("3 tags: a tag in the warning or bad words carries the status shape (diamond / square), so it is never colour alone; 'Avoided' (a kind) does not",
    /\.tg:not\(\.tg-ns\)\[style\*="--warn-text"\]::before,\.tg:not\(\.tg-ns\)\[style\*="--bad-text"\]::before\{content:"";display:inline-block;width:9px;height:9px;/.test(css)
-   && css.includes('.tg:not(.tg-ns)[style*="--warn-text"]::before{transform:rotate(45deg);}') && code.includes('className="tg tg-ns text-xs font-semibold px-2 py-0.5 rounded" style={{ color: "var(--bad-text)" }}>Avoided'));
+   && css.includes('.tg:not(.tg-ns)[style*="--warn-text"]::before{transform:rotate(45deg);}')
+   /* REVERSED 3 Dec 2026 (L4 G8 T65, card 64c; John's yes to l4-g8's five answers): no "Avoided" tag is left: the Routing cell reads "Routes avoid it" in the text colour */
+   && !code.includes('>Avoided</span>') && code.includes("return <span>Routes avoid it{nDiv > 0 && <>"));
 // NARROWED 24 Nov 2026: 24 -> 23, the Routes vehicle chips are the status chip (RowStatus), no longer a tag
 // NARROWED 26 Nov 2026 (the five amber words): 23 -> 22, the Routes "Diverted" chip is the status chip
 ok("3 tags: every former pill span carries .tg (22), none is left without it; the two controls with a chip's classes (a season month, a button) do not",
-   count(code, /className=\{?"tg /g) === 22 && !/<span[^>]*className=\{?"(?!tg )[^"]*\bpx-1\.5 (py-0\.5 )?rounded\b/.test(code)
+   // NARROWED 3 Dec 2026 (L4 G8 T65, card 64c; John's yes to l4-g8's five answers): 22 -> 16, the Zones Routing cell's six tags (Inside a site, Routes go through it, Not open, the limit, Avoided, Advisory) are plain words
+   count(code, /className=\{?"tg /g) === 16 && !/<span[^>]*className=\{?"(?!tg )[^"]*\bpx-1\.5 (py-0\.5 )?rounded\b/.test(code)
    // NARROWED 1 Dec 2026 (L4 T33, G5 card 33b): the season months are ONE month picker (MonthPick, .mo-pick labels), still a control and no tag
    && code.includes('return <label key={m} className={"mo-pick" + (c ? " mo-on" : "")}>') && !/className="tg mo-pick/.test(code));
 ok("3 tags: the CSS pills are plain words: abnormal-load categories, the row details' chips (joined by a dot), the CLP organisation, the lorry plan's badge, the Simulation's chips, the record's end word",
@@ -210,14 +213,14 @@ ok("2 status: the Routes vehicle chips are the one status chip, a shape and a wo
 // again: does not pass the holding area", and the Zones "no way round yet" box
 ok("2 status: the five amber words are the status shape and word, no tint left on any of them",
    code.includes('tone={used.length ? "warn" : "bad"} />')
-   && code.includes('<RowStatus word={`Busy hours: Alt ${u.alt}`} tone="warn" />')
-   && code.includes('<RowStatus word={`Busy hours: Alt ${u.alt} · paused`} tone="warn" />')
+   && code.includes('<RowStatus word={`Peak hours: Alt ${u.alt}`} tone="warn" />')
+   && code.includes('<RowStatus word={`Peak hours: Alt ${u.alt} · paused`} tone="warn" />')
    && code.includes('<RowStatus word={words} tone="warn" />')
    && code.includes('<div className="mt-2 text-[13px] st-line st-warn" data-st-line="warn">')
    && css.includes('.st-line.st-warn{color:var(--warn-text);}')
    && !/rgba\(180,83,9,\.1[02]\)/.test(code));
 // measured in Chrome at 1150 and 768 px (26 Nov): every one of them inside its cell, the long "Route again" word on two lines
-ok("2 status: a long status word wraps in the route notes and the Zones busy-hours line, its shape kept",
+ok("2 status: a long status word wraps in the route notes and the Zones peak-hour line, its shape kept",
    css.includes("[data-route-notes] .row-st, [data-busy-in-use] .row-st{white-space:normal;}"));
 // 26 Nov 2026 (the mother session's read of the retaken Routes pictures): the open route's Vehicles, Gates and haul roads
 // are ruled sections (mockup 3 Q1, "ruled sections instead of boxes on every screen"), the haul head's capitals left for later

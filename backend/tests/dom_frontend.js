@@ -652,7 +652,8 @@ async function simDom(){
      && !!m.el.querySelector('button[aria-label="About: Simulation"]') && !m.el.querySelector(".sim-chip"));
   const lead = (m.el.querySelector("[data-sim-lead]") || {}).textContent || "";
   ok("⭐ SIM DOM: the day is drawn from the reply: the figures line, eleven gate rows, the three checks all ticked on one line",
-     m.el.querySelector('[data-sim-state="set"]') && lead.startsWith("Sep 2026 · an average working day · 312 loads · 646 arrivals, 22 of them mixers · spread evenly")
+     m.el.querySelector('[data-sim-state="set"]') && lead.startsWith("Sep 2026 · an average working day · 312 loads, 22 of them mixers")   /* NARROWED 3 Dec 2026 (L4 G8 card 62a): the arrivals and "spread evenly" in the "i" */
+     && !lead.includes("646 arrivals") && !lead.includes("spread evenly") && !!m.el.querySelector('[data-sim-lead] button[data-info="sim.day"]')
      && m.el.querySelectorAll("[data-sim-table] tr[data-sim-gate]").length === 11
      && [...m.el.querySelectorAll("[data-sim-checks] .sim-ok")].length === 3 && !m.el.querySelector("[data-sim-checks] .sim-bad")
      && m.el.querySelector("[data-sim-checks]").getAttribute("data-sim-checks-ok") === "3/3" && m.el.querySelector("[data-sim-checks]").textContent.includes("Checks: the day adds up (3 of 3)"), lead);
@@ -704,7 +705,9 @@ async function simDom(){
   await settle(20);
   const g7now = m.el.querySelector('[data-sim-now-gate="G007"]');
   ok("⭐ SIM DOM: Jump to 12:40 — the clock reads 12:40 and Harborough has lorries waiting in Gates now",
-     clock() === "12:40" && !!g7now && g7now.className.includes("sim-q") && /\d+ waiting/.test(g7now.textContent), g7now && g7now.textContent);
+     // NARROWED 3 Dec 2026 (L4 G8 card 62a): the row's shape says lorries wait (a diamond), the Waiting cell the count
+     clock() === "12:40" && !!g7now && g7now.className.includes("sim-q") && !!g7now.querySelector('[data-row-status="warn"]')
+     && +g7now.querySelectorAll("td")[1].textContent > 0, g7now && g7now.textContent);
 
   // a scenario: the pour switched on reads the day again, without the lines, with the pour as query parameters
   const pourBox = [...m.el.querySelectorAll("[data-sim-scenario] label.sim-check")].find(l => /Concrete pour/.test(l.textContent)).querySelector("input");
@@ -777,9 +780,11 @@ async function simDom(){
   for (let i = 0; i < 40 && !calls.some(c => c.url.startsWith("/api/sim/day")); i++) await settle(50);   // after the busiest-month read
   await settle(60);
   ok("⭐ SIM DOM: on a phone the day is read without the lines; one card a gate, read-only, with the one-line note",
+     // NARROWED 3 Dec 2026 (L4 G8 card 62b): the caveat at the foot; the busiest hour left the cards for the strip; "up to N at HH:MM"
      simCalls().length === 1 && simCalls()[0].url === `/api/sim/day?month=${thisMonth}` && !!p.el.querySelector('[data-sim-phone="1"]')
+     && p.el.querySelector('[data-sim-phone="1"]').textContent === "A planning view, not a record." 
      && !p.el.querySelector("[data-sim-player]") && p.el.querySelectorAll("[data-sim-table] li[data-sim-gate]").length === 11
-     && (p.el.querySelector('li[data-sim-gate="G007"] [data-sim-busy]') || {}).textContent === "16 at 10:00"
+     && !p.el.querySelector('li[data-sim-gate] [data-sim-busy]') && (p.el.querySelector('li[data-sim-gate="G007"] [data-sim-pwait]') || {}).textContent === "up to 12 at 12:38"
      && !p.el.querySelector("[data-sim-table] input") && !p.el.querySelector("[data-sim-scenario]")
      && !!p.el.querySelector("[data-sim-scale]") && !!p.el.querySelector('select[aria-label="Simulation month"]')
      // the fold shows only when a gate has fewer than 5 lorries a day (none in the fixture)
@@ -2499,8 +2504,9 @@ async function g3LoginsDom(){
      /Bob North/.test(usersText) && /North Team/.test(usersText) && !/IPT1|IPT2/.test(usersText));
   ok("G3 USERS: the shared codes are still on, and the page says so", /Shared codes are still on/.test(usersText) && !/still work on this site/.test(usersText));  // NARROWED 10 Nov 2026 (U5)
   ok("G3 USERS: an admin LOGIN is not asked for the admin token", !a.box.querySelector('input[aria-label="Admin token"]'));
+  // NARROWED 2 Dec 2026 (L4 T59, G8 card 58d): the box names itself ("Team or role" in place of "Choose…")
   ok("G3 USERS: the add form offers each team by NAME, Planner and Admin",
-     [...a.box.querySelectorAll('select[aria-label="Team or role"] option')].map(x => x.textContent).join("|") === "Choose…|North Team|Central Team|Planner|Admin");
+     [...a.box.querySelectorAll('select[aria-label="Team or role"] option')].map(x => x.textContent).join("|") === "Team or role|North Team|Central Team|Planner|Admin");
   ok("G3 USERS: the person signed in cannot disable themself (no Disable on their own row); others can be",
      [...a.box.querySelectorAll("tbody tr")].filter(r => /Ada Lovelace/.test(r.textContent)).every(r => !/Disable/.test(r.textContent))
      && [...a.box.querySelectorAll("tbody tr")].some(r => /Bob North/.test(r.textContent) && /Disable/.test(r.textContent)));
@@ -2560,7 +2566,9 @@ async function g3LoginsDom(){
      && [...rvBox().querySelectorAll("[data-rv-group]")].map(r => r.getAttribute("data-rv-group")).join("|") === "G1|G2"
      && /In use/.test(rvBox().querySelector('[data-rv-group="G1"]').textContent) && /Stopped/.test(rvBox().querySelector('[data-rv-group="G2"]').textContent)
      && /Hana Highways/.test(rvBox().querySelector('[data-rv-login="r1"]').textContent)
-     && rvBox().querySelector('[data-rv-login="r1"] select').value === "G1" && rvBox().querySelector('[data-rv-login="r1"] input[type="date"]').value === "2027-03-31"
+     // NARROWED 2 Dec 2026 (L4 T59, G8 card 58d): the group as words; it changes from the row's "⋯" (Change group…)
+     && /Highways client \(fictional\)/.test(rvBox().querySelector('[data-rv-group-of="r1"]').textContent) && !rvBox().querySelector('[data-rv-login="r1"] select')
+     && rvBox().querySelector('[data-rv-login="r1"] input[type="date"]').value === "2027-03-31"
      && /On/.test(rvBox().querySelector('[data-rv-login="r1"]').textContent));
   ok("🔴 CLIENT REVIEWERS: a group that had a CLP sent offers no Delete (stopped, never deleted); a stopped one with none does; no team id",
      !a.box.querySelector('button[aria-label="Delete Highways client (fictional)"]') && !!a.box.querySelector('button[aria-label="Stop Highways client (fictional)"]')
@@ -2842,7 +2850,7 @@ async function rowsDom(){
     await press(names[1]);
     const head = L.el.querySelector(".ed-head");
     ok("⭐ UI FIX 9 LOCATIONS: pressing Northfield Quarry's button opens ITS editor ('Editing Northfield Quarry', the Name box reads Northfield Quarry)",
-       !!head && head.textContent === "Editing Northfield Quarry" && [...L.el.querySelectorAll("input")].some(i => i.value === "Northfield Quarry"));
+       !!head && head.textContent === "Northfield Quarry · editing" /* NARROWED 3 Dec 2026 (L4 G8 T65, card 64b): the panel's head, "<name> · editing" */ && [...L.el.querySelectorAll("input")].some(i => i.value === "Northfield Quarry"));
     ok("⭐ UI FIX 9 LOCATIONS: …and the keyboard focus moves to that heading (tabindex -1), so a screen reader says 'Editing Northfield Quarry' and Tab goes on to Name",
        active() === head && head.tabIndex === -1);
     ok("UI FIX 9 LOCATIONS: the open location's button carries aria-current=true, the others none",
@@ -2857,7 +2865,7 @@ async function rowsDom(){
     for (let i = 0; i < 4; i++) await tick();
     const head3 = L.el.querySelector(".ed-head");
     ok("UI FIX 9 LOCATIONS: a mouse click elsewhere in a row still opens it (Editing <its name>), as before",
-       !!head3 && head3.textContent === "Editing " + names[2].textContent);
+       !!head3 && head3.textContent === names[2].textContent + " · editing");   // NARROWED 3 Dec 2026 (T65, card 64b)
     ok("UI FIX 9 LOCATIONS: …and leaves the focus where it was (only a name button moves it)", active() === outside);
     outside.remove();
     const gate = [...L.el.querySelectorAll("button")].find(b => b.textContent.trim() === "+ Add gate");

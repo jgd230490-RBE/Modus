@@ -344,7 +344,7 @@ ok("⭐ the demo bar and its Guide button, the New here? box, the dots, Don't sh
 # the Dashboard after the UI pass
 ok("the Dashboard: the six cards by name, More filters, the four charts, the folded sections, Big screen",
    # REVERSED 9 Nov 2026 (v2.1 2.1-11b, question E): the second card is Lorry movements a day
-   all(s in src for s in ("Material in view", "Lorry movements a day", "Vehicles needed", "Planned this week",
+   all(s in src for s in ("Material in view", "Lorry movements a day", "Lorries needed", "Planned this week",
                            "Delivered against plan", "Transport carbon", "More filters ▾", "Cost over time",
                            "This week and today, with the Look-ahead's map", "Route planning detail",
                            # 14 Oct 2026 (narrowed): "All four" became "All sections" (a fifth section, More charts)
@@ -846,7 +846,7 @@ ok("the guide explains the gate chart: the track, the bar, the marker, capacity 
 # 25 Nov 2026 (the Dashboard rethink, B): the page's order, the three key charts with this month marked, the carbon target's four figures
 ok("⭐ the guide's Dashboard: the order from the top, the three key charts on one line with this month marked, Vehicles out of More charts",
    "From the top: the six figures, three key charts on one line, Gate arrivals, the carbon target, Cost over time and Top routes" in text
-   and "<strong>Material demand</strong>, <strong>Delivered against plan</strong> and <strong>Vehicles needed</strong>, over the same months, with this month marked on each by a dashed line" in src
+   and "<strong>Material demand</strong>, <strong>Delivered against plan</strong> and <strong>Lorries needed</strong>, over the same months, with this month marked on each by a dashed line" in src
    and "<li><strong>More charts</strong> — trips, carbon over time and the material split.</li>" in src and "Four charts follow" not in text)
 ok("⭐ the guide's carbon target: four figures (Target, As forecast, With the agreed decisions, Transport carbon, in view), each verdict a status, all-in in the i",
    all(f"<strong>{w}</strong>" in src for w in ("Target", "As forecast", "With the agreed decisions", "Transport carbon, in view"))
@@ -1479,7 +1479,7 @@ ok("BUSY HOURS: technical T1 #t1-busy-hours holds the detail (the call, the rows
    'id="t1-busy-hours"' in _tg0d and "<code>POST /api/routes/{id}/busy-hours</code>" in _tg0d and "<code>line_fp</code>" in _tg0d
    and "<code>route_choice.busy_share(from, to, span)</code>" in _tg0d and "<code>backend/busy_savings.py</code>" in _tg0d
    and "<code>sim._busy_legs</code>" in _tg0d and "<code>BusyHours</code>" in _tg0d
-   and '<li class="l2"><a href="#t1-busy-hours">Busy-hours roads</a></li>' in _tg0d)
+   and '<li class="l2"><a href="#t1-busy-hours">Peak-hour roads</a></li>' in _tg0d)
 # 8 Nov 2026 (v2 closed, John: "ensure guides are upto date"): both guides checked against main cf06661; the stale
 # statements below were found by two read-only audits and fixed. Each check fails on the old guides.
 _ug8 = open(os.path.join(os.path.dirname(__file__), "..", "..", "frontend", "help", "index.html"), encoding="utf-8").read()
@@ -1514,7 +1514,7 @@ ok3("8 Nov: the clash rail table has NO WAY ROUND and names the pour flags",
     and "COLD JOINT, TRANSIT, MIXERS SHORT, IN A BAND, OVER PLAN" in _ug8)   # the day sheet's own short capitals, named
 ok3("8 Nov: the CLP's regional plan is every route, grey when idle, every supplier and site named (PR #216)",
     "Its regional plan draws every route to and from the places whatever the month" in _ug8)
-ok3("8 Nov: technical guide: busy hours are applied now (0d-2), peak statuses in_use / paused / stopped",
+ok3("8 Nov: technical guide: peak hours are applied now (0d-2), peak statuses in_use / paused / stopped",
     "Offered, never applied" not in _tg8 and "(<code>offered</code> until accepted)" not in _tg8
     and "a peak row is <code>in_use</code>, <code>paused</code> or <code>stopped</code>" in _tg8)
 ok3("8 Nov: technical guide: no 'Not yet built' over built appendices / notes / reviewers; pictures print (PR 5)",

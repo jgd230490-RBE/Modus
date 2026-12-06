@@ -328,7 +328,7 @@ def refresh_zones():
     try:
         check_busy()                     # 5 Nov 2026 (task 0d-2, Q11): a changed Alt N pauses its busy-hours use
     except Exception as e:
-        print("route_choice: busy-hours uses not checked:", str(e)[:120])
+        print("route_choice: peak-hour uses not checked:", str(e)[:120])
     try:                                 # 17 Nov 2026 (best option step 3, Q8): a re-route or a pause ENDS a record row
         import route_record
         route_record.sync_quietly("refresh")
@@ -901,7 +901,7 @@ def use_busy(route_id, alt, hours_from, hours_to, who=None):
         import route_record
         route_record.open_busy(route_id, alt, hours_from, hours_to, who=who, decided_at=now)
     except Exception as e:
-        print("route_choice: busy-hours road not kept in the record:", str(e)[:120])
+        print("route_choice: peak-hour road not kept in the record:", str(e)[:120])
     return len(legs)
 
 
@@ -919,7 +919,7 @@ def stop_busy(route_id, hours_from, who=None):
         import route_record
         route_record.stop_busy(route_id, hours_from)
     except Exception as e:
-        print("route_choice: busy-hours stop not kept in the record:", str(e)[:120])
+        print("route_choice: peak-hour stop not kept in the record:", str(e)[:120])
     return len(rows)
 
 
@@ -945,7 +945,7 @@ def check_busy():
                    (now, db.current_tenant(), r["id"]))
         paused.add(r["route_id"])
     if paused:
-        print(f"route_choice: busy-hours use paused, the road changed: {', '.join(sorted(paused))}")
+        print(f"route_choice: peak-hour use paused, the road changed: {', '.join(sorted(paused))}")
     return sorted(paused)
 
 

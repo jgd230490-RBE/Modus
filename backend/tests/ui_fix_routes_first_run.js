@@ -51,12 +51,13 @@ const codeCell = routesTable.slice(routesTable.indexOf("data-route-open={r.id}")
 ok("⭐ 23: the code cell is only as wide as the code (width 1%, never wrapping, set inline: the Tailwind class is not defined here) and holds the code button alone",
    // NARROWED 10 Nov 2026 (wave 4, card 5): + tc-lead, the tablet card's top line
    /<td className="px-3 py-2 font-medium text-slate-800 tc-lead" style=\{\{ width: "1%", whiteSpace: "nowrap" \}\}>/.test(codeCell)
-   && !/gate blocked|Part return|Busy hours|Diverted|haul ×/.test(codeCell.slice(codeCell.indexOf("data-route-open"))));
+   // NARROWED 3 Dec 2026 (L4 T21 · 1): "haul" and its "×" are joined by a no-break space (written \u00a0 in the source)
+   && !/gate blocked|Part return|Peak hours|Diverted|haul( |\\u00a0)×/.test(codeCell.slice(codeCell.indexOf("data-route-open"))));
 const fromTo = routesTable.slice(routesTable.indexOf("data-route-notes={r.id}") - 330, routesTable.indexOf("data-route-near-cell={r.id}"));
-ok("⭐ 23: From → to takes the room on one line, and the five status chips (gate blocked, holding area, busy hours, return, diverted, haul) sit UNDER it",
+ok("⭐ 23: From → to takes the room on one line, and the five status chips (gate blocked, holding area, peak hours, return, diverted, haul) sit UNDER it",
    /style=\{\{ minWidth: 220 \}\}/.test(fromTo) && fromTo.includes("{r.origin} → {r.dest}")
    && fromTo.indexOf("{r.origin} → {r.dest}") < fromTo.indexOf("data-route-notes={r.id}")
-   && ["gate blocked", "data-route-holding", "data-route-busy", "data-route-return", "data-route-diverted", "haul ×"].every(k => fromTo.includes(k)));
+   && ["gate blocked", "data-route-holding", "data-route-busy", "data-route-return", "data-route-diverted", "haul\\u00a0×"].every(k => fromTo.includes(k)));
 ok("...the team and Near-the-route cells do not wrap (inline white-space), so the width goes to From → to",
    // NARROWED 10 Nov 2026 (wave 4, card 5): + the tablet card's label (data-label) and Near the route's width there
    /<td className="px-3 py-2 text-slate-500" style=\{\{ whiteSpace: "nowrap" \}\} data-label=\{TEAM\(\)\}>\{teamText\(r\.ipt\)/.test(routesTable)
@@ -101,14 +102,17 @@ ok("...Zones' dates and 'Used by' stay on one line, and 'route(s)' is a plural",
    (zoneTable.match(/style=\{\{ whiteSpace: "nowrap" \}\} data-label="(?:From|To)"(?: data-zone-(?:from|to)=\{z\.id\})?>\{(?:dayWords\()?z\.(starts|ends)_on/g) || []).length === 2 && !/route\(s\)/.test(zoneTable)
    && zoneTable.includes('route{haulUse[z.id] === 1 ? "" : "s"}'));
 ok("⭐ 23: an editor's heading and the route pickers name the place or zone, never its code ('Editing Northfield Quarry'; no '(L001)' in an option)",
-   code.includes('`Editing ${(locs.find(l => l.id === form.id) || {}).name || "location"}`') && code.includes('`Editing ${(zoneList.find(z => z.id === zoneForm.id) || {}).name || "zone"}`')
+   // NARROWED 3 Dec 2026 (L4 G8 T65, card 64b): the Locations editor's head is "<name> · editing", still by name
+   code.includes('{form ? (form.id ? <>{(locs.find(l => l.id === form.id) || {}).name || "Location"} <span className="font-normal text-slate-500">· editing</span></>') && code.includes('`Editing ${(zoneList.find(z => z.id === zoneForm.id) || {}).name || "zone"}`')
    && !/`Editing \$\{form\.id\}`|`Editing \$\{zoneForm\.id\}`/.test(code) && !code.includes("{l.name} ({l.id})"));
 ok("17: the empty Locations and Zones rows say who adds the first one (a reader) or the real button (an admin)",
    code.includes('{canEdit ? "No locations yet. Add the first with “+ Add location”." : "No locations yet. An admin adds them."}')
    && code.includes('{canEdit ? "No zones yet. Draw a closure for routes to avoid, a works area, or a temporary haul road." : "No zones yet. An admin draws them."}')
    && code.includes('data-zones-empty="1"><td colSpan="8"'));
 ok("17: nothing is drawn on a new deployment, so the key (Legend) is not either: it waits for a location, a route or a zone",
-   /\{\(locs\.length > 0 \|\| \(status \|\| \[\]\)\.length > 0 \|\| zoneList\.length > 0\) && \(\s*<div className="card p-4">\s*<div className="text-sm font-semibold text-slate-700 mb-2">Legend<\/div>/.test(code));
+   // NARROWED 3 Dec 2026 (L4 G8 T65, card 64c; John's yes to l4-g8's five answers): the card is Locations' "Key" or Routes' "Legend" (Zones has its own key, also only once a zone exists)
+   /\{!onZones && \(locs\.length > 0 \|\| \(status \|\| \[\]\)\.length > 0 \|\| zoneList\.length > 0\) && \(\s*<div className="card p-4" data-map-key=\{onLoc \? "locations" : "routes"\}>\s*<div className="text-sm font-semibold text-slate-700 mb-2">\{onLoc \? "Key" : "Legend"\}<\/div>/.test(code)
+   && code.includes("{onZones && zoneList.length > 0 && ("));
 
 // ---------------------------------------------------------------- the Locations card for a reader (mockup of 10 Nov)
 const readCard = slice("{!form && readLoc && (", "{form && (");

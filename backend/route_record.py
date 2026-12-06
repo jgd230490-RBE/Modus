@@ -334,7 +334,7 @@ def open_busy(route_id, alt, hours_from, hours_to, who=None, since=None, decided
         _insert(rec)
         return rec["id"]
     except Exception as e:
-        print("route record: busy-hours road not kept:", route_id, str(e)[:160])
+        print("route record: peak-hour road not kept:", route_id, str(e)[:160])
         return None
 
 
@@ -345,7 +345,7 @@ def stop_busy(route_id, hours_from):
             if r["kind"] == "busy" and r.get("hours_from") == hours_from:
                 end(r["id"], "stopped")
     except Exception as e:
-        print("route record: busy-hours stop not kept:", route_id, str(e)[:160])
+        print("route record: peak-hour stop not kept:", route_id, str(e)[:160])
 
 
 # --------------------------------------------------------------------------- #
@@ -734,7 +734,7 @@ def build_xlsx(R):
     lines = [("Document", "Route choices: what each saved or added"), ("Scheme", export._tenant_name()),
              ("As at", _sheet_date(R.get("day"))),
              # 24 Nov 2026 (the Routes page rethink, Q9): the Routes page's button reads "Use Alt 1 as the main route"
-             ("Kept", "Another main route (chosen on the Routes page) and a road for the busy hours. A dated diversion "
+             ("Kept", "Another main route (chosen on the Routes page) and a road for the peak hours. A dated diversion "
                       "is a closure, "
                       "not a choice, so not counted here."),
              ("A trip", "The figures saved on the day of the choice, before and after."),

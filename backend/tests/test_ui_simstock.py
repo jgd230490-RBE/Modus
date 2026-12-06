@@ -226,7 +226,8 @@ ok("2. the headline comes first, from the reply's own peak, in the sentence the 
                                       # NARROWED 2 Dec 2026 (L4 T40 finding 2): a picked site's name may follow the peak's
                                       or ("waiting at ${peak.name}${peakAt} at ${simHM(peak.at)}" in sim_page and "<b>{headWords}</b>" in sim_page))
    and "the busiest point of this day." in sim_page
-   and sim_page.index('data-sim-head="queue"') < sim_page.index('data-sim-lead="1"'))
+   # NARROWED 3 Dec 2026 (L4 G8 card 62b): at a desk the head comes before the figures line; on a phone the month line comes first
+   and sim_page.index('data-sim-head="queue"') < sim_page.index('{!phone && <div className="sim-figs" data-sim-lead="1">'))
 # NARROWED 2 Dec 2026 (L4 T40 finding 2): the words name a picked site ("Nothing queues at <site> on this day (")
 ok("2. no queue: one line says so and offers the busiest day", 'data-sim-head="none"' in sim_page
    and ("Nothing queues on this day (" in sim_page or ("`Nothing queues${siteIn} on this day (${D.label}).`" in sim_page and 'data-sim-head="none">{noneWords}' in sim_page))
@@ -240,10 +241,12 @@ tbl = html[html.index("const SimTable"):html.index("function SimulationPage(")]
 ok("3. the quarries' caveat is said once, in the table fold and on the phone",
    html.count("{SIM_OTHER_CUSTOMERS}") == 2 and "origin_share_note && <div" not in tbl)
 # NARROWED 11 Nov 2026 (CLOCS card C-F5): the words also read the day's gates (whose lorries came), on the card and the phone
-ok("3. the holding area reads in plain words: passed through, none waited", "passed through · none waited." in html and html.count("{simHoldWords(h, D)}") == 2 and "{simHoldWords(h)}" not in html and "held this day" not in html)
+# NARROWED 3 Dec 2026 (L4 G8 card 62a): the desk reads the words in the area's one line through simHoldLine; the phone keeps them
+ok("3. the holding area reads in plain words: passed through, none waited", "passed through · none waited." in html and html.count("{simHoldWords(h, D)}") == 1 and "{simHoldLine(h, D)}" in html and "{simHoldWords(h)}" not in html and "held this day" not in html)
 ok("3. the with-and-without table is folded unless someone waited", 'className="sim-hold-fold" open={!!h.most}' in html)
-ok("3. the phone shows a tag only for a flagged gate or station",
-   'g.flag === "red" || g.flag === "amber" ? <RowStatus word={simWord(g)}' in html and 'st.flag === "red" || st.flag === "amber" ? <RowStatus word={st.status_word}' in html)
+# NARROWED 3 Dec 2026 (L4 G8 card 62b): a gate's card always carries the page's own status (the ok dot for "Spacing holds"); a station still only when flagged
+ok("3. the phone shows a gate's status on every card and a station's tag only when flagged",
+   '<b>{simGateName(g)}</b><RowStatus word={simWord(g)} tone={simTone(g)} />' in html and 'g.flag === "red" || g.flag === "amber" ? <RowStatus word={simWord(g)}' not in html and 'st.flag === "red" || st.flag === "amber" ? <RowStatus word={st.status_word}' in html)
 ok("3. the Hours and check-in gate select stays inside its column", ".sim-hc .sim-lbl .ga-sel{flex:1 1 0;min-width:0;max-width:100%;}" in html)
 sp_src = open(os.path.join(BACKEND, "sim.py"), encoding="utf-8").read()
 ok("3. the server's holding note is the plain sentence, not the rule", "wait at {H['name']} and are called forward" in sp_src and "waiting at the gate, never into a shut gate.\"" not in sp_src)
@@ -277,8 +280,10 @@ ok("6. planned use says where it stands: not saved yet / saved, beside the boxes
 ok("6. a changed box carries an amber ring until it is saved", 'draft[k] !== undefined ? { borderColor: "#D97706"' in stock)
 ok("6. the false footer 'Saves as you type.' is gone, and the success toast is gone (failures still speak at the top)",
    "Saves as you type" not in stock and 'then(() => { setNote(null); setTick(t => t + 1); return true; })' in stock and 'say(false, errSay(what, e))' in stock)
-ok("6. the stock count is its own box that says it saves only on the button; the button is grey until a figure is typed; a line names what was saved",
-   'data-stock-count-box="1"' in stock and "Saved only when you press Save count" in stock
+# NARROWED 3 Dec 2026 (L4 G8 card 62c): the stock count is a ruled section, no longer a box in the card; Save count an outline
+ok("6. the stock count is its own section that says it saves only on the button; the button is grey until a figure is typed; a line names what was saved",
+   'data-stock-count-sec="1"' in stock and 'data-stock-count-box="1"' not in stock and 'rounded-lg border p-3' not in stock
+   and '<button type="button" className="btn-out" onClick={saveCount}' in stock and "Saved only when you press Save count" in stock
    and 'disabled={String(count.qty).trim() === "" || isNaN(stockNum(count.qty))}' in stock and 'data-stock-count-saved="1"' in stock
    and "setSavedCount(`Saved: " in stock)
 ok("6. the saved lines clear when another stockpile is picked", 'setPick(x.location_id); setSavedPlan(""); setSavedCount("");' in stock)

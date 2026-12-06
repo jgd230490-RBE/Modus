@@ -416,7 +416,7 @@
             body:not(.sidebar-closed) .guide-strip, body:not(.sidebar-closed) .guide-dot, body:not(.sidebar-closed) .guide-tip,
             body:not(.sidebar-closed) #guide-btn{ display:none; }
             /* (the route drawer's left:0 is with the timeline bar's phone rules below: its base rule comes after this block) */
-            /* the bar's two lead labels ("Two-way movements a day", "Vehicles needed") ran into each other at 385 and 768 px:
+            /* the bar's two lead labels ("Two-way movements a day", "Lorries needed") ran into each other at 385 and 768 px:
                a label wraps inside its card and a card can shrink to its column */
             #kpi-cards .kpi-card{ min-width:0; }
             #kpi-cards .kpi-label{ white-space:normal; }
@@ -980,6 +980,13 @@
         .secsel-btn:hover{ background:var(--surface-2); }
         .secsel-btn.secsel-copy, .secsel-btn.secsel-sum-btn{ background:var(--action); border-color:var(--action); color:var(--action-fg); }
         .secsel-ctrl-btn::before{ content:""; display:block; width:14px; height:12px; margin:auto; border:2px dashed #1F2024; border-radius:3px; }
+        /* 2 Dec 2026 (L4 T18, card 7), every width since 5 Dec 2026 (L4 T74, found while drawing card 73i: at a desk in Dark
+           the plus, minus, compass and area buttons stayed white): the map library's buttons take the tokens "Layers" uses
+           (surface, line, ink); light is unchanged */
+        html[data-look="dark"] .mapboxgl-ctrl-group{ background:var(--surface); box-shadow:0 0 0 1px var(--line); }
+        html[data-look="dark"] .mapboxgl-ctrl-group button + button{ border-top-color:var(--line); }
+        html[data-look="dark"] .mapboxgl-ctrl-group button .mapboxgl-ctrl-icon{ filter:invert(1) brightness(1.6); }
+        html[data-look="dark"] .secsel-ctrl-btn::before{ border-color:var(--ink); }
         .secsel-ctrl-btn[aria-pressed="true"]{ background:var(--navy-soft) !important; }
         .secsel-rect{ position:absolute; border:2px dashed #1D4ED8; background:rgba(29,78,216,.06); pointer-events:none; z-index:5; }
         .secsel-hint{ position:absolute; top:10px; left:50%; transform:translateX(-50%); z-index:6; background:var(--surface); border:1px solid var(--line);
@@ -1117,12 +1124,8 @@
             .light-btn{ min-height:44px; }                   /* 28 Oct 2026 (8d): the Light buttons are finger-sized on a phone */
             .mapboxgl-ctrl-top-right{ top:calc(var(--notice-h, 0px) + 64px) !important; }
             .mapboxgl-ctrl-group button{ width:44px; height:44px; }
-            /* 2 Dec 2026 (L4 T18, card 7): Dark, phone: the map library's plus, minus, compass and area buttons take the tokens
-               "Layers" uses (surface, line, ink), not white; light is unchanged */
-            html[data-look="dark"] .mapboxgl-ctrl-group{ background:var(--surface); box-shadow:0 0 0 1px var(--line); }
-            html[data-look="dark"] .mapboxgl-ctrl-group button + button{ border-top-color:var(--line); }
-            html[data-look="dark"] .mapboxgl-ctrl-group button .mapboxgl-ctrl-icon{ filter:invert(1) brightness(1.6); }
-            html[data-look="dark"] .secsel-ctrl-btn::before{ border-color:var(--ink); }
+            /* 2 Dec 2026 (L4 T18, card 7): the Dark rules for the map library's buttons moved out of this phone block on
+               5 Dec 2026 (L4 T74): they now hold at every width, beside .secsel-ctrl-btn::before */
             /* wording review (12 Oct): the bottom sheet sits over the map's foot, where Mapbox draws its logo and the
                attribution (Mapbox, OpenStreetMap and, with a council layer on, the ONS / OS licence lines): both ride
                above the sheet, at its measured height (syncSheetHeight) */
@@ -1639,7 +1642,7 @@
             </div>
             <div class="kpi-card lead">
                 <div class="kpi-value" id="kpi-vehicles">—</div>
-                <div class="kpi-label" id="kpi-vehicles-label">Vehicles needed</div>
+                <div class="kpi-label" id="kpi-vehicles-label">Lorries needed</div>
             </div>
             <div class="kpi-card" id="kpi-material-card">
                 <div class="kpi-value" id="kpi-material">—</div>
@@ -2041,7 +2044,7 @@
     // 12 Oct 2026 (review 2.8 row 2): on a phone (the sheet, 767 px and below) each step anchors on the sheet instead —
     // `phone` names that anchor, `phoneTitle` / `phoneBody` the words, because the bar and the side panel are not there
     const MAP_GUIDE_STEPS = [
-        { anchor: "kpi-hud", phone: "m-peek", phoneTitle: "The sheet along the bottom", title: "The bar along the top", body: "shows the month in view: lorry movements a day, vehicles needed, routes in use and CO₂e." },
+        { anchor: "kpi-hud", phone: "m-peek", phoneTitle: "The sheet along the bottom", title: "The bar along the top", body: "shows the month in view: lorry movements a day, lorries needed, routes in use and CO₂e." },
         { anchor: "tl-play", alt: "tl-open", phone: "m-play", title: "Press Play", body: "to step through the programme month by month." },
         { anchor: "kpi-conditions", phone: "m-handle", phoneBody: "appears while a month is on screen: tap the handle to list anything that needs attention that month, such as an over-capacity stockpile or a road closure on a route. Use \"Show on map\" to jump to it.", title: "Conditions", body: "appears while the timeline is open and lists anything that needs attention that month, such as an over-capacity stockpile or a road closure or limit on a route. Use \"Show on map\" to jump to it." },
         { anchor: "kpi-moving", phone: "m-layers-btn", phoneTitle: "Layers", phoneBody: "opens the filters, the map layers and what's moving this month by discipline and team.", title: "The side panel", body: "shows what's moving this month by discipline and team." },
@@ -4001,7 +4004,7 @@
             // whichever month was last on screen, and nothing here used to clear it — so
             // closing the timeline left a dash under a caveat about a month that was no
             // longer being shown. Found by looking at the page, not by reading it.
-            set('kpi-vehicles-label', 'Vehicles needed');
+            set('kpi-vehicles-label', 'Lorries needed');
             set('kpi-routes', n); set('kpi-routes-label', 'Active routes');
             setAbnormalKpi(null);
             setHTML('kpi-breakdown', ''); setHTML('kpi-switch', ''); setHTML('kpi-busiest', '');
@@ -4090,7 +4093,7 @@
                 // §D: an empty month hides the rows AND the switcher — a switcher over
                 // nothing invites a click that changes nothing
                 setHTML('kpi-breakdown', ''); setHTML('kpi-switch', ''); setHTML('kpi-busiest', ''); showMoving(false);
-                set('kpi-vehicles-label', 'Vehicles needed');
+                set('kpi-vehicles-label', 'Lorries needed');
                 set('kpi-routes-label', 'Routes in ' + label);
                 set('kpi-note', 'No approved forecast in this month.');
                 setAbnormalKpi(payloads);     // 23 Oct 2026: a load can move in a month with nothing else approved
@@ -4111,7 +4114,7 @@
             // 12 Oct 2026 (the base merge, Track B's merge-time item): what a person reads says "no stored road route",
             // never the team's word "baked" / "unbaked"
             set('kpi-vehicles', unbakedLines && !fleet ? 'not routed yet' : fmtN(fleet, 0) + (unbakedLines ? '+' : ''));
-            set('kpi-vehicles-label', unbakedLines ? `Vehicles needed (${unbakedLines} line${unbakedLines === 1 ? '' : 's'} not routed yet)` : 'Vehicles needed');
+            set('kpi-vehicles-label', unbakedLines ? `Lorries needed (${unbakedLines} line${unbakedLines === 1 ? '' : 's'} not routed yet)` : 'Lorries needed');
             set('kpi-material', fmtN(qtyDay, unitLbl === 'vehicles' ? 1 : 0));
             set('kpi-routes', mRoutes.size); set('kpi-routes-label', 'Routes in ' + label);
             setAbnormalKpi(payloads);
@@ -4183,7 +4186,7 @@
         // month clears it, so nothing from the previous month sits under the loading title
         set('kpi-co2-day-label', 'CO₂e a day'); set('kpi-co2-total-label', 'CO₂e to date');
         setHTML('kpi-breakdown', ''); setHTML('kpi-switch', ''); setHTML('kpi-busiest', ''); showMoving(false);
-        set('kpi-vehicles-label', 'Vehicles needed');
+        set('kpi-vehicles-label', 'Lorries needed');
         set('kpi-routes-label', 'Routes in ' + label);
         set('kpi-note', 'Loading the figures for ' + label + '.');
         setAbnormalKpi(null);
@@ -7700,7 +7703,7 @@
         else if (!cur || !(cur.loads > 0)) figs = '<div class="rs-inm">Nothing approved on this route in ' + escHtml(monthLabel(month)) + '.</div><div class="rs-figs">' + busy + '</div>';
         else figs = '<div class="rs-inm">In ' + escHtml(monthLabel(month)) + '</div><div class="rs-figs">'
             + '<div class="rs-fig"><b>' + rsN(cur.aday * PV()) + '</b><span>' + CW().label + '</span></div>'
-            + '<div class="rs-fig"><b>' + escHtml(vehiclesText(cur)) + '</b><span>Vehicles needed</span></div>'
+            + '<div class="rs-fig"><b>' + escHtml(vehiclesText(cur)) + '</b><span>Lorries needed</span></div>'
             + '<div class="rs-fig"><b>' + fmtN(cur.tonnesDay, 0) + ' t</b><span>Material a day</span></div>' + busy + '</div>';
         return '<div class="rs-story">' + rsTitleHTML(names) + '<div class="rs-what">' + escHtml(rsWhat(story)) + '</div>'
             + (desc ? '<div class="rs-desc" title="' + escHtml(desc) + '">' + escHtml(desc) + '</div>' : '') + figs + '</div>';
@@ -13851,7 +13854,7 @@
             const wd = kp.working_days > 0 ? kp.working_days : FORECAST_WORKING_DAYS, f = routeFigures(kp.lines, rid, wd);
             html += f.lines
                 ? '<dl><dt>' + CW().label + ', ' + escHtml(monthLabel(month)) + '</dt><dd>' + escHtml(fmtN(f.twoWay * PV(), 0)) + '</dd>'
-                  + '<dt>Vehicles needed</dt><dd>' + escHtml(vehiclesText(f)) + '</dd>'
+                  + '<dt>Lorries needed</dt><dd>' + escHtml(vehiclesText(f)) + '</dd>'
                   + '<dt>Material a day</dt><dd>' + escHtml(fmtN(f.tonnesDay, 0)) + ' t</dd>'
                   + (info.distance_km ? '<dt>One way</dt><dd>' + escHtml(fmtDist(info.distance_km, 1) + ' ' + DU()) + '</dd>' : '') + '</dl>'
                 : '<p class="mt-note">Nothing approved on this route in ' + escHtml(monthLabel(month)) + '.</p>';

@@ -78,7 +78,8 @@ ok("the Dashboard's Gate arrivals words are untouched (its dot is T47's)",
 const bare = html.match(/(?<!grp\()Math\.round\(\w+\.minutes_lost[^)]*\)/g) || [];
 ok("🔴 no minutes-lost figure is printed without grp", bare.length === 0, bare.join(" | "));
 const viaGrp = html.match(/grp\(Math\.round\(\w+\.minutes_lost[^)]*\)\)/g) || [];
-ok("🔴 the five places go through grp (phone gate, phone station, gate table, site table, site note)", viaGrp.length === 5, String(viaGrp.length));
+// NARROWED 3 Dec 2026 (L4 G8 card 62b): the phone gate card no longer prints minutes lost (its long line left the card); four places remain
+ok("🔴 the four places go through grp (phone station, gate table, site table, site note)", viaGrp.length === 4, String(viaGrp.length));
 ok("the side panel's Min lost still goes through grp", (html.match(/<td className="num">\{grp\(n\.lost\)\}<\/td>/g) || []).length >= 2);
 
 // ---- 5. names keep off the gate bullseyes on the Simulation map ----

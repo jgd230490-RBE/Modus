@@ -202,6 +202,16 @@ ok("...at both: one IN A BAND flag naming each",
 ok("...one mixer reads 'mixer'; no plant bands = none at the plant (the site's count unchanged)",
    pours.figures(**EX, plant_bands=[(388, 389)], plant_check_in=2)["flags"][0]["text"] == "1 mixer at the plant in a no-delivery time."
    and pours.figures(**EX)["in_band_plant"] == 0 and fb["in_band_plant"] == 0 and fb["in_band"] == 4)
+# 3 Dec 2026 (L4 Q-F19, John's yes in G7): the band flag carries its own place; the list word names it
+ok("⭐ Q-F19: the band flag's own place: 'gate', 'plant' or 'both' (fails on the old flag, which had none)",
+   fb["flags"][0].get("where") == "gate" and fpl["flags"][0].get("where") == "plant" and fbo["flags"][0].get("where") == "both")
+ok("...the list words for each place; the CLP appendix and the exports keep WORDS ('Mixers in a no-delivery time')",
+   pours.BAND_WHERE == {"plant": "At the plant", "gate": "At the gate", "both": "At the plant and the gate"}
+   and pours.WORDS["POUR_BAND"] == "Mixers in a no-delivery time")
+ok("...only the band flag carries a place", all("where" not in f for f in pours.figures(**dict(EX), booked=3)["flags"]))
+_pls = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pours.py"), encoding="utf-8").read()
+ok("...the Look-ahead's flags take the place with them (flags_for_lines passes `where`)",
+   'extra = {"where": f["where"]} if f.get("where") else {}' in _pls and "pour_id=p[\"id\"], **extra)" in _pls)
 deck = dict(EX, m3=400, rate=60)
 fd = pours.figures(**deck)
 ok("the deck example: 60 m³ an hour on the same road needs 16 mixers, a cold joint at 3 and none at 4",
@@ -325,7 +335,7 @@ for hour, lo, rt in (("06:00", 50, 41), ("08:00", 60, 45), ("09:00", 55, 44), ("
                    "duration_hr) VALUES ('R1', ?, ?, ?, 0, 0, ?, ?)", (MIX, leg, hour, gc[leg], mins / 60.0))
 read_cache.clear() if hasattr(read_cache, "clear") else None
 d1h = pours.decorate([pours.get_pour("P001")], FAC)[0]
-ok("⭐ busy-hour times: the mixers set off 06:30-10:15, so 06:00 / 08:00 / 09:00 (nearest); the worst is 08:00 (60 + 45)",
+ok("⭐ peak-hour times: the mixers set off 06:30-10:15, so 06:00 / 08:00 / 09:00 (nearest); the worst is 08:00 (60 + 45)",
    d1h["basis"] == "hours" and d1h["figures"]["parts"]["there"] == 60.0 and d1h["figures"]["parts"]["back"] == 45.0
    and set(d1h["basis_hours"]) == {"06:00", "08:00", "09:00"}, str((d1h["basis"], d1h.get("basis_hours"), d1h["figures"]["parts"])))
 there, back, basis, hrs = pours.drive_times("R1", MIX, MAR27, [12 * 60])

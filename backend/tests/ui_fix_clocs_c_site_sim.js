@@ -128,15 +128,20 @@ if (F.simHoldWords) {
   ok("C-F5: a day with lorries through it keeps its words", F.simHoldWords({ ...h, held: 5 }, dayNone) === "5 lorries passed through · none waited."
      && F.simHoldWords({ ...h, held: 7, most: 3, most_at: 600, spaces: 4 }, dayNone) === "7 lorries waited here · most 3 at once at 10:00, of 4 spaces.");
 }
-const holdCard = sim.length ? code.slice(code.indexOf("{(D.holding || []).filter(h => h.on).map(h => { const w = h.with || {}"), code.indexOf("{site\n            ? <div className=\"sim-card\" data-sim-stations-now=\"1\">")) : "";
+// NARROWED 3 Dec 2026 (L4 G8 card 62a): the holding areas are a section of their own UNDER Gates now, one line each
+const holdCard = sim.length ? code.slice(code.indexOf("{(D.holding || []).filter(h => h.on).map(h => { const w = h.with || {}"), code.indexOf("<div className=\"sim-tl-top\">")) : "";
 ok("⭐ C-F5: the card names the sites it serves and how many are called forward at a time ('For A, B · 2 at a time')",
-   holdCard.includes('<div className="ct-note" data-sim-hold-for="1">For {h.served.map(s => s.name).join(", ")} · {h.call} at a time</div>'));
+   // NARROWED 3 Dec 2026 (card 62a): inside the area's one line, "· for A and B, 2 at a time"
+   holdCard.includes('<span data-sim-hold-for="1"> · for {andList(h.served.map(s => s.name))}, {h.call} at a time</span>')
+   && !holdCard.includes('For {h.served.map(s => s.name).join(", ")} · {h.call} at a time'));
 ok("⭐ C-F5: the with / without fold is left out when nothing was held and nobody waited either way; otherwise as before",
    holdCard.includes("const still = !h.held && !(w.site_most || wo.site_most || w.gate_most || wo.gate_most) && !mins(w) && !mins(wo);")
    && holdCard.includes('{!still && <details className="sim-hold-fold" open={!!h.most}><summary>With and without the holding area</summary>')
    && holdCard.includes("</details>}"));
 ok("C-F5: the card and the phone read the day's gates for the words; 'No lorry called off here this day.' is gone",
-   (code.match(/\{simHoldWords\(h, D\)\}/g) || []).length === 2 && !code.includes("No lorry called off here this day."));
+   // NARROWED 3 Dec 2026 (card 62a): the desk's one line reads them through simHoldLine (lower case first, no full stop)
+   (code.match(/\{simHoldWords\(h, D\)\}/g) || []).length === 1 && code.includes("{simHoldLine(h, D)}")
+   && code.includes("const w = simHoldWords(h, D).replace(") && !code.includes("No lorry called off here this day."));
 ok("C-F5: the user guide's Simulation section says it in one sentence",
    guide.includes("The card names the sites it serves; on a day with no lorry for them it says so and leaves the comparison out."));
 
