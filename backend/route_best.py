@@ -267,6 +267,27 @@ def _n(x, d=1):
     return str(int(x)) if x == int(x) else f"{x:.{d}f}"
 
 
+def _fixed(x, d=1):
+    """A figure at exactly d decimals (3 Dec 2026, L4 T21 · 4): a schedule row's two figures side by side keep one precision
+    ("83.7 | 82.0", never "83.7 | 82", which _n gives by dropping a whole figure's ".0")."""
+    if x is None:
+        return "–"
+    return f"{round(float(x), d):.{d}f}" if d else str(int(round(float(x))))
+
+
+def unit_of(ctx):
+    """The organisation's distance unit as the rule writes it: "mi" or "km" (a stand-in context with none reads km)."""
+    return "mi" if getattr(ctx, "unit", "km") == "mi" else "km"
+
+
+def in_unit(km, unit):
+    """A distance held in km, in the organisation's unit (3 Dec 2026, L4 T21 · 2: the distance beside a cycle route read
+    "km" on an organisation that counts in miles). The rule's own steps stay in km (BESIDE_KM, PCT_BASE_KM)."""
+    if km is None:
+        return None
+    return float(km) / KM_PER_MILE if unit == "mi" else float(km)
+
+
 def half_min(use_min, opt_min):
     """The difference option less in-use, in minutes, to the nearest HALF, signed (17 Nov 2026, Q7: one rounding for a
     time difference wherever it is said: the why, the trade line, the file's summary page and the record of route
@@ -764,7 +785,7 @@ def in_use_limits(use_legs, lorry, ctx):
 #: twice).
 SHORT_MAX = 25
 #: the plain measure names, in the order they are listed
-SHORT_HEADS = (("cycle", "cycle routes"), ("community", "places"), ("time", "time"), ("busy", "busy hours"),
+SHORT_HEADS = (("cycle", "cycle routes"), ("community", "places"), ("time", "time"), ("busy", "peak hours"),
                ("carbon", "carbon"))
 #: the measures that go both ways are said last, "; cycle routes mixed" (John's yes to Q8, 24 Nov): change the word
 #: here, or set "" to leave mixed measures out
@@ -813,7 +834,7 @@ def _short_line(o, level):
     tw = {1: "quicker", -1: "slower"}
     time_words = [tw[t]] if t in tw else []
     if b in tw and b != t:
-        time_words.append(f"{tw[b]} in the busy hours")
+        time_words.append(f"{tw[b]} in the peak hours")
     if time_words:
         parts.append(", ".join(time_words))
     if mixed and SHORT_MIXED and level < 2:
@@ -904,8 +925,9 @@ def sentences(o, use, ctx, hist):
     if c["cycle_meets"] is not None:
         cyc.append(f"meets a cycle route {c['cycle_meets']} times against {use['cycle_meets']}"
                    f"{_pct_words(p['cycle_meets'])}")
-        cyc.append(f"runs {_n(c['cycle_beside_km'], 2)} km beside one against {_n(use['cycle_beside_km'], 2)} km"
-                   f"{_pct_words(p['cycle_beside_km'], 'less', 'more')}")
+        du = unit_of(ctx)
+        cyc.append(f"runs {_n(in_unit(c['cycle_beside_km'], du), 2)} {du} beside one against "
+                   f"{_n(in_unit(use['cycle_beside_km'], du), 2)} {du}{_pct_words(p['cycle_beside_km'], 'less', 'more')}")
     out.append("A round trip " + _join(cyc) + ".")
     out.append(f"It passes {c['places']} schools, hospitals and health centres within {PLACES_M} m against "
                f"{use['places']}{_pct_words(p['places'])}.")
@@ -919,7 +941,8 @@ def sentences(o, use, ctx, hist):
         out.append("Setting off " + "; ".join(busy) + ".")
     out.append(f"Carbon is {_n(c['co2_kg'])} kg {CO2E} a trip against {_n(use['co2_kg'])} kg.")
     if o["n5"]:
-        out.append(f"{name} is {N5_WORDS} ({_n(use['km'] - c['km'], 2)} km less, "
+        du = unit_of(ctx)
+        out.append(f"{name} is {N5_WORDS} ({_n(in_unit(use['km'] - c['km'], du), 2)} {du} less, "
                    f"{_n(abs(half_min(use['drive_min'], c['drive_min'])))} min more driving a round trip), so it is "
                    f"never suggested.")
     return out
@@ -929,9 +952,9 @@ def sentences(o, use, ctx, hist):
 N5_WORDS = "a shorter road that takes longer"
 
 
-def _gains_losses(o, use, with_time=True):
+def _gains_losses(o, use, with_time=True, unit="km"):
     """([what the option gains], [what it gives up]) in words, for the why and the trade line. with_time=False leaves the
-    round-trip time out (the why says it first, so it is said once)."""
+    round-trip time out (the why says it first, so it is said once). `unit`: the organisation's distance unit (unit_of)."""
     c, gains, losses = o["counts"], [], []
     pt = o["parts"]
     for key, what in (("collisions", "collisions"), ("goods", "collisions " + HGV_WORDS)):
@@ -950,8 +973,8 @@ def _gains_losses(o, use, with_time=True):
             losses.append(f"{d} more {what}")
     v = o["detail"]["cycle_measures"].get("cycle_beside_km")
     if pt.get("cycle") is not None and v in (1, -1):
-        d = round(c["cycle_beside_km"] - use["cycle_beside_km"], 2)
-        (gains if v == 1 else losses).append(f"{_n(abs(d), 2)} km {'less' if v == 1 else 'more'} beside a cycle route")
+        d = in_unit(round(c["cycle_beside_km"] - use["cycle_beside_km"], 2), unit)
+        (gains if v == 1 else losses).append(f"{_n(abs(d), 2)} {unit} {'less' if v == 1 else 'more'} beside a cycle route")
     if pt.get("community") in (1, -1):
         d = c["places"] - use["places"]
         (gains if d < 0 else losses).append(f"{abs(d)} {'fewer' if d < 0 else 'more'} schools, hospitals and health "
@@ -986,12 +1009,12 @@ def _gains_losses(o, use, with_time=True):
     return gains, losses
 
 
-def _why_suggested(o, use):
+def _why_suggested(o, use, unit="km"):
     """'4 min quicker a round trip, with 5 fewer left turns.' Time first when the option is quicker or the same. When
     its round trip is LONGER (17 Nov 2026, Q5; John: "Yes, as recommended") the why opens with what it gains: '5 fewer
     left turns and 8.2 kg CO₂e less a trip, for 2 min longer a round trip.' (a suggestion that opened on its cost read
     as a warning). The minutes to the nearest half (Q7)."""
-    gains, _ = _gains_losses(o, use, with_time=False)
+    gains, _ = _gains_losses(o, use, with_time=False, unit=unit)
     dt = half_min(use["cycle_min"], o["counts"]["cycle_min"])
     if dt == 0:
         first = "About the same time a round trip"
@@ -1291,7 +1314,7 @@ LINE_IN_USE = "In use"
 LINE_MAIN = "Main route"            # option 0 while a diversion is the line in use (label() says "The main route")
 LINE_SIMILAR = "similar"
 LINE_RULED_OUT = "ruled out"
-LINE_BUSY = "busy hours"            # Q4: a road in use in the weekday busy hours says that, not its time
+LINE_BUSY = "peak hours"            # Q4: a road in use in the weekday busy hours says that, not its time
 LINE_NOT_COMPARED = "not compared"  # a stored line the rule does not judge (a way round that is not in use)
 
 
@@ -1395,7 +1418,12 @@ def _row_diff(a, u, unit, dp, p=None, fewer="fewer", more="more"):
     if p:
         return f"{abs(p)} % {fewer if p < 0 else more}"
     d = round(float(a) - float(u), dp)
-    return f"{_n(abs(d), dp)}{' ' + unit if unit in ('km', 'kg') else ''} {fewer if d < 0 else more}"
+    return f"{_n(abs(d), dp)}{' ' + unit if unit in ('km', 'mi', 'kg') else ''} {fewer if d < 0 else more}"
+
+
+def beside_label(unit="km"):
+    """The schedule's row label for the distance beside a cycle route, in the organisation's unit."""
+    return f"{'mi' if unit == 'mi' else 'km'} beside a cycle route"
 
 
 def option_rows(o, use, ctx, hist):
@@ -1407,7 +1435,7 @@ def option_rows(o, use, ctx, hist):
 
     def add(key, label, unit, u, a, mark, words, dp=0, bars="ink", sub=False, none=None):
         rows.append({"key": key, "label": label, "sub": sub, "unit": unit, "in_use": u, "option": a,
-                     "in_use_text": ("" if u is None else _n(u, dp)), "option_text": ("" if a is None else _n(a, dp)),
+                     "in_use_text": ("" if u is None else _fixed(u, dp)), "option_text": ("" if a is None else _fixed(a, dp)),
                      "mark": mark, "words": words, "bars": (None if none is not None else bars), "none": none})
 
     def stepped(key, label, unit, u, a, v, dp=0, p_=None, fewer="fewer", more="more", counted=True, sub=False):
@@ -1434,8 +1462,10 @@ def option_rows(o, use, ctx, hist):
         stepped("cycle_meets", "Cycle routes met", "count", use["cycle_meets"], c["cycle_meets"], cyc.get("cycle_meets"),
                 p_=p.get("cycle_meets"), counted=counted)
     if c.get("cycle_beside_km") is not None and use.get("cycle_beside_km") is not None:
-        stepped("cycle_beside_km", "km beside a cycle route", "km", use["cycle_beside_km"], c["cycle_beside_km"],
-                cyc.get("cycle_beside_km"), dp=2, p_=p.get("cycle_beside_km"), fewer="less", counted=counted)
+        du = unit_of(ctx)
+        stepped("cycle_beside_km", beside_label(du), du, in_unit(use["cycle_beside_km"], du),
+                in_unit(c["cycle_beside_km"], du), cyc.get("cycle_beside_km"), dp=2, p_=p.get("cycle_beside_km"),
+                fewer="less", counted=counted)
     stepped("places", "Community: schools, hospitals, health centres", "count", use["places"], c["places"],
             det.get("community_part"), p_=p.get("places"), counted=pt.get("community") is not None)
     # time: the round trip and the trips a day, the two halves of the time head
@@ -1456,8 +1486,8 @@ def option_rows(o, use, ctx, hist):
         add(f"busy_{h}", f"Setting off at {h}", "min", use["busy_at"][h], c["busy_min"][h], m,
             ROW_SAME if m == "none" or not dh else f"{_n(abs(dh))} min " + ("longer" if dh > 0 else "quicker"), 1)
     if not held:
-        add("busy", "Busy hours", None, None, None, "off", "",
-            none=f"Not compared: no busy-hour times held for {o['label']}.")
+        add("busy", "Peak hours", None, None, None, "off", "",
+            none=f"Not compared: no peak-hour times held for {o['label']}.")
     # carbon
     v = hd.get("carbon")
     m = _row_mark(v)
@@ -1497,7 +1527,7 @@ def _answer(out, use, ctx, hist):
     if suggest and not held:
         o = sorted(suggest, key=lambda x: (-ahead(x), x["counts"]["co2_kg"], x["alt"]))[0]
         o["chosen"] = True
-        out.update(answer=SUGGESTED, option=o["label"], alt=o["alt"], why=_why_suggested(o, use),
+        out.update(answer=SUGGESTED, option=o["label"], alt=o["alt"], why=_why_suggested(o, use, unit_of(ctx)),
                    sentences=o["sentences"])
         return
     if suggest:
@@ -1510,7 +1540,7 @@ def _answer(out, use, ctx, hist):
     if trade:
         o = sorted(trade, key=lambda x: (-ahead(x), behind(x), x["alt"]))[0]
         o["traded"] = True
-        gains, losses = _gains_losses(o, use)
+        gains, losses = _gains_losses(o, use, unit=unit_of(ctx))
         # 24 Nov 2026 (Q8): said as facts, the gains and the losses joined by ";" (it read "Alt 1 has …, but …")
         line = f"{o['label']}: " + (_join(gains) or "nothing clearly better") + ("; " + _join(losses) if losses else "")
         # 17 Nov 2026 (Q6): the other options that are trade-offs too, by number. The card names the first and says

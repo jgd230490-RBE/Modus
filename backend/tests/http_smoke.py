@@ -166,7 +166,7 @@ with TestClient(main.app, base_url="https://testserver") as c:
        and c.get("/api/routes/R016/collision-evidence.pdf").status_code == 401
        and c.get("/api/routes/R016/collision-evidence.xlsx").status_code == 401)
     # 28 Oct 2026 (task 0d): the Routes page's busy-hours line is staff only too
-    ok("🔴 COLLISION HISTORY: a route's busy-hours line without a credential — 401",
+    ok("🔴 COLLISION HISTORY: a route's peak-hour line without a credential — 401",
        c.get("/api/routes/R016/collision-hours").status_code == 401)
     # 13 Oct 2026 (D43): the one-page leaflet, page and PDF, the bulletin's staff rule
     r = c.get("/bulletin/leaflet/?month=10")
@@ -1617,6 +1617,12 @@ with TestClient(main.app, base_url="https://testserver") as c:
     # one ENDED and drawn on the stretch R016 is given below
     _now_ms = int(__import__("time").time() * 1000)
     _day_ms = 86400000
+    # 6 Dec 2026: the "current" filter reads the PINNED day (pin_today above), the stub's dates the real clock; once the
+    # real day was 10 days past the pinned one the ended closure ended ON the pinned day and was kept. Each closure now
+    # spans, or ends before, BOTH days: the ended one is dated from the earlier of the two, the current one to the later.
+    _pin_ms = int(__import__("datetime").datetime(_PINNED.year, _PINNED.month, _PINNED.day, 12,
+                                                  tzinfo=__import__("datetime").timezone.utc).timestamp() * 1000)
+    _early_ms, _late_ms = min(_now_ms, _pin_ms), max(_now_ms, _pin_ms)
     def _fake_nh_page(offset, count=_rx.NH_PAGE, timeout=None):
         if offset:
             return {"type": "FeatureCollection", "features": []}
@@ -1624,11 +1630,11 @@ with TestClient(main.app, base_url="https://testserver") as c:
             {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[-2.5, 53.5], [-2.49, 53.51]]},
              "properties": {"OBJECTID": 2, "description": "Lane closure for barrier works", "road_number": "M6",
                             "eventtype": "Lane closure", "natureofworks": "Barrier works", "formattedeventnumber": "NH-0002",
-                            "scheduledplannedstartdate": _now_ms - 2 * _day_ms, "scheduledplannedenddate": _now_ms + 400 * _day_ms}},
+                            "scheduledplannedstartdate": _early_ms - 2 * _day_ms, "scheduledplannedenddate": _late_ms + 400 * _day_ms}},
             {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[-0.9, 52.7], [-0.895, 52.705]]},
              "properties": {"OBJECTID": 1, "description": "Carriageway closure for resurfacing, finished", "road_number": "A607",
                             "eventtype": "Carriageway closure", "natureofworks": "Resurfacing", "formattedeventnumber": "NH-0001",
-                            "scheduledplannedstartdate": _now_ms - 40 * _day_ms, "scheduledplannedenddate": _now_ms - 10 * _day_ms}}]}
+                            "scheduledplannedstartdate": _early_ms - 40 * _day_ms, "scheduledplannedenddate": _early_ms - 10 * _day_ms}}]}
     _real_nh_page = _rx._nh_page
     _rx._nh_page = _fake_nh_page
     _rx.clear_cache()
@@ -1873,7 +1879,7 @@ with TestClient(main.app, base_url="https://testserver") as c:
     # a route that does not exist 404
     _bh = c.get("/api/routes/R016/collision-hours", headers=PLAN)
     _bhj = _bh.json() if _bh.status_code == 200 else {}
-    ok("⭐ …a route's busy-hours line: 401 on the map cookie; a planner 200, nothing shown or offered before any fetch; 404 for no route",
+    ok("⭐ …a route's peak-hour line: 401 on the map cookie; a planner 200, nothing shown or offered before any fetch; 404 for no route",
        c.get("/api/routes/R016/collision-hours").status_code == 401 and _bh.status_code == 200
        and _bhj.get("shown") is False and _bhj.get("offers") == []
        and c.get("/api/routes/NOPE/collision-hours", headers=PLAN).status_code == 404, _bh.text[:200])

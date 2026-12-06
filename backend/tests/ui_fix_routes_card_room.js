@@ -40,8 +40,9 @@ const panel = between('<section className="card" id="route-panel"', "</section>"
 
 ok("⭐ SRC: the Routes list's table holds rows only: no analysis, Near box, vehicle chips or diversions inside it",
    table.length > 0 && !/<RouteAnalysis|<NearDetails|<VehChips|data-route-vehicles|data-route-diversions|\{open && </.test(table));
+// NARROWED 3 Dec 2026 (L4 T21 · 1, Q-G3a): still 40vh at a desk; the class rt-list-box lets it grow at 768–1024
 ok("SRC: the list is still a 40vh box, the open row's ▶ turned (▼) and the picked row tinted",
-   html.includes('<div className="overflow-auto" style={{ maxHeight: "40vh" }}>\n          <table className="w-full text-sm tab-cards" data-tab-cards="routes">')
+   html.includes('<div className="overflow-auto rt-list-box" style={{ maxHeight: "40vh" }}>\n          <table className="w-full text-sm tab-cards" data-tab-cards="routes">')
    && table.includes('transform: open ? "rotate(90deg)" : "none"') && table.includes('(selected === r.id ? "bg-blue-50" : "hover:bg-slate-50")'));
 ok("⭐ SRC: opening a route's panel picks the route in the list (so a Suggested card shows Make primary at once)",
    table.includes("if(open) setOpenRow(null); else { setOpenRow(r.id); if(selected !== r.id) selectRoute(r.id); }"));

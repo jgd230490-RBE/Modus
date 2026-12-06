@@ -1545,7 +1545,7 @@ ok("...and it says which month is empty",
 // Neither the no-month branch nor the empty-month branch reset it, so closing the
 // timeline left that caveat sitting under a dash, about a month no longer on screen.
 ok("⭐ both empty branches reset the vehicles LABEL, not just the value",
-  (code.match(/set\('kpi-vehicles-label', 'Vehicles needed'\)/g) || []).length >= 2);
+  (code.match(/set\('kpi-vehicles-label', 'Lorries needed'\)/g) || []).length >= 2);
 // ⚠️ 2026-10-06 — REVERSED: on a phone the bar stays at the TOP as a 3x2 grid, the note
 // hidden (it is a tooltip everywhere now)
 ok("on a phone the bar stays at the top as a 3x2 grid with the note hidden",
@@ -2062,7 +2062,7 @@ ok("no place search was added (the user's decision 11 Oct: no geocoder)", !/geoc
   const gsM = (code.match(/const MAP_GUIDE_STEPS = \[([\s\S]*?)\n\s*\];/) || ["", ""])[1];
   ok("guide update: the bar step names what the bar shows (no material card in a vehicles unit)",
      // REVERSED 9 Nov 2026 (v2.1 2.1-11b Q2): "two-way" retired
-     gsM.includes('body: "shows the month in view: lorry movements a day, vehicles needed, routes in use and CO₂e." }')
+     gsM.includes('body: "shows the month in view: lorry movements a day, lorries needed, routes in use and CO₂e." }')
      && code.includes("trips.trim() + ' ' + CW().lower : 'Nothing approved'") && !/'[^']*two-way movements a day'/i.test(code)
      && !/movements, vehicles, material, routes/.test(gsM));
   ok("...the Conditions step says it appears with the timeline and names a closure, not only a mass limit",
@@ -2898,7 +2898,7 @@ ok("reduced motion: no motion while playing when it matches — the arrowheads s
           TL.month = 11; api.calculateKPIs("ALL", "ALL", "ALL", "ALL");
           ok("⭐ F1: while Nov loads nothing of October is left in the bar — no chips, no busiest routes, 'What's moving' hidden, labels and note say Nov or loading, no Oct tooltip",
              el("kpi-breakdown").innerHTML === "" && el("kpi-busiest").innerHTML === "" && el("kpi-switch").innerHTML === "" && moving === false
-             && el("kpi-routes-label").innerText === "Routes in Nov 2026" && el("kpi-vehicles-label").innerText === "Vehicles needed"
+             && el("kpi-routes-label").innerText === "Routes in Nov 2026" && el("kpi-vehicles-label").innerText === "Lorries needed"
              && el("kpi-note").innerText === "Loading the figures for Nov 2026." && el("kpi-title").title === "",
              JSON.stringify({ b: el("kpi-breakdown").innerHTML.slice(0, 60), moving, note: el("kpi-note").innerText, tip: el("kpi-title").title.slice(0, 40) })); }
         // 12 Oct 2026 (the base merge, Track B's merge-time items): a failed carbon read and a line with no stored road route
@@ -2915,7 +2915,7 @@ ok("reduced motion: no motion while playing when it matches — the arrowheads s
           p21.co2_to_date_unbaked_lines = 3; KPI.cache[21] = p21;
           TL.month = 21; api.calculateKPIs("ALL", "ALL", "ALL", "ALL");
           ok("⭐ base merge: a line with no stored road route is named in those words on the bar (vehicles, CO2e a day, CO2e to date), never 'unbaked'",
-             el("kpi-vehicles-label").innerText === "Vehicles needed (1 line not routed yet)"   // NARROWED 22 Oct 2026 (words sweep; the user: no back-end words on screens): "not routed yet"
+             el("kpi-vehicles-label").innerText === "Lorries needed (1 line not routed yet)"   // NARROWED 22 Oct 2026 (words sweep; the user: no back-end words on screens): "not routed yet"
              && el("kpi-co2-day-label").innerText === "CO\u2082e a day (excl. 1 line not routed yet)"
              && el("kpi-co2-total-label").innerText === "CO\u2082e to date (excl. 3 lines not routed yet)"
              && el("kpi-co2-day").innerText !== "—" && !/baked/.test(el("kpi-note").innerText + el("kpi-vehicles-label").innerText),
@@ -7818,7 +7818,7 @@ ok("D115: the old flow (a 2 px white [0,4,3] on routes-source, on top of both le
 }
 
 // 5 Nov 2026 (task 0d-2, Q15 = P2, Q16): the busy-hours road on the public map
-ok("BUSY HOURS: a picked route's busy-hours road ('BusyHours' features) is drawn thin blue with a white edge under the pick, its hours as a text beside it (no DOM marker); cleared with the pick",
+ok("BUSY HOURS: a picked route's peak-hour road ('BusyHours' features) is drawn thin blue with a white edge under the pick, its hours as a text beside it (no DOM marker); cleared with the pick",
    code.includes("if(!map.getLayer('busy-casing')) map.addLayer({id:'busy-casing',type:'line',source:'busy-route'")
    // REVERSED 28 Nov 2026 (build S1, John's "CONTINUE AS RECCOMENDED" to notes\lines-language-map-mockup-1128), Q3 / Q12: a peak-hours road is drawn AS IN USE: the month line's width and its route's band
    // (rlMonthPaint), a bar across each end ('busy-ends'), the hours on a plate ("Lorries 16:00 to 19:00 only")

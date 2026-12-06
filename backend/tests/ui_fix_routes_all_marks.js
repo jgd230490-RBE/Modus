@@ -129,9 +129,10 @@ const col = (host, text) => [...host.querySelectorAll("table[data-bo-table] thea
     ok("⭐ MARKS: the card's lorry's Alt 1: a diamond before the Cycle, the trips and the carbon figures (the rule's warn)",
        [cCycle, cTrips, cCo2].every(c => TRY(() => mk(tipAlt, c).getAttribute("data-fig-mark") === "warn" && mk(tipAlt, c).classList.contains("bo-fm-warn"))),
        [cCycle, cTrips, cCo2].map(c => tipAlt.children[c].innerHTML.slice(0, 120)).join(" | "));
-    ok("⭐ MARKS: the busy-hour cells take the rule's own marks: a dot at 08:00 (ok), a diamond at 17:00 (warn), the figure in ink",
+    ok("⭐ MARKS: the peak-hour cells take the rule's own marks: a dot at 08:00 (ok), a diamond at 17:00 (warn), the figure in ink",
        TRY(() => mk(tipAlt, c8).getAttribute("data-fig-mark") === "ok" && mk(tipAlt, c17).getAttribute("data-fig-mark") === "warn"
-         && mk(tipAlt, c8).classList.contains("bo-fm-hr") && mk(tipAlt, c8).textContent.includes("2.17 h")));
+         // NARROWED 3 Dec 2026 (L4 T21 · 4): the hour's no-break space (\u00a0) read as a space
+         && mk(tipAlt, c8).classList.contains("bo-fm-hr") && mk(tipAlt, c8).textContent.replace(/\u00a0/g, " ").includes("2.17 h")));
     ok("⭐ SHAPE FIRST: the shape comes before the figure; it is hidden from a reader and a hidden word names it ('Better: ' / 'Worse: ')",
        TRY(() => { const s = mk(tipAlt, c8); return s.firstElementChild.tagName === "I" && s.firstElementChild.getAttribute("aria-hidden") === "true"
          && s.children[1].classList.contains("sr-only") && s.children[1].textContent === "Better: " && mk(tipAlt, c17).children[1].textContent === "Worse: "; }));
@@ -141,7 +142,7 @@ const col = (host, text) => [...host.querySelectorAll("table[data-bo-table] thea
        [...tb.querySelectorAll("td")].every(td => !td.style.background && !td.style.fontWeight && !td.style.color) && !tb.querySelector(".bo-bar, [data-quick]"));
     ok("⭐ PLAIN: the card's lorry's MAIN row has no mark (the rule marks an option against the route in use)",
        !tipMain.querySelector(".bo-fm"));
-    ok("⭐ OTHER LORRIES: no cell of the Flatbed (main or Alt 1) is marked, nor are its busy-hour times",
+    ok("⭐ OTHER LORRIES: no cell of the Flatbed (main or Alt 1) is marked, nor are its peak-hour times",
        !flMain.querySelector(".bo-fm") && !flAlt.querySelector(".bo-fm") && !flAlt.querySelector("[data-fig-mark]"));
     ok("⭐ ONLY THREE MEASURES: out and back distances and minutes, turnaround, t/day and t/month are never marked",
        [2, 3, 4, 5, 6, cTrips + 1, cTrips + 2].every(c => c < 0 || !tipAlt.children[c].querySelector(".bo-fm")), tipAlt.querySelectorAll(".bo-fm").length);
@@ -153,8 +154,9 @@ const col = (host, text) => [...host.querySelectorAll("table[data-bo-table] thea
        TRY(() => { const g = read("frontend", "help", "index.html"); const p = g.split('id="ug-route-figures"')[1].split("</p>")[0];
          return !m.host.querySelector("[data-hour-note]") && /a dot before/.test(p) && /a diamond worse/.test(p)
            && !/green and bold/.test(g) && /collisions are never marked/.test(p); }));
-    ok("the table's other figures and the dagger / § signs still print (Cycle 2.3 h, trips 3, carbon 57)",
-       tipAlt.children[cCycle].textContent.replace("Worse: ", "").includes("2.3 h") && tipAlt.children[cTrips].textContent.replace("Worse: ", "").startsWith("3")
+    // NARROWED 3 Dec 2026 (L4 T21 · 4): an hour figure at two decimals with a no-break space before its unit (\u00a0, read as a space here)
+    ok("the table's other figures and the dagger / § signs still print (Cycle 2.30 h, trips 3, carbon 57)",
+       tipAlt.children[cCycle].textContent.replace("Worse: ", "").replace(/\u00a0/g, " ").includes("2.30 h") && tipAlt.children[cTrips].textContent.replace("Worse: ", "").startsWith("3")
        && tipAlt.children[cCo2].textContent.replace("Worse: ", "") === "57", [cCycle, cTrips, cCo2].map(c => tipAlt.children[c].textContent).join("|"));
     await m.done();
 
@@ -166,8 +168,8 @@ const col = (host, text) => [...host.querySelectorAll("table[data-bo-table] thea
        TRY(() => t2.children[col(m2.host, "CO₂ kg/trip")].querySelector(".bo-fm").getAttribute("data-fig-mark") === "ok"
          && t2.children[col(m2.host, "Cycle")].querySelector(".bo-fm").getAttribute("data-fig-mark") === "warn"
          && !t2.children[col(m2.host, "Trips/day")].querySelector(".bo-fm")));
-    ok("⭐ no busy-hour rows held (the rule's 'off' row): the busy-hour cells are plain figures, no green",
-       TRY(() => !t2.children[col(m2.host, "08:00")].querySelector(".bo-fm") && t2.children[col(m2.host, "08:00")].textContent === "2.17 h"));
+    ok("⭐ no peak-hour rows held (the rule's 'off' row): the peak-hour cells are plain figures, no green",
+       TRY(() => !t2.children[col(m2.host, "08:00")].querySelector(".bo-fm") && t2.children[col(m2.host, "08:00")].textContent.replace(/\u00a0/g, " ") === "2.17 h"));   // NARROWED 3 Dec 2026 (L4 T21 · 4): \u00a0
     await m2.done();
 
     // the card answers for another lorry: the Tipper's rows are plain and the Flatbed's Alt 1 carries the marks

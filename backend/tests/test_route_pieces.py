@@ -382,7 +382,7 @@ ok("⭐ 3. inside the diversion's dates the diversion is the line in use, and th
    and by(f_in)[0]["kind"] == "main route" and len(by(f_in)[0]["pieces"]) == 1
    and near(by(f_in)[0]["pieces"][0]["base"]["from_m"], 1200, 30), str(f_in["in_use"]))
 ok("⭐ 3. after the dates the main route is in use: the diversion with its dates and zone, the alternative named by its "
-   "accepted busy hours only (an offer is not a use)",
+   "accepted peak hours only (an offer is not a use)",
    f_out["in_use"]["alt"] == 0 and by(f_out)[10]["kind"] == "diversion"
    and by(f_out)[10]["uses"] == [{"kind": "diversion", "status": "in_use", "zones": ["Z9"], "from": "2027-01-01",
                                   "to": "2027-03-31"}]
@@ -425,7 +425,7 @@ ok("4. the haul-road stretch at the start (the public map's 9 m rule, on the lin
    len(hl) == 1 and hl[0]["at_m"] == 0.0 and near(hl[0]["to_m"], 50, 1) and hl[0]["name"] == "Pit access road", str(hl))
 dv = [i for i in a_out["items"] if i["what"] == "diversion"]
 bh = [i for i in a_out["items"] if i["what"] == "busy_hours"]
-ok("⭐ 4. the diversion's piece in its dates and the busy-hours road's with its hours, on the line in use",
+ok("⭐ 4. the diversion's piece in its dates and the peak-hour road's with its hours, on the line in use",
    len(dv) == 1 and dv[0]["from"] == "2027-01-01" and dv[0]["to"] == "2027-03-31" and dv[0]["in_use"] is False
    and near(dv[0]["at_m"], 1200, 30) and near(dv[0]["to_m"], 2200, 30) and near(dv[0]["extra_m"], 800, 60)
    and len(bh) == 1 and bh[0]["hours_from"] == "16:00" and bh[0]["hours_to"] == "19:00" and near(bh[0]["at_m"], 1000, 30),
@@ -454,7 +454,7 @@ ok("⭐ 5. the public share carries no place, cycle route or collision stretch; 
    {i["what"] for i in pub["items"]} == {"haul_road"} and set(RP.PUBLIC_WHATS) == {"limit", "haul_road"})
 ok("⭐ 5. every option against option 0 (the public map's route), on any day", {o["alt"] for o in pub["options"]} == {1, 10}
    and next(o for o in pub["options"] if o["alt"] == 10)["uses"][0]["from"] == "2027-01-01")
-ok("⭐ 5. a use carries only what map-data already sends: a busy-hours road's hours, never its days",
+ok("⭐ 5. a use carries only what map-data already sends: a peak-hour road's hours, never its days",
    next(o for o in pub["options"] if o["alt"] == 1)["uses"] == [{"kind": "busy_hours", "zones": [], "hours_from": "16:00",
                                                                  "hours_to": "19:00"}]
    and all(set(u) <= set(RP.PUBLIC_USE_KEYS) for o in pub["options"] for u in o["uses"])

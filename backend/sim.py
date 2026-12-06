@@ -1416,7 +1416,7 @@ def day(month_index, acc, factors=None, working_days=None, scenario=None, panel=
         if bday is not None:
             busy = _busy_legs(lines, per, bday, with_lines, zone_rows, speed, legs, leg_minutes, leg_meta, used_zones)
     except Exception as e:
-        print("sim busy hours:", str(e)[:160])
+        print("sim peak hours:", str(e)[:160])
         busy = {}
 
     # the gates of the day: every entry gate a line arrives by, plus the pour's

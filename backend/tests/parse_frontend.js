@@ -420,7 +420,7 @@ ok("...and the matrix accepts that span", code.includes("setToYear(editTarget.to
 // A movement is one load carried one way; how many a single vehicle can make per day is
 // a property of the ROUTE (the baked HERE cycle), so vehicles needed = movements/day ÷
 // that figure, rounded UP. The earlier "trips == vehicles" cards are gone.
-for (const card of ["Avg movements / day", "Peak movements / day", "Vehicles needed (avg)", "Vehicles needed (peak)"]) {
+for (const card of ["Avg movements / day", "Peak movements / day", "Lorries needed (avg)", "Lorries needed (peak)"]) {
   ok(`the range strip carries '${card}'`, code.includes(`"${card}"`));
 }
 ok("⭐ no card claims trips equal vehicles any more",
@@ -1041,13 +1041,18 @@ ok("the panel says it is advisory and not fed to the router",
 ok("a partial fetch is declared rather than passing as a clean check",
   code.includes("fetch_errors") && src.includes("Not a complete check: some data could not be read."));
 // NARROWED (H1): the provider's short name comes from TENANT.restrictions, never a literal.
+// NARROWED 3 Dec 2026 (L4 T21 · 3, John's yes to G3's card): a failure is one plain sentence through errSay, naming no
+// source and never the server's own words (they go to the console)
 ok("an unreachable service degrades to a note, not an error banner",
-  src.includes("Road restrictions unavailable — {prov} could not be reached") && !src.includes("Tark Tee could not be reached"));
+  src.includes('{errSay(dated ? "Planned closures could not be checked." : "Road restrictions could not be checked.", err === true ? null : err)}')
+  && src.includes('if(j.error){ errLog("restrictions", 200, j.error); setErr(true); }')
+  && !src.includes("could not be reached ({err})") && !src.includes("Tark Tee could not be reached"));
 ok("a route with no hits says so explicitly rather than rendering nothing — closures or restrictions by provider",
   // NARROWED 22 Oct 2026 (UI fix 7, fewer words)
-  src.includes("`No ${prov} restrictions within ${data.match_m} m of this route.`")
-  && src.includes("`No ${prov} planned closures within ${data.match_m} m of this route.`")
-  && !src.includes("No Tark Tee restrictions"));
+  // NARROWED 3 Dec 2026 (L4 T21 · 3): the line names no source ("No National Highways planned closures …" went)
+  src.includes("`No restrictions within ${data.match_m} m of this route.`")
+  && src.includes("`No planned closures within ${data.match_m} m of this route.`")
+  && !src.includes("No ${prov}") && !src.includes("No Tark Tee restrictions"));
 ok("H1: the panel's source line is the API's attribution, and the panel is absent for a tenant with no provider",
   src.includes("Source: {data.attribution || (TENANT.restrictions && TENANT.restrictions.attribution) || prov}.")
   && src.includes("if(!TENANT.restrictions) return null;") && !src.includes("Estonian Transport Administration"));
@@ -1935,7 +1940,7 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
      && cb.includes('<button type="button" className="link-btn" onClick={toResult}>See step 5</button>')
      && cb.includes('document.getElementById("carbon-step-5")'));
   ok("lorry loads beside the carbon on both cards, the change in loads from the server (no subtraction in the browser)",
-     cb.includes("Lorry loads (deliveries):") && cb.includes("lorries needed in the busiest month:") && cb.includes("A.delta_trips")
+     cb.includes("Lorry loads (deliveries):") && cb.includes("lorries needed in the busiest month") && cb.includes("A.delta_trips")
      && !/fleet\.trips\s*-/.test(cb) && cb.includes("more lorry loads, because each lorry carries less") && !/two-way/i.test(cb));
   ok("the total visibly adds up, and says it is rounded", cb.includes("Material {t1(sc.totals.material_t)} + Transport {t1(sc.totals.transport_t)} + Waste disposal {t1(sc.totals.disposal_t)}")
      && cb.includes("Figures are rounded, so the parts may not add exactly to the total"));
@@ -2467,7 +2472,7 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
   ok("...the six cards: material, lorry movements a day (deliveries × the count; working days from Config), vehicles needed, planned this week, delivered against plan, the carbon target",
     _dbWork.includes('<Card k="movements" label={countLabel(meta)} value={grp(Math.round(loadsPerDay * countPV(meta)))}')
     && _dbWork.includes("`${grp(Math.round(loadsPerDay))} deliveries in and out`") && !_dbWork.includes('label="Deliveries a day"') &&
-    ['label="Material in view"', 'label="Vehicles needed"', 'label="Planned this week"', 'label="Delivered against plan"', 'label="Carbon target"'].every(t => _dbWork.includes(t))
+    ['label="Material in view"', 'label="Lorries needed"', 'label="Planned this week"', 'label="Delivered against plan"', 'label="Carbon target"'].every(t => _dbWork.includes(t))
     && !_dbWork.includes('label="Transport carbon"')
     && _dbBody.includes("const wdPerMonth = +(((factors || {}).planning || {}).working_days_per_month || 22);") && _dbBody.includes("const loadsPerDay = K.totTrips / (nMonths * wdPerMonth);"));
   // 13 Oct 2026 (W5): narrowed — no onToggle handler any more; a chart in a collapsed section is built when its box
@@ -2496,7 +2501,7 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
     // 13 Oct 2026 (W6, narrowed): LineFlags and StatusChip gave way to ONE RowStatus a row; the flags are words in the
     // status and in the details (flagWord with the grid's own word table)
     !/text-\[(9|10|11)px\]/.test(_laGrid) && /function laStatus\(flags, w\)\{[\s\S]*?word: flagWord\(f, LINE_FLAG_LABEL\)/.test(code)
-    && _laGrid.includes("{laFlagGroups(lf).map(g => <RdItem key={g.code} t={g.word} wide bad={g.tone === \"bad\"}>")
+    && _laGrid.includes("{laFlagGroups(lf).map(g => <RdItem key={g.code + g.where} t={g.word} wide bad={g.tone === \"bad\"}>")
     && /function laFlagGroups\(flags\)\{[\s\S]*?word: flagWord\(f, LINE_FLAG_LABEL\)[\s\S]*?const t = teamText\(f\.text \|\| ""\)/.test(code));
   // NARROWED 25 Nov 2026 (task A): the rail card became the flags line: how many flags, then each kind as a shape and its
   // word; "+N more" is gone (REVERSED, see the rail's ONE-line check)
@@ -2897,7 +2902,8 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
   // RE-PINNED 29 Oct 2026 (the page, cards 3 and 15): one tag + the i box instead of three chips; "Staff only." in the subtitle;
   // 29 Oct 2026 (task 3c): the holding area switch is LIVE (no "coming", no version code on screen)
   ok("⭐ S7: the words — staff only, a planning view (one tag + the i box), congestion not modelled in the i box; the holding area switch live; no hourly HERE switch (D92)",
-    simSrc.includes('subtitle="An average working day, lorry by lorry, at every gate and on site. Staff only."') && simSrc.includes('<span className="sim-tag" data-sim-tag="1">Planning view · not a record</span><InfoTip id="dash.sim" />')   /* NARROWED 1 Dec 2026 (L4 T33, G5 card 33d): caption words joined by a dot */
+    // NARROWED 3 Dec 2026 (L4 G8 card 62a): "Plan" over the title; "Staff only." leaves the subtitle (the "i" still says it)
+    simSrc.includes('<PageHeader title="Simulation" kicker="Plan" subtitle="An average working day, lorry by lorry, at every gate and on site."') && simSrc.includes('{!phone && <span className="sim-tag" data-sim-tag="1">Planning view · not a record</span>}<InfoTip id="dash.sim" />')   /* NARROWED 3 Dec 2026 (L4 G8 card 62b): on a phone the caveat is said once, at the foot */   /* NARROWED 1 Dec 2026 (L4 T33, G5 card 33d): caption words joined by a dot */
     && !panelSrc.includes("sim-chip") && /"dash\.sim": \{[^\n]*Staff only\. Nothing is saved\./.test(src) && /"dash\.sim": \{[\s\S]{0,1400}Congestion on the public road is not modelled/.test(src)
     && simSrc.includes('<span>Holding area: lorries wait off the highway</span>') && !simSrc.includes('className="sim-tag">coming')
     && !/\(V1\)|\bV1\b/.test(simc) && !/\bHERE\b/.test(simc) && !/hour of day|hourly drive/i.test(simc));
@@ -2907,8 +2913,10 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
     && simSrc.includes("teamText(x)") && simSrc.includes("${Math.round(speed(h.speed_kph))} ${SPD()}") && simSrc.includes("${fmtDist(h.length_km, 1)} ${DU()}")
     && simSrc.includes("D.mixer.vehicle_label") && !/IPT ?[1-6]/.test(simSrc));
   // RE-PINNED 29 Oct 2026 (the page, card 12): one card a site with its stations nested, one short line; the scenario controls are not there
+  // NARROWED 3 Dec 2026 (L4 G8 card 62b): the caveat once, at the FOOT ("A planning view, not a record."); a team reads whose lorries
   ok("S7: below 768 px one card a gate, read-only, and the one-line note; the scenario controls are not there",
-    panelSrc.includes("? <><div className=\"ct-note\" data-sim-phone=\"1\">The plan's day, read-only here.</div><SimPhoneList D={D} /></>")
+    panelSrc.includes('<SimPhoneList D={D} /><div className="ct-note" data-sim-phone="1">A planning view, not a record.</div></>')
+    && !panelSrc.includes("The plan's day, read-only here.") && panelSrc.includes("{`Every ${TEAM().toLowerCase()}'s lorries at each gate.`}")
     && !fn("SimPhoneList", "// ---- 29 Oct 2026: the Simulation's own PAGE").includes("<input") && fn("SimPhoneList", "// ---- 29 Oct 2026: the Simulation's own PAGE").includes('<ul className="sim-pstations"'));
   // 17 Oct 2026 (found on live): the pour's gates and default are the server's (working sites only); the gate access roads
   // are not listed with the haul roads, and the screen says so in one line
@@ -3061,7 +3069,9 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
     && scnSrc.includes("The plan's first trips: about {g.first_trip_pct} % at {simGateName(g)}, {g.gate_name}."));
   // RE-PINNED 29 Oct 2026 (the page, card 3): the lead is a short figures line; "spread evenly" for the even day, the server's words under a rush
   ok("SIM RUSH: the day's figures line prints the server's pattern words under a rush and 'spread evenly' otherwise; no 'predict' word",
-    panelSrc.includes('{(D.arrival_pattern && D.arrival_pattern.kind === "rush") ? D.arrival_pattern.words : "spread evenly"}')
+    // NARROWED 3 Dec 2026 (L4 G8 card 62a): the pattern's words only under a rush; "spread evenly" (and the arrivals count) went to the "i"
+    panelSrc.includes('${(D.arrival_pattern && D.arrival_pattern.kind === "rush") ? ` · ${D.arrival_pattern.words}` : ""}')
+    && !panelSrc.includes(': "spread evenly"}') && /"sim\.day": \{[^\n]*spread evenly over its open hours/.test(src)
     && !/\b(predict\w*|expected|likely)\b/i.test(scnSrc.slice(scnSrc.indexOf('className="sim-arrivals"'), scnSrc.indexOf('className="sim-arrivals"') + 2500)));
 }
 
@@ -3526,7 +3536,7 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
      && /\.dash-wall\.dash-fill\{height:100%;display:flex;flex-direction:column;\}/.test(html)
      && /\.dash-wall\.dash-fill \.wall-charts\{height:100%;grid-auto-rows:minmax\(0,1fr\);\}/.test(html));
   // REVERSED 25 Nov 2026 (the Dashboard rethink, B); Q8, Q9): two rows by their OWN width: the three key charts on one line from 1,000 px (two and one
-  // from 640, one under another below), Cost and Top routes 3 : 2 from 640; More charts 1 / 2 / 3 (Vehicles needed moved up)
+  // from 640, one under another below), Cost and Top routes 3 : 2 from 640; More charts 1 / 2 / 3 (Lorries needed moved up)
   ok("W5: the charts: the three key charts on one line, Cost and Top routes a row after the carbon target, by their own width; More charts 1 / 2 / 3",
      /\.dash-charts-box\{container-type:inline-size;\}/.test(html)
      && /@container \(min-width:1000px\)\{\.dash-charts\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\);\}/.test(html)
@@ -4276,7 +4286,9 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
   ok("decision 3: the Submit strip's peak values carry no colour of their own (the label says Peak)",
      !code.includes("text-[color:var(--gold)]") && code.includes('<div className="text-lg font-bold tabular-nums text-[color:var(--navy-deep)]">{value}</div>') /* NARROWED 24 Nov 2026 (own look, B1 stage 4): the strip's figure colour, no longer the fill's white */ && code.includes(".map(([label, value]) => (") && !code.includes('"peak"]'));
   ok("decision 2: the green status WORDS read --ok-text, never --green — In force, Delivered %, the CatChips 'in' chip, the Routes vehicle chips, the set / held / routed tags, the simulation's checks; the red chip words read --bad-text; the stale chip --warn-text",
-     code.includes('<span className="font-semibold" style={{ color: "var(--ok-text)" }}>In force</span>') && !code.includes("text-emerald-600")
+     /* REVERSED 3 Dec 2026 (L4 G8 T65, card 64c; John's yes to l4-g8's five answers): In force on Zones is the status part (a shape and a word), never a green word alone */
+     !code.includes('<span className="font-semibold" style={{ color: "var(--ok-text)" }}>In force</span>') && code.includes("{(() => { const st = zoneState(z); return <RowStatus tone={st.tone} word={st.word} />; })()}")
+     && !code.includes("text-emerald-600")
      /* REVERSED 2 Dec 2026 (L4 card T19 · 5): the route table's Delivered % is a figure with no status, so ink (it was green at ANY value) */
      && code.includes('<span>{r.deliveredPct.toFixed(0)} %</span>') && !code.includes('<span style={{ color: "var(--ok-text)" }}>{r.deliveredPct.toFixed(0)} %</span>')
      && _cat.includes('const fg = dir === "in" ? "var(--ok-text)" : "var(--navy)";')
@@ -4334,7 +4346,8 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
      && html.includes('.sim-hold-row{flex-wrap:wrap;') && !code.includes('className="sim-lbl" data-sim-holding='));   // the CSS is in html, not in the script's code
   ok("after the first compare: the two slate-100 chips on Zones (Advisory, Not open) read slate-600 (slate-500 on slate-100 is 4.34:1), and the compact fuel card's two captions no longer truncate at 12 px (the BAF line carries its own hover title) — finding 11's clipped captions, brought forward because the 12 px made the clipping worse",
      !/bg-slate-100 text-slate-500|text-slate-500 bg-slate-100/.test(code)
-     && code.includes('<span className="tg text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600">Advisory</span>') /* NARROWED 24 Nov 2026 (own look): + the tag class */
+     /* REVERSED 3 Dec 2026 (L4 G8 T65, card 64c; John's yes to l4-g8's five answers): the Routing cell is plain words in the text colour, no chip: Advisory and Not open have no slate-100 left */
+     && !code.includes('bg-slate-100 text-slate-600">Advisory</span>') && code.includes("if(!z.affects_routing) return <span>Advisory</span>;")
      // NARROWED 24 Nov 2026 (own look, B1 stage 4): the caption in sentence case (no small capitals), the words unchanged
      // REVERSED 25 Nov 2026 (the Look-ahead rethink, B1, card 2): the compact card is the strip's "Diesel, per litre" cell, its
      // one second line the price's date ("23 Nov"); the country and the surcharge base left the strip (its "i", Last week's card)
@@ -4397,7 +4410,7 @@ ok("AL2: the row's text actions (Edit, Draw the route, Approve…, Delete) and t
      mat.includes('style={h === "Volume ↔ weight" ? { whiteSpace: "normal", minWidth: 92 } : ["Density t/m³", "Tonnes only"].includes(h) ? { whiteSpace: "normal", width: 1 } : undefined}>{h}</th>')
      && mat.includes('["Material", "Density t/m³", "Default unit", "Tonnes only", "Volume ↔ weight", "Vehicles used"].map(h =>')
      // NARROWED 29 Oct 2026 (3b, the steel split): the name cell also carries the retired category's "Older" chip
-     && mat.includes('<td className="font-medium text-slate-800" style={{ whiteSpace: "normal", minWidth: 136 }}>{k}{c.retired === true && <span className="block mt-1"><RowStatus word="Older: pick one of the three" tone="warn" />'));   // NARROWED 10 Nov 2026 (wave 2, card 12): the one status chip, its words in sentence case
+     && mat.includes('<td className="font-medium text-slate-800" style={{ whiteSpace: "normal", minWidth: 136 }}>{k}{c.retired === true && !ro && <span className="block mt-1"><RowStatus word="Older: pick one of the three" tone="warn" />'));   // NARROWED 2 Dec 2026 (L4 T59, card 58a): an admin's how-to line, not shown to a reader   // NARROWED 10 Nov 2026 (wave 2, card 12): the one status chip, its words in sentence case
   ok("🔴 #13: the Seasonal restrictions' vehicle rows, the Locations form's two material lists and the Routes form's vehicle list are 24 px rows (min-h-6) — four lists, no 16 px tick row left among them",
      code.includes('<label key={v} className="flex items-center gap-1 min-h-6 text-[13px] text-slate-600 whitespace-nowrap">')
      // NARROWED 28 Oct 2026 (simulation v2): a third list — the materials a site area takes (the same 24 px rows)
@@ -4579,17 +4592,21 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      && /\n  \.dash-wall\.dash-fill \.today-lines\{max-height:none !important;overflow:hidden;\}\n/.test(html));
   // card 6 (decision 13) + the user's extra (the Avoided chip)
   ok("⭐ UI FIX 6 card 6: ZONE_HAUL is the map paint only — it appears in its definition and the Zones map's line colour, nowhere else",
-     (code.match(/ZONE_HAUL/g) || []).length === 2 && code.includes('const ZONE_HAUL = "#C2790B";')
+     /* NARROWED 3 Dec 2026 (L4 G8 T65, card 64c; John's yes to l4-g8's five answers): 3: + the Zones key's swatch, which draws the map's own line colour */
+     (code.match(/ZONE_HAUL/g) || []).length === 3 && code.includes('const ZONE_HAUL = "#C2790B";')
+     && code.includes('data-zone-key-row="haul"><span style={{ background: ZONE_HAUL, width: 14, height: 3,')
      && code.includes('paint: { "line-color": ["case", ["get", "is_haul"], ZONE_HAUL,'));
   ok("⭐ UI FIX 6 card 6: the 12 haul-road words and fills read var(--haul-text) — four buttons, eight words — and the two chips sit on a solid var(--haul-soft); the see-through tint is gone",
      // NARROWED 28 Oct 2026 (simulation v2): the Zones table's "Inside a site" chip is a third haul-soft / haul-text pair (12 reads, 3 chips)
      // NARROWED 30 Nov 2026 (L4 T33, T26 card 6): the four haul buttons are sign-blue outlines with a dashed haul sample (.btn-haul), so no
      // fill reads var(--haul-text) (3 -> 0) and Stop placing keeps ZONE_ROUTING only for a routing zone; the words and chips stay (12 -> 8)
-     (code.match(/var\(--haul-text\)/g) || []).length === 8 && (code.match(/background: "var\(--haul-text\)"/g) || []).length === 0   // NARROWED 27 Oct 2026: the Zones panel's haul-road box is gone (11 reads, not 12)
+     // NARROWED 3 Dec 2026 (L4 G8 T65, card 64c; John's yes to l4-g8's five answers): the Zones table's Routing cell is plain words (Inside a site, Routes go through it) and "no routes" a plain
+     // caption, so the two Zones chips and one word leave haul brown: 8 -> 5 reads, 3 -> 1 chip (the Routes table's "haul ×N")
+     (code.match(/var\(--haul-text\)/g) || []).length === 5 && (code.match(/background: "var\(--haul-text\)"/g) || []).length === 0   // NARROWED 27 Oct 2026: the Zones panel's haul-road box is gone (11 reads, not 12)
      && code.includes('className={zoneDraw && isHaul(zoneForm) ? "btn-out btn-xs btn-haul" :') && code.includes('style={zoneDraw && !isHaul(zoneForm) ? { background: ZONE_ROUTING } : undefined}>')
      && html.includes(".btn-haul::before{") && (code.match(/btn-haul/g) || []).length === 4
-     && (code.match(/style=\{\{ background: "var\(--haul-soft\)", color: "var\(--haul-text\)" \}\}/g) || []).length === 3
-     && !code.includes("rgba(194,121,11") && (code.match(/var\(--haul-soft\)/g) || []).length === 3);
+     && (code.match(/style=\{\{ background: "var\(--haul-soft\)", color: "var\(--haul-text\)" \}\}/g) || []).length === 1
+     && !code.includes("rgba(194,121,11") && (code.match(/var\(--haul-soft\)/g) || []).length === 1);
   ok("UI FIX 6 card 6: the tokens — haul-text #9A5F08 and haul-soft #FBF0DF in :root, #F0A838 and #3A2E1C in the dark block — and the dark rule that gives the four fills the control's own text colour (the navy / blue rule kept as it was)",
      /--ok-text:#047857; --warn-text:#B45309; --bad-text:#B91C1C;\n[\s\S]{0,900}?--haul-text:#9A5F08; --haul-soft:#FBF0DF;/.test(html)
      && html.includes("--ok-text:#34D399; --warn-text:#FBBF24; --bad-text:#F87171;\n    --haul-text:#F0A838; --haul-soft:#3A2E1C;")
@@ -4600,7 +4617,8 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
   ok("⭐ UI FIX 6 card 6 (the user's extra): the 'Avoided' chip is #B91C1C on its pink #FDE8EE (5.53:1, was #DC2626 at 4.13:1) — a fixed pair, not var(--bad-text) (#F87171 in the dark look would fail on the pink)",
      // REVERSED 24 Nov 2026 (own look, B1 stage 3): no pink tint, so no fixed pair: the plain word in --bad-text, which reads on the
      // surface in every look (light #B91C1C on white 6.47, Dark #F87171 on #1F2024 5.88); .tg-ns: no status shape, "Avoided" is a kind, not a fault
-     code.includes('<span className="tg tg-ns text-xs font-semibold px-2 py-0.5 rounded" style={{ color: "var(--bad-text)" }}>Avoided</span>') && !code.includes("#FDE8EE")
+     /* REVERSED 3 Dec 2026 (L4 G8 T65, card 64c; John's yes to l4-g8's five answers): no "Avoided" chip: the Routing cell reads "Routes avoid it" in the text colour (Q-G8i, answer 3) */
+     !code.includes('style={{ color: "var(--bad-text)" }}>Avoided</span>') && code.includes("return <span>Routes avoid it{nDiv > 0 && <>") && !code.includes("#FDE8EE")
      && !code.includes('color: ZONE_ROUTING }}>Avoided'));
 }
 
@@ -4696,12 +4714,12 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
   ok("BUSY HOURS: the line shows only when every collision has its hour and an alternative is offered",
      ra.includes("busy && busy.shown && (busy.offers || []).map(") && ra.includes("data-busy-hours={o.alt}"));
   ok("BUSY HOURS: counts against counts with the years, in a few words",
-     ra.includes("Busy hours, weekdays: ") && ra.includes("had\n                fewer collisions on it.")
+     ra.includes("Peak hours, weekdays: ") && ra.includes("had\n                fewer collisions on it.")
      && ra.includes("`${b.from}–${b.to}: ${b.alt} against ${b.route}.`") && ra.includes("{busy.period}."));
   ok("BUSY HOURS: offered, never applied: no button and no write in the line (task 0c's choice comes later)",
      !/Use (Alt|it) in these hours/.test(src) && !/collision-hours[^\n]*method/.test(ra));
   ok("BUSY HOURS: no rate, score or verdict word in the line",
-     !/(risk|safer|safest|dangerous|rate\b|per (km|mile)|predict)/i.test(ra.slice(ra.indexOf("Busy hours, weekdays"), ra.indexOf("Busy hours, weekdays") + 400)));
+     !/(risk|safer|safest|dangerous|rate\b|per (km|mile)|predict)/i.test(ra.slice(ra.indexOf("Peak hours, weekdays"), ra.indexOf("Peak hours, weekdays") + 400)));
   ok("BUSY HOURS: a failed read shows nothing and goes to the console only", ra.includes('.catch(e => { console.warn("Wayscope:", e); });'));
 }
   for (const f of ["const ERR_WORDS = {", "function errSentence(", "function errWords(", "function errLog(", "function errOf(",
@@ -4779,8 +4797,9 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
   ok("🔴 UI fix 8: no 'btn-secondary' (a class the app never defines) anywhere in the app", !/btn-secondary/.test(html));
   ok("🔴 UI fix 8: the app defines no '.btn{' / '.btn-secondary' rule either (btn-sec is the secondary button)", !/\.btn\{|\.btn-secondary\b/.test(html) && /\.btn-sec\{display:inline-block;/.test(html));
   for (const [nm, body] of [["CommunityPanel", _cp], ["CollisionPanel", _hp]]) {
-    ok(`⭐ UI fix 8: ${nm}'s Fetch now / Fetch again is a btn-sec button, disabled while a fetch runs`,
-       body.includes('<button type="button" className="btn-sec" disabled={st.state === "running"} onClick={start}>{st.fetched_at ? "Fetch again" : "Fetch now"}</button>'));
+    // NARROWED 2 Dec 2026 (L4 T59, G8 card 58b): the community panel's button is an outline (btn-out), the page's one fill being Save
+    ok(`⭐ UI fix 8: ${nm}'s Fetch now / Fetch again is a ${nm === "CommunityPanel" ? "btn-out" : "btn-sec"} button, disabled while a fetch runs`,
+       body.includes(`<button type="button" className="${nm === "CommunityPanel" ? "btn-out" : "btn-sec"}" disabled={st.state === "running"} onClick={start}>{st.fetched_at ? "Fetch again" : "Fetch now"}</button>`));
     ok(`UI fix 8: ${nm} has no bare 'btn' class left`, body.length > 0 && !/className="btn[ "]/.test(body));
   }
 }
@@ -4818,10 +4837,13 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
   ok("UI FIX 9: the three row clicks are kept for a mouse (locateNode, selectRoute, editZone on the <tr>)",
      dm.includes("<tr key={l.id} onClick={() => locateNode(l.id)}") && dm.includes("<tr onClick={() => selectRoute(r.id)}") && dm.includes("<tr key={z.id} onClick={() => editZone(z)}"));
   ok("UI FIX 9: the open row's button says so (aria-current) in all three tables",
-     dm.includes('aria-current={(form && form.id === l.id) ? "true" : undefined}') && dm.includes('aria-current={selected === r.id ? "true" : undefined}')
+     // NARROWED 3 Dec 2026 (L4 G8 T65, card 64a): Locations' picked row is locPicked (an admin's open row OR a reader's pick)
+     dm.includes('aria-current={locPicked(l.id) ? "true" : undefined}') && dm.includes("const locPicked = (id) => !!((form && form.id === id) || (!form && readLoc && readLoc.id === id));")
+     && dm.includes('aria-current={selected === r.id ? "true" : undefined}')
      && dm.includes('aria-current={zoneSel === z.id ? "true" : undefined}'));
   ok("UI FIX 9: both editor headings take the focus (ref + tabIndex -1 + ed-head); the zones panel's only while a zone is open",
-     dm.includes('<div ref={locHeadRef} tabIndex={-1} className="ed-head ') && dm.includes('<div ref={zoneHeadRef} tabIndex={zoneForm ? -1 : undefined} className="ed-head '));
+     // NARROWED 3 Dec 2026 (L4 G8 T65, cards 64a, 64b): the Locations panel's own head is the editor's heading while a form is open
+     dm.includes('<div ref={form ? locHeadRef : undefined} tabIndex={form ? -1 : undefined} className={"text-sm font-semibold text-slate-700" + (form ? " ed-head" : "")}') && dm.includes('<div ref={zoneHeadRef} tabIndex={zoneForm ? -1 : undefined} className="ed-head '));
   ok("UI FIX 9: the focus goes back when an editor closes: to the name it was opened from, else the table (Locations) or the first zone",
      dm.includes("const el = document.querySelector(back.sel) || (back.fallback && document.querySelector(back.fallback));")
      && dm.includes(`fallback: '[aria-label="Locations table"]'`) && dm.includes('fallback: "[data-zone-open]"'));
@@ -4980,7 +5002,9 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      _sp.includes("const canPlan = !!(access && access.can_approve);") && _sp.includes("const canCap = isAdminLogin(access);")
      && _sp.includes("{canPlan ? <input") && _sp.includes("{canPlan && pastWeeks.length > 0 && (") && _sp.includes("{canCap ? <span"));
   ok("STOCKPILES: the planned use is a year of months, plus 'Same each month from … to …' (one PUT for the range)",
-     _sp.includes('Planned use <span className="font-normal text-slate-500">{u} a month, laid on the works</span>')
+     // NARROWED 3 Dec 2026 (L4 G8 card 62c): "· tonnes a month" (the unit in words), never "t a month"
+     _sp.includes('Planned use <span className="font-normal text-slate-500">· {stockUnitWords(u)} a month, laid on the works</span>')
+     && !_sp.includes('{u} a month, laid on the works')
      && _sp.includes("Same each month from") && _sp.includes("from_month: Math.min(a, b), to_month: Math.max(a, b), planned_qty: q"));
   ok("STOCKPILES: an emptied month clears it (null, not 0); a negative figure is refused in words",
      _sp.includes('const q = String(v).trim() === "" ? null : stockNum(v);')   /* NARROWED 9 Nov 2026: typed with spaces ("11 000") is read */ && _sp.includes('say(false, "Planned use must be a number, 0 or more.")'));
@@ -5054,7 +5078,8 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      /function ZoneDiversions\(/.test(src) && src.includes(">Keep the main route</button>;")
      && src.includes("Find a way round (") && src.includes("routing call"));
   ok("0c: the Used by column says what a dated zone diverts, and when a route has no way round",
-     src.includes("Diverts {zoneDiv[z.id].routes.length} route") && src.includes("`${n} route${n === 1 ? \"\" : \"s\"}`; })()}: no way round")   // NARROWED 10 Nov 2026 (UI critique 23): "route(s)" is a plural
+     // NARROWED 3 Dec 2026 (L4 G8 T65, card 64c; John's yes to l4-g8's five answers): "diverts N routes" is the Routing cell's sign-blue link; "no way round" keeps Used by, as the status part
+     src.includes(">diverts {nDiv} route{nDiv === 1 ? \"\" : \"s\"}</button>") && src.includes("<RowStatus tone=\"bad\" word={`${n} route${n === 1 ? \"\" : \"s\"}: no way round`} />")   // NARROWED 10 Nov 2026 (UI critique 23): "route(s)" is a plural
      // the link is named by its visible words: an aria-label that said something else failed axe (label-content-name-mismatch)
      && src.includes("data-zone-div={z.id}>") && !src.includes("Show the routes ${z.name} diverts"));
   ok("⭐ 0c: a diverted route carries a chip with its months; a route a zone crosses with no way round reads Not diverted",
@@ -5106,7 +5131,7 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      // NARROWED 12 Nov 2026 (CLOCS card C-X1): + frameRef (a site's row click frames its layout)
      card.length > 3000 && src.includes('{form.id && <SiteLayoutCard locId={form.id} mapRef={mapObj} mapReady={mapReady} handleRef={layoutHandle} pickRef={layoutPickRef} reinstallRef={layoutReinstallRef} frameRef={layoutFrameRef}\n')
      // NARROWED 8 Nov 2026 (task 2.1-12): + onZones (the Zones list read again after a works area is saved)
-     && src.includes('drawing={!!drawing} onDraw={ACCESS.info && ACCESS.info.can_approve ? (pid) => setDrawing({ locId: form.id, phaseId: pid }) : null}\n                  onZones={() => reloadZones().catch(e => console.warn("Wayscope:", e))} />}')
+     && src.includes('drawing={!!drawing} onDraw={ACCESS.info && ACCESS.info.can_approve ? (pid) => setDrawing({ locId: form.id, phaseId: pid }) : null}\n                  onZones={() => reloadZones().catch(e => console.warn("Wayscope:", e))} onHull={setLayoutHull} />}')   // NARROWED 3 Dec 2026 (T65, card 64d): + onHull
      && src.lastIndexOf("<SiteLayoutCard ") > src.indexOf('data-site-areas="1"') && card.includes('data-site-layout="1"'));
   ok("SITE LAYOUT: a reader (no Locations editor, P5) gets the card for the site they located, so a planner can change it (seen in Chrome)",
      src.includes("if(!canEdit && feat) setReadLoc({ id, name: feat.properties.name || id });")
@@ -5134,7 +5159,9 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      && card.includes("/site-layout/phases`") && card.includes('method: "PATCH"') && card.includes("?version=${p.version}`, { method: \"DELETE\" }")
      && card.includes("version: edit.version") && card.includes("if(j.ask_grid){"));
   ok("SITE LAYOUT: every failure through errSay / errMsg (no status number, no raw reply)",
-     (card.match(/errSay\("/g) || []).length === 11 &&   // NARROWED 8 Nov 2026 (task 2.1-12): 11 — the works area's plan read and its save
+     // NARROWED 3 Dec 2026 (L4 G8 T65, card 64d): 10 — a failed place is the one warning sentence on a margin line with the diamond
+     (card.match(/errSay\("/g) || []).length === 10 && card.includes('setWarn("The drawing was not placed. Try again, or bring in the file again.")')
+     && card.includes('<div className="note-line warn-line text-[13px] mt-1.5" role="status" data-layout-warn="1"><span>{warn}</span></div>') &&   // NARROWED 8 Nov 2026 (task 2.1-12): 11 — the works area's plan read and its save
    // NARROWED 31 Oct 2026 (PR 5): 9 — the Print panel's settings read and sheet. NARROWED 31 Oct 2026: 7 — PR 2's "Not copied." and PR 4's "Not changed." (the public switch)
  card.includes("setFit({ error: errMsg(e) })") && !/\$\{e\}|\.status\b|r\.status/.test(card));
   ok("SITE LAYOUT: the words are few and name no back end (no transform, grid file, library or endpoint)",
@@ -5410,7 +5437,10 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      && cp.includes('It stays in the list, blank${also ? `, with its ${also}` : ""}.'));
   ok("CLP NOTES: the thread's CSS lives in the page", html.includes(".clp-thread{") && html.includes(".clp-step{") && html.includes(".clp-line{"));
   // Config → Planning → CLP document
-  const cf = src.slice(src.indexOf('data-cfg="clp-stages"') - 2500, src.indexOf('data-cfg="clp-stages"') + 6000);
+  // NARROWED 2 Dec 2026 (L4 T59, G8 card 58a): a reader's own view (data-cfg="clp-stages-read") sits before the editor and has its own
+  // two-column table; these checks read the EDITOR, from the IIFE's start to its end
+  const cf = src.slice(src.indexOf("const DEF = (meta && meta.clp_stage_defaults) || {};"), src.indexOf('data-cfg="clp-stages"') + 6000);
+  const cfEd = src.slice(src.indexOf('data-cfg="clp-stages"'), src.indexOf('data-cfg="clp-stages"') + 6000);
   ok("⭐ CLP STAGES: Config → Planning has the CLP document card — the programme type, the stages table (No., name, the kinds of work), + Add a stage up to 8, the template's stages from meta until changed",
      src.includes('data-cfg="clp-stages"') && cf.includes('const DEF = (meta && meta.clp_stage_defaults) || {};')
      && cf.includes('{[["infrastructure", "Infrastructure"], ["building", "Building"]].map(') && cf.includes("{stages.length < 8 && (")
@@ -5421,7 +5451,7 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      && cf.includes("(st.disciplines || []).filter(dd => discs.some(x => x.id === dd)).map(dd => (")
      && cf.includes("discs.filter(x => !used.has(x.id)).map(x => <option key={x.id} value={x.id}>{x.label}</option>)"));
   ok("CLP STAGES: a stage's kinds of work sit under its name in one cell, so the name box takes the card's width (the UI audit read the template's 45-character name clipped beside a third column)",
-     cf.includes('<th scope="col">Stage and the kinds of work in it</th>') && !cf.includes('<th scope="col">Kinds of work in it</th>')
+     cfEd.includes('<th scope="col">Stage and the kinds of work in it</th>') && !cfEd.includes('<th scope="col">Kinds of work in it</th>')
      && cf.includes('<td style={{ whiteSpace: "normal", width: "100%" }}><input className="ctl w-full" value={st.name || ""} aria-label={`Stage ${i + 1} name`}')
      && cf.includes('<div className="flex flex-wrap items-center gap-1.5 mt-1.5">'));
 }
@@ -5558,16 +5588,16 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      && code.includes("return { adds: false, mixed: words, text: list(words.map(x => x.w)) };")
      && code.includes('<span style={x.more ? { color: "var(--bad-text)" } : {}} data-busy-more={x.more ? "1" : undefined}>{x.w}</span>')
      && code.includes("{sw.mixed ? <BusyMixed words={sw.mixed} /> : sw.text} over the approved plan"));
-  ok("BUSY HOURS: the Routes row's chip 'Busy hours: Alt N' (hover: the hours; amber while paused) from the diversions read; the Look-ahead's chip from the line context",
+  ok("BUSY HOURS: the Routes row's chip 'Peak hours: Alt N' (hover: the hours; amber while paused) from the diversions read; the Look-ahead's chip from the line context",
      code.includes("setBusyUses(dv.busy || [])") && code.includes('data-route-busy={r.id} title={`Weekdays ${u.from}–${u.to}')
      // NARROWED 26 Nov 2026 (own look B1): paused is the one status chip (amber, a shape and the same words), in use the house chip
-     && code.includes("Busy hours: Alt {u.alt}</span>") && code.includes('<RowStatus word={`Busy hours: Alt ${u.alt}`} tone="warn" /></span>))}') && code.includes("(c.busy_hours && (c.busy_hours.options || []).length) ? `Busy hours: Alt ${c.busy_hours.options[0].alt}` : null"));
+     && code.includes("Peak hours: Alt {u.alt}</span>") && code.includes('<RowStatus word={`Peak hours: Alt ${u.alt}`} tone="warn" /></span>))}') && code.includes("(c.busy_hours && (c.busy_hours.options || []).length) ? `Peak hours: Alt ${c.busy_hours.options[0].alt}` : null"));
   ok("BUSY HOURS: the Carbon planner's 'Route choices' block reads /api/busy-hours, shows nothing with no use, sums them, and says it is already in the total (Q17)",
      code.includes("function CarbonRouteChoices(){") && code.includes("fetch(`${API}/busy-hours`)") && code.includes("if(!uses.length) return null;")
      && code.includes("All route choices") && code.includes("Planned, to the end of the approved plan. Already inside the carbon total and the target.")
      && code.includes("<CarbonRouteChoices />"));
-  ok("BUSY HOURS: the Forecasts spreadsheet gains the two busy-hours columns, summed over the line's months",
-     code.includes('"Busy-hours road: trips", `Busy-hours road: saved / added ${CUR()}, kg CO2e`') && code.includes("const b = e.busy || (e.busy = { trips: 0, kg: 0, eur: 0 });"));
+  ok("BUSY HOURS: the Forecasts spreadsheet gains the two peak-hour columns, summed over the line's months",
+     code.includes('"Peak-hour road: trips", `Peak-hour road: saved / added ${CUR()}, kg CO2e`') && code.includes("const b = e.busy || (e.busy = { trips: 0, kg: 0, eur: 0 });"));
   // NARROWED 27 Nov 2026 (claude/route-line-spec): the opacities are the route-line table's (RLS_S), today's pinned here
   const RLS_S_ = require("./lib/route_line_styles").load("frontend").simulation_map;
   // REVERSED 28 Nov 2026 (S3, Q9; John: "Yes, as recommended"): the busy road in the ONE grey at full strength, NO glow (was
@@ -5580,11 +5610,11 @@ ok("🔴 no compliance claim on a screen: the drivers' hours words never say 'co
      && RLS_S_.peak_hours_road.color === RLS_S_.simulation_route.color
      && code.includes("if(sig !== busyOn.current){") && code.includes("if(lg.alt) return;") && code.includes("if(!busyMain[k]) lines.push("));
   ok("BUSY HOURS, Simulation: a notice when the hours start or end that fades after 4.5 s (a status region), the band and both marks on the timeline, one key line",
-     code.includes("lorries now take Alt ${on[0].alt} (busy hours, weekdays)`") && code.includes("back on ${off.length === 1 ? \"its\" : \"their\"} usual road`")
+     code.includes("lorries now take Alt ${on[0].alt} (peak hours, weekdays)`") && code.includes("back on ${off.length === 1 ? \"its\" : \"their\"} usual road`")
      && code.includes("noteTimer.current = setTimeout(() => setNote(n => ({ ...n, on: false })), 4500);")
      && code.includes('<div className={"sim-busy-note" + (note.on ? " on" : "")} role="status" aria-live="polite" data-sim-busy-note="1">')
      && code.includes("data-sim-tl-busy={u.band}") && code.includes("`${u.from} ${u.route} Alt ${u.alt}`") && code.includes("`${u.to} back`")
-     && code.includes("`Busy-hours road (${simBusyUses(D).map(u => `${u.route} Alt ${u.alt}, weekdays ${u.from}–${u.to}`).join(\"; \")})`")
+     && code.includes("`Peak-hour road (${simBusyUses(D).map(u => `${u.route} Alt ${u.alt}, weekdays ${u.from}–${u.to}`).join(\"; \")})`")
      // NARROWED 28 Nov 2026 (S3, Q9): the key's line is the table's grey, no shadow
      // NARROWED 30 Nov 2026 (S3 review): its width is the table's key_width (3 px), not typed
      && /\.sim-busy-note\{position:absolute;/.test(html) && html.includes(".sim-line-busy{border-top:var(--rl-simulation-map-peak-hours-road-key-width) solid var(--rl-simulation-map-peak-hours-road-color);}")

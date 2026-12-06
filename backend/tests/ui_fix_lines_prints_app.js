@@ -96,8 +96,8 @@ ok("Q1: the key's words are unchanged (Today, out (loaded) / Today, back (empty)
 
 // ---- Q3: the Simulation ----
 // REVERSED 28 Nov 2026 (S3, claude/lines-language-small; John's "Yes, as recommended" to notes\lines-language-small-mockup-1128):
-// the Simulation's routes, busy-hours main road and route end are the ONE grey at full strength, under the road names (Q14)
-ok("⭐ Q3 (S3 Q14): the Simulation's route lines and the busy-hours road's main road are the one grey #7B7E85 at full strength, under the basemap's names (was the quiet grey #A9ABB0 at 0.75, over them)",
+// the Simulation's routes, peak-hour main road and route end are the ONE grey at full strength, under the road names (Q14)
+ok("⭐ Q3 (S3 Q14): the Simulation's route lines and the peak-hour road's main road are the one grey #7B7E85 at full strength, under the basemap's names (was the quiet grey #A9ABB0 at 0.75, over them)",
    html.includes("const simRouteLine = (dark) => dark ? RLS_S.simulation_route.color_dark : RLS_S.simulation_route.color;") && RS.simulation_route.color === "#7B7E85"
    && simSrc.includes('m.addLayer({ id: "sim-routes", type: "line", source: "sim-routes", paint: { "line-color": grey, "line-width": SR.width, "line-opacity": SR.opacity } }, under);')
    && /id: "sim-busy-main"[^\n]*"line-color": grey, "line-width": SB\.main_width, "line-opacity": SR\.opacity \} \}, under\);/.test(simSrc)

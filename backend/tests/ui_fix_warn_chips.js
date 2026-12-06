@@ -40,7 +40,7 @@ const chip = html.slice(html.indexOf("<span data-route-diverted={r.id}"), html.i
 ok("the Routes list's 'Diverted …' word is a RowStatus, no tint", /<RowStatus /.test(chip) && !/st-warn-bg|rgba\(/.test(chip), chip.slice(0, 160));
 const busyI = html.indexOf("paused: the road changed");
 const busy = html.slice(busyI - 200, busyI + 200);
-ok("the paused busy-hours word in the Routes list is a RowStatus", busyI > 0 && /<RowStatus word=\{`Busy hours: Alt \$\{u\.alt\}`\} tone="warn" \/>/.test(busy));
+ok("the paused peak-hour word in the Routes list is a RowStatus", busyI > 0 && /<RowStatus word=\{`Peak hours: Alt \$\{u\.alt\}`\} tone="warn" \/>/.test(busy));
 const hold = html.slice(html.indexOf('hr.state === "route_again") return <span data-route-holding'), html.indexOf('hr.state === "route_again") return <span data-route-holding') + 400);
 ok("the holding-area 'Route again' word is a RowStatus", /<RowStatus word=\{words\} tone="warn" \/>/.test(hold));
 const stuckI = html.indexOf("no way round yet. Until you find one");

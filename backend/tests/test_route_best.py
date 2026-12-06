@@ -730,7 +730,7 @@ ok("⭐ 10b. a Suggested option quicker a round trip says its time once, first (
    _q and all(g["why"].count("quicker a round trip") == 1 and "quicker a round trip" in g["why"].split(",")[0] for g in _q),
    str([g["why"] for g in _q][:1]))
 _bb = [g for g in GEN if "setting off at" in (g["why"] or "") + (g["trade"] or "")]
-ok("10b. both busy hours ahead are said in one phrase ('quicker setting off at 08:00 (5 min) and 17:00 (5 min)')",
+ok("10b. both peak hours ahead are said in one phrase ('quicker setting off at 08:00 (5 min) and 17:00 (5 min)')",
    any("quicker setting off at 08:00 (5 min) and 17:00 (5 min)" in (g["why"] or "") + (g["trade"] or "") for g in _bb),
    str([g["why"] for g in _bb][:1]))
 
@@ -788,14 +788,14 @@ def _hl(names):
     return rf"{names}(?:, {names})*(?: and {names})?"
 
 
-_HEAD_NAMES = r"(?:cycle routes|places|time|busy hours|carbon)"
+_HEAD_NAMES = r"(?:cycle routes|places|time|peak hours|carbon)"
 _HEAD_LIST = _hl(_HEAD_NAMES)
 _TW = r"(?:quicker|slower)"
 _SHORT_RE = re.compile(rf"^(?:The main route|Alt \d+|Diversion(?: \d+)?): (?:"
                        rf"(?:(?:fewer|more) collisions(?: involving an HGV)?(?: and (?:fewer|more) involving an HGV)?)?"
                        rf"(?:(?:^|(?<=: )|; )(?:fewer {_hl('(?:cycle routes|places)')}(?:, less carbon)?|less carbon))?"
                        rf"(?:(?:(?<=: )|; )more {_hl('(?:cycle routes|places|carbon)')})?"
-                       rf"(?:(?:(?<=: )|; )(?:{_TW}(?:, {_TW} in the busy hours)?|{_TW} in the busy hours))?"
+                       rf"(?:(?:(?<=: )|; )(?:{_TW}(?:, {_TW} in the peak hours)?|{_TW} in the peak hours))?"
                        rf"(?:(?:(?<=: )|; ){_HEAD_LIST} mixed)?"
                        rf"(?:(?:(?<=: )|; )a shorter road that takes longer)?"
                        rf"|the same on every measure)\.$")
@@ -807,7 +807,7 @@ ok("⭐ 10c. collisions are never 'ahead' or 'behind' (R5: plain words): no 'ahe
    not [s for s in _shorts if re.search(r"ahead|behind|collisions[^;.]* mixed", s)] and _shorts)
 ok("10c. a mixed head is in neither list: no head named twice in one line",
    not [s for s in _shorts if any(len(re.findall(rf"\b{h}\b", s)) > 1 for h in ("cycle routes", "places", "time",
-                                                                              "busy hours", "carbon"))])
+                                                                              "peak hours", "carbon"))])
 ok("10c. no five words said twice in any trade_short", not [s for s in _shorts if repeats(s)])
 # the three live shapes: R001's long line 44 words, R003's 39, R036's 31 (16 Nov 19:20 UTC); typed here as their heads
 D001 = demo(M(165, 9, 9, 6, 3.1, 5, 41.0, 50.0, 50.0 / 60 + 0.667, 5, 30.0),
@@ -872,7 +872,7 @@ _bs = RB.trade_short(_big)
 ok("10c. every head and part at once still fits (the levels take over past 25)", wc(_bs) <= RB.SHORT_MAX
    # REVERSED 24 Nov 2026 (the Routes page rethink, Q7 to Q9; John: "Yes, as recommended"): "fewer collisions and more involving an HGV" (it read "had fewer collisions")
    and _bs == "Alt 1: fewer collisions and more involving an HGV; more cycle routes, places and carbon; quicker, slower in "
-   "the busy hours." and _SHORT_RE.match(_bs), f"{wc(_bs)} {_bs}")
+   "the peak hours." and _SHORT_RE.match(_bs), f"{wc(_bs)} {_bs}")
 # the mixed words live in ONE place (SHORT_MIXED): changed or emptied there, every line follows
 _mx = dict(D001["options"][0], parts={"collisions": 0, "goods": 0, "cycle": RB.MIXED, "community": -1},
            heads={"people": RB.MIXED, "time": 1, "busy": None, "carbon": RB.MIXED}, n5=False)
@@ -1320,7 +1320,7 @@ for k, v, o in _opts17:
                                                if c in R]) != pt["cycle"]:
         _mis17.append((k, o["label"], "cycle part"))
 ok("⭐ 17. every mark is the rule's own step for that measure: cycle measures, community, carbon, the two halves of the "
-   "time head (they mix to the head) and each busy hour (they mix to the head); nothing decides again",
+   "time head (they mix to the head) and each peak hour (they mix to the head); nothing decides again",
    not _mis17, _mis17[:3])
 
 # collisions: plain, two counts and the rule's word; never ok or warn, never a percentage or a ratio
@@ -1379,17 +1379,17 @@ _want17 = {"collisions": ("165", "97", "plain", "fewer"), "goods": ("12", "5", "
 _got17 = {k: (x["in_use_text"], x["option_text"], x["mark"], x["words"]) for k, x in _r17.items() if x["none"] is None}
 ok("⭐ 17. live's R001 (card 4's figures): every row's figures, mark and words as drawn", _got17 == _want17,
    {k: (_got17.get(k), w) for k, w in _want17.items() if _got17.get(k) != w})
-ok("17. ...its labels as drawn, the HGV row a sub-row, the busy hours not compared, no limit added",
+ok("17. ...its labels as drawn, the HGV row a sub-row, the peak hours not compared, no limit added",
    [x["label"] for x in L001["options"][0]["rows"]] == [
        "Collisions on the road, 2021–2025", "involving an HGV", "Left-hand turns", "Cycle routes met",
        "km beside a cycle route", "Community: schools, hospitals, health centres", "Round trip, min",
-       "Trips a lorry fits a day", "Busy hours", "Carbon, kg CO₂e a trip", "Limits added"]
-   and _r17["goods"]["sub"] and _r17["busy"]["none"] == "Not compared: no busy-hour times held for Alt 1."
+       "Trips a lorry fits a day", "Peak hours", "Carbon, kg CO₂e a trip", "Limits added"]
+   and _r17["goods"]["sub"] and _r17["busy"]["none"] == "Not compared: no peak-hour times held for Alt 1."
    and _r17["limits"]["none"] == "None", [x["label"] for x in L001["options"][0]["rows"]])
 # busy hours held: a row an hour, the minutes to the nearest half
 _busy17 = [(k, o["label"], x) for k, v, o in _opts17 if not o.get("ruled_out") for x in o["rows"]
            if x["key"].startswith("busy_")]
-ok("17. busy-hour times held: a row 'Setting off at 08:00' / '17:00' each, its words in half minutes",
+ok("17. peak-hour times held: a row 'Setting off at 08:00' / '17:00' each, its words in half minutes",
    _busy17 and all(x["label"] == "Setting off at " + x["key"][5:] and (x["words"] == RB.ROW_SAME or
                    re.fullmatch(r"\d+(\.5)? min (longer|quicker)", x["words"])) for _, _, x in _busy17),
    [x for _, _, x in _busy17][:2])
@@ -1413,6 +1413,49 @@ with open(os.path.join(ROOT, "backend", "tests", "fixtures", "route_rows_1125.js
     json.dump({"L001": _fx17(L001), "L003": _fx17(L003), "R1rr": _fx17(R1rr), "R1n": _fx17(R1n), "R2_out": _fx17(R2_out)},
               f_, sort_keys=True, ensure_ascii=False, indent=1)
     f_.write("\n")
+
+# =========================================================================== #
+#  T21. (3 Dec 2026, L4 group G3, cards #g3-routes-2 and #g3-routes-4; John: "Yes, as recommended") the distance beside #
+#  a cycle route in the organisation's unit; a schedule row's two figures at one precision                             #
+# =========================================================================== #
+ok("⭐ T21 2. the rule knows the organisation's unit: a context with unit 'mi' reads miles, one with none reads km",
+   RB.unit_of(types.SimpleNamespace(unit="mi")) == "mi" and RB.unit_of(Fake) == "km"
+   and abs(RB.in_unit(1.609344, "mi") - 1.0) < 1e-9 and RB.in_unit(2.5, "km") == 2.5 and RB.in_unit(None, "mi") is None)
+Fake.unit = "mi"
+L003mi = demo(M(23, 0, 9, 7, 4.7, 6, 14.79, 20.3, 81.4 / 60, 6, 9.6),
+              [(1, M(28, 0, 9, 9, 3.92, 9, 13.31, 23.3, 84.3 / 60, 6, 8.0)),
+               (2, M(26, 0, 7, 7, 3.38, 9, 12.84, 21.4, 82.4 / 60, 6, 7.5))], community_all=True)
+del Fake.unit
+_o3mi = next(o for o in L003mi["options"] if o["alt"] == 2)
+_o3km = next(o for o in L003["options"] if o["alt"] == 2)
+_r3mi = {r["key"]: r for r in _o3mi["rows"]}
+_r3km = {r["key"]: r for r in _o3km["rows"]}
+ok("⭐ T21 2. the card's row: 'mi beside a cycle route' in miles on an organisation that counts in miles (1.32 km less "
+   "is 0.82 mi less; 4.7 and 3.38 km are 2.92 and 2.10 mi)",
+   _r3mi["cycle_beside_km"]["label"] == "mi beside a cycle route" and _r3mi["cycle_beside_km"]["unit"] == "mi"
+   and _r3mi["cycle_beside_km"]["in_use_text"] == "2.92" and _r3mi["cycle_beside_km"]["option_text"] == "2.10"
+   and "km" not in _r3mi["cycle_beside_km"]["words"], str(_r3mi["cycle_beside_km"]))
+ok("T21 2. ...and in km, as before, where the organisation counts in km (the rule's own steps stay in km)",
+   _r3km["cycle_beside_km"]["label"] == "km beside a cycle route" and _r3km["cycle_beside_km"]["in_use_text"] == "4.70"
+   and _r3km["cycle_beside_km"]["option_text"] == "3.38" and _o3mi["parts"] == _o3km["parts"] and _o3mi["heads"] == _o3km["heads"],
+   str(_r3km["cycle_beside_km"]))
+ok("⭐ T21 2. the rule's sentences and its trade line say miles: 'runs 2.10 mi beside one against 2.92 mi', "
+   "'0.82 mi less beside a cycle route' (no 'km beside')",
+   any("runs 2.10 mi beside one against 2.92 mi" in t for t in _o3mi["sentences"])
+   and "0.82 mi less beside a cycle route" in L003mi["trade"] and "km beside" not in L003mi["trade"]
+   and not any("km beside" in t for t in _o3mi["sentences"]), str(L003mi["trade"]) + " | " + " ".join(_o3mi["sentences"]))
+ok("T21 2. ...the km wording is untouched where the organisation counts in km (the pinned 10c line holds)",
+   "1.32 km less beside a cycle route" in L003["trade"] and any("km beside one against" in t for t in _o3km["sentences"]))
+ok("⭐ T21 2. the shorter-but-slower sentence (N5) gives its distance in the organisation's unit too",
+   not any(" km less, " in t for t in _o3mi["sentences"]) and not [t for o in L003mi["options"] for t in o["sentences"]
+                                                                   if RB.N5_WORDS in t and " mi less, " not in t],
+   " ".join(t for o in L003mi["options"] for t in o["sentences"] if RB.N5_WORDS in t))
+ok("⭐ T21 4. a schedule row's two figures at one precision: the round trip '81.4' beside '84.3', carbon '9.6' beside "
+   "'14.8', never a whole figure without its '.0' beside a decimal one",
+   RB._fixed(82, 1) == "82.0" and RB._fixed(83.66, 1) == "83.7" and RB._fixed(4, 0) == "4" and RB._fixed(None, 1) == "–"
+   and all("." in r["in_use_text"] and "." in r["option_text"] for o in L001["options"] for r in o["rows"]
+           if r["none"] is None and r["key"] in ("round_trip", "carbon")),
+   str([(r["key"], r["in_use_text"], r["option_text"]) for o in L001["options"] for r in o["rows"] if r["key"] in ("round_trip", "carbon")]))
 
 print()
 for f_ in FAIL:

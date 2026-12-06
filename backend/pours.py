@@ -58,6 +58,9 @@ MAX_MIXERS = 200
 MAX_WASHOUT = 120.0
 #: the screens' words for the codes (the Look-ahead's LINE_FLAG_LABEL carries the same)
 # 10 Nov 2026 (wave 2, card 12): in sentence case, in words a site manager reads ("IN A BAND" said nothing)
+# 3 Dec 2026 (L4 Q-F19, John's yes in G7; bends 10 Nov wave 2 card 12's word on the Pours list and the Look-ahead only):
+# the band flag's list word names its place, from the flag's own `where`. The CLP appendix and the exports keep WORDS.
+BAND_WHERE = {"plant": "At the plant", "gate": "At the gate", "both": "At the plant and the gate"}
 WORDS = {"POUR_COLD_JOINT": "Cold joint likely", "POUR_TRANSIT": "Too long in transit", "POUR_SHORT": "Too few mixers",
          "POUR_BAND": "Mixers in a no-delivery time", "POUR_OVER_PLAN": "Over the month's plan"}
 RED = ("POUR_COLD_JOINT", "POUR_TRANSIT")
@@ -191,7 +194,9 @@ def figures(m3, rate, start, m3_per_load, load_min, laden_min, check_in, washout
         mx = lambda n: f"{n} mixer{'s' if n != 1 else ''}"      # noqa: E731
         where = (f"{mx(in_band)} at the gate and {in_plant} at the plant" if in_band and in_plant
                  else f"{mx(in_band)} at the gate" if in_band else f"{mx(in_plant)} at the plant")
-        flags.append({"code": "POUR_BAND", "text": f"{where} in a no-delivery time."})
+        # 3 Dec 2026 (L4 Q-F19, John's yes in G7): the flag carries its own place, so a list word can say where
+        place = "both" if in_band and in_plant else "gate" if in_band else "plant"
+        flags.append({"code": "POUR_BAND", "text": f"{where} in a no-delivery time.", "where": place})
     r1 = lambda x: round(x, 1)      # noqa: E731
     return {"loads": loads, "last_load_m3": last_load, "m3_per_load": m3_per_load, "gap": r1(dis),
             "discharge": r1(dis), "cycle": r1(cycle), "needed": needed, "needed_exact": round(needed_exact, 2),
@@ -664,8 +669,10 @@ def flags_for_lines(lines, from_date, to_date, factors=None, cache=None):
             continue
         where = p.get("place") or "Pour"
         for f in p["flags"]:
+            # 3 Dec 2026 (L4 Q-F19): a band flag's place (plant / gate / both) rides to the Look-ahead's word
+            extra = {"where": f["where"]} if f.get("where") else {}
             out.append(clashes._flag(f["code"], l, f"{where}, {p['pour_date']}: {f['text']}", day_date=p["pour_date"],
-                                     pour_id=p["id"]))
+                                     pour_id=p["id"], **extra))
     return out
 
 
